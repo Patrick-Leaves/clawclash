@@ -25,10 +25,76 @@ const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const SCRIPT_VERSION = '1.0';
-const DRY = process.env.CC_DRY_RUN === '1';
-const APP_DIR = process.env.CC_APP_DIR || __dirname;
-const BACKUP_DIR = process.env.CC_BACKUP_DIR || '/root/backup';
+// 内置清单使预检不依赖尚未从 ZIP 解出的文件。
+const RETIRED = ['index.js', 'server.js', 'guide.js', 'engine/engine.js', 'engine/rules.js', 'engine/sandbox.js', 'engine/smoke.js', 'engine/training_bots.js', 'public/app.js', 'public/panel.html'].map(p => 'games/prisoner/' + p);
+function verifyPath(root, relative, file = true) {
+  if (!path.isAbsolute(root) || path.resolve(root) === path.parse(path.resolve(root)).root) throw new Error('应用目录必须是明确的绝对目录');
+  if (!relative || relative.includes('\\') || relative.includes(':') || relative.startsWith('/') || relative.split('/').some(s => !s || s === '..' || s === '.')) throw new Error('拒绝越界路径');
+  const absolute = path.resolve(root, relative);
+  if (!absolute.startsWith(path.resolve(root) + path.sep)) throw new Error('拒绝越界路径');
+  let cursor = path.resolve(root);
+  // 包括应用根目录及其父级，拒绝 junction/symlink。
+  for (;;) {
+    if (fs.lstatSync(cursor).isSymbolicLink()) throw new Error('路径包含目录链接');
+    const parent = path.dirname(cursor); if (parent === cursor) break; cursor = parent;
+  }
+  cursor = path.resolve(root);
+  const parts = relative.split('/');
+  for (let i = 0; i < parts.length; i++) {
+    cursor = path.join(cursor, parts[i]);
+    if (!fs.existsSync(cursor)) { try { if (fs.lstatSync(cursor).isSymbolicLink()) throw new Error('路径包含链接'); } catch (e) { if (e.code !== 'ENOENT') throw e; } continue; }
+    const stat = fs.lstatSync(cursor);
+    if (stat.isSymbolicLink()) throw new Error('路径包含链接');
+    if (i < parts.length - 1 ? !stat.isDirectory() : file && !stat.isFile()) throw new Error('目标不是普通文件或父目录');
+  }
+  return absolute;
+}
+function validateRetiredFiles(appDir, files) {
+  if (!Array.isArray(files) || new Set(files).size !== files.length) throw new Error('删除清单格式错误');
+  return files.map(file => {
+    if (!RETIRED.includes(file)) throw new Error('删除清单超出十个确切旧文件');
+    return verifyPath(appDir, file);
+  });
+}
+function removeRetiredFiles(appDir, files, onCheckpoint = () => {}) {
+  const targets = validateRetiredFiles(appDir, files);
+  for (let i = 0; i < targets.length; i++) {
+    // 删除前再校验；从不递归删除或使用通配符。
+    if (!fs.existsSync(targets[i])) continue;
+    onCheckpoint('before-retired-delete', files[i]);
+    validateRetiredFiles(appDir, [files[i]]); fs.unlinkSync(targets[i]);
+  }
+  for (const relative of ['games/prisoner/public', 'games/prisoner/engine', 'games/prisoner']) {
+    const dir = verifyPath(appDir, relative, false);
+    if (!fs.existsSync(dir)) continue;
+    if (!fs.lstatSync(dir).isDirectory() || fs.readdirSync(dir).length) throw new Error('囚徒旧目录仍有未知文件，停止清理并回退');
+    fs.rmdirSync(dir);
+  }
+}
+async function checkHealth({ online, requireNew, fetchText, marker }) {
+  const h = await fetchText('http://127.0.0.1:3000/api/games', 5000);
+  let gamesOk = false;
+  try {
+    const games = JSON.parse(h.body).map(g => g.id);
+    gamesOk = requireNew ? JSON.stringify(games) === JSON.stringify(['clawclash', 'darkchess']) : games.includes('clawclash') && games.includes('darkchess');
+  } catch {}
+  let markerOk = !requireNew, retiredOk = !requireNew;
+  if (requireNew && h.status === 200) {
+    const g = await fetchText('http://127.0.0.1:3000/games/darkchess/agent-guide', 5000);
+    markerOk = g.status === 200 && g.body.includes(marker);
+    retiredOk = true;
+    for (const old of ['/g/prisoner', '/api/leaderboard/prisoner', '/agent-guide-prisoner']) {
+      if ((await fetchText('http://127.0.0.1:3000' + old, 5000)).status !== 404) retiredOk = false;
+    }
+  }
+  return { ok: !!(online && h.status === 200 && gamesOk && markerOk && retiredOk), detail: `进程在线=${online}，接口=${h.status}，游戏清单=${gamesOk}，指南检查=${markerOk}，旧入口404=${retiredOk}` };
+}
+
+function createDeployment(options = {}) {
+const SCRIPT_VERSION = '1.1';
+const DRY = options.dryRun ?? (process.env.CC_DRY_RUN === '1');
+const APP_DIR = path.resolve(options.appDir || process.env.CC_APP_DIR || __dirname);
+const BACKUP_DIR = path.resolve(options.backupDir || process.env.CC_BACKUP_DIR || '/root/backup');
 const PM2_NAME = 'clawclash';
 const HEALTH_URL = 'http://127.0.0.1:3000/api/games';
 const GUIDE_URL = 'http://127.0.0.1:3000/games/darkchess/agent-guide';
@@ -40,29 +106,30 @@ const GUIDE_MARKER = process.env.CC_GUIDE_MARKER || '各有约 10 秒';
 let stopped = false; // 是否已进入停服窗口（决定失败时是否自动回退）
 let rollbackTar = '';
 let zipPath = '';
+let retiredFiles = [];
 
 // ---------- 小工具 ----------
 
-function log(...a) { console.log(...a); }
+function log(...a) { (options.log || console.log)(...a); }
 function section(t) { log('\n===== ' + t + ' ====='); }
 function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
 function stamp() {
   const d = new Date();
   const p = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}-${d.getMilliseconds()}-${process.pid}`;
 }
 function nowText() { return new Date().toLocaleString('zh-CN', { hour12: false }); }
 
 function run(cmd, args, opts = {}) {
-  const r = spawnSync(cmd, args, { encoding: 'utf8', timeout: 120000, ...opts });
+  // Git for Windows 的 tar 解包不接受 -C 后的反斜杠绝对路径；Linux 原样传递。
+  if (process.platform === 'win32') args = args.map(arg => path.win32.isAbsolute(arg) ? arg.replaceAll('\\', '/') : arg);
+  const r = spawnSync(cmd, args, { encoding: 'utf8', timeout: 120000, env: options.commandEnv || process.env, ...opts });
   if (r.error) return { ok: false, code: -1, stdout: '', stderr: String(r.error.message || r.error) };
   return { ok: r.status === 0, code: r.status, stdout: r.stdout || '', stderr: r.stderr || '' };
 }
 
 function abort(msg) {
-  log('\n【中止】' + msg);
-  log('请把以上全部输出复制发回给 Claude（若此时网站打不开，也请说明）。');
-  process.exit(2);
+  throw new Error(msg);
 }
 
 // ---------- 预检 ----------
@@ -71,13 +138,15 @@ async function preflight(zipArg) {
   section('预检（此阶段不做任何改动）');
 
   if (DRY) {
-    log('[演练模式] 不会停服、不会动线上服务，仅验证备份/回退/覆盖逻辑。');
+    log('[演练模式] 只在明确的假目录实际解压、清理与回退；跳过 PM2 和网络体检。');
+    if ((!options.appDir && !process.env.CC_APP_DIR) || (!options.backupDir && !process.env.CC_BACKUP_DIR) || APP_DIR === path.resolve(__dirname)) abort('演练必须明确指定独立假应用和假备份目录');
   } else {
     if (process.platform !== 'linux') abort('本脚本需要在服务器（Linux）上运行。');
     if (typeof process.getuid === 'function' && process.getuid() !== 0) {
       abort('当前不是 root 用户。请在宝塔「终端」里以 root 身份运行。');
     }
   }
+  if (BACKUP_DIR === APP_DIR || BACKUP_DIR.startsWith(APP_DIR + path.sep)) abort('备份目录必须位于应用目录之外');
 
   const nodeMajor = Number(process.versions.node.split('.')[0]);
   log(`Node 版本: ${process.versions.node}`);
@@ -116,14 +185,26 @@ async function preflight(zipArg) {
   log('代码包完整性: 通过');
 
   const zl = run('unzip', ['-Z1', zipPath]);
+  if (!zl.ok) abort('无法读取代码包清单');
   const names = zl.stdout.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
   const need = ['server.js', 'deploy.js', 'platform/public_replay.js', 'games/darkchess/server.js', 'games/clawclash/server.js'];
   for (const n of need) {
     if (!names.includes(n)) abort(`代码包里缺少 ${n}，这不是一个完整的部署包。`);
   }
-  const forbidden = names.find((n) => n === 'sixchess.db' || n === 'ecosystem.config.js' || n.startsWith('public/avatars/'));
+  for (const name of names) verifyPath(APP_DIR, name.endsWith('/') ? name.slice(0, -1) : name, !name.endsWith('/'));
+  const zipDetails = run('unzip', ['-Z', '-l', zipPath]);
+  if (!zipDetails.ok || /^l[rwx-]{9}/m.test(zipDetails.stdout)) abort('代码包包含链接或无法核验文件类型');
+  const forbidden = names.find((n) => /^sixchess\.db(?:-|$)/.test(n) || n === 'ecosystem.config.js' || n === 'public/avatars' || n.startsWith('public/avatars/'));
   if (forbidden) abort(`代码包里意外包含 ${forbidden}（不该出现），请把输出发回给 Claude。`);
   log(`代码包内容: ${names.length} 个文件，关键文件齐全，且不含数据库/密钥/头像`);
+  const manifest = run('unzip', ['-p', zipPath, 'deploy-retired-prisoner.json']);
+  let parsed;
+  try { parsed = JSON.parse(manifest.stdout); } catch { abort('代码包缺少有效的囚徒退出清单'); }
+  if (!manifest.ok || parsed.format !== 1 || parsed.gameId !== 'prisoner' || JSON.stringify(parsed.files) !== JSON.stringify(RETIRED)) abort('囚徒退出清单必须精确匹配十个已审阅文件');
+  if (names.some(n => n.startsWith('games/prisoner/'))) abort('新包仍含囚徒旧文件，拒绝覆盖');
+  retiredFiles = parsed.files;
+  validateRetiredFiles(APP_DIR, retiredFiles);
+  log('退出清单: 十个确切旧文件，缺失文件允许跳过；不会删除数据或头像。');
 
   if (!DRY) {
     // 部署前指南标记（只提示，不拦截）
@@ -142,9 +223,8 @@ async function preflight(zipArg) {
 function backupDatabase() {
   section('[1/5] 备份数据库');
   if (DRY) {
-    log('[演练] 跳过我 node /root/backup.js（真实部署时先备份，确认 integrity ok 才继续）');
+    log('[演练] 跳过 node /root/backup.js；演练不宣称生成一致数据库备份。');
     fs.mkdirSync(BACKUP_DIR, { recursive: true });
-    fs.writeFileSync(path.join(BACKUP_DIR, 'dry-backup.db'), 'dry');
     return '(演练用假备份)';
   }
   if (!fs.existsSync('/root/backup.js')) abort('找不到 /root/backup.js（数据库备份脚本）。');
@@ -231,14 +311,6 @@ function stopService() {
 
 function extractPackage() {
   log('覆盖代码文件…');
-  if (DRY) {
-    log('[演练] 实际执行: unzip -q -o <包> -d ' + APP_DIR);
-    const r = run('unzip', ['-q', '-o', zipPath, '-d', APP_DIR]);
-    if (!r.ok) abort('演练解压失败: ' + r.stderr);
-    // 演练里把 app 目录还原不了没关系（假目录）
-    log('[演练] 覆盖完成（假目录）');
-    return;
-  }
   const r = run('unzip', ['-q', '-o', zipPath, '-d', APP_DIR]);
   if (!r.ok) throw new Error('unzip 失败: ' + (r.stderr || r.stdout));
   for (const f of ['server.js', 'platform/public_replay.js', 'games/darkchess/server.js']) {
@@ -273,20 +345,14 @@ async function fetchText(url, timeoutMs) {
 }
 
 async function waitHealthy(timeoutMs, requireMarker) {
+  if (options.healthCheck) return options.healthCheck(requireMarker);
+  if (DRY) return { ok: true, detail: '假目录演练：PM2/网络健康检查未执行' };
   const t0 = Date.now();
   let last = '';
   while (Date.now() - t0 < timeoutMs) {
-    const online = pm2Online();
-    const h = await fetchText(HEALTH_URL, 5000);
-    let markerOk = !requireMarker;
-    if (requireMarker && h.status === 200) {
-      const g = await fetchText(GUIDE_URL, 5000);
-      markerOk = g.status === 200 && g.body.includes(GUIDE_MARKER);
-      last = `进程在线=${online}，接口=${h.status}，新指南标记=${markerOk ? '命中' : '未命中'}`;
-    } else {
-      last = `进程在线=${online}，接口=${h.status}`;
-    }
-    if (online && h.status === 200 && markerOk) return { ok: true, detail: last };
+    const h = await checkHealth({ online: pm2Online(), requireNew: requireMarker, fetchText, marker: GUIDE_MARKER });
+    last = h.detail;
+    if (h.ok) return h;
     await sleep(3000);
   }
   return { ok: false, detail: last };
@@ -297,17 +363,18 @@ async function waitHealthy(timeoutMs, requireMarker) {
 async function rollback(reason) {
   section('体检未通过，自动回退到部署前版本');
   log('原因: ' + reason);
-  if (DRY) { log('[演练] 跳过回退'); return false; }
   try {
-    run('pm2', ['stop', PM2_NAME]);
+    if (!DRY) run('pm2', ['stop', PM2_NAME]);
     const r = run('tar', ['--force-local', '-xzf', rollbackTar, '-C', APP_DIR]);
     if (!r.ok) throw new Error('解包回退包失败: ' + r.stderr);
-    const s = run('pm2', ['startOrRestart', 'ecosystem.config.js'], { cwd: APP_DIR });
-    if (!s.ok) throw new Error('回退后启动失败: ' + (s.stderr || s.stdout));
-    run('pm2', ['save']);
+    if (!DRY) {
+      const s = run('pm2', ['startOrRestart', 'ecosystem.config.js'], { cwd: APP_DIR });
+      if (!s.ok) throw new Error('回退后启动失败: ' + (s.stderr || s.stdout));
+      run('pm2', ['save']);
+    }
     const h = await waitHealthy(45000, false); // 老版本没有新指南标记，只查进程与接口
     if (h.ok) {
-      log('【回退成功】网站已恢复为部署前版本。');
+      log(DRY ? '【演练回退成功】假目录已从真实 tar 还原旧代码。' : '【回退成功】网站已恢复为部署前版本。');
       writeLastDeploy('失败-已自动回退', reason);
       return true;
     }
@@ -367,12 +434,12 @@ function summarizeAndArchive(dbBackup, ecoBackup) {
 
 // ---------- 主流程 ----------
 
-async function main() {
+async function main(zipArg = process.argv[2]) {
   log(`Claw Clash 部署脚本 v${SCRIPT_VERSION}    ${nowText()}`);
   log(`应用目录: ${APP_DIR}`);
   log(`备份目录: ${BACKUP_DIR}`);
 
-  await preflight(process.argv[2]);
+  await preflight(zipArg);
 
   const dbBackup = backupDatabase();
   const ecoBackup = backupEcosystem();
@@ -382,40 +449,46 @@ async function main() {
   try {
     stopService();
     extractPackage();
+    log('按精确清单清理囚徒旧代码…');
+    removeRetiredFiles(APP_DIR, retiredFiles, options.onCheckpoint);
     startService();
 
     section('体检（最多等 45 秒）');
-    if (DRY) {
-      log('[演练] 跳过体检与收尾');
-      section('演练结果');
-      log('演练完成: 预检 / 备份 / 回退包 / 解压 逻辑全部走通，未触碰线上服务。');
-      return;
-    }
     const h = await waitHealthy(45000, true);
     if (!h.ok) throw new Error('体检未通过（' + h.detail + '）');
     log('体检通过: ' + h.detail);
 
-    summarizeAndArchive(dbBackup, ecoBackup);
+    if (DRY) { writeLastDeploy('演练成功'); log('【演练成功】实际解压与十文件清理完成；未执行 PM2/网络验收。'); }
+    else summarizeAndArchive(dbBackup, ecoBackup);
+    return { status: 'applied', rollbackTar };
   } catch (e) {
     failReason = String((e && e.message) || e);
     log('\n【部署过程中出现问题】' + failReason);
     if (stopped) {
       const ok = await rollback(failReason);
-      if (!ok) process.exitCode = 3;
+      return { status: ok ? 'rolled-back' : 'rollback-failed', rollbackTar };
     } else {
       log('服务尚未被停止，未做任何改动。');
-      process.exitCode = 2;
+      throw e;
     }
   }
 }
 
+return { preflight, main };
+}
+module.exports = { createDeployment, validateRetiredFiles, removeRetiredFiles, checkHealth };
+if (require.main === module) {
 process.on('SIGINT', () => {
-  log('\n\n【已中断】如果此时网站打不开，请重新运行本脚本，或把输出发回给 Claude 处理。');
+  console.log('\n\n【已中断】如果此时网站打不开，请把输出发回 Agent，按本次回退包恢复。');
   process.exit(130);
 });
 
-main().catch((e) => {
-  log('\n【脚本异常】' + String((e && e.stack) || e));
-  log('请把以上全部输出复制发回给 Claude。');
-  process.exit(4);
+createDeployment().main().then(result => {
+  if (result.status === 'rollback-failed') process.exitCode = 3;
+  else if (result.status === 'rolled-back') process.exitCode = 1;
+}).catch((e) => {
+  console.log('\n【中止】' + e.message);
+  console.log('请把以上全部输出复制发回给 Agent；不要改动服务器其他配置。');
+  process.exitCode = 2;
 });
+}

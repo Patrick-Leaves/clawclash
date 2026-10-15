@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "gameId": "prisoner",
+  "files": [
+    "games/prisoner/index.js",
+    "games/prisoner/server.js",
+    "games/prisoner/guide.js",
+    "games/prisoner/engine/engine.js",
+    "games/prisoner/engine/rules.js",
+    "games/prisoner/engine/sandbox.js",
+    "games/prisoner/engine/smoke.js",
+    "games/prisoner/engine/training_bots.js",
+    "games/prisoner/public/app.js",
+    "games/prisoner/public/panel.html"
+  ]
+}
