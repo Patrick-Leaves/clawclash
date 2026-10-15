@@ -239,8 +239,6 @@ test('P3 迁移：旧双表族库 → 统一表族，数据经 API 全量验证'
     assert.deepEqual(lb.map((r) => [r.botId, r.name, r.rp, r.wins, r.losses, r.draws]),
       [[1, '老甲', 275, 10, 2, 1], [2, '老乙', 40, 1, 5, 0]]);
     assert.equal(lb[0].rankName, '青铜 I');
-    const plb = (await api(srv.base, 'GET', '/api/leaderboard/prisoner')).json.leaderboard;
-    assert.deepEqual(plb.map((r) => [r.prisonerId, r.name, r.rp]), [[1, '囚甲', 165], [2, '囚乙', 25]]);
   });
 
   await t.test('密钥与版本历史原样：旧 Bearer Key 直接可用', async () => {
@@ -275,15 +273,14 @@ test('P3 迁移：旧双表族库 → 统一表族，数据经 API 全量验证'
     }
   });
 
-  await t.test('囚徒战报：blob 选择序列逐位一致（含中途判负的截断解码）', async () => {
-    const ok = (await api(srv.base, 'GET', '/api/match/prisoner/' + PD_URL_OK)).json.match;
-    assert.equal(ok.actualRounds, 3);
-    assert.deepEqual([ok.chScore, ok.cdScore], [2, 7]);
-    assert.deepEqual(ok.moves, [{ a: 'C', b: 'D' }, { a: 'D', b: 'D' }, { a: 'D', b: 'D' }]);
-    const fail = (await api(srv.base, 'GET', '/api/match/prisoner/' + PD_URL_FAIL)).json.match;
-    assert.equal(fail.reason, 'runtime');
-    assert.deepEqual(fail.failure, { kind: 'runtime', round: 3, prisoner: 'challenger' });
-    assert.deepEqual(fail.moves, [{ a: 'C', b: 'C' }, { a: 'C', b: 'D' }], '判负场按 failure.round−1 截断解码');
+  await t.test('囚徒旧表保留、不再导入统一表，旧服务退出', async () => {
+    const inspect=new DatabaseSync(dbFile);
+    try {
+      assert.equal(inspect.prepare("SELECT COUNT(*) AS n FROM players WHERE game_id='prisoner'").get().n,0);
+      assert.equal(inspect.prepare('SELECT COUNT(*) AS n FROM prisoner_bots').get().n,2);
+      assert.equal(inspect.prepare('SELECT COUNT(*) AS n FROM prisoner_battles').get().n,2);
+    } finally {inspect.close();}
+    assert.equal((await api(srv.base,'GET','/api/prisoners/1/public')).status,404);
   });
 
   await t.test('哈希对计分窗口跨迁移保留：用满 10 场的钳王对第一场即练习赛', async () => {
@@ -294,16 +291,6 @@ test('P3 迁移：旧双表族库 → 统一表族，数据经 API 全量验证'
     assert.equal(r.json.rpChange.challenger.to, 275, '练习赛不得改分');
     const pub = (await api(srv.base, 'GET', '/api/bots/1/public')).json.bot;
     assert.deepEqual([pub.rp, pub.wins, pub.losses, pub.draws], [275, 10, 2, 1], '练习赛不入战绩');
-  });
-
-  await t.test('囚徒挑战：窗口余量（已用 3）继续计分，RP 从迁移值出发', async () => {
-    const r = await api(srv.base, 'POST', '/api/agent/prisoner/challenge', { bearer: KEY_P1, body: { targetPrisonerId: 2 } });
-    assert.equal(r.status, 200, JSON.stringify(r.json));
-    assert.equal(r.json.result, 'challenged', 'AllD 必胜 TFT');
-    assert.equal(r.json.scored, true);
-    assert.deepEqual([r.json.rpChange.challenger.from, r.json.rpChange.challenger.to], [165, 150]);
-    assert.deepEqual([r.json.rpChange.challenged.from, r.json.rpChange.challenged.to], [25, 50]);
-    assert.ok(r.json.scoringNote.includes('还可计分 6 场'), '窗口已用 3 + 本场 1 → 余 6：' + r.json.scoringNote);
   });
 
   await t.test('二次启动幂等：不重复迁移，数据保持', async () => {
@@ -320,7 +307,6 @@ test('P3 迁移：旧双表族库 → 统一表族，数据经 API 全量验证'
     } finally { afterRestart.close(); }
     const pub = (await api(srv.base, 'GET', '/api/bots/1/public')).json.bot;
     assert.equal(pub.rp, 275);
-    const p1 = (await api(srv.base, 'GET', '/api/prisoners/1/public')).json.prisoner;
-    assert.equal(p1.rp, 150, '重启后保留挑战后的最新分');
+    assert.equal((await api(srv.base, 'GET', '/api/prisoners/1/public')).status,404);
   });
 });

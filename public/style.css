@@ -50,85 +50,9 @@ a:hover { text-decoration:underline; }
 .section-panel { display:none; }
 .section-panel.active { display:block; }
 
-/* ---- 囚徒困境：子面板（与 .tab-panel 类似但隔离命名空间） ---- */
-.ptab-panel { display:none; }
-.ptab-panel.active { display:block; }
-
 /* ---- 暗棋对战：子面板（与 .tab-panel 类似但隔离命名空间） ---- */
 .dqtab-panel { display:none; }
 .dqtab-panel.active { display:block; }
-
-/* ---- 囚徒回放：决策时间带 + 统计 ---- */
-.pd-replay-body { padding:4px 18px 18px; display:flex; flex-direction:column; gap:14px; }
-.pd-summary { display:flex; gap:18px; flex-wrap:wrap; align-items:center; background:var(--sky); border-radius:14px; padding:12px 16px; font-size:14px; }
-.pd-summary .pd-side { display:flex; align-items:center; gap:8px; }
-.pd-summary .pd-side .av { width:30px; height:30px; border-radius:9px; overflow:hidden; display:inline-block; }
-.pd-summary .pd-side .av svg, .pd-summary .pd-side .av img { width:100%; height:100%; display:block; object-fit:cover; }
-.pd-summary .pd-score { font-size:18px; font-weight:700; color:var(--mint-ink); }
-.pd-summary .pd-meta { color:var(--muted); font-size:12px; }
-.pd-band { background:var(--card); border-radius:14px; padding:12px; box-shadow:var(--shadow); }
-.pd-band-title { font-size:13px; color:var(--muted); margin-bottom:6px; display:flex; justify-content:space-between; }
-.pd-band-row { display:flex; height:14px; gap:0; border-radius:6px; overflow:hidden; margin-bottom:4px; }
-.pd-band-cell { flex:1; min-width:0; transition:background .1s; cursor:pointer; }
-.pd-band-cell.c { background:#5bb8e8; }
-.pd-band-cell.d { background:#ff8a73; }
-.pd-band-cell:hover { outline:2px solid var(--mint-ink); position:relative; z-index:1; }
-.pd-band-legend { display:flex; gap:14px; font-size:12px; color:var(--muted); margin-top:8px; }
-.pd-band-legend .sw { display:inline-block; width:12px; height:12px; border-radius:3px; vertical-align:-2px; margin-right:4px; }
-.pd-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
-.pd-stat-card { background:var(--card); border-radius:12px; padding:10px 12px; box-shadow:var(--shadow); text-align:center; }
-.pd-stat-card .label { color:var(--muted); font-size:12px; }
-.pd-stat-card .value { font-size:18px; font-weight:700; color:var(--mint-ink); margin-top:4px; }
-.pd-fail-box { background:var(--coral-soft); color:var(--warn); border-radius:12px; padding:10px 12px; font-size:13px; margin-bottom:12px; }
-
-/* ---- 囚徒困境：试玩页 ---- */
-.pd-play-page { max-width:780px; }
-.pd-play-head { display:flex; justify-content:space-between; gap:18px; flex-wrap:wrap; background:var(--card); border-radius:18px; padding:16px 20px; box-shadow:var(--shadow); margin-bottom:14px; }
-.pd-play-opp { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
-.pd-play-opp .av { width:54px; height:54px; border-radius:14px; overflow:hidden; background:var(--sky); display:inline-flex; align-items:center; justify-content:center; font-size:24px; }
-.pd-play-opp .av svg, .pd-play-opp .av img { width:100%; height:100%; display:block; object-fit:cover; }
-.pd-play-opp-name { font-size:18px; font-weight:700; color:var(--mint-ink); }
-.pd-play-opp-sub { font-size:12px; }
-.pd-play-score { display:flex; align-items:center; gap:18px; }
-.pd-play-score-cell { text-align:center; }
-.pd-play-score-cell .lbl { font-size:12px; color:var(--muted); font-weight:600; }
-.pd-play-score-cell .val { font-size:32px; font-weight:700; font-variant-numeric:tabular-nums; }
-.pd-play-score-cell.me .val { color:var(--mint-ink); }
-.pd-play-score-cell.opp .val { color:var(--coral); }
-.pd-play-score-sep { font-size:18px; color:var(--muted); font-weight:700; }
-.pd-play-hint { margin:6px 4px 14px; font-size:13px; }
-.pd-play-last { background:var(--sky); border-radius:14px; padding:14px 16px; font-size:14px; color:var(--ink); text-align:center; margin-bottom:12px; min-height:28px; }
-.pd-play-last .gain { font-weight:700; }
-.pd-play-last .gain.up { color:var(--ok); } .pd-play-last .gain.down { color:var(--warn); }
-.pd-play-actions { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:18px; }
-.pd-play-btn { display:flex; flex-direction:column; align-items:center; gap:4px; padding:18px 14px; border-radius:18px; font-size:18px; font-weight:700; border:2px solid transparent; background:var(--card); box-shadow:var(--shadow); cursor:pointer; transition:.15s; }
-.pd-play-btn .emoji { font-size:30px; line-height:1; }
-.pd-play-btn small { color:var(--muted); font-weight:500; font-size:12px; }
-.pd-play-btn.coop { border-color:#bfe2f2; }
-.pd-play-btn.coop:hover:not(:disabled) { border-color:var(--blue); background:#eaf6fc; color:var(--blue); }
-.pd-play-btn.defect { border-color:#f3c9bd; }
-.pd-play-btn.defect:hover:not(:disabled) { border-color:var(--coral); background:#fff1ec; color:var(--warn); }
-.pd-play-btn:disabled { opacity:.45; cursor:not-allowed; }
-.pd-play-btn:active:not(:disabled) { transform:translateY(2px); }
-.pd-play-section-title { margin:6px 4px 8px; font-size:14px; color:var(--muted); }
-.pd-play-rules { margin-top:14px; padding:10px 14px; background:var(--sky); border-radius:10px; font-size:12px; }
-.pd-opp-section { margin:12px 0 8px; font-size:14px; color:var(--muted); }
-.pd-opp-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:8px; }
-.pd-opp-card { background:var(--card); border-radius:12px; padding:10px 12px; box-shadow:var(--shadow); cursor:pointer; transition:.15s; border:2px solid transparent; display:flex; align-items:center; gap:10px; }
-.pd-opp-card:hover { border-color:var(--mint); }
-.pd-opp-card .av { width:36px; height:36px; border-radius:10px; overflow:hidden; flex:0 0 auto; background:var(--sky); display:inline-flex; align-items:center; justify-content:center; font-size:18px; }
-.pd-opp-card .av svg, .pd-opp-card .av img { width:100%; height:100%; display:block; object-fit:cover; }
-.pd-opp-card .grow { min-width:0; flex:1; }
-.pd-opp-card .pd-opp-name { font-weight:700; font-size:14px; }
-.pd-opp-card .pd-opp-sub { color:var(--muted); font-size:12px; }
-
-/* 囚徒 match-row 略带分差色 */
-.pd-match-row { display:flex; align-items:center; gap:12px; background:var(--card); border-radius:14px; padding:12px 16px; box-shadow:var(--shadow); margin-bottom:10px; flex-wrap:wrap; }
-.pd-match-row .grow { flex:1; min-width:160px; }
-.pd-match-row .vmeta { color:var(--muted); font-size:12px; margin-top:3px; }
-.pd-score-pill { font-family:"Cascadia Code",monospace; font-weight:700; padding:3px 10px; border-radius:999px; background:var(--sky2); color:var(--mint-ink); }
-.pd-score-pill.win { background:#e3f5ea; color:var(--ok); }
-.pd-score-pill.loss { background:var(--coral-soft); color:var(--warn); }
 
 /* ---- Buttons ---- */
 button { font-family:inherit; background:var(--card); color:var(--ink); border:1.5px solid var(--line2); border-radius:999px; padding:8px 16px; cursor:pointer; font-size:14px; font-weight:600; transition:.15s; white-space:nowrap; }
@@ -203,7 +127,7 @@ select:focus,input:focus,textarea:focus { outline:none; border-color:var(--mint)
 /* ---- 暗棋对战：4×8 棋盘（拟物木质棋盘 · dq 命名空间，与钳王 4×4 .board/.cell/.token 隔离） ----
    拟物设计：木纹棋盘 + 骨色刻字圆盘（红/黑同盘、以字色与内环区分）+ 木背面暗棋。
    格子用 aspect-ratio:1/1 保证正方（旧版 aspect-ratio:2/1 在 8×4 下会把格子压成 59×41 扁矩形、棋子偏小），
-   棋盘高度由方格推得；放大只在下方按游戏专属 id 作用域调宽栏位，不动钳王/囚徒共享的 .layout。 */
+   棋盘高度由方格推得；放大只在下方按游戏专属 id 作用域调宽栏位，不动钳王共享的 .layout。 */
 .dq-board-wrap { display:flex; flex-direction:column; align-items:center; width:100%; }
 .dq-board {
   display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); grid-template-rows:repeat(4,minmax(0,1fr));
@@ -263,7 +187,7 @@ select:focus,input:focus,textarea:focus { outline:none; border-color:var(--mint)
     radial-gradient(circle at 38% 30%, #cfa56b 0%, #b0824a 55%, #8c5f30 100%);
   box-shadow:0 3px 5px rgba(74,42,16,.4), inset 0 0 0 2px rgba(120,80,40,.6), inset 0 2px 3px rgba(255,235,200,.5), inset 0 -4px 6px rgba(90,56,24,.5);
 }
-/* 暗棋放大（按游戏专属 id 作用域，不动钳王/囚徒共享的 .layout / .modal-wide / .replay-body）：
+/* 暗棋放大（按游戏专属 id 作用域，不动钳王共享的 .layout / .modal-wide / .replay-body）：
    试玩加宽左栏（右信息栏 300 不变），回放加宽弹窗与棋盘区；窄屏各自回退单列，避免高特异性覆盖掉全局折叠。 */
 #dqtab-dqplay .layout { grid-template-columns:minmax(420px,1fr) 300px; max-width:1024px; }
 @media(max-width:820px){ #dqtab-dqplay .layout { grid-template-columns:1fr; } }
@@ -370,7 +294,7 @@ select:focus,input:focus,textarea:focus { outline:none; border-color:var(--mint)
 .ov-row:last-child { border-bottom:none; }
 .ov-row span:first-child { color:var(--muted); }
 .ov-row b { font-weight:700; }
-/* 上传头像：无论落在哪个容器（天梯榜/我的棋手/详情头部/囚徒各页）都铺满并等比裁切，
+/* 上传头像：无论落在哪个容器（天梯榜/我的棋手/详情头部）都铺满并等比裁切，
    避免 <img> 按原始 256×256 渲染被 overflow:hidden 截成左上角 */
 .av-img { width:100%; height:100%; display:block; object-fit:cover; }
 .detail-head { display:flex; align-items:center; gap:16px; margin-bottom:18px; }

@@ -62,3 +62,7 @@ test('失败任务不污染池：编译失败正常回报后，同 worker 池继
   const ok = await execpool.run('clawclash', 'smoke', { code: OK_CODE }, 'pool-test:bad');
   assert.equal(ok.passed, true);
 });
+
+test('已移除的囚徒任务不得派发到执行池', async () => {
+  await assert.rejects(execpool.run('prisoner', 'smoke', { code: 'module.exports = () => \"C\";' }, 'retired'), /未注册的执行任务/);
+});

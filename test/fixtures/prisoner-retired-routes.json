@@ -1,0 +1,206 @@
+[
+  {
+    "method": "POST",
+    "path": "/api/games/prisoner/create"
+  },
+  {
+    "method": "POST",
+    "path": "/api/prisoner/create"
+  },
+  {
+    "method": "GET",
+    "path": "/api/games/prisoner/name-check"
+  },
+  {
+    "method": "GET",
+    "path": "/api/prisoner/name-check"
+  },
+  {
+    "method": "POST",
+    "path": "/api/games/prisoner/me/avatar"
+  },
+  {
+    "method": "POST",
+    "path": "/api/prisoner/me/avatar"
+  },
+  {
+    "method": "POST",
+    "path": "/api/games/prisoner/me/avatar/preset"
+  },
+  {
+    "method": "POST",
+    "path": "/api/prisoner/me/avatar/preset"
+  },
+  {
+    "method": "GET",
+    "path": "/api/games/prisoner/me"
+  },
+  {
+    "method": "GET",
+    "path": "/api/prisoner/me"
+  },
+  {
+    "method": "GET",
+    "path": "/api/games/prisoner/me/prompt"
+  },
+  {
+    "method": "GET",
+    "path": "/api/prisoner/me/prompt"
+  },
+  {
+    "method": "POST",
+    "path": "/api/games/prisoner/me/rotate-key"
+  },
+  {
+    "method": "POST",
+    "path": "/api/prisoner/me/rotate-key"
+  },
+  {
+    "method": "GET",
+    "path": "/api/games/prisoner/me/versions"
+  },
+  {
+    "method": "GET",
+    "path": "/api/prisoner/me/versions"
+  },
+  {
+    "method": "GET",
+    "path": "/api/games/prisoner/me/version/1"
+  },
+  {
+    "method": "GET",
+    "path": "/api/prisoner/me/version/1"
+  },
+  {
+    "method": "GET",
+    "path": "/api/games/prisoner/me/matches"
+  },
+  {
+    "method": "GET",
+    "path": "/api/prisoner/me/matches"
+  },
+  {
+    "method": "GET",
+    "path": "/api/games/prisoner/agent/info"
+  },
+  {
+    "method": "GET",
+    "path": "/api/agent/prisoner/info"
+  },
+  {
+    "method": "POST",
+    "path": "/api/games/prisoner/agent/code/submit"
+  },
+  {
+    "method": "POST",
+    "path": "/api/agent/prisoner/code/submit"
+  },
+  {
+    "method": "POST",
+    "path": "/api/games/prisoner/agent/code/revert"
+  },
+  {
+    "method": "POST",
+    "path": "/api/agent/prisoner/code/revert"
+  },
+  {
+    "method": "GET",
+    "path": "/api/games/prisoner/agent/code/versions"
+  },
+  {
+    "method": "GET",
+    "path": "/api/agent/prisoner/code/versions"
+  },
+  {
+    "method": "POST",
+    "path": "/api/games/prisoner/agent/challenge"
+  },
+  {
+    "method": "POST",
+    "path": "/api/agent/prisoner/challenge"
+  },
+  {
+    "method": "GET",
+    "path": "/api/games/prisoner/agent/matches"
+  },
+  {
+    "method": "GET",
+    "path": "/api/agent/prisoner/matches"
+  },
+  {
+    "method": "GET",
+    "path": "/api/games/prisoner/agent/opponents/1/matches"
+  },
+  {
+    "method": "GET",
+    "path": "/api/agent/prisoner-opponents/1/matches"
+  },
+  {
+    "method": "GET",
+    "path": "/api/games/prisoner/leaderboard"
+  },
+  {
+    "method": "GET",
+    "path": "/api/leaderboard/prisoner"
+  },
+  {
+    "method": "GET",
+    "path": "/api/games/prisoner/players/1/public"
+  },
+  {
+    "method": "GET",
+    "path": "/api/prisoners/1/public"
+  },
+  {
+    "method": "GET",
+    "path": "/api/games/prisoner/players/1/matches/public"
+  },
+  {
+    "method": "GET",
+    "path": "/api/prisoners/1/matches/public"
+  },
+  {
+    "method": "GET",
+    "path": "/api/games/prisoner/match/aabbccdd11223344"
+  },
+  {
+    "method": "GET",
+    "path": "/api/match/prisoner/aabbccdd11223344"
+  },
+  {
+    "method": "GET",
+    "path": "/games/prisoner/agent-guide"
+  },
+  {
+    "method": "GET",
+    "path": "/agent-guide-prisoner"
+  },
+  {
+    "method": "GET",
+    "path": "/api/prisoner/meta"
+  },
+  {
+    "method": "GET",
+    "path": "/api/prisoner/opponents"
+  },
+  {
+    "method": "POST",
+    "path": "/api/prisoner/play"
+  },
+  {
+    "method": "GET",
+    "path": "/g/prisoner"
+  },
+  {
+    "method": "GET",
+    "path": "/g/prisoner/"
+  },
+  {
+    "method": "GET",
+    "path": "/games/prisoner/app.js"
+  },
+  {
+    "method": "GET",
+    "path": "/games/prisoner/panel.html"
+  }
+]

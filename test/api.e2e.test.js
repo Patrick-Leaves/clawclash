@@ -76,8 +76,7 @@ async function api(base, method, p, { cookie, bearer, body } = {}) {
 
 // ---- 测试脚本素材（tag 使各 Bot 代码哈希互不相同，避免哈希对窗口互相污染）----
 const chessCode = (tag) => `// ${tag}\nmodule.exports = function onTurn(me, opponent, game) { return game.legalMoves[0]; };`;
-const tftCode = (tag) => `// ${tag}\nmodule.exports = function onRound(me, opponent, game) { const h = opponent.history; return h.length && h[h.length - 1] === 'D' ? 'D' : 'C'; };`;
-const alldCode = (tag) => `// ${tag}\nmodule.exports = function onRound() { return 'D'; };`;
+const darkCode = (tag) => '// ' + tag + '\nmodule.exports = function onTurn(me, opponent, game) { return game.legalActions[0]; };' ;
 
 // 钳王挑战响应的 RP 记账不变量：to 必须等于「锁内重读的 from + 公式增减（夹 0）」；练习赛必须不动分
 function checkChessRp(r) {
@@ -125,7 +124,7 @@ test('API 端到端冒烟（真实 server + 临时库）', { timeout: 480000 }, 
     // /api/me 的通用结构：players 覆盖注册表所有游戏，未建号一律 null（不硬编码具体游戏集合）
     const players = me.json.players;
     assert.ok(players && 'clawclash' in players, 'players 应含注册表游戏');
-    assert.ok(Object.keys(players).length >= 2, 'players 应遍历全部注册游戏');
+    assert.ok(Object.keys(players).join(',') === 'clawclash,darkchess', 'players 应遍历全部注册游戏');
     for (const gid of Object.keys(players)) assert.equal(players[gid], null, `未建号时 players.${gid} 应为 null`);
     // 选手详情仍由各游戏自己的 /me 端点判定（未建回 404）
     const botMe = await api(B, 'GET', '/api/bot/me', { cookie: accts[0].cookie });
@@ -145,7 +144,7 @@ test('API 端到端冒烟（真实 server + 临时库）', { timeout: 480000 }, 
     // 建号后 /api/me 的 players 应出现该游戏概要（其余游戏仍 null）
     const me = await api(B, 'GET', '/api/me', { cookie: accts[0].cookie });
     assert.equal(me.json.players.clawclash.id, bots[0].botId, 'players.clawclash 应含新建棋手概要');
-    assert.equal(me.json.players.prisoner, null, '未建号游戏仍应为 null');
+    assert.equal(me.json.players.darkchess, null, '未建号游戏仍应为 null');
     // 同账号第二名棋手 → 409；重名 → 409；name-check 反映占用
     assert.equal((await api(B, 'POST', '/api/bot/create', { cookie: accts[0].cookie, body: { name: '另一个' } })).status, 409);
     assert.equal((await api(B, 'POST', '/api/bot/create', { cookie: accts[1].cookie, body: { name: '棋手甲' } })).status, 409);
@@ -252,42 +251,44 @@ test('API 端到端冒烟（真实 server + 临时库）', { timeout: 480000 }, 
     assert.equal((await api(B, 'POST', '/api/agent/bot/code/revert', { bearer: bots[0].key, body: { toVersion: 1, submittedBy: 'e2e' } })).status, 400);
   });
 
-  // ---- 囚徒困境 ----
-  const prisoners = []; // { id, key }
-  await t.test('囚徒：建 ×2 + 提交（TFT / AllD）', async () => {
-    for (const [i, name] of [[0, '囚徒甲'], [1, '囚徒乙']]) {
-      const r = await api(B, 'POST', '/api/prisoner/create', { cookie: accts[i].cookie, body: { name } });
+  const darkPlayers = [];
+  await t.test('暗棋：同账号独立建选手、提交脚本与跨游戏密钥隔离', async () => {
+    for (let i = 0; i < 2; i++) {
+      const r = await api(B, 'POST', '/api/games/darkchess/create', {cookie: accts[i].cookie, body:{name:'暗棋' + i}});
       assert.equal(r.status, 201, JSON.stringify(r.json));
-      const prompt = await api(B, 'GET', '/api/prisoner/me/prompt', { cookie: accts[i].cookie });
-      const key = (prompt.json.prompt.match(/sk_[A-Za-z0-9_-]+/) || [])[0];
-      assert.ok(key);
-      prisoners.push({ id: r.json.prisonerId, key });
+      const prompt = await api(B, 'GET', '/api/games/darkchess/me/prompt', {cookie:accts[i].cookie});
+      const key = prompt.json.prompt.match(/sk_[A-Za-z0-9_-]+/)[0];
+      darkPlayers.push({id:r.json.darkchessId,key});
+      const submit = await api(B, 'POST', '/api/games/darkchess/agent/code/submit', {bearer:key,body:{code:darkCode('dark-'+i),submittedBy:'e2e'}});
+      assert.equal(submit.status, 200, JSON.stringify(submit.json));
+      assert.equal((await api(B, 'GET', '/api/games/clawclash/agent/info', {bearer:key})).status, 401);
+      assert.equal((await api(B, 'GET', '/api/games/darkchess/agent/info', {bearer:bots[i].key})).status, 401);
     }
-    const s1 = await api(B, 'POST', '/api/agent/prisoner/code/submit', { bearer: prisoners[0].key, body: { code: tftCode('pd-0'), submittedBy: 'e2e' } });
-    assert.equal(s1.status, 200, JSON.stringify(s1.json));
-    const s2 = await api(B, 'POST', '/api/agent/prisoner/code/submit', { bearer: prisoners[1].key, body: { code: alldCode('pd-1'), submittedBy: 'e2e' } });
-    assert.equal(s2.status, 200, JSON.stringify(s2.json));
   });
-
-  await t.test('囚徒挑战：TFT vs AllD 结果确定，记账与回放正确', async () => {
-    const r = await api(B, 'POST', '/api/agent/prisoner/challenge', { bearer: prisoners[0].key, body: { targetPrisonerId: prisoners[1].id } });
-    assert.equal(r.status, 200, JSON.stringify(r.json));
-    const j = r.json;
-    assert.equal(j.result, 'challenged', 'AllD 必胜 TFT（首回合剥削 +5）');
-    assert.equal(j.reason, 'completed');
-    assert.ok(j.actualRounds >= 900 && j.actualRounds <= 1100, '回合数须在公示区间');
-    assert.equal(j.cdScore - j.chScore, 5, 'AllD 恰好净赚首回合 5 分');
-    assert.equal(j.scored, true);
-    // RP：双方 0 分同段，败方 0−15 夹 0、胜方 +25
-    assert.equal(j.rpChange.challenger.from, 0);
-    assert.equal(j.rpChange.challenger.to, 0);
-    assert.equal(j.rpChange.challenged.to, 25);
-    // 回放：真实回合数解码，首回合 C/D，之后 TFT 跟进 D
-    const m = await api(B, 'GET', '/api/match/prisoner/' + j.matchUrlId);
-    assert.equal(m.status, 200);
-    assert.equal(m.json.match.moves.length, j.actualRounds);
-    assert.deepEqual(m.json.match.moves[0], { a: 'C', b: 'D' });
-    assert.deepEqual(m.json.match.moves[1], { a: 'D', b: 'D' });
+  await t.test('暗棋挑战：真实对局、RP记账和公开回放', async () => {
+    const r = await api(B,'POST','/api/games/darkchess/agent/challenge',{bearer:darkPlayers[0].key,body:{challengedDarkchessId:darkPlayers[1].id}});
+    assert.equal(r.status,200,JSON.stringify(r.json)); const j=r.json;
+    const result=j.result==='challenger'?'win':j.result==='challenged'?'loss':'draw';
+    assert.equal(j.rpChange.challenger.to,Math.max(0,rpDelta(result,0,0)));
+    assert.equal(j.rpChange.challenged.to,Math.max(0,rpDelta(result==='win'?'loss':result==='loss'?'win':'draw',0,0)));
+    const detail=await api(B,'GET','/api/games/darkchess/match/'+j.matchUrlId);
+    assert.equal(detail.status,200); assert.ok(Array.isArray(detail.json.gameData.history));
+    for(const k of ['seed','ch_code_hash','game_json'])assert.equal(Object.hasOwn(detail.json,k),false);
+  });
+  await t.test('旧囚徒路径全部退出，旧密钥不能越权', async () => {
+    const inspect=new DatabaseSync(path.join(srv.dir,'e2e.db'));
+    const oldKey='retired-local-fixture';
+    const hash=require('node:crypto').createHash('sha256').update(oldKey).digest('hex');
+    inspect.prepare("INSERT INTO players(game_id,id,account_id,name,created_at) VALUES('prisoner',1,1,'退出夹具',1)").run();
+    inspect.prepare("INSERT INTO player_api_keys(game_id,player_id,key_hash,key_prefix,key_plain,created_at) VALUES('prisoner',1,?,?,?,1)").run(hash,'retired',oldKey); inspect.close();
+    for(const item of require('./fixtures/prisoner-retired-routes.json')){
+      for(const auth of [{},{cookie:accts[0].cookie},{bearer:oldKey}]){
+        const r=await api(B,item.method,item.path+(item.method==='GET'?'?retired=1':''),{...auth,...(item.method==='POST'?{body:{}}:{})});
+        assert.equal(r.status,404,item.method+' '+item.path);
+      }
+    }
+    for(const gid of ['clawclash','darkchess'])assert.equal((await api(B,'GET','/api/games/'+gid+'/agent/info',{bearer:oldKey})).status,401);
+    assert.equal((await fetch(B+'/api/prisoner/play',{method:'OPTIONS'})).status,204);
   });
 
   await t.test('试玩与公共接口（游戏专属路由特征）', async () => {
@@ -308,30 +309,17 @@ test('API 端到端冒烟（真实 server + 临时库）', { timeout: 480000 }, 
     // 钳王：搜索棋手
     const sr = await api(B, 'GET', '/api/bots/search?q=' + encodeURIComponent('棋手'));
     assert.equal(sr.json.bots.length, 3);
-    // 囚徒：meta 与对手清单
-    const meta = await api(B, 'GET', '/api/prisoner/meta');
-    assert.ok(meta.json.minRounds >= 1 && meta.json.minRounds <= meta.json.maxRounds);
-    const opp = await api(B, 'GET', '/api/prisoner/opponents');
-    assert.ok(opp.json.training.length >= 3);
-    // 囚徒：试玩单回合（对训练囚徒）
-    const pdPlay = await api(B, 'POST', '/api/prisoner/play', {
-      body: { opponent: { kind: 'training', id: opp.json.training[0].id }, history: [], myMove: 'C' },
-    });
-    assert.equal(pdPlay.status, 200, JSON.stringify(pdPlay.json));
-    assert.ok(['C', 'D'].includes(pdPlay.json.opponentMove));
-    assert.equal(pdPlay.json.roundNumber, 1);
     // 钳王：试玩挑战玩家棋手（不可信脚本 → 隔离子进程执行）
     const playBot = await api(B, 'POST', '/api/play', {
       body: { botId: bots[1].botId, humanSide: 'black', history: [{ side: 'black', from: [0, 2], to: [1, 2] }] },
     });
     assert.equal(playBot.status, 200, JSON.stringify(playBot.json));
     assert.ok(playBot.json.history.length >= 2, '玩家棋手应已在子进程内应手');
-    // 囚徒：试玩挑战玩家囚徒（play-one 子进程任务）
-    const pdVs = await api(B, 'POST', '/api/prisoner/play', {
-      body: { opponent: { kind: 'prisoner', prisonerId: prisoners[1].id }, history: [], myMove: 'C' },
-    });
-    assert.equal(pdVs.status, 200, JSON.stringify(pdVs.json));
-    assert.equal(pdVs.json.opponentMove, 'D', 'AllD 囚徒必出 D');
+    const opp=await api(B,'GET','/api/games/darkchess/opponents');
+    assert.ok(opp.json.training.length>=3);
+    const playDark=await api(B,'POST','/api/games/darkchess/play',{body:{mode:'local',history:[],seed:1}});
+    assert.equal(playDark.status,200,JSON.stringify(playDark.json));
+
   });
 
   await t.test('P2 规范路径（/api/games/<id>/…）与 legacy 别名等价', async () => {
@@ -345,15 +333,15 @@ test('API 端到端冒烟（真实 server + 临时库）', { timeout: 480000 }, 
     assert.equal(info.status, 200, JSON.stringify(info.json));
     assert.equal(info.json.bot.id, bots[0].botId);
     // 人类接口规范路径（同一 Cookie）
-    const pme = await api(B, 'GET', '/api/games/prisoner/me', { cookie: accts[0].cookie });
+    const pme = await api(B, 'GET', '/api/games/darkchess/me', { cookie: accts[0].cookie });
     assert.equal(pme.status, 200, JSON.stringify(pme.json));
-    assert.equal(pme.json.prisoner.id, prisoners[0].id);
+    assert.equal(pme.json.darkchess.id, darkPlayers[0].id);
     // 公开详情：规范 = legacy
     const pub1 = await api(B, 'GET', `/api/games/clawclash/players/${bots[0].botId}/public`);
     const pub2 = await api(B, 'GET', `/api/bots/${bots[0].botId}/public`);
     assert.deepEqual(pub1.json, pub2.json);
     // 规范指南路径
-    const g = await fetch(B + '/games/prisoner/agent-guide');
+    const g = await fetch(B + '/games/darkchess/agent-guide');
     assert.equal(g.status, 200);
     assert.ok((await g.text()).includes('Agent 指南'));
   });
@@ -387,13 +375,12 @@ test('API 端到端冒烟（真实 server + 临时库）', { timeout: 480000 }, 
     for (let i = 1; i < lb.json.leaderboard.length; i++) {
       assert.ok(lb.json.leaderboard[i - 1].rp >= lb.json.leaderboard[i].rp);
     }
-    const plb = await api(B, 'GET', '/api/leaderboard/prisoner');
+    const plb = await api(B, 'GET', '/api/games/darkchess/leaderboard');
     assert.equal(plb.json.leaderboard.length, 2);
-    assert.equal(plb.json.leaderboard[0].rp, 25);
     // 指南可抓取
     const g1 = await fetch(B + '/agent-guide');
     assert.ok((await g1.text()).includes('Agent 指南'));
-    const g2 = await fetch(B + '/agent-guide-prisoner');
+    const g2 = await fetch(B + '/agent-guide-darkchess');
     assert.ok((await g2.text()).includes('Agent 指南'));
   });
 });

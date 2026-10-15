@@ -35,15 +35,14 @@ if (registration.config.mode === 'unavailable') {
 // ---- 前端共享资产（P4 前端插件化时随 UI 拆到各游戏目录）----
 // 前端「本地落子」加载的共享规则核心源码（与服务器重放走同一套规则，见 /game-rules.js 路由）
 const RULES_CORE_JS = fs.readFileSync(path.join(__dirname, 'games', 'clawclash', 'engine', 'rules_core.js'), 'utf8');
-// 内置试玩对手（流派/训练棋手/囚徒训练）打包给浏览器：试玩本地应手，可信自有代码零网络。
+// 内置试玩对手（流派/训练棋手）打包给浏览器：试玩本地应手，可信自有代码零网络。
 // 依赖链引用 window.GameRules，故须在 /game-rules.js 之后加载；各文件为 UMD IIFE，
 // 以 '\n;\n' 相接隔断边界（防前一 IIFE 的 )(...) 与后一 (function 连成函数调用）。
 const BUILTIN_BOTS_JS = [
   'clawclash/engine/rules_metered.js', 'clawclash/engine/templates_factory.js',
   'clawclash/engine/training_bots.js', 'clawclash/engine/builtins.js',
-  'prisoner/engine/rules.js', 'prisoner/engine/training_bots.js',
 ].map((f) => fs.readFileSync(path.join(__dirname, 'games', f), 'utf8')).join('\n;\n');
-// 象棋暗战专属打包（独立路由，不并入上面的共享包，避免钳王/囚徒白白多下发一份用不到的代码）：
+// 象棋暗战专属打包（独立路由，不并入上面的共享包，避免钳王白白多下发一份用不到的代码）：
 // 规则核心 + 对局引擎 + 训练棋手 + 内置对手查找，供试玩「训练棋手对战 / 双人同屏」在浏览器本地
 // 直接推演（零网络，与服务器同一套规则源码，杜绝前后端判定漂移）；玩家上传脚本仍必须服务器沙箱。
 const DARKCHESS_BOTS_JS = [

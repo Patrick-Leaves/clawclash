@@ -136,10 +136,10 @@ function avatarHtml(avatar) {
 
 // ============================================================
 // 天梯榜表格（平台通用组件）
-// 三款游戏的榜单行结构完全一致，仅「id 字段名 / 空榜文案 / 详情点击去向」不同。
+// 两款游戏的榜单行结构完全一致，仅「id 字段名 / 空榜文案 / 详情点击去向」不同。
 // 各游戏自管 fetch / 加载态 / 错误态（差异在此），拿到 rows 后调本函数渲染 + 绑定：
 //   renderLeaderboardRows(tbody, rows, { idField, emptyText, onDetail })
-//   - idField：行里 id 字段名（'botId' | 'prisonerId' | 'darkchessId'）
+//   - idField：行里 id 字段名（'botId' | 'darkchessId'）
 //   - onDetail(id)：点「详情」的去向（自己→详情页，他人→公开页，由调用方判定）
 // ============================================================
 function renderLeaderboardRows(tbody, rows, { idField, emptyText = '暂无选手', onDetail }) {
@@ -365,33 +365,6 @@ function posterClawSvg(i) {
     </g>
   </svg>`;
 }
-// 囚徒困境：两个剪影分坐监狱栏后、蓝（合作）珊瑚（背叛）对色，视线各自朝外相背
-// （配色与试玩页「决策时间带」pd-band-cell.c/.d 同源），直观传达「隔离、无法串供、
-// 各自抉择」的博弈核心——不加额外图标，靠孤立构图本身讲故事。
-function posterPrisonerSvg(i) {
-  const id = 'pd' + i;
-  const bar = (x) => `<rect x="${x}" y="0" width="6" height="180"/>`;
-  const figure = (cx, color, lookDx) => `
-    <g transform="translate(${cx},152)">
-      <ellipse cx="0" cy="-1" rx="30" ry="9" fill="rgba(47,72,88,.14)"/>
-      <path d="M-26 0 q-2 -46 26 -46 q28 0 26 46 Z" fill="${color}"/>
-      <circle cx="0" cy="-58" r="17" fill="${color}"/>
-      <circle cx="${lookDx}" cy="-60" r="2.2" fill="#fff"/>
-    </g>`;
-  return `<svg class="poster-svg" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <defs><linearGradient id="${id}bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eaf6fc"/><stop offset="1" stop-color="#fff1ec"/></linearGradient></defs>
-    <rect width="320" height="180" fill="url(#${id}bg)"/>
-    <ellipse cx="95" cy="88" rx="86" ry="86" fill="#bfe2f5" opacity=".45"/>
-    <ellipse cx="225" cy="88" rx="86" ry="86" fill="#ffcdb8" opacity=".5"/>
-    <g fill="#fff" opacity=".34">${[34, 82, 130, 176, 224, 272].map(bar).join('')}</g>
-    <rect x="0" y="150" width="320" height="6" fill="rgba(47,72,88,.16)"/>
-    ${figure(112, '#5bb8e8', -5)}
-    ${figure(208, '#ff8a73', 5)}
-  </svg>`;
-}
-// 象棋暗战：4×2 微缩棋盘残局——两枚暗棋（金棕背面）+ 黑将/红帅对角揭示，
-// 右上角一缕柔雾（feGaussianBlur）掩住尚未翻开的角落，呼应「侦察与推理揭开战场迷雾」。
-// 棋盘配色与 dq-cell/dq-token 同源，令首页海报与游戏内棋盘视觉一致。
 function posterDarkchessSvg(i) {
   const id = 'dc' + i;
   const cell = 62, gap = 6, cols = 4, rows = 2;
@@ -434,7 +407,6 @@ function posterDarkchessSvg(i) {
 // 分发：按游戏 id 取专属主题海报；未登记专属画面的新游戏落回通用渐变占位（新增游戏零改动）。
 function gamePosterSvg(game, i) {
   if (game.id === 'clawclash') return posterClawSvg(i);
-  if (game.id === 'prisoner') return posterPrisonerSvg(i);
   if (game.id === 'darkchess') return posterDarkchessSvg(i);
   return posterFallbackSvg(game.nameEn || game.name, i);
 }

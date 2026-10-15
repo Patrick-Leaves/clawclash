@@ -2,11 +2,11 @@
 // 平台数据层（P3 统一版）：node:sqlite 持久化。
 // - 平台核心表：accounts + 统一的 players / player_api_keys / player_code_versions / battles / hash_pairs，
 //   全部以 game_id 区分游戏；players 主键为 (game_id, id)，id 按游戏独立自增 →
-//   新增游戏零 schema 工作，且历史公开 id（botId / prisonerId）在迁移中原样保留。
+//   新增游戏零 schema 工作，且历史公开 id（botId / darkchessId）在迁移中原样保留。
 // - battles 为统一战报核心：通用列（结果/得分/RP增减/计分/种子/双方版本哈希）+
 //   ext（游戏专属标量，JSON）+ blob（游戏专属二进制，如囚徒的选择序列）。
 // - 游戏私有数据不进平台层：钳王的逐局棋谱表 matches 由 games/clawclash/server.js 自建自管
-//   （经本模块导出的 db 句柄）；囚徒 move_blob 编解码在 games/prisoner/server.js。
+//   （经本模块导出的 db 句柄）。
 // - 旧版「按游戏复制表族」的库在启动时一次性迁移（老表重命名为 legacy_* 保留备查，不删除）。
 const { DatabaseSync } = require('node:sqlite');
 const path = require('path');
@@ -102,8 +102,8 @@ CREATE TABLE IF NOT EXISTS battles (
   ch_code_version INTEGER, cd_code_version INTEGER,
   ch_code_hash    TEXT,    cd_code_hash    TEXT,
   seed            INTEGER,
-  ext             TEXT,               -- 游戏专属标量（JSON，如囚徒 {actualRounds, failure}）
-  blob            BLOB,               -- 游戏专属二进制（如囚徒按位打包的选择序列）
+  ext             TEXT,               -- 游戏专属标量（JSON，按游戏约定）
+  blob            BLOB,               -- 游戏专属二进制（按游戏约定）
   played_at       INTEGER NOT NULL,
   UNIQUE (game_id, url_id),
   FOREIGN KEY (game_id, challenger_id) REFERENCES players(game_id, id),
@@ -126,7 +126,7 @@ CREATE TABLE IF NOT EXISTS hash_pairs (
 `);
 }
 
-// ---- P3 一次性迁移：旧版按游戏分表（bots/prisoner_* 等）→ 统一表族 ----
+// ---- P3 一次性迁移：旧版按游戏分表（bots 等；退出游戏的旧表由离线清理工具处理，不在启动时导入或删除）→ 统一表族 ----
 // 迁移基线 = 2026-07 生产 schema（含 email_verified / battles.scored / matches.battle_id 等历史增量）。
 // 公开 id 全部保留：players 复用旧表 id；钳王 battles 连主键 id 一并保留（matches.battle_id 免重链）。
 // 旧表重命名为 legacy_* 留底备查；确认无误后可另行手动清理。
@@ -139,10 +139,6 @@ function migrateLegacyToUnified() {
       ['bots', 'legacy_bots'], ['api_keys', 'legacy_api_keys'],
       ['code_versions', 'legacy_code_versions'], ['battles', 'legacy_battles'],
       ['hash_pair_scores', 'legacy_hash_pair_scores'],
-      ['prisoner_bots', 'legacy_prisoner_bots'], ['prisoner_api_keys', 'legacy_prisoner_api_keys'],
-      ['prisoner_code_versions', 'legacy_prisoner_code_versions'],
-      ['prisoner_battles', 'legacy_prisoner_battles'],
-      ['prisoner_hash_pair_scores', 'legacy_prisoner_hash_pair_scores'],
     ];
     for (const [from, to] of renames) if (hasTable(from)) db.exec(`ALTER TABLE ${from} RENAME TO ${to}`);
 
@@ -199,23 +195,6 @@ function migrateLegacyToUnified() {
       // 钳王战报：连主键 id 一并保留 → matches.battle_id 链接不变
       db.exec(`INSERT INTO battles(id,game_id,url_id,challenger_id,challenged_id,result,ch_rp_delta,cd_rp_delta,scored,played_at)
         SELECT id, 'clawclash', battle_url_id, challenger_bot_id, challenged_bot_id, result, ch_rp_delta, cd_rp_delta, scored, played_at FROM legacy_battles`);
-    }
-    if (hasTable('legacy_prisoner_bots')) {
-      db.exec(`INSERT INTO players(game_id,id,account_id,name,avatar,current_version,rp,wins,losses,draws,created_at)
-        SELECT 'prisoner', id, account_id, name, avatar, current_version, rp, wins, losses, draws, created_at FROM legacy_prisoner_bots`);
-      db.exec(`INSERT INTO player_api_keys(game_id,player_id,key_hash,key_prefix,key_plain,created_at)
-        SELECT 'prisoner', prisoner_id, key_hash, key_prefix, key_plain, created_at FROM legacy_prisoner_api_keys`);
-      db.exec(`INSERT INTO player_code_versions(game_id,player_id,version,code,code_hash,notes,submitted_by,smoke_status,smoke_detail,created_at)
-        SELECT 'prisoner', prisoner_id, version, code, code_hash, notes, submitted_by, smoke_status, smoke_detail, created_at FROM legacy_prisoner_code_versions`);
-      db.exec(`INSERT INTO hash_pairs(game_id,player_id,my_hash,opp_hash,used_count)
-        SELECT 'prisoner', prisoner_id, my_hash, opp_hash, used_count FROM legacy_prisoner_hash_pair_scores`);
-      // 囚徒战报：通用列平移，游戏专属标量进 ext(JSON)、选择序列进 blob
-      db.exec(`INSERT INTO battles(game_id,url_id,challenger_id,challenged_id,result,reason,ch_score,cd_score,
-          ch_rp_delta,cd_rp_delta,scored,ch_code_version,cd_code_version,ch_code_hash,cd_code_hash,seed,ext,blob,played_at)
-        SELECT 'prisoner', match_url_id, challenger_prisoner_id, challenged_prisoner_id, result, reason, ch_score, cd_score,
-          ch_rp_delta, cd_rp_delta, scored, ch_code_version, cd_code_version, ch_code_hash, cd_code_hash, seed,
-          json_object('actualRounds', actual_rounds, 'failure', json(failure_detail)), move_blob, played_at
-        FROM legacy_prisoner_battles`);
     }
 
     db.exec('COMMIT');

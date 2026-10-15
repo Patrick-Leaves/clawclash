@@ -32,7 +32,7 @@ function cloneHistory(history) {
 }
 
 // 派生独立随机源：黑/红各一条，互不串扰——一方多调几次 game.random() 无法移动对方的
-// 随机序列（排位双方都是用户脚本，共享流构成操纵向量）。参照囚徒困境 engine.js 的 deriveRng。
+// 随机序列（排位双方都是用户脚本，共享流构成操纵向量）。每个座位独立派生，避免共享随机流。
 function deriveRng(seed) {
   return {
     black: mulberry32((seed ^ 0x5E3DA2B5) >>> 0),

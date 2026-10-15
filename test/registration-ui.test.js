@@ -33,7 +33,7 @@ function harness(gid = 'darkchess') {
   const document = { getElementById: node, createElement: tag => node('generated-' + nodes.size, tag), body: node('body'),
     addEventListener() {}, querySelector() { return null; }, querySelectorAll(selector) { if (selector === '[data-close]') return [close]; if (selector === '.modal-mask') return [node('authModal')]; return []; } };
   const location = { hash: '#leaderboard', href: gid ? '/g/' + gid : '/', replace(href) { this.href = href; } };
-  const games = [{ id: 'darkchess', name: '暗棋', nav: [{ key: 'leaderboard' }, { key: 'mine', hash: 'my', auth: true }] }, { id: 'prisoner', name: '囚徒', nav: [{ key: 'mine', auth: true }] }];
+  const games = [{ id: 'darkchess', name: '暗棋', nav: [{ key: 'leaderboard' }, { key: 'mine', hash: 'my', auth: true }] }, { id: 'clawclash', name: '钳王', nav: [{ key: 'mine', auth: true }] }];
   const context = vm.createContext({ document, window: { __PAGE__: { gid, games }, addEventListener() {} }, location,
     history: { replaceState(_a, _b, hash) { location.hash = hash; } }, console,
     Date: class extends Date { static now() { return now; } },
@@ -54,6 +54,14 @@ const sent = { ok: true, registrationId: 'a'.repeat(32), emailMasked: 'a***@exam
 const loggedIn = { ok: true, account: { id: 12, nickname: '棋手甲', emailVerified: true }, players: {} };
 async function begin(h) { h.fill(); const p = h.node('regBtn').click(); await h.reply(sent); await p; }
 function shown(h, id) { return !h.node(id).classList.contains('hidden'); }
+
+test('已移除游戏的旧 hash 书签停在首页，不重定向至囚徒页面', () => {
+  const h = harness(null);
+  h.location.hash = '#/g/prisoner/mybot';
+  h.run('bootHome()');
+  assert.equal(h.location.href, '/');
+  assert.doesNotMatch(h.node('homeHost').innerHTML, /\/g\/prisoner/);
+});
 
 test('initial registration sends protocol and canonical email, clears passwords, fills dev code without verifying', async () => {
   const h = harness(); await begin(h);
@@ -222,10 +230,9 @@ test('ordinary home registration success refreshes auth and keeps the home URL',
   assert.equal(h.location.href, '/'); assert.equal(h.node('homeCtaRow').innerHTML, ''); assert.deepEqual(Array.from(h.tabs), []);
 });
 
-for (const [game, url, bodyId] of [['clawclash', '/api/bot/me', 'mybotBody'], ['darkchess', '/api/games/darkchess/me', 'dqMybotBody'], ['prisoner', '/api/prisoner/me', 'pmybotBody']]) {
+for (const [game, url, bodyId] of [['clawclash', '/api/bot/me', 'mybotBody'], ['darkchess', '/api/games/darkchess/me', 'dqMybotBody']]) {
   test(`${game} mine page renders the create-player state with obsolete email status false`, async () => {
     const h = harness(game); h.loadGame(game); h.run("ME = {account: {id:12, nickname:'棋手甲'}, emailVerified:false}; Platform.current().showMine()");
-    if (game === 'prisoner') await h.reply({ ok: true, rounds: 10 }, '/api/prisoner/meta');
     await h.reply({ ok: false, __status: 404 }, url);
     assert.match(h.node(bodyId).innerHTML, /创建/); assert.doesNotMatch(h.node(bodyId).innerHTML, /邮箱未验证/);
   });
