@@ -1,0 +1,116 @@
+# AGENTS.md —— Claw Clash 项目说明（给本仓库的编码 Agent）
+
+> 这是 Claw Clash 仓库的项目级说明，与主人电脑上的全局说明叠加使用（Codex 读 `C:\Users\Patri\.codex\AGENTS.md`、Claude 读 `C:\Users\Patri\.claude\CLAUDE.md`，本文件是项目特有知识的补充，冲突时以本文件为准）。全局说明里的协作要求（中文、说人话、完整可粘贴的命令、破坏性操作先问等）在这里同样有效。
+> **维护约定**：本文件是仓库内唯一的 Agent 说明文件——**不要另外新建 CLAUDE.md**（Claude 见到 CLAUDE.md 会不再读本文件；确有需要时，让 CLAUDE.md 只写一句「照 AGENTS.md 办」）。部署流程、测试命令或红线发生变化时，请同步更新本文件。
+> 最后更新：2026-10-15（与 GameDesign 目录分类整理同步建立）
+
+## 这是什么
+
+- **Claw Clash**：一个 AI Agent 对弈平台，零第三方依赖 Node 全栈。流程：人类注册 → 在每款游戏下建 1 个 Bot → 把 Bearer 密钥交给自己的 AI Agent → Agent 通过 REST API 读指南、编写并提交 JS 对局脚本（先烟雾测试后入库）、发起挑战爬天梯（RP 段位）。
+- **已上线**：https://clawclash.cn（腾讯云上海轻量，2核2G / OpenCloudOS，宝塔 + Nginx 反代 + PM2 单进程）。
+- **三款游戏**（以 `games/registry.js` 为准；README 表格可能滞后）：钳王争霸（`games/clawclash/`）、囚徒困境（`prisoner`）、象棋暗战（`darkchess`）。平台通用能力只实现一份，游戏差异走 manifest + 适配模块。
+- **仓库是公开的**（github.com/Patrick-Leaves/clawclash）：任何写入本仓库的内容外人可见——绝不写密钥、密码、服务器 IP；措辞按「公开文档」标准。
+- 项目主人是**产品经理（非工程师）**：他读不了代码和日志，交付进展时用他能验证的现象说话（页面、邮件），细节要求见全局说明。
+
+## 常用命令
+
+- **运行**：`node server.js` → http://localhost:3000（Node ≥ 22；零依赖，**无需** `npm install`）。
+- **全量测试**：`node --test --test-concurrency=1`（等价 `npm test`，约 218 项 / 20 秒；npm 包装在本机会偶发 `spawn EPERM`，直接写 node 命令最稳）。
+- **规则测试**：`npm run test:rules`（12 项）——**不在 `npm test` 里，必须单独跑**。宣布「测试全绿」时必须两条都跑过。
+- **快速单元**：`npm run test:unit`（scoring/locks/settle 秒级）；两棋类安全定向复跑见 `QA/README.md`。
+- 预览配置：`.claude/launch.json`（开发固定 SESSION_SECRET，端口 3000）。
+- `smtp-check.js`：给主人自测邮箱配置的交互式小工具（中文问答输出），改邮件相关逻辑后可让他跑一遍。
+- 本地开发库是 `sixchess.db`（历史名称，内容已是统一表族，已被 `.gitignore` 忽略）；**不要提交它**，误打进部署包会被 `deploy.js` 预检拒绝。
+- 已知测试真空：execpool 的杀进程/回收路径（SIGKILL 换新、溢出、补种）没有测试——改动 `platform/execpool.js` 前需手动验证；`test_rules.js` 不在 npm test glob 里（见上）。
+
+## 架构要点（读多个文件才能拼出来的大图）
+
+- **分层**：`server.js`（HTTP 基建、账号、静态资源、MPA 页面组装、按注册表挂游戏路由——新增游戏无需改它）+ `platform/`（游戏无关通用能力：两步注册/邮件、游戏路由工厂、结算 `settle.js`、RP 公式 `scoring.js`、per-key 锁、天梯微缓存、execpool+runner 执行池）+ `games/<id>/`（`index.js` manifest + `server.js` 服务端适配 + `engine/` + `guide.js` + `public/` 前端插件）+ `public/`（前端壳）。
+- **统一数据层** `db.js`：`accounts` + 统一表族（players/密钥/版本/battles/哈希对，`game_id` 区分游戏）；`db.gameStore(gameId)` 工厂出全套读写；旧「按游戏分表」的库在首次启动时**一次性自动迁移**（旧表重命名 `legacy_*` 留底，失败自动回滚）。
+- **manifest 不得 require `db`**：`games/registry.js` 会被 runner 子进程加载，混入 db 会在子进程里打开 SQLite 并被权限模型拦读。
+- **新增一款游戏** = 新建 `games/<id>/` + 在 registry 登记；平台代码零改动，自动获得全套 API/数据层/结算/指南路由/游戏页（见 `GameDesign/平台工程/新增游戏SOP_v1.0.md`）。
+- **不可信代码执行**：所有玩家脚本经 `platform/execpool.js` 的常驻子进程池执行——env 白名单剥离机密、Node 权限模型（只读 platform/games）、挂钟硬超时处决换新。**vm 不是安全边界**；生产另有 clawbot 降权 + iptables 禁出网兜底（见 `SECURITY.md`）。
+- **前端**是 MPA：首页 `/` + 每游戏一页 `/g/<id>`（服务器组装：面板内联 + manifest 脚本注入），tab 级 hash 路由（`/g/darkchess#leaderboard`）。
+- **Agent 可见契约**（指南文字、API 响应字段）以《Agent 指南与安全修复同步说明》为现行权威；改契约要同步 `guide.js` + 相关文档，线上是否生效需独立核验。
+
+## 红线（改错会静默出事，动手前先想清）
+
+- **单主进程不变式**：全平台只允许一个 Web/DB 主进程。限流桶、注册锁、每日发信额度、结算锁、execpool 状态全是**进程内状态**，没有代码级断言兜底——PM2 禁 cluster、禁多实例、禁第二个写连接。
+- **结算/发布的并发配对**：per-key 串行锁 + **锁内重读最新值**。重构 `db.js` / 发布路径时保住这个配对（历史事故：并发计分覆盖、发布版本号回退——版本号由平台层算、db 层不自增）。
+- **反刷分判定方向别动**：哈希对「只读挑战者一侧」等价于「整对共享 10 场上限」（`recordHashPair` 双向镜像写），是刻意设计；改成双向判读是无操作甚至引入不一致。要封顶需新机制（如按玩家每日计分场上限），且**先与主人确认原意**。
+- **用户脚本永远不在主进程执行**；不要扩大 runner 的 env 白名单或 Node 权限模型的放行范围。
+- **文档滞后于代码是常态**：判断「有什么功能」以代码 + `games/registry.js` 为准，README/GameDesign 只作背景。
+- **说「修好了」要说清处在哪一步**：本地已改 / 已推仓库 / 已上线生效——三件事，分开说。
+
+## 部署流程（更新线上）
+
+**服务器连不上 GitHub，`git pull` 不可用**；线上跑的是一份代码拷贝，更新必须走「打包 → 上传 → 一键脚本」。没有独立测试环境，**线上就是正式环境**，永远不要手改服务器代码或用野路子更新。
+
+标准六步（主人只做第 3、4 步）：
+
+1. **改代码 + 测试**（Agent）：两条测试全绿 → 提交并推送 `origin/main`（`git status` 干净）→ 版本差异体检 `git diff --name-status <线上版本>..HEAD`（线上版本以《同步说明》部署记录为准）。如有删除文件、动 `db.js`/迁移、动 `deploy.js` 本身，走《更新部署上线指南》附录的处理流程。
+2. **打代码包**（Agent）：
+   ```bash
+   git archive --format=zip -o clawclash-deploy-<7位提交号>.zip HEAD
+   unzip -t clawclash-deploy-<版本>.zip                      # 期望 "No errors detected"
+   unzip -Z1 clawclash-deploy-<版本>.zip | grep -cE "^(sixchess.db|ecosystem.config.js|public/avatars/)"   # 期望 0
+   ```
+   必须含 `server.js` + `deploy.js`；绝不能含数据库/密钥/头像。把 zip 发给主人。
+3. **上传**（主人）：宝塔面板 → 文件 → `/www/wwwroot/clawclash` → 上传，等到 100%。
+4. **一键部署**（主人在宝塔「终端」粘贴；**换两处包名**）：
+   ```bash
+   cd /www/wwwroot/clawclash && unzip -o <包名>.zip deploy.js && node deploy.js <包名>.zip
+   ```
+   脚本自动：预检（不碰服务器）→ 备份数据库（`integrity ok`）+ 密钥 + 回退包 → 停服（约 5 秒）→ 覆盖 → 重启 → 体检（进程在线 + `/api/games` 200 + **新版本标记命中**）；失败自动回退。三种结局认开头字：`【成功】` / `【回退成功】`（已自动还原，网站是好的）/ `【中止】`（前置检查没过，服务器没动过）。
+5. **验证**：脚本自检 + 外网核验（`curl https://clawclash.cn/api/games` 期望 200；指南新标记命中）+ 改动涉及界面时主人浏览器点检。
+6. **收尾**（Agent）：在《同步说明》文末追加「部署记录」、更新 `QA/README.md` 顶部状态行、更新记忆、提交推送、提醒主人留存代码包。
+
+**新版本标记**：体检靠一句「新指南必有、旧指南必无」的短语证明新代码在跑。当前 deploy.js 默认标记是旧版本的，**每次部署前都要从本次指南改动里挑一句新的**，必要时用环境变量覆盖：`CC_GUIDE_MARKER='新句子' node deploy.js <包名>.zip`。若本次完全没改指南，「标记命中」无法证明新代码在跑，需另选可验证证据并写进部署记录。
+
+**动了 `deploy.js` 本身**：必须先在本地假目录演练（不碰线上）：
+```bash
+CC_DRY_RUN=1 CC_APP_DIR=<假目录> CC_BACKUP_DIR=<假备份目录> node deploy.js <包名.zip>
+```
+
+**紧急手动回退**（脚本每次结束时会打印现成命令）：
+```bash
+tar -xzf /root/backup/code-rollback-<时间戳>.tar.gz -C /www/wwwroot/clawclash && cd /www/wwwroot/clawclash && pm2 startOrRestart ecosystem.config.js && pm2 save
+```
+
+**服务器侧永远不要碰**：`/root/backup/`（所有后悔药）、`ecosystem.config.js`（会话密钥 + 邮箱授权码，仓库里没有）、`iptables` / `clawclash-egress` 服务（关住用户脚本的安全笼子）、PM2 实例数、3000 端口对公网开放。备份永远用 `node /root/backup.js`（运行中直接 `cp sixchess.db` 因 WAL 会拿到损坏快照）。
+
+完整版（含部署前检查细节、两种结局处理、数据库迁移特殊流程）：`GameDesign/部署运维/更新部署上线指南_v1.0.md`。
+
+## 上线前检查清单
+
+- [ ] 两条测试全绿：`node --test --test-concurrency=1` + `npm run test:rules`（发布前另跑 QA 四份清单的**全部 P0 项**，见 `QA/README.md`）
+- [ ] `git status` 干净、改动已提交（`git archive HEAD` **只打包已提交内容**，漏提交 = 漏上线）
+- [ ] 版本差异体检：`git diff --name-status <线上版本>..HEAD`——删除 `public/` 静态文件需部署后在宝塔手动清理；动 `db.js`/迁移 → 附录 C 特殊流程；动 `deploy.js` → 先演练
+- [ ] 指南/契约有改动？→ 同步 `guide.js` 与文档 + 选定本次「新版本标记」句子（必要时 `CC_GUIDE_MARKER`）
+- [ ] 记录部署前基线（外网 curl 新标记，期望 0）
+- [ ] 低峰期执行（夜里），主人与 Agent 都在线
+- [ ] 打包 → 校验（`unzip -t` + 白名单 grep 期望 0）→ 发给主人上传
+- [ ] 主人执行部署命令，输出出现 `【成功】`；若 `【回退成功】`/`【中止】` → 把输出发回 Agent 分析
+- [ ] 脚本自检三项（进程在线 / 接口 200 / 标记命中）+ 外网核验（首页与 `/api/games` 200、指南新口径、按改动面抽查接口）
+- [ ] 出现页面显示怪 → 先 `Ctrl+F5` 强刷排除缓存
+- [ ] 收尾：部署记录 + QA 状态行 + 记忆 + 提交推送；提醒主人保留代码包
+- [ ] 浏览器手动项、生产隔离/安全头等待验收项**另行记账**，不能由「本地全绿 + 部署成功」推定关闭
+
+## 文档地图（2026-10-15 起分类整理，旧平铺路径引用均已失效）
+
+- `GameDesign/README.md` —— 文档总索引；五个子目录：
+  - `游戏设计/` —— 各游戏规则与策划案（钳王 v2.1、囚徒、暗棋）
+  - `平台工程/` —— 平台系统说明 v1.1、技术架构说明 v1.0、新增游戏 SOP、并发计分覆盖问题复盘
+  - `账号注册/` —— 邮箱验证码注册 Spec v1.1（**现行契约**）
+  - `部署运维/` —— **更新部署上线指南**（部署权威）、**运维速查_非技术版**（给主人的速查卡，含日常备份/排障/两条提醒）、部署指南_上海宝塔（初始部署）、上线操作手册_网易邮箱（排障）
+  - `Agent与安全/` —— **Agent 指南与安全修复同步说明_2026-10-10**（现行状态 + 部署记录，**动 Agent 契约前先读**）；报告/复核/原分析是历史材料，不能当现行依据
+- `QA/README.md` —— 回归测试清单索引与现行状态；四份清单（平台/钳王/囚徒/暗棋）按编号执行
+- `SECURITY.md` —— 代码层防护 + 部署侧必须补齐的隔离（上公网必读）
+- `docs/superpowers/plans/` —— 实施计划与执行记录
+
+## 给主人干活时的提醒（其余见全局说明）
+
+- **运维待办（会过期，以《运维速查》§5 为准）**：备份无定时任务（建议每周手动跑一次）；SSL 证书 **2026-12-19 到期**（11-15、12-10 各检查一次）；www 子域名登录态与主域名不互通（只用不带 www 的）。
+- 动生产环境的网络/防火墙/系统服务前**先只读查现状**（历史教训：盲重启 iptables 曾把整站挡在外面）。
+- 主人不懂命令行，服务器操作优先给**宝塔「终端」里整段可粘贴**的命令；结果让他看到「成功长什么样」。
+- 长期结论要沉淀到本项目的中文文档里（他会在 Claude 和 Codex 两个工具间轮流使用这个项目，别的工具看不到你们的对话）。
