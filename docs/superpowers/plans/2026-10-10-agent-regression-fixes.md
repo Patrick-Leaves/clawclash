@@ -8,7 +8,7 @@
 
 **Tech Stack:** Node.js >=22、CommonJS/UMD、node:test、node:vm，无新增依赖。
 
-**Spec:** [Agent 指南与安全修复同步说明](../../../GameDesign/Agent指南与安全修复同步说明_2026-10-10.md)，其中“四类未闭环问题”为修复前证据。
+**Spec:** [Agent 指南与安全修复同步说明](../../../GameDesign/Agent与安全/Agent指南与安全修复同步说明_2026-10-10.md)，其中“四类未闭环问题”为修复前证据。
 
 ## Global Constraints
 

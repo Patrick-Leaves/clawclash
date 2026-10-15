@@ -21,14 +21,14 @@
 
 | 现状 | 代码依据 |
 |---|---|
-| 注册直接创建 accounts 并返回 201 + Cookie | [server.js](../server.js)，account/register |
-| EMAIL_VERIFICATION 默认关闭，启动批量补齐 email_verified | [server.js](../server.js)，启动块 |
-| 验证链接只打印日志，真实 SMTP 尚未实现 | [server.js](../server.js)，sendVerificationEmail |
-| 密码使用加盐 scrypt，Cookie 使用 HMAC，有效期七天 | [auth.js](../auth.js) |
-| 正式挑战检查 email_verified | [platform/routes_game.js](../platform/routes_game.js)，challenge |
-| 登录和注册成功后会跳当前游戏“我的”页 | [public/platform.js](../public/platform.js) |
+| 注册直接创建 accounts 并返回 201 + Cookie | [server.js](../../server.js)，account/register |
+| EMAIL_VERIFICATION 默认关闭，启动批量补齐 email_verified | [server.js](../../server.js)，启动块 |
+| 验证链接只打印日志，真实 SMTP 尚未实现 | [server.js](../../server.js)，sendVerificationEmail |
+| 密码使用加盐 scrypt，Cookie 使用 HMAC，有效期七天 | [auth.js](../../auth.js) |
+| 正式挑战检查 email_verified | [platform/routes_game.js](../../platform/routes_game.js)，challenge |
+| 登录和注册成功后会跳当前游戏“我的”页 | [public/platform.js](../../public/platform.js) |
 | 三款游戏均调用公共邮箱验证横幅 | games/clawclash、prisoner、darkchess 的 public/app.js |
-| 频控为进程内滑动窗口，并定时清理一小时前的记录 | [ratelimit.js](../ratelimit.js) |
+| 频控为进程内滑动窗口，并定时清理一小时前的记录 | [ratelimit.js](../../ratelimit.js) |
 
 现有 QA 已包含部分目标行为，不能据此认定代码已完成。本文验收矩阵优先于旧清单中相冲突的账号条目。
 

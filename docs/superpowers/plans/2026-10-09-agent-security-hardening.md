@@ -8,7 +8,7 @@
 
 **Tech Stack:** Node.js CommonJS，Node `vm`，SQLite/现有 server 路由，原生 JavaScript 前端，Node built-in test runner（Node >= 22），项目保持零新增运行时依赖。
 
-**Spec:** `GameDesign/Agent方案结论复核_2026-10-09.md`；背景与原始问题清单：`GameDesign/Agent报告核实与迭代方案_Spec_v1.0.md`。本计划以复核文档为准，不把原始 Spec 中已被纠正的计时、时序、JSON 净化和证据表述直接作为实施要求。
+**Spec:** `GameDesign/Agent与安全/Agent方案结论复核_2026-10-09.md`；背景与原始问题清单：`GameDesign/Agent与安全/Agent报告核实与迭代方案_Spec_v1.0.md`。本计划以复核文档为准，不把原始 Spec 中已被纠正的计时、时序、JSON 净化和证据表述直接作为实施要求。
 
 ## Global Constraints
 
@@ -62,7 +62,7 @@
 
 ## 安全风险评估报告核实结果（2026-10-09）
 
-安全报告 `GameDesign/security-assessment-clawclash-2026-10-09.md` 是被动侦察和本地交叉验证报告，不是本计划的自动执行指令。以下核实以当前工作区代码为准；没有对生产站点发起新的主动测试，也没有把报告中的“实测线上”表述冒充为本地复现。
+安全报告 `GameDesign/Agent与安全/security-assessment-clawclash-2026-10-09.md` 是被动侦察和本地交叉验证报告，不是本计划的自动执行指令。以下核实以当前工作区代码为准；没有对生产站点发起新的主动测试，也没有把报告中的“实测线上”表述冒充为本地复现。
 
 | 报告结论 | 当前核实 | 对本计划的处理 |
 |---|---|---|
@@ -544,7 +544,7 @@ For report items V1–V8, execute only with written authorization and test accou
 
 - [ ] **Step 6: Commit evidence and disposition**
 
-Create or update a dated `GameDesign/security-verification-YYYY-MM-DD.md` only after checks run. Include report item, evidence level, affected commit/deployment, result, remediation owner and follow-up. Commit it separately from gameplay fixes.
+Create or update a dated `GameDesign/Agent与安全/security-verification-YYYY-MM-DD.md` only after checks run. Include report item, evidence level, affected commit/deployment, result, remediation owner and follow-up. Commit it separately from gameplay fixes.
 ### Task 13: 部署前审查、部署与测试账号线上验证
 
 **Files:**
@@ -583,7 +583,7 @@ Record previous production commit, deployed commit, test timestamps, observed re
 
 - [ ] **Step 6: Commit documentation of verification**
 
-Create or update a dated implementation/deployment report under `GameDesign/` only after the checks actually run; do not write “verified” in advance.
+Create or update a dated implementation/deployment report under `GameDesign/Agent与安全/` only after the checks actually run; do not write “verified” in advance.
 
 ## Deferred Work
 
