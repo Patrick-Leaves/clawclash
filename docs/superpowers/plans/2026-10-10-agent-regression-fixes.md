@@ -1,5 +1,7 @@
 # Agent 安全回归四类问题修复计划
 
+> **2026-10-15 状态补注**：本文件保留四类修复的历史计划与实测数量；末尾“未推送或部署”描述当时收尾，随后 2026-10-10 晚已部署 `b78b9f1`，见[同步说明](../../../GameDesign/Agent与安全/Agent指南与安全修复同步说明_2026-10-10.md)。囚徒困境另已决定退出，本轮仅更新文档、未删代码/数据或部署；后续范围见[移除说明](../../../GameDesign/平台工程/囚徒困境移除说明_2026-10-15.md)。
+
 > **For agentic workers:** Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox syntax for tracking.
 
 **Goal:** 闭环 2026-10-10 文档同步中发现的四类引擎与回放缺陷。

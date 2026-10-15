@@ -1,5 +1,7 @@
 # Agent 对局安全与公平修复 Implementation Plan
 
+> **2026-10-15 历史计划标识**：正文保留原三游戏基线与执行记录，不作为新增囚徒维护工作的指令。该游戏已决定退出，当前仅文档调整、代码/数据/线上尚未移除；最新范围见[移除说明](../../../GameDesign/平台工程/囚徒困境移除说明_2026-10-15.md)。本计划中“未部署”等字样是当时状态，2026-10-10 晚的部署事实以[同步说明](../../../GameDesign/Agent与安全/Agent指南与安全修复同步说明_2026-10-10.md)为准。
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** 在不改变已拍板游戏规则的前提下，修复钳王争霸与象棋暗战的动作执行、计时、历史记录和回放安全问题，并用可重复的回归测试证明修复有效。
@@ -590,7 +592,7 @@ Create or update a dated implementation/deployment report under `GameDesign/Agen
 - 暗棋 40 手阈值和按子力结算的数据统计与设计评估。
 - 钳王先手/结算结构的专属干净数据统计；现有报告数据不作为结论依据。
 - 若部署版本仍存在同源随机流，运行时随机流解耦与 seed 保密的专项修复；当前本地代码已先证明开局流与座位流分离。
-- 囚徒困境的同类渲染、引擎和沙箱审计。
+- 原囚徒困境同类渲染/引擎/沙箱审计任务已随 2026-10-15 产品退出决定取消；移除前维持既有防护，退出检查转入移除说明。
 - 反刷分机制任何方向的修改。
 
 ## Plan Self-Review

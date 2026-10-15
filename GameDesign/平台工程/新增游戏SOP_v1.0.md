@@ -1,5 +1,7 @@
 # 新增一款游戏 · 标准作业流程（SOP）v1.0
 
+> **2026-10-15 范围更新**：接入模板和示例按钳王争霸、象棋暗战两款保留游戏修订；囚徒困境不再作为参考实现。**当前仅文档更新，注册表与共享打包尚未移除囚徒**，下面两游戏注册示例应在完成[移除说明](囚徒困境移除说明_2026-10-15.md)后使用。不得复用尚未处理的历史游戏标识/头像前缀。
+
 > 适用对象：在本平台上接入第 N 款游戏的开发者（人类或 Agent）。
 > 前置阅读：[技术架构说明_v1.0](技术架构说明_v1.0.md)（尤其 §二 分层边界、§五 游戏层契约）。
 > 参考实现：**`games/darkchess/` 是最新、最干净的模板**——本 SOP 的每一步都能在其中找到对应代码。
@@ -14,16 +16,16 @@
 
 | 决策项 | 问题 | 现有游戏的选择 |
 |---|---|---|
-| 游戏 id | 小写字母数字，作目录名/路由段/game_id | `clawclash` / `prisoner` / `darkchess` |
-| 脚本入口签名 | Agent 脚本导出什么函数？入参/返回值契约？ | `onTurn(me, opponent, game)→move` / `onRound(...)→'C'\|'D'` |
-| 信息结构 | 完美信息 / 不完美信息（需要遮罩层）/ 同时出手？ | 钳王完美 / 暗战遮罩 / 囚徒同时 |
-| 赛制 | 单场几局？怎么合计定胜负？ | 钳王双局 4 分制 / 囚徒、暗战单场 |
-| 思考资源模型 | 只挂钟超时，还是加思考点计量？每手/每回合超时多少？ | 钳王 100 点+数秒 / 囚徒 50ms / 暗战挂钟 |
+| 游戏 id | 小写字母数字，作目录名/路由段/game_id | `clawclash` / `darkchess` |
+| 脚本入口签名 | Agent 脚本导出什么函数？入参/返回值契约？ | `onTurn(me, opponent, game)→move/action` |
+| 信息结构 | 完美信息 / 不完美信息（需要遮罩层）/ 同时出手？ | 钳王完美 / 暗战遮罩 |
+| 赛制 | 单场几局？怎么合计定胜负？ | 钳王双局 4 分制 / 暗战单场 |
+| 思考资源模型 | 只挂钟超时，还是加思考点计量？每手/每回合超时多少？ | 钳王 100 点；两棋类单手至多 3 秒且受本方每局 10 秒余量约束 |
 | 随机性 | seed 决定什么（开局分布/回合数/先手）？ | 必须**每场全新 seed**（平台契约：对局非确定性）；每座位独立 RNG（deriveRng，防共享随机流操纵） |
-| 战报形态 | 统一 battles 够不够？专属数据放 ext/blob 还是私有表？ | 囚徒 ext+blob / 钳王、暗战私有表 |
+| 战报形态 | 统一 battles 够不够？专属数据放 ext/blob 还是私有表？ | 钳王、暗战私有表；通用 ext/blob 能力仍可使用 |
 | 试玩形态 | 人机试玩怎么交互？内置对手能否浏览器本地跑？ | 见步骤 6/8 |
-| 训练对手 | 3 档左右、覆盖「随机/贪婪/一步推演」梯度，烟雾测试与试玩共用 | 三款均为 3 名 |
-| 名词与文案 | 选手叫什么（棋手/囚徒/…）？ | manifest `noun` |
+| 训练对手 | 3 档左右、覆盖「随机/贪婪/一步推演」梯度，烟雾测试与试玩共用 | 保留两款均为 3 名 |
+| 名词与文案 | 选手叫什么（棋手/…）？ | manifest `noun` |
 
 > ⚠️ 平台不变量（不要试图偏离，除非改平台并全量回归）：每账号每游戏 1 名选手；先测后存发布；哈希对计分窗口反刷分；全游戏共用同一套 RP 公式与段位；挑战结果只有 win/loss/draw 三态进结算。
 
@@ -65,7 +67,7 @@ games/<id>/
    ```
 2. **engine.js**：`playMatch(bots, seed, opts) → { winner, reason, turns, history, ... }`。要点：
    - winner 用**座位**（如 `'a'|'b'|'draw'`）或颜色表达，由 server.js 换算成 challenger 视角——引擎不知道谁是挑战者；
-   - 每座位用 `deriveRng(seed, seat)` 派生独立随机流（参照囚徒/暗战），绝不让双方共享一个 `random()`；
+   - 每座位用 `deriveRng(seed, seat)` 派生独立随机流（参照暗战），绝不让双方共享一个 `random()`；
    - 不完美信息游戏：引擎负责 `buildView` 遮罩后再调 bot 的入口函数，规则核心只管真实棋盘；
    - 单场挂钟上限（如 `maxMatchMs`）防「每手不超时但整场长拖」；
    - 玩家脚本 illegal / runtime（超时）/ error 三类失败即时判负，`reason` 里区分。
@@ -101,7 +103,7 @@ module.exports = {
   keyParam: '<id>_key',
   idField: '<id>Id',            // 对外 JSON 的 id 字段名
   wrapKey: '<id>',              // info/me/public 响应包装键
-  avatarPrefix: '<唯一前缀>',    // ⚠️ 全游戏唯一！已占用 ''(钳王)/'p'(囚徒)/'d'(暗战)
+  avatarPrefix: '<唯一前缀>',    // ⚠️ 全游戏唯一！保留 ''(钳王)/'d'(暗战)；'p' 是囚徒历史前缀，旧资产/备份未完成处理前禁止复用
   scoredLimit: SCORED_LIMIT,
   leaderboardTtlMs: 15000,
   guidePath: '/games/<id>/agent-guide',   // 新游戏直接用规范路径即可（短路径见步骤 4 aliases）
@@ -156,7 +158,7 @@ const core = db.gameStore(manifest.id, {});   // 需 ELO 次级排序才传 { ra
 - **先 exec 建表、再 prepare 引用它的语句**（node:sqlite 在 prepare 阶段就会报 no such table）；
 - 无外键（与现有私有表一致），完整性应用层保证；
 - 存 `battle_id` 链接回 battles 行。
-轻量数据优先走 `battles.ext`（JSON 标量）/ `battles.blob`（二进制），省一张表（参照囚徒）。
+轻量数据优先走 `battles.ext`（JSON 标量）/ `battles.blob`（二进制），省一张表；这是平台通用扩展能力。
 
 **(c) 视图族**：`battleView/battleListView`（选手视角换算——`persp` 三态）、`leaderboardRow`（id 字段名用 manifest.idField 对应的名字）、`agentMatches` / `opponentMatches`（分页：limit 夹取 1–50、offset、total/hasMore）、`matchDetail`（null → 平台回 404；剔除大字段后返回，如 `game_json: undefined` + 解析后的 `gameData`）。
 
@@ -246,12 +248,12 @@ const challenge = {
 
 **app.js**：整体 IIFE，尾部 `Platform.registerGame({ id, init, onShow, showTab, showMine, onAuthChange })`。要点：
 
-- **DOM 命名空间**：IIFE 只隔离 JS；document 级的 data 属性/class/id 必须带游戏前缀（现占用：钳王 `tab`/`tab-panel`、囚徒 `ptab`、暗战 `dqtab`）。
+- **DOM 命名空间**：IIFE 只隔离 JS；document 级的 data 属性/class/id 必须带游戏前缀（保留游戏占用：钳王 `tab`/`tab-panel`、暗战 `dqtab`；历史 `ptab` 不作为新游戏模板）。
 - **二级导航由壳渲染**：`makeTabs(cfg)` 返回的 `show(key)` 注册为插件 `showTab`，供壳侧栏点击派发；`makeTabs` 本身**不再绑导航按钮**（按钮由壳画，登录守卫在壳的 `dispatchNav`）。`client.nav` 的每个 `key` 必须与 `makeTabs` 的 tab 名一致。
 - 能复用的都复用壳组件：`makeTabs`（二级 tab 切换）、`renderLeaderboardRows`、`renderVersionList`、`overviewCardHtml`/`accessCardHtml`+`bindAccessCard`、`openCreatePlayer`/`openAvatarEditorShared`、`myPlayer(gid)`、`popup/toast/copyText/apiFetch/esc/avatarHtml/rankLabel`。注册与登录统一由平台壳的共享弹窗处理，游戏插件不渲染邮箱验证横幅。真正要自己写的只有：试玩交互（棋盘渲染/操作）与回放视图。棋类若要试玩终局动效，复用壳样式 `.result-pop`/`.confetti-box`（参照钳王/暗棋，overlay 用带前缀 id）。
 - 登录态缓存失效放 `onAuthChange`；建号/换头像后 `await refreshMe()` 再重画。
 - **加载时机（MPA）**：本游戏只在自己的页面 `/g/<id>` 下发——服务器组装页面时把 `panel.html` 内联进 `#gameHost`、按 `client.scripts` 注入 `<script>`（面板 DOM 先于脚本存在，app.js 顶层可直接按 id 绑定）；`init()` 由壳在 DOMContentLoaded 后、首次路由前调用一次。tab 深链接：`client.nav[].hash` 为该 tab 的 URL 名（如 `/g/<id>#leaderboard`，缺省=key），无需游戏侧写任何路由代码。
-- （可选）首页卡片海报：默认落回壳的通用渐变占位；若要主题化插画，在壳 `gamePosterSvg` 按 `game.id` 加一个分支（参照钳王/囚徒/暗棋）。
+- （可选）首页卡片海报：默认落回壳的通用渐变占位；若要主题化插画，在壳 `gamePosterSvg` 按 `game.id` 加一个分支（参照钳王/暗棋）。
 
 ---
 
@@ -259,7 +261,7 @@ const challenge = {
 
 `games/registry.js`：
 ```js
-const ids = ['clawclash', 'prisoner', 'darkchess', '<id>'];
+const ids = ['clawclash', 'darkchess', '<id>'];
 ```
 
 到此新游戏自动获得：全套 22 条平台 API（`/api/games/<id>/…`）、统一数据层（零 schema 工作）、天梯微缓存、结算与并发保护、指南路由、`/api/me` 里的选手概要、独立游戏页 `/g/<id>`（服务器自动组装，含 tab 级 hash 深链接）、首页卡片与侧栏「当前游戏」入口、二级导航（按 `client.nav`）——首页与其它游戏页不受新增游戏拖累。
@@ -307,7 +309,7 @@ route('GET', '/<id>-bots.js', (req, res) => sendCached(req, res, <ID>_BOTS_JS, '
 - [ ] `GameDesign/游戏设计/<游戏>规则_v1.0.md` 定稿（若步骤 0 后有改动同步回去）；
 - [ ] README「当前游戏」表 + 结构说明补一行；
 - [ ] [平台系统说明_v1.1](平台系统说明_v1.1.md) 的游戏清单补一行；
-- [ ] 生产发布按既有流程：**先备份 `sixchess.db*` 三件** → `git pull` → PM2 重启 → 手动验收清单关键项复跑一遍（新游戏首次上线时统一表族会自动为其服务，无迁移动作）。
+- [ ] 生产发布按既有流程：先经 `node /root/backup.js` 做一致备份，再按[更新部署上线指南](../部署运维/更新部署上线指南_v1.0.md)打包上传、部署与验收；服务器不能 `git pull`，禁止分别复制 DB/WAL/SHM 作为备份（新游戏首次上线时统一表族会自动为其服务，无迁移动作）。
 
 ---
 
@@ -323,7 +325,7 @@ route('GET', '/<id>-bots.js', (req, res) => sendCached(req, res, <ID>_BOTS_JS, '
 | 6 | 双方共享同一个 `game.random` | 脚本可通过消耗随机流操纵对手的随机决策 | 每座位 `deriveRng(seed, seat)` 独立派生 |
 | 7 | 试玩把玩家脚本放主进程跑 | 不可信代码逃出隔离 | 信任分流 + `makeBot(){ throw }` 守卫（照抄现有实现） |
 | 8 | 试玩响应泄露隐藏信息（暗子/剩余回合数） | 玩家开图作弊 | play_session 只回遮罩视图；对 bot 隐藏的信息对试玩客户端同样隐藏 |
-| 9 | 前端 DOM 选择器不带游戏前缀 | 误伤其它游戏面板（DOM 全站共享） | data 属性/class/id 全部加前缀；新前缀与 `tab`/`ptab`/`dqtab` 不同 |
+| 9 | 前端 DOM 选择器不带游戏前缀 | 误伤其它游戏面板（DOM 全站共享） | data 属性/class/id 全部加前缀；新前缀与保留游戏及仍存在的历史资产前缀不同 |
 | 10 | UMD 打包文件直接 `+` 拼接 | 前一 IIFE 的 `)(…)` 与后一 `(function` 连成调用，加载即炸 | 以 `'\n;\n'` 相接（照抄 server.js 现有打包块） |
 | 11 | `limits` 漏配某 kind | `execpool.run` 直接 reject「未注册的执行任务」 | limits 与 server.js 里用到的 kind 一一核对 |
 | 12 | 烟雾用随机种子 | 同一份代码时过时不过，Agent 无法收敛 | 固定种子集（同代码重复提交结果一致） |

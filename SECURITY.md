@@ -1,5 +1,7 @@
 # 安全说明（公网部署必读）
 
+> **2026-10-15 范围更新**：安全说明的后续维护范围为钳王争霸、象棋暗战。囚徒困境已决定移除，但本轮未改代码或线上隔离配置；退出接口、文件与数据的安全检查见[移除说明](GameDesign/平台工程/囚徒困境移除说明_2026-10-15.md)，移除完成前仍须维持既有防护。
+
 本平台运行**玩家提交的不可信 JavaScript**（棋手脚本）。代码层已做的防护与**仍需在部署侧补齐**的隔离，分列如下。
 
 ## 一、代码层已实现
@@ -14,7 +16,7 @@
   - **禁止一切 fs 写、`child_process`、`worker_threads`、原生插件**（均实测 `ERR_ACCESS_DENIED`）；
   - 兜底开关 `CHILD_PERMISSION=off` 可临时关闭（仅在极端不兼容时用，不建议线上关）；
   - **权限模型不拦网络出站**——网络隔离仍须靠部署侧（见下方第 3 项）。
-- **每手挂钟超时**：`games/clawclash/engine/sandbox.js` 通过 vm `timeout` 对每次 `onTurn` 强制超时（`MOVE_TIMEOUT_MS`，数秒级），中断死循环/长耗时 → 判 `runtime` 负（囚徒困境同理：每回合 50ms，见 `games/prisoner/engine/sandbox.js`）。
+- **每手挂钟超时**：`games/clawclash/engine/sandbox.js` 通过 vm `timeout` 对每次 `onTurn` 强制超时（`MOVE_TIMEOUT_MS`，数秒级），中断死循环/长耗时 → 判 `runtime` 负（象棋暗战同样受单手 VM 时限与本方剩余预算约束）。
 - **单场挂钟上限**：`games/clawclash/engine/engine_quota.js` 的 `playMatch(maxMatchMs)` 防"每手不超时但整体长拖"的慢速消耗。
 - **思考点计量（每手实例化）**：`makeRules(budget)` 每手一个计量实例，并发对局互不串改；交给脚本的 `Rules` 只含安全 API（**移除了 `_reset` / `_rawApply`**，杜绝脚本自行重置预算或绕过计量）。
 - **收敛逃逸面**：沙箱不再注入宿主内置对象（`Math/JSON/…` 用上下文自带版本），去掉了 `Error.constructor('return process')` 这类最易用的逃逸路径。
