@@ -75,7 +75,8 @@ async function checkHealth({ online, requireNew, fetchText, marker }) {
   const h = await fetchText('http://127.0.0.1:3000/api/games', 5000);
   let gamesOk = false;
   try {
-    const games = JSON.parse(h.body).map(g => g.id);
+    const data = JSON.parse(h.body);
+    const games = data.ok === true && Array.isArray(data.games) ? data.games.map(g => g.id) : [];
     gamesOk = requireNew ? JSON.stringify(games) === JSON.stringify(['clawclash', 'darkchess']) : games.includes('clawclash') && games.includes('darkchess');
   } catch {}
   let markerOk = !requireNew, retiredOk = !requireNew;

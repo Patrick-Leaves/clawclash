@@ -20,6 +20,7 @@ async function main(argv = process.argv.slice(2)) {
     const report = recovering ? read(args['--recover']).report : read(args['--apply']);
     console.log('本次' + (recovering ? '核验中断操作' : '将删除囚徒历史数据') + '：');
     console.log('记录计数：' + JSON.stringify(report.counts) + '；旧表 ' + report.legacyTables.length + ' 张；头像 ' + report.files.length + ' 个。');
+    console.log('旧表逐表记录数：' + JSON.stringify(report.legacyCounts));
     console.log('账号和两款保留游戏须保持不变。恢复只使用本次私有备份；上线接流量后禁止直接覆盖整库。');
     console.log('备份目录：' + args['--backup-dir']);
     const phrase = recovering ? '恢复中断操作' : '删除囚徒历史数据';
@@ -42,6 +43,7 @@ async function main(argv = process.argv.slice(2)) {
   const report = inspectRetirement({ dbPath: args['--db'], avatarDir: args['--avatars'], approvedOrphans: orphans });
   console.log('只读盘点完成，尚未删除任何数据。');
   console.log('囚徒记录计数：' + JSON.stringify(report.counts) + '；旧表 ' + report.legacyTables.length + ' 张；头像 ' + report.files.length + ' 个。');
+  console.log('旧表逐表记录数：' + JSON.stringify(report.legacyCounts));
   console.log('待核项：' + report.unknowns.length + '；报告编号：' + report.reportId);
   for (const unknown of report.unknowns) console.log('待处理：' + unknown);
   if (args['--out']) {

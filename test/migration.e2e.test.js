@@ -199,7 +199,7 @@ async function api(base, method, p, { cookie, bearer, body } = {}) {
   return { status: r.status, json, cookie: setCookie.length ? setCookie[0].split(';')[0] : null };
 }
 
-test('P3 迁移：旧双表族库 → 统一表族，数据经 API 全量验证', { timeout: 240000 }, async (t) => {
+test('P3 迁移：保留钳王旧资产、囚徒旧表不导入', { timeout: 240000 }, async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'clawclash-mig-'));
   const dbFile = path.join(dir, 'legacy.db');
   buildLegacyDb(dbFile);
@@ -234,7 +234,7 @@ test('P3 迁移：旧双表族库 → 统一表族，数据经 API 全量验证'
     assert.equal(botMe.json.bot.rp, 275);
   });
 
-  await t.test('天梯榜：两款游戏的分数/战绩/排序原样', async () => {
+  await t.test('天梯榜：钳王旧资产分数/战绩/排序原样', async () => {
     const lb = (await api(srv.base, 'GET', '/api/leaderboard')).json.leaderboard;
     assert.deepEqual(lb.map((r) => [r.botId, r.name, r.rp, r.wins, r.losses, r.draws]),
       [[1, '老甲', 275, 10, 2, 1], [2, '老乙', 40, 1, 5, 0]]);

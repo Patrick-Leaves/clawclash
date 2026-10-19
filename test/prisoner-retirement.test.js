@@ -25,6 +25,7 @@ test('默认盘点只读且脱敏，识别统一表、两种旧表和确切头�
   const report = api().inspectRetirement(f);
   assert.deepEqual(report.counts, { players: 1, player_api_keys: 1, player_code_versions: 1, battles: 1, hash_pairs: 1 });
   assert.deepEqual(report.legacyTables, ['legacy_prisoner_bots', 'prisoner_bots']);
+  assert.deepEqual(report.legacyCounts, { legacy_prisoner_bots: 1, prisoner_bots: 1 });
   assert.deepEqual(report.files.map(f => [f.relativePath, f.approved]), [['p1.png', true], ['p2.jpg', true]]);
   assert.deepEqual(report.unknowns, []); assert.equal(sha(f.dbPath), before);
   assert.doesNotMatch(JSON.stringify(report), /private-password|private-key|private-code|private-blob|fixture@example/);
@@ -62,6 +63,15 @@ test('拒绝盘点后变化与伪造备份证明', async t => {
   assert.throws(() => f.lib.applyRetirement({ ...f.args, backupProof: { ...f.args.backupProof, dbSha256: '0'.repeat(64) } }), /备份/);
   const db = open(f.dbPath); db.exec("UPDATE players SET rp=88 WHERE game_id='prisoner'"); db.close();
   assert.throws(() => f.lib.applyRetirement(f.args), /盘点已变化/);
+  assert.equal(fs.existsSync(path.join(f.avatarDir, 'p1.png')), true);
+});
+
+test('硬链接同一数据库不能冒充独立备份，核验和执行均拒绝', async t => {
+  const f = await prepared(t), dbBackupPath = path.join(f.backupDir, 'same-file.db');
+  fs.linkSync(f.dbPath, dbBackupPath);
+  assert.throws(() => f.lib.createBackupProof({ ...f, dbBackupPath }), /备份/);
+  assert.throws(() => f.lib.applyRetirement({ ...f.args, backupProof: { ...f.args.backupProof, dbBackupPath, dbSha256: sha(dbBackupPath) } }), /备份/);
+  assert.equal(f.lib.inspectRetirement(f).targetDigest, f.report.targetDigest);
   assert.equal(fs.existsSync(path.join(f.avatarDir, 'p1.png')), true);
 });
 
@@ -142,6 +152,17 @@ test('SQL 外键错误回滚，并保全已转移的头像', async t => {
   assert.throws(() => lib.applyRetirement(args));
   assert.equal(lib.inspectRetirement(f).targetDigest, report.targetDigest);
   assert.equal(fs.readFileSync(path.join(f.avatarDir, 'p1.png'), 'utf8'), 'owned-first');
+});
+
+test('数据库忽略删除时不得提交成功凭据，须回滚并恢复头像', async t => {
+  const f = await fixture(t), lib = api(), db = open(f.dbPath);
+  db.exec("CREATE TRIGGER keep_prisoner BEFORE DELETE ON players WHEN OLD.game_id='prisoner' BEGIN SELECT RAISE(IGNORE); END"); db.close();
+  const report = lib.inspectRetirement(f), dbBackupPath = await f.makeBackup();
+  const args = { ...f, report, backupProof: { dbBackupPath, dbSha256: sha(dbBackupPath), integrity: 'ok', targetDigest: report.targetDigest, keptDigest: report.keptDigest }, confirmedReportId: report.reportId, offline: true };
+  assert.throws(() => lib.applyRetirement(args), /目标.*归零/);
+  assert.equal(lib.inspectRetirement(f).targetDigest, report.targetDigest);
+  assert.equal(fs.readFileSync(path.join(f.avatarDir, 'p1.png'), 'utf8'), 'owned-first');
+  const checked = open(f.dbPath); assert.equal(checked.prepare("SELECT count(*) AS n FROM schema_migrations WHERE name LIKE 'retire_prisoner_v1:%'").get().n, 0); checked.close();
 });
 
 test('旧自增表可退出且保留游戏的序号、内容不变；中文工具可生成备份证明', async t => {

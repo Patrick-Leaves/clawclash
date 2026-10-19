@@ -97,7 +97,7 @@ test('API 端到端冒烟（真实 server + 临时库）', { timeout: 480000 }, 
   t.after(() => srv.stop());
   const B = srv.base;
 
-  // 三个账号；每账号 1 名棋手（A/B/C），账号 1/2 另建囚徒
+  // 三个账号；每账号 1 名棋手（A/B/C），账号 1/2 另建暗棋选手
   const accts = [];
   const bots = [];   // { botId, key, cookie }
 

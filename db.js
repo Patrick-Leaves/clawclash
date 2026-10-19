@@ -4,7 +4,7 @@
 //   全部以 game_id 区分游戏；players 主键为 (game_id, id)，id 按游戏独立自增 →
 //   新增游戏零 schema 工作，且历史公开 id（botId / darkchessId）在迁移中原样保留。
 // - battles 为统一战报核心：通用列（结果/得分/RP增减/计分/种子/双方版本哈希）+
-//   ext（游戏专属标量，JSON）+ blob（游戏专属二进制，如囚徒的选择序列）。
+//   ext（游戏专属标量，JSON）+ blob（游戏专属二进制，按游戏定义的二进制内容）。
 // - 游戏私有数据不进平台层：钳王的逐局棋谱表 matches 由 games/clawclash/server.js 自建自管
 //   （经本模块导出的 db 句柄）。
 // - 旧版「按游戏复制表族」的库在启动时一次性迁移（老表重命名为 legacy_* 保留备查，不删除）。

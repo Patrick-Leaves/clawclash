@@ -63,6 +63,7 @@ function reportId(report) { const { reportId: ignored, ...body } = report; retur
 function inspectWith(db, { dbPath, avatarDir, approvedOrphans = [] }) {
   const names = tableNames(db), unknowns = [], counts = {}, owned = new Set(), retained = new Set();
   const legacyTables = names.filter(n => LEGACY.includes(n));
+  const legacyCounts = Object.fromEntries(legacyTables.map(name => [name, db.prepare('SELECT count(*) AS n FROM ' + identifier(name)).get().n]));
   const columns = table => db.prepare('PRAGMA table_info(' + identifier(table) + ')').all().map(c => c.name);
   for (const table of TABLES) {
     if (!names.includes(table) || !columns(table).includes('game_id')) { counts[table] = 0; unknowns.push('统一数据结构待核：' + table); }
@@ -98,7 +99,7 @@ function inspectWith(db, { dbPath, avatarDir, approvedOrphans = [] }) {
   for (const file of owned) if (!fs.existsSync(path.join(avatarDir, file))) unknowns.push('引用头像缺失，待核：' + file);
   for (const file of approved) if (!fs.existsSync(path.join(avatarDir, file))) unknowns.push('批准头像缺失，待核：' + file);
   files.sort((a, b) => a.relativePath.localeCompare(b.relativePath));
-  const report = { format: 1, target: 'prisoner', dbPath, avatarDir, counts, legacyTables, files, ...snapshot(db), approvedOrphans: [...approved].sort(), unknowns: [...new Set(unknowns)].sort() };
+  const report = { format: 1, target: 'prisoner', dbPath, avatarDir, counts, legacyTables, legacyCounts, files, ...snapshot(db), approvedOrphans: [...approved].sort(), unknowns: [...new Set(unknowns)].sort() };
   report.reportId = reportId(report); return report;
 }
 function inspectRetirement(options) {
@@ -117,7 +118,8 @@ function backupCheck(proof, report) {
   let backup;
   try {
     const file = checkedPath(proof.dbBackupPath, 'file');
-    if (file === report.dbPath || fileHash(file) !== proof.dbSha256) throw new Error();
+    const sourceStat = fs.statSync(report.dbPath, { bigint: true }), backupStat = fs.statSync(file, { bigint: true });
+    if (file === report.dbPath || (sourceStat.dev === backupStat.dev && sourceStat.ino === backupStat.ino) || fileHash(file) !== proof.dbSha256) throw new Error();
     backup = open(file); integrity(backup);
     const state = snapshot(backup);
     if (state.targetDigest !== report.targetDigest || state.keptDigest !== report.keptDigest || state.targetDigest !== proof.targetDigest || state.keptDigest !== proof.keptDigest) throw new Error();
@@ -208,6 +210,8 @@ function applyRetirement(options) {
       if (!ready.length) throw new Error('旧表外键循环，待核');
       for (const table of ready) { db.exec('DROP TABLE ' + identifier(table)); remaining.delete(table); }
     }
+    const after = inspectWith(db, { dbPath, avatarDir });
+    if (!emptyTarget(after) || after.files.length || after.unknowns.length || report.files.some(f => fs.existsSync(path.join(avatarDir, f.relativePath)))) throw new Error('清理目标未全部归零，已中止并回滚');
     db.prepare('INSERT INTO schema_migrations(name,applied_at) VALUES(?,?)').run(RECEIPT + report.reportId, Date.now());
     if (snapshot(db).keptDigest !== report.keptDigest) throw new Error('保留资产摘要变化，清理已中止');
     integrity(db);
