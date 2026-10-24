@@ -8,7 +8,8 @@
  *   node deploy.js <代码包.zip>          # 全自动部署
  *
  * 流程: 预检 → 备份数据库 → 备份密钥配置 → 制作回退包 → 停服 → 覆盖代码
- *       → 启动 → 体检（进程在线 + 接口 200 + 新指南标记命中）
+ *       → 归一化代码目录权限 → 启动 → 体检（进程在线 + 接口 200 + 新指南标记命中
+ *       + 以低权限 runner 用户真实跑一次执行池）
  *       → 通过: 收尾归档; 失败: 自动回退到部署前版本
  *
  * 本地演练（不会碰任何线上服务）:
@@ -91,8 +92,61 @@ async function checkHealth({ online, requireNew, fetchText, marker }) {
   return { ok: !!(online && h.status === 200 && gamesOk && markerOk && retiredOk), detail: `进程在线=${online}，接口=${h.status}，游戏清单=${gamesOk}，指南检查=${markerOk}，旧入口404=${retiredOk}` };
 }
 
+// ---------- 代码目录权限归一化 + 低权限执行池体检 ----------
+// 事故背景（2026-10-24）：一键部署脚本里 `umask 077`，unzip 解包时新增/重写的文件落成
+// 0600、目录 0700。Web 主进程是 root 不受影响，但 execpool 会降权成 clawbot 跑 runner
+// 子进程，读不到 games/ 与 platform/ → 所有游戏的烟雾/挑战 500。部署时必须显式归一并复验。
+
+// 等价于 chmod 的 a+rX：所有用户可读；目录可进入；文件仅在原本已有执行位时保留执行。
+function normalizedMode(mode, isDir) {
+  const perm = mode & 0o7777;
+  if (isDir) return perm | 0o444 | 0o111;
+  return perm | 0o444 | ((perm & 0o111) ? 0o111 : 0);
+}
+
+// 只归一化 runner 子进程需要读取的代码目录。绝不触碰应用根目录的 ecosystem.config.js /
+// sixchess.db / public/avatars；不跟随符号链接。
+const RUNNER_CODE_DIRS = ['games', 'platform'];
+function normalizeCodePermissions(appDir, chmodSync = fs.chmodSync) {
+  const counts = { dirs: 0, files: 0 };
+  function walk(dir) {
+    const stat = fs.lstatSync(dir);
+    if (!stat.isDirectory() || stat.isSymbolicLink()) return;
+    chmodSync(dir, normalizedMode(stat.mode, true));
+    counts.dirs++;
+    for (const name of fs.readdirSync(dir)) {
+      const target = path.join(dir, name);
+      const s = fs.lstatSync(target);
+      if (s.isSymbolicLink()) continue;
+      if (s.isDirectory()) walk(target);
+      else if (s.isFile()) { chmodSync(target, normalizedMode(s.mode, false)); counts.files++; }
+    }
+  }
+  for (const name of RUNNER_CODE_DIRS) {
+    const dir = path.join(appDir, name);
+    if (fs.existsSync(dir)) walk(dir);
+  }
+  return counts;
+}
+
+// 与线上完全相同的执行路径：execpool → fork runner 子进程（文件权限 + Node 权限模型 +
+// 降权用户 + 引擎加载都会被覆盖）。HTTP 体检由 root 发起，覆盖不到这一层。
+const RUNNER_MINIMAL_CODE = 'module.exports = function onTurn(me, opp, game) { return game.legalActions[0]; };';
+function runnerCheckScript(appDir) {
+  return [
+    `const ep = require(${JSON.stringify(path.join(appDir, 'platform', 'execpool'))});`,
+    `ep.run("reversi", "smoke", { code: ${JSON.stringify(RUNNER_MINIMAL_CODE)} }, "deploy-check")`,
+    '  .then((r) => { if (r && r.passed) { console.log("执行池体检通过"); process.exit(0); }',
+    '    console.error(JSON.stringify((r && r.failures) || r)); process.exit(1); })',
+    '  .catch((e) => { console.error(String((e && e.message) || e)); process.exit(1); });',
+  ].join('\n');
+}
+function runnerCheckCommand(appDir, user = process.env.CC_RUNNER_USER || 'clawbot', nodeBin = process.execPath) {
+  return { cmd: 'runuser', args: ['-u', user, '--', nodeBin, '-e', runnerCheckScript(appDir)] };
+}
+
 function createDeployment(options = {}) {
-const SCRIPT_VERSION = '1.1';
+const SCRIPT_VERSION = '1.2';
 const DRY = options.dryRun ?? (process.env.CC_DRY_RUN === '1');
 const APP_DIR = path.resolve(options.appDir || process.env.CC_APP_DIR || __dirname);
 const BACKUP_DIR = path.resolve(options.backupDir || process.env.CC_BACKUP_DIR || '/root/backup');
@@ -359,6 +413,17 @@ async function waitHealthy(timeoutMs, requireMarker) {
   return { ok: false, detail: last };
 }
 
+// 以生产 runner 的低权限用户跑一次真实执行池；覆盖 HTTP 体检（root）看不到的文件权限/降权问题。
+async function runnerSelfCheck() {
+  if (options.runnerCheck) return options.runnerCheck();
+  if (DRY) return { ok: true, detail: '假目录演练：低权限执行池体检未执行' };
+  if (process.platform !== 'linux') return { ok: true, detail: '非 Linux 环境：跳过' };
+  const { cmd, args } = runnerCheckCommand(APP_DIR);
+  const r = run(cmd, args, { cwd: APP_DIR, timeout: 30000 });
+  const output = ((r.stdout || '') + (r.stderr || '')).trim();
+  return { ok: r.ok, detail: output ? output.slice(-400) : `退出码 ${r.code}` };
+}
+
 // ---------- 回退 ----------
 
 async function rollback(reason) {
@@ -450,6 +515,8 @@ async function main(zipArg = process.argv[2]) {
   try {
     stopService();
     extractPackage();
+    const perm = normalizeCodePermissions(APP_DIR);
+    log(`代码目录权限归一化: ${perm.dirs} 个目录、${perm.files} 个文件（games/、platform/）。`);
     log('按精确清单清理囚徒旧代码…');
     removeRetiredFiles(APP_DIR, retiredFiles, options.onCheckpoint);
     startService();
@@ -458,6 +525,11 @@ async function main(zipArg = process.argv[2]) {
     const h = await waitHealthy(45000, true);
     if (!h.ok) throw new Error('体检未通过（' + h.detail + '）');
     log('体检通过: ' + h.detail);
+
+    section('体检：低权限执行池（以 ' + (process.env.CC_RUNNER_USER || 'clawbot') + ' 身份真实运行一次烟雾）');
+    const runner = await runnerSelfCheck();
+    if (!runner.ok) throw new Error('执行池体检未通过（' + runner.detail + '）');
+    log('执行池体检通过: ' + runner.detail);
 
     if (DRY) { writeLastDeploy('演练成功'); log('【演练成功】实际解压与十文件清理完成；未执行 PM2/网络验收。'); }
     else summarizeAndArchive(dbBackup, ecoBackup);
@@ -477,7 +549,7 @@ async function main(zipArg = process.argv[2]) {
 
 return { preflight, main };
 }
-module.exports = { createDeployment, validateRetiredFiles, removeRetiredFiles, checkHealth };
+module.exports = { createDeployment, validateRetiredFiles, removeRetiredFiles, checkHealth, normalizedMode, normalizeCodePermissions, runnerCheckCommand };
 if (require.main === module) {
 process.on('SIGINT', () => {
   console.log('\n\n【已中断】如果此时网站打不开，请把输出发回 Agent，按本次回退包恢复。');

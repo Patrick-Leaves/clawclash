@@ -2,7 +2,7 @@
 
 > 这是 Claw Clash 仓库的项目级说明，与主人电脑上的全局说明叠加使用（Codex 读 `C:\Users\Patri\.codex\AGENTS.md`、Claude 读 `C:\Users\Patri\.claude\CLAUDE.md`，本文件是项目特有知识的补充，冲突时以本文件为准）。全局说明里的协作要求（中文、说人话、完整可粘贴的命令、破坏性操作先问等）在这里同样有效。
 > **维护约定**：本文件是仓库内唯一的 Agent 说明文件——**不要另外新建 CLAUDE.md**（Claude 见到 CLAUDE.md 会不再读本文件；确有需要时，让 CLAUDE.md 只写一句「照 AGENTS.md 办」）。部署流程、测试命令或红线发生变化时，请同步更新本文件。
-> 最后更新：2026-10-24（生产业务版本 `6265de8`，2026-10-24 21:07 部署成功，三款游戏已上线；Gitee 仓库已改为私有，服务器使用只读部署公钥（SSH 别名 `gitee-clawclash`）拉取；在线囚徒数据/头像已清理并复核，PM2 为 `fork` 单进程；历史备份仍保留；新增游戏 SOP 已复审修订，注册表契约测试与展示名称上限已上线）
+> 最后更新：2026-10-24（生产业务版本 `6265de8`，2026-10-24 21:07 部署成功，三款游戏已上线；Gitee 仓库已改为私有，服务器使用只读部署公钥（SSH 别名 `gitee-clawclash`）拉取；在线囚徒数据/头像已清理并复核，PM2 为 `fork` 单进程；历史备份仍保留；新增游戏 SOP 已复审修订，注册表契约测试与展示名称上限已上线。**同日晚发现并修复部署事故**：一键部署脚本的 `umask 077` 让 `unzip` 新建/重写的文件落成 0600、目录 0700，降权成 `clawbot` 的 runner 子进程读不到 `games/`、`platform/`，三款游戏的提交/挑战全部 500；`deploy.js` 已升至 1.2，解包后自动归一化这两个目录的权限，并在体检里以 `clawbot` 真实跑一次执行池，失败自动回退）
 
 ## 这是什么
 
@@ -15,7 +15,7 @@
 ## 常用命令
 
 - **运行**：`node server.js` → http://localhost:3000（Node ≥ 22；零依赖，**无需** `npm install`）。
-- **全量测试**：`node --test --test-concurrency=1`（等价 `npm test`，2026-10-24 新增黑白棋 31 项与展示名称 5 项后完整检查 **299 项**（此前 263 项）；后续按实际输出更新；npm 包装在本机会偶发 `spawn EPERM`，直接写 node 命令最稳）。
+- **全量测试**：`node --test --test-concurrency=1`（等价 `npm test`，2026-10-24 新增黑白棋 31 项、展示名称 5 项、部署权限/执行池体检 6 项后完整检查 **305 项**（此前 299 项）；后续按实际输出更新；npm 包装在本机会偶发 `spawn EPERM`，直接写 node 命令最稳）。
 - **规则测试**：`npm run test:rules`（12 项）——**不在 `npm test` 里，必须单独跑**。宣布「测试全绿」时必须两条都跑过。
 - **快速单元**：`npm run test:unit`（scoring/locks/settle 秒级）；两棋类安全定向复跑见 `QA/README.md`。
 - 预览配置：`.claude/launch.json`（开发固定 SESSION_SECRET，端口 3000）。
@@ -55,17 +55,19 @@
    ```bash
    CC_GITEE_REPO_URL=git@gitee-clawclash:patrickleaves/clawclash.git bash /root/clawclash-gitee-source/scripts/deploy-from-gitee.sh
    ```
-   仓库为私有，必须带 `CC_GITEE_REPO_URL`（镜像 origin 已设为同一 SSH 地址；省略会按默认 HTTPS 核对并中止）。可加 `--commit <提交号>` 部署指定历史版本，加 `--help` 查看说明；加参数时同样带上这个环境变量。全新服务器先按《更新部署上线指南》配置只读部署公钥；已有旧镜像确认 `git -C /root/clawclash-gitee-source remote get-url origin` 输出为 `git@gitee-clawclash:patrickleaves/clawclash.git`。固定命令内部锁定提交、生成临时 ZIP 并调用 `deploy.js`，自动完成预检、数据库/密钥/代码回退包备份、停服、覆盖、精确清理、重启和体检；失败自动回退。三种结局认开头字：`【成功】` / `【回退成功】`（已自动还原）/ `【中止】`（预检未过）。异常回退失败须保持现场交给 Agent。
+   仓库为私有，必须带 `CC_GITEE_REPO_URL`（镜像 origin 已设为同一 SSH 地址；省略会按默认 HTTPS 核对并中止）。可加 `--commit <提交号>` 部署指定历史版本，加 `--help` 查看说明；加参数时同样带上这个环境变量。全新服务器先按《更新部署上线指南》配置只读部署公钥；已有旧镜像确认 `git -C /root/clawclash-gitee-source remote get-url origin` 输出为 `git@gitee-clawclash:patrickleaves/clawclash.git`。固定命令内部锁定提交、生成临时 ZIP 并调用 `deploy.js`，自动完成预检、数据库/密钥/代码回退包备份、停服、覆盖、**代码目录权限归一化**、精确清理、重启和体检（体检含**以 `clawbot` 身份真实跑一次执行池**）；失败自动回退。三种结局认开头字：`【成功】` / `【回退成功】`（已自动还原）/ `【中止】`（预检未过）。异常回退失败须保持现场交给 Agent。
 3. **验证**：脚本自检 + 外网核验（`/api/games` 精确三游戏、旧入口 404、三款指南可用）+ 改动涉及界面时主人浏览器点检。仅接口 200 或旧指南短语不能证明游戏退出。
 4. **记录结果**：主人把终端完整输出交给 Agent。
 5. **收尾**（Agent）：在《同步说明》文末追加「部署记录」、更新 `QA/README.md` 顶部状态行、更新记忆、提交并推送 Gitee。
 
 **新版本标记**：体检靠一句「新指南必有、旧指南必无」的短语证明新代码在跑。当前 deploy.js 默认标记是旧版本的，**每次部署前都要从本次指南改动里挑一句新的**，必要时在固定命令前覆盖环境变量：`CC_GUIDE_MARKER='新句子' CC_GITEE_REPO_URL=git@gitee-clawclash:patrickleaves/clawclash.git bash /root/clawclash-gitee-source/scripts/deploy-from-gitee.sh`。若本次完全没改指南，「标记命中」无法证明新代码在跑，需另选可验证证据并写进部署记录。2026-10-24 黑白棋上线时，旧标记 `各有约 10 秒` 在部署前已存在，不能证明新代码；实际以 `/api/games` 三款清单 + `/games/reversi/agent-guide` 200 为准（已记入部署记录）。
 
-**动了 `deploy.js` 本身**：必须先在本地假目录演练（不碰线上）。演练现在实际解压、删除十个清单文件并可从 tar 还原，跳过 PM2/网络；必须明确指定独立的假应用和假备份目录，不可指向工作区。`node --test --test-concurrency=1 test/deploy-retirement.test.js` 包含第三文件删除失败、新版健康失败的真实 tar 回退测试：
+**动了 `deploy.js` 本身**：必须先在本地假目录演练（不碰线上）。演练现在实际解压、删除十个清单文件并可从 tar 还原，跳过 PM2/网络；必须明确指定独立的假应用和假备份目录，不可指向工作区。`node --test --test-concurrency=1 test/deploy-retirement.test.js` 包含第三文件删除失败、新版健康失败、执行池体检失败的真实 tar 回退测试：
 ```bash
 CC_DRY_RUN=1 CC_APP_DIR=<假目录> CC_BACKUP_DIR=<假备份目录> node deploy.js <包名.zip>
 ```
+
+**权限事故教训（2026-10-24，deploy.js 1.2 起）**：一键脚本用 `umask 077`，`unzip` 新建/重写的文件是 0600、目录 0700。Web 主进程是 root 所以网页正常，但 runner 子进程降权成 `clawbot` 后连 `platform/runner.js` 都读不到，导致所有游戏的烟雾/正式挑战 500。现在 `deploy.js` 解包后会**显式把 `games/`、`platform/` 归一化为 a+rX**（不碰 `ecosystem.config.js`、`sixchess.db*`、`public/avatars`，不跟随符号链接），并在 HTTP 体检通过后**以 `CC_RUNNER_USER`（默认 `clawbot`）真实跑一次 reversi 最小烟雾**；这一步失败会走原有回退流程。新增测试：`test/deploy-permissions.test.js`、`test/deploy-retirement.test.js` 的执行池回退用例。改完仍按上面的假目录演练。
 
 **紧急手动回退**（脚本每次结束时会打印现成命令）：
 ```bash
@@ -87,7 +89,7 @@ tar -xzf /root/backup/code-rollback-<时间戳>.tar.gz -C /www/wwwroot/clawclash
 - [ ] 低峰期执行（夜里），主人与 Agent 都在线
 - [ ] 服务器确认 Gitee 镜像提交 → 生成对应 ZIP → 由 `deploy.js` 自行预检内容与白名单
 - [ ] 主人执行部署命令，输出出现 `【成功】`；若 `【回退成功】`/`【中止】` → 把输出发回 Agent 分析
-- [ ] 脚本自检（进程在线 / 接口 200 / 游戏清单=true / 指南检查=true / 旧入口404=true）+ 外网核验三款资源、旧入口与业务链路
+- [ ] 脚本自检（进程在线 / 接口 200 / 游戏清单=true / 指南检查=true / 旧入口404=true / 执行池体检=true）+ 外网核验三款资源、旧入口与业务链路
 - [ ] PM2 只有 1 个 Web 主进程且 `exec_mode=fork_mode`；`ecosystem.config.js` 不得设置 `instances`（即使值为 1 也会启用 cluster）
 - [ ] 出现页面显示怪 → 先 `Ctrl+F5` 强刷排除缓存
 - [ ] 收尾：部署记录 + QA 状态行 + 记忆 + 提交推送 Gitee

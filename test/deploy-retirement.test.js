@@ -76,6 +76,14 @@ for (const kind of ['third-delete', 'health']) test('真实 tar 回退：' + kin
   const entries = execFileSync('tar', ['--force-local', '-tzf', result.rollbackTar.replaceAll('\\','/')], { env: f.options.commandEnv, encoding: 'utf8' });
   assert.match(entries, /games\/prisoner\/index.js/); assert.doesNotMatch(entries, /sixchess.db|ecosystem.config.js|public\/avatars/);
 });
+test('低权限执行池体检失败会真实回退，受保护文件保持不变', async t => {
+  const d = api(), f = fixture(t);
+  const options = { ...f.options, runnerCheck: async () => ({ ok: false, detail: '注入：clawbot 读不到 games/reversi' }) };
+  const result = await d.createDeployment(options).main(f.zipPath);
+  assert.equal(result.status, 'rolled-back', f.logs.join('\n'));
+  assert.match(f.logs.join('\n'), /执行池体检未通过/);
+  oldRestored(f);
+});
 test('越界路径、保留文件、目录和父级链接全部拒绝', t => {
   const d = api(), f = fixture(t);
   for (const bad of ['../private', '/etc/passwd', 'C:\\private', 'games\\prisoner\\index.js', 'sixchess.db', 'public/avatars/p1.png', 'games/darkchess/server.js', 'games/prisoner/extra.js']) assert.throws(() => d.validateRetiredFiles(f.appDir, [bad]));
