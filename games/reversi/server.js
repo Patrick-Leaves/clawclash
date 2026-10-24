@@ -71,10 +71,13 @@ function saveMatch({ urlId, challengerPlayerId, challengedPlayerId, chVer, cdVer
 
 // ---- 视图 ----
 function gameSummary(g, isCh) {
+  // mySide：从「这份战报所属玩家」的视角看，本局自己执什么颜色；用于列表摘要与回放 tab。
+  const mySide = isCh ? g.challenger_side : (g.challenger_side === 'black' ? 'white' : 'black');
   return {
     matchUrlId: g.match_url_id,
     gameNo: g.game_no,
     challengerSide: g.challenger_side,
+    mySide,
     winner: g.winner,
     reason: g.reason,
     turns: g.turns,

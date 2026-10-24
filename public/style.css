@@ -616,9 +616,7 @@ a.home-game-card, a.gsw-item { text-decoration:none; color:var(--ink); }
 .info-card.rv-white-side .side-label { color:#8a8578; }
 .info-card.rv-black-side .side-label { color:#2f3439; }
 
-/* 对战记录里的两局回放入口 */
-.rv-game-btns { display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; }
-.rv-game-btn { font-variant-numeric:tabular-nums; }
+/* 对战记录里的两局回放入口（已并入壳的 .game-pills / .game-pill 与统一回放按钮，见游戏页；此处不再需要专属样式） */
 
 /* 试玩放大（按游戏专属 id 作用域，不动钳王共享的 .layout） */
 #rvtab-rvplay .layout { grid-template-columns:minmax(420px,1fr) 300px; max-width:1024px; }

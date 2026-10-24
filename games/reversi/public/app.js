@@ -140,29 +140,31 @@ async function loadRvVersions() {
   renderVersionList(box, r.versions, '/api/games/reversi/me/version');
 }
 
-// ---- 对战列表（按场展示，含两局回放入口；我的详情页 / 公开详情页共用）----
-function rvGameButtons(b) {
-  return (b.games || []).map((g) =>
-    `<button class="mini rv-game-btn" data-rvmatch="${esc(g.matchUrlId)}">第${g.gameNo}局 · ${RES_LABEL[g.result] || g.result}</button>`).join(' ');
-}
+// ---- 对战列表（按场展示：一场只留一个统一回放入口，两局在弹窗内切换；我的详情页 / 公开详情页共用）----
 function rvBattleCardHtml(b) {
   const rp = b.scored === 0
     ? '<span class="rp-delta practice">练习赛·不计分</span>'
     : b.rpDelta == null
       ? '<span class="rp-delta">RP —</span>'
       : `<span class="rp-delta ${b.rpDelta >= 0 ? 'up' : 'down'}">RP ${b.rpDelta >= 0 ? '+' : ''}${b.rpDelta}</span>`;
+  const games = (b.games || []).map((g) =>
+    `<span class="game-pill ${RES_CLS[g.result]}">第${g.gameNo}局·执${g.mySide === 'black' ? '黑' : '白'} ${RES_LABEL[g.result] || g.result}</span>`).join('');
   return `<div class="match-row">
     <span class="chip ${RES_CLS[b.result]}">${RES_LABEL[b.result]}</span>
     <span class="m-av">${avatarHtml(b.opponentAvatar)}</span>
     <div class="grow">
       <b>vs ${esc(b.opponentName)}</b> ${rp}
       <div class="vmeta">${esc(RV_REASON_LABEL[b.reason] || b.reason || '')} · 共 ${b.turns || 0} 手 · ${new Date(b.playedAt).toLocaleString()}</div>
-      <div class="rv-game-btns">${rvGameButtons(b)}</div>
+      ${games ? `<div class="game-pills">${games}</div>` : ''}
     </div>
+    <button class="mini" data-rvbattle="${esc(b.matchUrlId)}">回放</button>
   </div>`;
 }
-function bindRvReplays(root) {
-  root.querySelectorAll('[data-rvmatch]').forEach((btn) => btn.addEventListener('click', () => openRvMatch(btn.dataset.rvmatch)));
+function bindRvReplays(root, battles) {
+  root.querySelectorAll('[data-rvbattle]').forEach((btn) => btn.addEventListener('click', () => {
+    const b = battles.find((x) => x.matchUrlId === btn.dataset.rvbattle);
+    if (b) openRvBattleReplay(b);
+  }));
 }
 async function loadRvMyMatches() {
   const box = $('rvSubBody'); box.innerHTML = loadingHtml();
@@ -170,7 +172,7 @@ async function loadRvMyMatches() {
   if (!r.ok) { box.innerHTML = `<div class="muted-center">${esc(r.error)}</div>`; return; }
   if (!r.battles.length) { box.innerHTML = '<div class="muted-center">还没有正式对战记录。</div>'; return; }
   box.innerHTML = r.battles.map(rvBattleCardHtml).join('');
-  bindRvReplays(box);
+  bindRvReplays(box, r.battles);
 }
 
 // ============================================================
@@ -204,7 +206,7 @@ async function showRvPublic(id) {
     </div>`;
   $('rvBackToLb').addEventListener('click', () => showRvTab('rvleaderboard'));
   const list = $('rvPubMatches');
-  if (battles.length) { list.innerHTML = battles.map(rvBattleCardHtml).join(''); bindRvReplays(list); }
+  if (battles.length) { list.innerHTML = battles.map(rvBattleCardHtml).join(''); bindRvReplays(list, battles); }
 }
 
 // ============================================================
@@ -396,9 +398,35 @@ function rvActionText(h, nameOf) {
   const side = h.side === 'black' ? '黑' : h.side === 'white' ? '白' : '';
   return `${who}：${side}落 [${x},${y}]，翻 ${(h.flipped || []).length} 子`;
 }
-async function openRvMatch(urlId) {
-  const r = await apiFetch('GET', '/api/games/reversi/match/' + urlId);
+// 一场两局：对战记录只保留一个统一回放入口，弹窗顶部 tab 切换查看每局棋谱。
+const rvBattleReplay = { games: [], cur: 0 };
+function openRvBattleReplay(battle) {
+  rvReplayPause();
+  rvBattleReplay.games = battle.games || [];
+  rvBattleReplay.cur = 0;
+  rvRenderReplayTabs();
+  loadRvReplayGame(0);
+}
+function rvRenderReplayTabs() {
+  const box = $('rvGameTabs');
+  if (!box) return;
+  if (rvBattleReplay.games.length < 2) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+  box.classList.remove('hidden');
+  box.innerHTML = rvBattleReplay.games.map((g, i) =>
+    `<button class="game-tab${i === rvBattleReplay.cur ? ' active' : ''}" data-rvg="${i}">第 ${g.gameNo} 局 · 执${g.mySide === 'black' ? '黑' : '白'} ${RES_LABEL[g.result] || g.result}</button>`).join('');
+  box.querySelectorAll('[data-rvg]').forEach((btn) => btn.addEventListener('click', () => {
+    const i = +btn.dataset.rvg;
+    if (i === rvBattleReplay.cur) return;
+    loadRvReplayGame(i);
+  }));
+}
+async function loadRvReplayGame(idx) {
+  const g = rvBattleReplay.games[idx];
+  if (!g) return;
+  const r = await apiFetch('GET', '/api/games/reversi/match/' + g.matchUrlId);
   if (!r.ok) return toast(r.error || '读取失败');
+  rvBattleReplay.cur = idx;
+  rvRenderReplayTabs();
   rvReplayPause();
   rvBuildReplayBoardCells();
   rvReplay.blackSeat = r.challengerSide === 'black' ? 'a' : 'b';
