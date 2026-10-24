@@ -234,15 +234,36 @@ let ccPrevCur = null; // 上一次已渲染的帧号：用于判定「前进一�
 
 function cloneBoard(b) { return b.map((col) => col.slice()); }
 function countOf(b) { let black=0,red=0; for(let x=0;x<4;x++) for(let y=0;y<4;y++){if(b[x][y]==='black')black++;else if(b[x][y]==='red')red++;} return{black,red}; }
+function isReplayCoord(v){return Array.isArray(v)&&v.length===2&&Number.isInteger(v[0])&&Number.isInteger(v[1])&&v[0]>=0&&v[0]<4&&v[1]>=0&&v[1]<4;}
+function isReplayBoard(b){
+  if(!Array.isArray(b)||b.length!==4)return false;
+  for(let x=0;x<4;x++){
+    if(!Array.isArray(b[x])||b[x].length!==4)return false;
+    for(let y=0;y<4;y++){const v=b[x][y];if(v!==null&&v!=='black'&&v!=='red')return false;}
+  }
+  return true;
+}
 function buildFrames(initBoard, history) {
+  if(!isReplayBoard(initBoard)||!Array.isArray(history))throw new Error('回放数据格式错误');
   const frames=[];let b=cloneBoard(initBoard),ncm=0;
   frames.push({board:cloneBoard(b),move:null,ncm,turn:0,counts:countOf(b)});
   for(const h of history){
+    if(!h||typeof h!=='object')throw new Error('回放棋谱格式错误');
+    if(h.side!=='black'&&h.side!=='red')throw new Error('回放棋谱行棋方错误');
+    if(typeof h.pass!=='boolean')throw new Error('回放棋谱停一手标记错误');
+    if(!Number.isInteger(h.turn)||h.turn<1)throw new Error('回放棋谱回合号错误');
+    if(!h.pass&&(!isReplayCoord(h.from)||!isReplayCoord(h.to)||!Array.isArray(h.captured)))throw new Error('回放棋谱坐标错误');
+    if(!h.pass){for(const c of h.captured)if(!isReplayCoord(c))throw new Error('回放棋谱吃子坐标错误');}
+    if(h.pass&&(h.from!=null||h.to!=null||!Array.isArray(h.captured)||h.captured.length!==0))throw new Error('回放棋谱停一手格式错误');
     if(!h.pass){ const[fx,fy]=h.from,[tx,ty]=h.to; b[fx][fy]=null;b[tx][ty]=h.side; for(const[cx,cy] of h.captured)b[cx][cy]=null; ncm=h.captured.length>0?0:ncm+1; }
     else ncm=ncm+1;
     frames.push({board:cloneBoard(b),move:h,ncm,turn:h.turn,counts:countOf(b)});
   }
   return frames;
+}
+function buildReplayFramesSafe(initBoard, history){
+  try{return {ok:true,frames:buildFrames(initBoard,history)};}
+  catch(e){return {ok:false,error:(e&&e.message)||'回放数据异常'};}
 }
 function buildBoardCells(){
   const board=$('board');board.innerHTML='';
@@ -844,8 +865,11 @@ async function loadReplayGame(idx) {
   const names = { [chSide]: r.challengerName, [cdSide]: r.challengedName };
   const avatars = { [chSide]: r.challengerAvatar, [cdSide]: r.challengedAvatar };
   const winnerSide = r.winner === 'draw' ? 'draw' : (r.winner === 'challenger' ? chSide : cdSide);
-  rstate.match = { blackName: names.black, redName: names.red, winnerSide, reason: r.reason, turns: r.turns, history: r.gameData.history };
-  rstate.frames = buildFrames(r.gameData.initialBoard, r.gameData.history);
+  const gd = r.gameData || {};
+  const built = buildReplayFramesSafe(gd.initialBoard, gd.history);
+  if (!built.ok) { rPause(); closeModal('replayModal'); return toast('回放数据异常，已停止播放'); }
+  rstate.match = { blackName: names.black, redName: names.red, winnerSide, reason: r.reason, turns: r.turns, history: gd.history };
+  rstate.frames = built.frames;
   rstate.cur = 0; rPrevCur = null; rPause();
   $('replayTitle').innerHTML = `对局回放 · <span class="t-av">${avatarHtml(avatars.black)}</span>${esc(names.black || '黑方')} vs <span class="t-av">${avatarHtml(avatars.red)}</span>${esc(names.red || '红方')} · 第 ${g.gameNo} 局`;
   $('rBlackName').innerHTML = `${miniIcon('black')}<span class="r-av">${avatarHtml(avatars.black)}</span>${esc(names.black || '黑方')}`;

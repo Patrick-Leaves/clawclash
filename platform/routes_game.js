@@ -291,6 +291,9 @@ function mountGameRoutes({ route, game, web, helpers }) {
   reg('GET', 'matchDetail', rx('/match/([a-z0-9]+)'), (req, res, m) => {
     const payload = web.matchDetail(m[1]);
     if (!payload) return sendJson(res, 404, { ok: false, error: '对局不存在' });
+    if (payload.__replayError) {
+      return sendJson(res, payload.__replayError.status, payload.__replayError.body);
+    }
     sendJson(res, 200, payload);
   });
 

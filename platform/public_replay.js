@@ -28,8 +28,12 @@ function publicDarkHistory(history) {
       : h.action && h.action.action === 'move'
         ? { action: 'move', from: h.action.from.slice(), to: h.action.to.slice() }
         : null,
-    captured: Array.isArray(h.captured) ? h.captured.map((c) => ({ ...c })) : [],
-    revealed: h.revealed ? { ...h.revealed } : null,
+    captured: Array.isArray(h.captured) ? h.captured.map((c) => c && {
+      x: c.x, y: c.y, side: c.side, kind: c.kind, power: c.power,
+    }) : [],
+    revealed: h.revealed ? {
+      x: h.revealed.x, y: h.revealed.y, side: h.revealed.side, kind: h.revealed.kind, power: h.revealed.power,
+    } : null,
     pass: !!h.pass,
   }));
 }

@@ -105,7 +105,7 @@ function runPlay(spec, { makeBot, findBuiltin }) {
         { side: oppSide, pieces: opPieces, capturedCount: 6 - opPieces.length },
         game,
       );
-    } catch { finish(humanSide, 'error'); break; }
+    } catch (e) { finish(humanSide, e && e.quota ? 'runtime' : 'error'); break; }
     const okMv = mv && mv.from && mv.to && moves.some((m) => m.from[0] === mv.from[0] && m.from[1] === mv.from[1] && m.to[0] === mv.to[0] && m.to[1] === mv.to[1]);
     if (!okMv) { finish(humanSide, 'illegal'); break; }
     applyStep(moves.find((m) => m.from[0] === mv.from[0] && m.from[1] === mv.from[1] && m.to[0] === mv.to[0] && m.to[1] === mv.to[1]));

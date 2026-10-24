@@ -97,6 +97,8 @@ test('API 端到端冒烟（真实 server + 临时库）', { timeout: 480000 }, 
   const srv = await startServer();
   t.after(() => srv.stop());
   const B = srv.base;
+  let ccMatchUrlId = null;
+  let dqMatchUrlId = null;
 
   // 三个账号；每账号 1 名棋手（A/B/C），账号 1/2 另建暗棋选手
   const accts = [];
@@ -184,6 +186,7 @@ test('API 端到端冒烟（真实 server + 临时库）', { timeout: 480000 }, 
     assert.equal(r.json.scored, true, '首场必然在计分窗口内');
     assert.equal(r.json.games.length, 2, '双局制');
     checkChessRp(r.json);
+    ccMatchUrlId = r.json.games[0].matchUrlId;
     // 单局回放可取
     const m = await api(B, 'GET', '/api/match/' + r.json.games[0].matchUrlId);
     assert.equal(m.status, 200);
@@ -269,6 +272,7 @@ test('API 端到端冒烟（真实 server + 临时库）', { timeout: 480000 }, 
   await t.test('暗棋挑战：真实对局、RP记账和公开回放', async () => {
     const r = await api(B,'POST','/api/games/darkchess/agent/challenge',{bearer:darkPlayers[0].key,body:{challengedDarkchessId:darkPlayers[1].id}});
     assert.equal(r.status,200,JSON.stringify(r.json)); const j=r.json;
+    dqMatchUrlId = j.matchUrlId;
     const result=j.result==='challenger'?'win':j.result==='challenged'?'loss':'draw';
     assert.equal(j.rpChange.challenger.to,Math.max(0,rpDelta(result,0,0)));
     assert.equal(j.rpChange.challenged.to,Math.max(0,rpDelta(result==='win'?'loss':result==='loss'?'win':'draw',0,0)));
@@ -464,5 +468,29 @@ test('API 端到端冒烟（真实 server + 临时库）', { timeout: 480000 }, 
     assert.ok((await g1.text()).includes('Agent 指南'));
     const g2 = await fetch(B + '/agent-guide-darkchess');
     assert.ok((await g2.text()).includes('Agent 指南'));
+  });
+
+  await t.test('畸形回放：API 受控报错且不返回半截棋谱', async () => {
+    assert.ok(ccMatchUrlId && dqMatchUrlId, '前置挑战必须已经产生两游戏回放记录');
+    const inspect = new DatabaseSync(path.join(srv.dir, 'e2e.db'));
+    const ccRow = inspect.prepare('SELECT game_json FROM matches WHERE match_url_id=?').get(ccMatchUrlId);
+    const dqRow = inspect.prepare('SELECT game_json FROM darkchess_matches WHERE match_url_id=?').get(dqMatchUrlId);
+    const ccGame = JSON.parse(ccRow.game_json);
+    assert.ok(ccGame.history.length > 0, '钳王回放应至少有一手');
+    ccGame.history[0].from = [-1, 0];
+    inspect.prepare('UPDATE matches SET game_json=? WHERE match_url_id=?')
+      .run(JSON.stringify(ccGame), ccMatchUrlId);
+    const ccBad = await api(B, 'GET', '/api/match/' + ccMatchUrlId);
+    assert.equal(ccBad.status, 422, JSON.stringify(ccBad.json));
+    assert.equal(ccBad.json.ok, false);
+    assert.match(ccBad.json.error, /回放/);
+
+    inspect.prepare('UPDATE darkchess_matches SET game_json=? WHERE match_url_id=?')
+      .run('{', dqMatchUrlId);
+    const dqBad = await api(B, 'GET', '/api/games/darkchess/match/' + dqMatchUrlId);
+    assert.equal(dqBad.status, 422, JSON.stringify(dqBad.json));
+    assert.equal(dqBad.json.ok, false);
+    assert.match(dqBad.json.error, /回放/);
+    inspect.close();
   });
 });

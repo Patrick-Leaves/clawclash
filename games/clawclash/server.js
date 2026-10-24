@@ -12,6 +12,7 @@ const { initBoard } = require('./engine/engine_quota');
 const { runPlay: runPlaySession } = require('./engine/play_session');
 const { findBuiltin } = require('./engine/builtins');
 const { publicClawHistory } = require('../../platform/public_replay');
+const { validateClawReplay } = require('./engine/replay_validate');
 
 // ---- 统一数据层（P3）：平台通用读写全部来自 gameStore ----
 // 同 RP 次级排序用内部 ELO（rating）——钳王独有；listBattles 额外附挂每场的两局明细。
@@ -163,7 +164,16 @@ function opponentMatches(target, url) {
 function matchDetail(urlId) {
   const row = stmtGetMatch.get(urlId);
   if (!row) return null;
-  const gameJson = JSON.parse(row.game_json);
+  let gameJson;
+  try {
+    gameJson = JSON.parse(row.game_json);
+  } catch {
+    return { __replayError: { status: 422, body: { ok: false, error: '回放数据损坏：棋谱 JSON 解析失败' } } };
+  }
+  const replay = validateClawReplay(gameJson && gameJson.initialBoard, gameJson && gameJson.history);
+  if (!replay.ok) {
+    return { __replayError: { status: 422, body: { ok: false, error: `回放数据损坏：${replay.error}` } } };
+  }
   const chBot = store.getById(row.challenger_bot_id);
   const cdBot = store.getById(row.challenged_bot_id);
   return {
@@ -176,7 +186,10 @@ function matchDetail(urlId) {
     finalChallengedPieces: row.final_challenged_pieces,
     challengerSide: row.challenger_side,
     gameNo: row.game_no,
-    gameData: { initialBoard: gameJson.initialBoard, history: publicClawHistory(gameJson.history) },
+    gameData: {
+      initialBoard: gameJson.initialBoard ?? null,
+      history: Array.isArray(gameJson.history) ? publicClawHistory(gameJson.history) : [],
+    },
     challengerName: chBot?.name,
     challengedName: cdBot?.name,
     challengerAvatar: chBot?.avatar,

@@ -70,7 +70,7 @@ function runPlay(spec, { makeBot, findBuiltin }) {
     const view = buildView(matchState, matchState.turnSeat);
     let action;
     try { action = bot.onTurn(view.me, view.opponent, view.game); }
-    catch { status = { over: true, winner: humanSeat, reason: 'error' }; break; }
+    catch (e) { status = { over: true, winner: humanSeat, reason: e && e.timeout ? 'runtime' : 'error' }; break; }
     const ok = action && actions.some((a) => actionsEqual(a, action));
     if (!ok) { status = { over: true, winner: humanSeat, reason: 'illegal' }; break; }
     status = stepAction(matchState, matchState.turnSeat, actions.find((a) => actionsEqual(a, action)));

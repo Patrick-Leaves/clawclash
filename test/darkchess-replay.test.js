@@ -14,6 +14,7 @@ assert.ok(start >= 0 && end > start, 'production replay function must exist');
 const context = vm.createContext({ window: { DarkchessRules: core } });
 vm.runInContext(source.slice(start, end), context, { filename: 'darkchess-replay.js' });
 const buildFrames = context.dqBuildReplayFrames;
+const buildSafe = context.dqBuildReplayFramesSafe;
 const plain = (value) => JSON.parse(JSON.stringify(value));
 function emptyBoard() { return Array.from({ length: core.WIDTH }, () => Array(core.HEIGHT).fill(null)); }
 function piece(side, kind, hidden = false) { return { side, kind, power: core.KIND_POWER[kind], hidden }; }
@@ -66,4 +67,33 @@ test('darkchess replay preserves flip, empty-square move and pass frames', () =>
   assert.deepEqual(plain(frames[1].board), publicDarkBoard(flipped.board));
   assert.deepEqual(plain(frames[2].board), publicDarkBoard(flipped.board));
   assert.deepEqual(plain(frames[3].board), publicDarkBoard(moved.board));
+});
+
+test('darkchess replay rejects malformed history with a clear error', () => {
+  const board = emptyBoard();
+  board[0][0] = piece('black', 'soldier', true);
+  const publicBoard = publicDarkBoard(board);
+  assert.throws(() => buildFrames(null, []), /回放|棋谱/);
+  assert.throws(
+    () => buildFrames(publicBoard, [{ turn: 1, seat: 'a', action: { action: 'flip', at: [9, 9] }, captured: [], revealed: { side: 'black', kind: 'soldier', power: 2 }, pass: false }]),
+    /回放|棋谱/,
+  );
+  assert.throws(
+    () => buildFrames(publicBoard, [{ turn: 1, seat: 'a', action: { action: 'flip', at: [0, 0] }, captured: [], revealed: null, pass: false }]),
+    /回放|棋谱/,
+  );
+  assert.throws(
+    () => buildFrames(publicBoard, [{ turn: 1, seat: '<img src=x onerror=alert(1)>', action: null, captured: [], revealed: null, pass: true }]),
+    /回放|棋谱/,
+  );
+});
+
+test('darkchess safe replay wrapper reports errors instead of throwing', () => {
+  assert.equal(typeof buildSafe, 'function');
+  const bad = buildSafe(null, []);
+  assert.equal(bad.ok, false);
+  assert.match(bad.error, /回放|棋谱/);
+  const good = buildSafe(emptyBoard(), []);
+  assert.equal(good.ok, true);
+  assert.equal(good.frames.length, 1);
 });

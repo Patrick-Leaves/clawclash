@@ -280,18 +280,51 @@ async function dqAnimateNewSteps(prevBoard, prevLen) {
 
 function dqBuildReplayFrames(initialBoard, history) {
   const core = window.DarkchessRules;
+  const isCoord = (v) => Array.isArray(v) && v.length === 2
+    && Number.isInteger(v[0]) && Number.isInteger(v[1])
+    && v[0] >= 0 && v[0] < core.WIDTH && v[1] >= 0 && v[1] < core.HEIGHT;
+  const isPiece = (p) => !!p && typeof p === 'object' && (
+    p.hidden === true
+    || (p.hidden === false && (p.side === 'black' || p.side === 'red')
+      && Object.prototype.hasOwnProperty.call(core.KIND_POWER, p.kind)
+      && p.power === core.KIND_POWER[p.kind]));
+  const isRevealed = (p) => !!p && typeof p === 'object'
+    && (p.side === 'black' || p.side === 'red')
+    && Object.prototype.hasOwnProperty.call(core.KIND_POWER, p.kind)
+    && p.power === core.KIND_POWER[p.kind];
+  const isBoard = (b) => Array.isArray(b) && b.length === core.WIDTH
+    && b.every((col) => Array.isArray(col) && col.length === core.HEIGHT
+      && col.every((cell) => cell === null || isPiece(cell)));
+  if (!isBoard(initialBoard) || !Array.isArray(history)) throw new Error('回放数据格式错误');
+
   let board = core.cloneBoard(initialBoard);
   const frames = [{ board: core.cloneBoard(board), step: null }];
   for (const h of history) {
-    if (h.pass || !h.action) { frames.push({ board: core.cloneBoard(board), step: h }); continue; }
+    if (!h || typeof h !== 'object') throw new Error('回放棋谱格式错误');
+    if (h.seat !== 'a' && h.seat !== 'b') throw new Error('回放棋谱座位错误');
+    if (typeof h.pass !== 'boolean') throw new Error('回放棋谱停一手标记错误');
+    if (!Array.isArray(h.captured)) throw new Error('回放棋谱吃子记录错误');
+    if (h.pass) {
+      if (h.action != null) throw new Error('回放棋谱停一手不应带动作');
+      if (h.captured.length !== 0) throw new Error('回放棋谱停一手不应带吃子');
+      if (h.revealed != null) throw new Error('回放棋谱停一手不应带翻子');
+      frames.push({ board: core.cloneBoard(board), step: h }); continue;
+    }
+    if (!h.action || typeof h.action !== 'object') throw new Error('回放棋谱动作缺失');
     if (h.action.action === 'flip') {
+      if (!isCoord(h.action.at)) throw new Error('回放棋谱翻棋坐标错误');
+      if (!isRevealed(h.revealed)) throw new Error('回放棋谱翻子信息缺失');
       const nb = core.cloneBoard(board);
       const [x, y] = h.action.at;
-      if (h.revealed) nb[x][y] = { hidden: false, side: h.revealed.side, kind: h.revealed.kind, power: h.revealed.power };
+      nb[x][y] = { hidden: false, side: h.revealed.side, kind: h.revealed.kind, power: h.revealed.power };
       board = nb;
-    } else {
+    } else if (h.action.action === 'move') {
+      if (!isCoord(h.action.from) || !isCoord(h.action.to)) throw new Error('回放棋谱走子坐标错误');
+      if (h.revealed != null) throw new Error('回放棋谱走子不应带翻子');
+      for (const c of h.captured) if (!c || !isCoord([c.x, c.y])) throw new Error('回放棋谱吃子坐标错误');
       const nb = core.cloneBoard(board);
-      const [fx, fy] = h.action.from, [tx, ty] = h.action.to;
+      const [fx, fy] = h.action.from;
+      const [tx, ty] = h.action.to;
       const piece = nb[fx] && nb[fx][fy];
       if (piece) {
         nb[fx][fy] = null;
@@ -300,10 +333,16 @@ function dqBuildReplayFrames(initialBoard, history) {
         if (!(h.captured || []).some((c) => c && c.x === fx && c.y === fy)) nb[tx][ty] = piece;
       }
       board = nb;
+    } else {
+      throw new Error('回放棋谱动作类型错误');
     }
     frames.push({ board: core.cloneBoard(board), step: h });
   }
   return frames;
+}
+function dqBuildReplayFramesSafe(initialBoard, history) {
+  try { return { ok: true, frames: dqBuildReplayFrames(initialBoard, history) }; }
+  catch (e) { return { ok: false, error: (e && e.message) || '回放数据异常' }; }
 }
 // 阶段标签（仅用于展示）：复刻定序阶段「两次翻棋配对比较颜色」的逻辑，判断此时是否已分出黑红。
 function dqPhaseAtFrame(historySlice) {
@@ -479,7 +518,9 @@ async function openDqMatch(urlId) {
   dqReplayPause();
   dqBuildReplayBoardCells();
   const history = r.gameData.history || [];
-  dqReplay.frames = dqBuildReplayFrames(r.initialBoard, history);
+  const built = dqBuildReplayFramesSafe(r.initialBoard, history);
+  if (!built.ok) { closeModal('dqReplayModal'); return toast('回放数据异常，已停止播放'); }
+  dqReplay.frames = built.frames;
   dqReplay.colorFrames = dqColorRevealFrames(dqReplay.frames, history);
   dqReplay.names = { a: r.challengerName || '甲方', b: r.challengedName || '乙方' };
   dqReplay.meta = { winner: r.winner, reason: r.reason, turns: r.turns, challengerName: r.challengerName, challengedName: r.challengedName };
