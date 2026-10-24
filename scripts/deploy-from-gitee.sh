@@ -151,8 +151,6 @@ git -C "$SOURCE_DIR" cat-file -e "$TARGET_SHA:deploy.js" 2>/dev/null ||
   fail "目标提交缺少 deploy.js"
 git -C "$SOURCE_DIR" cat-file -e "$TARGET_SHA:server.js" 2>/dev/null ||
   fail "目标提交缺少 server.js"
-git -C "$SOURCE_DIR" cat-file -e "$TARGET_SHA:scripts/deploy-from-gitee.sh" 2>/dev/null ||
-  fail "目标提交缺少 scripts/deploy-from-gitee.sh"
 
 TMP_DIR=$(mktemp -d "$BACKUP_DIR/.deploy-from-gitee.XXXXXX")
 ZIP="$TMP_DIR/clawclash-deploy-$TARGET_SHORT.zip"

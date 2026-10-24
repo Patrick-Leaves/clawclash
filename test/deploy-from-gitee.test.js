@@ -65,13 +65,13 @@ if (process.env.FAKE_DEPLOY_EXIT) process.exit(Number(process.env.FAKE_DEPLOY_EX
   write(work, 'games/darkchess/server.js', 'darkchess');
   write(work, 'games/clawclash/server.js', 'clawclash');
   write(work, 'deploy-retired-prisoner.json', fs.readFileSync(REAL_MANIFEST, 'utf8'));
-  write(work, 'scripts/deploy-from-gitee.sh', '# checked-in placeholder for fixture\n');
   git(work, ['add', '.']);
   git(work, ['commit', '-m', 'first']);
   const first = git(work, ['rev-parse', 'HEAD']);
 
+  write(work, 'scripts/deploy-from-gitee.sh', '# checked-in placeholder for fixture\n');
   write(work, 'server.js', 'server second');
-  git(work, ['add', 'server.js']);
+  git(work, ['add', '.']);
   git(work, ['commit', '-m', 'second']);
   const second = git(work, ['rev-parse', 'HEAD']);
 
