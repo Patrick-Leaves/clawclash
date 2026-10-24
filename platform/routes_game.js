@@ -8,6 +8,7 @@
 const { withLock } = require('./locks');
 const { makeJsonMicroCache } = require('./microcache');
 const { rankLabel } = require('./scoring');
+const { PLAYER_NAME_MAX, nameError } = require('./names');
 const execpool = require('./execpool');
 
 function mountGameRoutes({ route, game, web, helpers }) {
@@ -61,8 +62,9 @@ function mountGameRoutes({ route, game, web, helpers }) {
     if (error) return sendJson(res, 401, { ok: false, error });
     if (store.getByAccount(account.id))
       return sendJson(res, 409, { ok: false, error: `每账号在每款游戏仅 1 名${game.noun}` });
-    const name = (body.name || '').trim();
-    if (!name) return sendJson(res, 400, { ok: false, error: `请填写${game.noun}名称` });
+    const name = typeof body.name === 'string' ? body.name.trim() : '';
+    const nameErr = nameError(name, PLAYER_NAME_MAX, `${game.noun}名称`);
+    if (nameErr) return sendJson(res, 400, { ok: false, error: nameErr });
     if (store.getByName(name))
       return sendJson(res, 409, { ok: false, error: `该名称已被其他${game.noun}占用，换一个吧` });
     const avatar = typeof body.avatar === 'string' && /^preset:[1-6]$/.test(body.avatar) ? body.avatar : 'preset:1';
@@ -75,6 +77,8 @@ function mountGameRoutes({ route, game, web, helpers }) {
     const url = new URL(req.url, 'http://x');
     const name = (url.searchParams.get('name') || '').trim();
     if (!name) return sendJson(res, 400, { ok: false, error: '缺少 name 参数' });
+    const nameErr = nameError(name, PLAYER_NAME_MAX, `${game.noun}名称`);
+    if (nameErr) return sendJson(res, 400, { ok: false, error: nameErr });
     sendJson(res, 200, { ok: true, name, available: !store.getByName(name) });
   });
 

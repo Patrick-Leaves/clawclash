@@ -1,6 +1,7 @@
 'use strict';
 
 const crypto = require('crypto');
+const { ACCOUNT_NICKNAME_MAX, nameError } = require('./names');
 
 const PROTOCOL = 'email-code-v1';
 const CODE_TTL_MS = 10 * 60 * 1000;
@@ -65,8 +66,7 @@ function validEmail(email) {
 }
 
 function validNickname(nickname) {
-  const length = [...nickname].length;
-  return length >= 1 && length <= 64 && !/[\p{Cc}\p{Cf}]/u.test(nickname);
+  return typeof nickname === 'string' && nameError(nickname, ACCOUNT_NICKNAME_MAX, '昵称') === null;
 }
 
 function validateRegisterBody(body) {
@@ -77,7 +77,8 @@ function validateRegisterBody(body) {
   }
   const nickname = body.nickname.trim();
   const email = normalizeEmail(body.email);
-  if (!validNickname(nickname)) return result(400, 'invalid_input', { field: 'nickname' });
+  const nicknameError = nameError(nickname, ACCOUNT_NICKNAME_MAX, '昵称');
+  if (nicknameError) return result(400, 'invalid_input', { field: 'nickname', error: nicknameError });
   if (!validEmail(email)) return result(400, 'invalid_input', { field: 'email' });
   if (body.password.length < 8 || body.password.length > 256) return result(400, 'invalid_input', { field: 'password' });
   return { nickname, email, password: body.password };

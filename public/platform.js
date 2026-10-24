@@ -12,6 +12,10 @@ const SMOKE_LABEL = { passed: '已通过', failed: '未通过', pending: '测试
 // 单场结果标签 / 结果 chip 配色类（胜/负/平三态，所有游戏通用）
 const RES_LABEL = { win: '胜', loss: '负', draw: '平' };
 const RES_CLS = { win: 'passed', loss: 'failed', draw: 'pending' };
+// 展示名称长度上限（与服务端 platform/names.js 保持一致）：账号昵称 16、棋手/Bot 名称 12。
+// 服务端按 Unicode 码点兜底；输入框的 maxlength 按 UTF-16 单元计数，中文/英文与码点一致。
+const ACCOUNT_NICKNAME_MAX = 16;
+const PLAYER_NAME_MAX = 12;
 
 let ME = null; // { account, hasBot, bot } | null
 let pendingNav = null; // 仅由鉴权导航守卫写入；登录/注册成功后一次性消费
@@ -146,7 +150,7 @@ function renderLeaderboardRows(tbody, rows, { idField, emptyText = '暂无选手
   tbody.innerHTML = rows.map((r) => `
     <tr class="rank-${r.rank}">
       <td>${r.rank}</td>
-      <td><div class="lb-name"><span style="width:28px;height:28px;border-radius:8px;overflow:hidden;display:inline-block">${avatarHtml(r.avatar)}</span>${esc(r.name)}</div></td>
+      <td><div class="lb-name"><span style="width:28px;height:28px;border-radius:8px;overflow:hidden;display:inline-block">${avatarHtml(r.avatar)}</span><span class="lb-name-text">${esc(r.name)}</span></div></td>
       <td>${esc(r.nickname)}</td>
       <td><span class="chip rank-chip">${esc(r.rankName)}</span></td>
       <td><b>${r.rp}</b></td>
@@ -748,7 +752,9 @@ function validateRegister(showFeedback = true) {
     else if (pw2 && pw === pw2) { errEl.textContent = '密码一致 ✓'; errEl.classList.add('ok'); }
     else { errEl.textContent = ''; }
   }
-  const ready = $('reg-nick').value.trim() && emailOk && pw.length >= 8 && pw.length <= 256 && pw === pw2;
+  const nick = $('reg-nick').value.trim();
+  const nickOk = nick.length > 0 && [...nick].length <= ACCOUNT_NICKNAME_MAX;
+  const ready = nickOk && emailOk && pw.length >= 8 && pw.length <= 256 && pw === pw2;
   $('regBtn').disabled = verificationBusy || Date.now() < registrationRetryAt || !ready;
 }
 ['reg-nick','reg-email','reg-pw','reg-pw2'].forEach((id) => $(id).addEventListener('input', () => { validateRegister(); if (id === 'reg-nick') $('err-nick').textContent = ''; }));
@@ -780,6 +786,12 @@ $('regBtn').addEventListener('click', () => runVerificationAction($('regBtn'), '
     return;
   }
   if (r.reason === 'conflict') return handleRegistrationConflict(r);
+  if (r.reason === 'invalid_input' && r.field === 'nickname') {
+    $('err-nick').textContent = r.error || '昵称不符合要求';
+    $('err-nick').classList.remove('ok');
+    focusAuthField('reg-nick');
+    return;
+  }
   if (r.retryAfterSec > 0) {
     registrationRetryAt = Date.now() + r.retryAfterSec * 1000;
     startRegistrationTimer();
@@ -1073,7 +1085,7 @@ $('bot-name').addEventListener('input', () => {
   nameCheckTimer = setTimeout(async () => {
     const r = await apiFetch('GET', urls.nameCheck + '?name=' + encodeURIComponent(name));
     if (name !== $('bot-name').value.trim()) return; // 输入已变化，丢弃过期结果
-    if (!r.ok) return;
+    if (!r.ok) { errEl.textContent = r.error || '名称不符合要求'; errEl.classList.remove('ok'); return; }
     if (r.available) { errEl.textContent = '名称可用 ✓'; errEl.classList.add('ok'); }
     else { errEl.textContent = `该名称已被其他${noun}占用，换一个吧`; }
   }, 350);
@@ -1088,7 +1100,7 @@ function resetAvatarPickerModal() {
 function openCreatePlayer(cfg) {
   avatarCtx = { mode: 'create', cfg };
   resetAvatarPickerModal();
-  $('bot-name').placeholder = cfg.placeholder;
+  $('bot-name').placeholder = `${cfg.placeholder}（最多 ${PLAYER_NAME_MAX} 个字符）`;
   document.querySelector('#createBotModal h2').textContent = cfg.createTitle;
   document.querySelector('#createBotModal .field label').textContent = cfg.nameLabel;
   $('createBotBtn').textContent = cfg.createLabel;
@@ -1109,11 +1121,13 @@ $('createBotBtn').addEventListener('click', () => {
   const { cfg } = avatarCtx;
   const name = $('bot-name').value.trim();
   if (!name) { $('err-botname').textContent = `请填写${cfg.noun}名称`; return; }
+  if ([...name].length > PLAYER_NAME_MAX) { $('err-botname').textContent = `名称最多 ${PLAYER_NAME_MAX} 个字符`; return; }
   // 建号链了 查重→创建→(头像上传)→刷新 多个请求，全程禁用按钮 + spinner，防重复提交与"点了没反应"。
   withBtnLoading($('createBotBtn'), async () => {
     // 提交前再查一次占用，避免输入后未触发防抖检查就直接提交
     const chk = await apiFetch('GET', cfg.urls.nameCheck + '?name=' + encodeURIComponent(name));
-    if (chk.ok && !chk.available) { $('err-botname').classList.remove('ok'); $('err-botname').textContent = `该名称已被其他${cfg.noun}占用，换一个吧`; return; }
+    if (!chk.ok) { $('err-botname').classList.remove('ok'); $('err-botname').textContent = chk.error || '名称不符合要求'; return; }
+    if (!chk.available) { $('err-botname').classList.remove('ok'); $('err-botname').textContent = `该名称已被其他${cfg.noun}占用，换一个吧`; return; }
     const presetForCreate = selectedAvatar === 'upload' ? 'preset:1' : selectedAvatar;
     const r = await apiFetch('POST', cfg.urls.create, { name, avatar: presetForCreate });
     if (!r.ok) { $('err-botname').classList.remove('ok'); $('err-botname').textContent = r.error || '创建失败'; return; }
