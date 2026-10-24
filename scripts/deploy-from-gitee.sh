@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # 从 Gitee 锁定一个提交并交给 deploy.js。生产目录不会直接执行 git pull。
 set -Eeuo pipefail
+umask 077
+export GIT_TERMINAL_PROMPT=0
 
 REPO_URL="${CC_GITEE_REPO_URL:-https://gitee.com/patrickleaves/clawclash.git}"
 SOURCE_DIR="${CC_GITEE_SOURCE_DIR:-/root/clawclash-gitee-source}"
@@ -128,7 +130,8 @@ trap 'exit 143' TERM
 if [ ! -e "$SOURCE_DIR" ]; then
   mkdir -p -- "$(dirname -- "$SOURCE_DIR")"
   printf '正在建立 Gitee 代码镜像: %s\n' "$SOURCE_DIR"
-  git clone --branch main --single-branch -- "$REPO_URL" "$SOURCE_DIR"
+  git clone --branch main --single-branch -- "$REPO_URL" "$SOURCE_DIR" ||
+    fail "Gitee 拉取失败，无法建立代码镜像"
 elif [ ! -d "$SOURCE_DIR/.git" ]; then
   fail "代码镜像目录存在但不是 Git 仓库: $SOURCE_DIR"
 fi
@@ -142,7 +145,8 @@ ACTUAL_REMOTE=$(git -C "$SOURCE_DIR" remote get-url origin 2>/dev/null) ||
   fail "代码镜像工作区不干净，拒绝部署。请先人工检查: $SOURCE_DIR"
 
 printf '正在从 Gitee 更新代码镜像…\n'
-git -C "$SOURCE_DIR" fetch --prune origin main
+git -C "$SOURCE_DIR" fetch --prune origin main ||
+  fail "Gitee 拉取失败，请检查服务器网络和仓库权限"
 TARGET_SHA=$(git -C "$SOURCE_DIR" rev-parse --verify "${TARGET_REF}^{commit}" 2>/dev/null) ||
   fail "找不到提交号或引用: $TARGET_REF"
 TARGET_SHORT=$(git -C "$SOURCE_DIR" rev-parse --short=7 "$TARGET_SHA")
@@ -156,9 +160,12 @@ TMP_DIR=$(mktemp -d "$BACKUP_DIR/.deploy-from-gitee.XXXXXX")
 ZIP="$TMP_DIR/clawclash-deploy-$TARGET_SHORT.zip"
 
 printf '部署提交: %s (%s)\n' "$TARGET_SHORT" "$TARGET_SHA"
-git -C "$SOURCE_DIR" archive --format=zip --output="$ZIP" "$TARGET_SHA"
-unzip -t "$ZIP" >/dev/null
-unzip -q "$ZIP" deploy.js -d "$TMP_DIR"
+git -C "$SOURCE_DIR" archive --format=zip --output="$ZIP" "$TARGET_SHA" ||
+  fail "无法从目标提交生成部署 ZIP"
+unzip -t "$ZIP" >/dev/null ||
+  fail "生成的部署 ZIP 完整性检查失败"
+unzip -q "$ZIP" deploy.js -d "$TMP_DIR" ||
+  fail "无法从部署 ZIP 提取 deploy.js"
 
 set +e
 (

@@ -129,6 +129,7 @@ test('默认部署 Gitee origin/main 的最新提交', t => {
   assert.equal(fs.existsSync(path.join(f.backup, path.basename(calls[0].zip))), true);
   assert.equal(fs.existsSync(path.join(f.backup, '.deploy-from-gitee.lock')), false);
 });
+
 test('--commit 可以部署指定的历史提交', t => {
   const f = createFixture(t);
   const result = run(f, ['--commit', f.first]);
@@ -170,6 +171,18 @@ test('镜像工作区不干净时拒绝部署', t => {
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /工作区|干净/);
   assert.equal(deployCalls(f).length, 1);
+  assert.equal(fs.existsSync(path.join(f.backup, '.deploy-from-gitee.lock')), false);
+});
+
+test('Gitee 拉取失败时给出中止信息且不调用部署', t => {
+  const f = createFixture(t);
+  execFileSync('git', ['clone', f.remote, f.source], { encoding: 'utf8' });
+  fs.rmSync(f.remote, { recursive: true, force: true });
+  const result = run(f);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /【中止】.*Gitee 拉取失败/s);
+  assert.deepEqual(deployCalls(f), []);
+  assert.equal(fs.existsSync(path.join(f.backup, '.deploy-from-gitee.lock')), false);
 });
 
 test('已有部署锁时拒绝第二个部署', t => {
@@ -207,6 +220,7 @@ test('拒绝 origin 不是配置 Gitee 地址的镜像', t => {
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /origin|Gitee/);
   assert.deepEqual(deployCalls(f), []);
+  assert.equal(fs.existsSync(path.join(f.backup, '.deploy-from-gitee.lock')), false);
 });
 
 test('--help 只显示用法，不访问仓库或部署', t => {
