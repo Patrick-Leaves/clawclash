@@ -77,7 +77,7 @@ async function checkHealth({ online, requireNew, fetchText, marker }) {
   try {
     const data = JSON.parse(h.body);
     const games = data.ok === true && Array.isArray(data.games) ? data.games.map(g => g.id) : [];
-    gamesOk = requireNew ? JSON.stringify(games) === JSON.stringify(['clawclash', 'darkchess']) : games.includes('clawclash') && games.includes('darkchess');
+    gamesOk = requireNew ? JSON.stringify(games) === JSON.stringify(['clawclash', 'darkchess', 'reversi']) : games.includes('clawclash') && games.includes('darkchess') && games.includes('reversi');
   } catch {}
   let markerOk = !requireNew, retiredOk = !requireNew;
   if (requireNew && h.status === 200) {

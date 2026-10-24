@@ -16,7 +16,7 @@ test('两游戏版本启动和重启保留所有账号、棋谱及尚未批准�
   for (let i = 0; i < 2; i++) {
     const app = await startApp(t, { dbFile: f.dbPath });
     const json = await (await fetch(app.base + '/api/games')).json();
-    assert.deepEqual(json.games.map(g => g.id), ['clawclash', 'darkchess']);
+    assert.deepEqual(json.games.map(g => g.id), ['clawclash', 'darkchess', 'reversi']);
     await app.stop(); assert.deepEqual(snapshot(), before);
   }
 });

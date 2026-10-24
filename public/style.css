@@ -545,3 +545,85 @@ a.home-game-card, a.gsw-item { text-decoration:none; color:var(--ink); }
 @media(max-width:480px){
   .home-steps { grid-template-columns:1fr; }
 }
+
+/* ============================================================
+   黑白棋（reversi）· rv 命名空间
+   8×8 棋盘、黑白圆盘、合法落点提示、最近一手高亮与翻子动效。
+   面板显隐规则必须与 makeTabs 的 panelClass（rvtab-panel）成对存在，
+   漏了会出现所有 tab 面板同时显示、叠在一起。
+   ============================================================ */
+.rvtab-panel { display:none; }
+.rvtab-panel.active { display:block; }
+
+.rv-board-wrap { display:flex; flex-direction:column; align-items:center; width:100%; }
+.rv-board {
+  display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); grid-template-rows:repeat(8,minmax(0,1fr));
+  aspect-ratio:1/1; gap:3px;
+  width:100%; max-width:640px; padding:14px; border-radius:16px; border:7px solid #4a3524;
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 9px, rgba(0,0,0,.03) 9px 18px),
+    linear-gradient(158deg, #2f7d57 0%, #276b4a 48%, #1f5a3d 100%);
+  box-shadow:
+    inset 0 0 0 2px rgba(255,255,255,.18),
+    inset 0 3px 10px rgba(255,255,255,.12),
+    inset 0 -6px 14px rgba(0,0,0,.28),
+    0 12px 30px rgba(20,60,40,.35);
+  user-select:none;
+}
+.rv-cell {
+  position:relative; border-radius:5px;
+  background:linear-gradient(158deg, rgba(255,255,255,.10), rgba(0,0,0,.07));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.10), inset 0 -1px 2px rgba(0,0,0,.18);
+}
+.rv-cell.alt { background:linear-gradient(158deg, rgba(255,255,255,.045), rgba(0,0,0,.12)); }
+.rv-cell.last { box-shadow:inset 0 0 0 3px rgba(255,212,94,.95), inset 0 0 0 1px rgba(0,0,0,.2); }
+.rv-cell.rv-hint { cursor:pointer; }
+.rv-cell.rv-hint::before {
+  content:""; position:absolute; inset:0; margin:auto; width:22%; height:22%; border-radius:50%;
+  background:rgba(255,212,94,.9); box-shadow:0 0 0 3px rgba(255,212,94,.28);
+  animation:rvHintPulse 1.2s ease infinite;
+}
+@keyframes rvHintPulse { 0%,100% { transform:scale(.9); opacity:.75; } 50% { transform:scale(1.08); opacity:1; } }
+
+.rv-disc {
+  position:absolute; inset:0; margin:auto; width:82%; aspect-ratio:1/1; border-radius:50%;
+  box-shadow:0 3px 6px rgba(0,0,0,.45), inset 0 2px 3px rgba(255,255,255,.28), inset 0 -4px 7px rgba(0,0,0,.35);
+}
+.rv-disc.black {
+  background:radial-gradient(circle at 36% 28%, #6d7a83 0%, #39434a 42%, #121719 100%);
+  box-shadow:0 3px 6px rgba(0,0,0,.5), inset 0 2px 3px rgba(255,255,255,.32), inset 0 -5px 8px rgba(0,0,0,.5);
+}
+.rv-disc.white {
+  background:radial-gradient(circle at 36% 28%, #ffffff 0%, #f4f2ea 46%, #cfcdc2 100%);
+  box-shadow:0 3px 6px rgba(0,0,0,.32), inset 0 2px 3px rgba(255,255,255,.9), inset 0 -5px 8px rgba(120,118,105,.4);
+}
+.rv-disc.rv-drop { animation:rvDrop .22s ease-out; }
+.rv-disc.rv-flipped { animation:rvFlip .38s cubic-bezier(.34,1.1,.64,1); }
+@keyframes rvDrop { 0% { transform:scale(.35); opacity:.15; } 70% { transform:scale(1.06); opacity:1; } 100% { transform:scale(1); } }
+@keyframes rvFlip {
+  0% { transform:perspective(420px) rotateY(180deg); filter:brightness(1.35); }
+  100% { transform:perspective(420px) rotateY(0deg); filter:brightness(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rv-disc.rv-drop, .rv-disc.rv-flipped, .rv-cell.rv-hint::before { animation:none; }
+}
+
+.rv-coord-hint { margin-top:8px; color:var(--muted); font-size:12px; letter-spacing:.02em; }
+
+/* 侧栏色卡：黑/白双方 */
+.info-card.rv-black-side { border-top:4px solid #2f3439; }
+.info-card.rv-white-side { border-top:4px solid #d9d6cc; }
+.info-card.rv-white-side .side-label { color:#8a8578; }
+.info-card.rv-black-side .side-label { color:#2f3439; }
+
+/* 对战记录里的两局回放入口 */
+.rv-game-btns { display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; }
+.rv-game-btn { font-variant-numeric:tabular-nums; }
+
+/* 试玩放大（按游戏专属 id 作用域，不动钳王共享的 .layout） */
+#rvtab-rvplay .layout { grid-template-columns:minmax(420px,1fr) 300px; max-width:1024px; }
+@media(max-width:820px){ #rvtab-rvplay .layout { grid-template-columns:1fr; } }
+/* 回放弹窗尺寸与试玩保持一致：弹窗内容区 972 = 棋盘列 652 + 20 gap + 300 侧栏 */
+#rvReplayModal .modal-wide { width:1020px; }
+#rvReplayModal .replay-body { grid-template-columns:minmax(420px,1fr) 300px; }
+@media(max-width:1060px){ #rvReplayModal .modal-wide { width:auto; } #rvReplayModal .replay-body { grid-template-columns:1fr; } }

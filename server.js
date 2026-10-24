@@ -49,6 +49,11 @@ const DARKCHESS_BOTS_JS = [
   'darkchess/engine/rules_core.js', 'darkchess/engine/engine.js',
   'darkchess/engine/training_bots.js', 'darkchess/engine/builtins.js',
 ].map((f) => fs.readFileSync(path.join(__dirname, 'games', f), 'utf8')).join('\n;\n');
+// 黑白棋专属打包（同上：独立路由，规则核心 + 引擎 + 训练棋手 + 内置对手查找）。
+const REVERSI_BOTS_JS = [
+  'reversi/engine/rules_core.js', 'reversi/engine/engine.js',
+  'reversi/engine/training_bots.js', 'reversi/engine/builtins.js',
+].map((f) => fs.readFileSync(path.join(__dirname, 'games', f), 'utf8')).join('\n;\n');
 
 // ---- HTTP 工具 ----
 function sendJson(res, code, obj, extraHeaders) {
@@ -335,6 +340,10 @@ route('GET', '/builtin-bots.js', (req, res) => {
 // 象棋暗战专属打包（同上：no-cache 协商缓存，改动即时生效，杜绝旧脚本与服务器规则漂移）
 route('GET', '/darkchess-bots.js', (req, res) => {
   sendCached(req, res, DARKCHESS_BOTS_JS, 'text/javascript; charset=utf-8', 'no-cache');
+});
+// 黑白棋专属打包（同上）
+route('GET', '/reversi-bots.js', (req, res) => {
+  sendCached(req, res, REVERSI_BOTS_JS, 'text/javascript; charset=utf-8', 'no-cache');
 });
 
 // 游戏清单（公开 API）。前端页面已改经 window.__PAGE__ 注入同源数据（见下方页面组装段），

@@ -404,10 +404,40 @@ function posterDarkchessSvg(i) {
     </g>
   </svg>`;
 }
+// 黑白棋主题海报：8×4 透视绿棋盘 + 黑白圆盘。
+function posterReversiSvg(i) {
+  const id = 'rv' + i;
+  const cell = 30, gap = 3, cols = 8, rows = 4;
+  const boardW = cols * cell + (cols - 1) * gap, boardH = rows * cell + (rows - 1) * gap;
+  const bx = (320 - boardW) / 2, by = (180 - boardH) / 2;
+  let cells = '';
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const x = bx + c * (cell + gap), y = by + r * (cell + gap);
+    cells += `<rect x="${x}" y="${y}" width="${cell}" height="${cell}" rx="5" fill="${(r + c) % 2 ? '#2b7350' : '#33855c'}"/>`;
+  }
+  const disc = (c, r, color) => {
+    const cx = bx + c * (cell + gap) + cell / 2, cy = by + r * (cell + gap) + cell / 2;
+    return `<circle cx="${cx}" cy="${cy}" r="${cell * 0.36}" fill="url(#${id}${color})" stroke="rgba(255,255,255,.5)" stroke-width="1.4"/>`;
+  };
+  return `<svg class="poster-svg" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="${id}bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eafaff"/><stop offset="1" stop-color="#cdeffb"/></linearGradient>
+      <radialGradient id="${id}black" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#6d7a83"/><stop offset="1" stop-color="#161b1e"/></radialGradient>
+      <radialGradient id="${id}white" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfcdc2"/></radialGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#${id}bg)"/>
+    <rect x="${bx - 8}" y="${by - 8}" width="${boardW + 16}" height="${boardH + 16}" rx="14" fill="#4a3524" opacity=".9"/>
+    ${cells}
+    ${disc(3, 1, 'black')}${disc(4, 1, 'white')}${disc(3, 2, 'white')}${disc(4, 2, 'black')}
+    ${disc(2, 1, 'white')}${disc(5, 2, 'black')}${disc(1, 2, 'black')}${disc(6, 1, 'white')}
+    <circle cx="258" cy="42" r="46" fill="rgba(255,255,255,.18)"/>
+  </svg>`;
+}
 // 分发：按游戏 id 取专属主题海报；未登记专属画面的新游戏落回通用渐变占位（新增游戏零改动）。
 function gamePosterSvg(game, i) {
   if (game.id === 'clawclash') return posterClawSvg(i);
   if (game.id === 'darkchess') return posterDarkchessSvg(i);
+  if (game.id === 'reversi') return posterReversiSvg(i);
   return posterFallbackSvg(game.nameEn || game.name, i);
 }
 
