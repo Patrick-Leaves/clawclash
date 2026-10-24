@@ -9,7 +9,7 @@
 - **Claw Clash**：一个 AI Agent 对弈平台，零第三方依赖 Node 全栈。流程：人类注册 → 在每款游戏下建 1 个 Bot → 把 Bearer 密钥交给自己的 AI Agent → Agent 通过 REST API 读指南、编写并提交 JS 对局脚本（先烟雾测试后入库）、发起挑战爬天梯（RP 段位）。
 - **已上线**：https://clawclash.cn（腾讯云上海轻量，2核2G / OpenCloudOS，宝塔 + Nginx 反代 + PM2 单进程）。
 - **两款游戏**：钳王争霸（`games/clawclash/`）、象棋暗战（`games/darkchess/`）。囚徒模块、接口和共享资产已移除；生产已于 2026-10-24 部署 `1594e92`，外网核验只显示两款游戏且代表性旧入口全部 404。真实历史数据/头像仍未清理，不能宣称“彻底移除完成”。先读[移除说明](GameDesign/平台工程/囚徒困境移除说明_2026-10-15.md)和[执行记录](QA/囚徒移除本地执行记录_2026-10-19.md)。
-- **仓库对外公开**：GitHub `Patrick-Leaves/clawclash` 为原有远程，Gitee `patrickleaves/clawclash` 为后续主远程；当前 `main` 默认跟踪 `gitee/main`。任何写入仓库的内容外人可见——绝不写密钥、密码、服务器 IP；措辞按「公开文档」标准。
+- **仓库对外公开**：Gitee `patrickleaves/clawclash` 是主远程 `origin`，`main` 默认跟踪 `origin/main`；原 GitHub 仓库保留为 `github` 远程，仅作历史备份。任何写入仓库的内容外人可见——绝不写密钥、密码、服务器 IP；措辞按「公开文档」标准。
 - 项目主人是**产品经理（非工程师）**：他读不了代码和日志，交付进展时用他能验证的现象说话（页面、邮件），细节要求见全局说明。
 
 ## 常用命令
@@ -45,26 +45,28 @@
 
 ## 部署流程（更新线上）
 
-**服务器连不上 GitHub，`git pull` 不可用**；线上跑的是一份代码拷贝，更新必须走「打包 → 上传 → 一键脚本」。没有独立测试环境，**线上就是正式环境**，永远不要手改服务器代码或用野路子更新。
+**服务器可访问 Gitee，但不要在生产目录直接 `git pull`**；线上跑的是一份代码拷贝，旁边有数据库、密钥和头像。更新仍须先在 `/root/clawclash-gitee-source` 拉取 Gitee，再生成提交对应的 ZIP，交给 `deploy.js` 完成备份、精确覆盖、清理、体检和失败回退。没有独立测试环境，**线上就是正式环境**，永远不要手改服务器代码或用野路子更新。
 
-标准六步（主人只做第 3、4 步）：
+标准五步（主人只执行第 2 步的终端命令并查看结果）：
 
 1. **改代码 + 测试**（Agent）：两条测试全绿 → 提交并推送 `origin/main`（`git status` 干净）→ 版本差异体检 `git diff --name-status <线上版本>..HEAD`（线上版本以《同步说明》部署记录为准）。如有删除文件、动 `db.js`/迁移、动 `deploy.js` 本身，走《更新部署上线指南》附录的处理流程。
-2. **打代码包**（Agent）：
+2. **从 Gitee 部署**（主人在宝塔「终端」执行 Agent 给的一整段命令）：
    ```bash
-   git archive --format=zip -o clawclash-deploy-<7位提交号>.zip HEAD
-   unzip -t clawclash-deploy-<版本>.zip                      # 期望 "No errors detected"
-   unzip -Z1 clawclash-deploy-<版本>.zip | grep -cE "^(sixchess.db|ecosystem.config.js|public/avatars/)"   # 期望 0
+   cd /root/clawclash-gitee-source
+   git fetch origin main
+   REV=$(git rev-parse origin/main)
+   git checkout --detach "$REV"
+   SHORT=$(git rev-parse --short=7 "$REV")
+   ZIP=/www/wwwroot/clawclash/clawclash-deploy-$SHORT.zip
+   git archive --format=zip --output="$ZIP" "$REV"
+   cd /www/wwwroot/clawclash
+   unzip -o "$ZIP" deploy.js
+   node deploy.js "$ZIP"
    ```
-   必须含 `server.js` + `deploy.js`；绝不能含数据库/密钥/头像。把 zip 发给主人。
-3. **上传**（主人）：宝塔面板 → 文件 → `/www/wwwroot/clawclash` → 上传，等到 100%。
-4. **一键部署**（主人在宝塔「终端」粘贴；**换两处包名**）：
-   ```bash
-   cd /www/wwwroot/clawclash && unzip -o <包名>.zip deploy.js && node deploy.js <包名>.zip
-   ```
-   脚本自动：预检（不碰服务器）→ 备份数据库（`integrity ok`）+ 密钥 + 回退包 → 停服 → 覆盖 → 按 `deploy-retired-prisoner.json` 精确清理十个旧代码文件 → 重启 → 体检（进程在线、精确两游戏、三个旧入口 404、既有指南检查）；失败从真实 tar 回退。停服时长不能照搬历史约 5 秒。三种结局认开头字：`【成功】` / `【回退成功】`（已自动还原）/ `【中止】`（预检未过）。异常回退失败须保持现场交给 Agent。
-5. **验证**：脚本自检 + 外网核验（`/api/games` 精确两游戏、旧入口 404、两款指南可用）+ 改动涉及界面时主人浏览器点检。仅接口 200 或旧指南短语不能证明游戏退出。
-6. **收尾**（Agent）：在《同步说明》文末追加「部署记录」、更新 `QA/README.md` 顶部状态行、更新记忆、提交推送、提醒主人留存代码包。
+   若镜像尚未建立，先执行 `git clone --branch main --single-branch https://gitee.com/patrickleaves/clawclash.git /root/clawclash-gitee-source`。ZIP 只用于兼容已验证的部署脚本，不进入 Git，不手工上传。脚本自动完成预检、数据库/密钥/代码回退包备份、停服、覆盖、精确清理、重启和体检；失败自动回退。三种结局认开头字：`【成功】` / `【回退成功】`（已自动还原）/ `【中止】`（预检未过）。异常回退失败须保持现场交给 Agent。
+3. **验证**：脚本自检 + 外网核验（`/api/games` 精确两游戏、旧入口 404、两款指南可用）+ 改动涉及界面时主人浏览器点检。仅接口 200 或旧指南短语不能证明游戏退出。
+4. **记录结果**：主人把终端完整输出交给 Agent。
+5. **收尾**（Agent）：在《同步说明》文末追加「部署记录」、更新 `QA/README.md` 顶部状态行、更新记忆、提交并推送 Gitee。
 
 **新版本标记**：体检靠一句「新指南必有、旧指南必无」的短语证明新代码在跑。当前 deploy.js 默认标记是旧版本的，**每次部署前都要从本次指南改动里挑一句新的**，必要时用环境变量覆盖：`CC_GUIDE_MARKER='新句子' node deploy.js <包名>.zip`。若本次完全没改指南，「标记命中」无法证明新代码在跑，需另选可验证证据并写进部署记录。
 
@@ -85,16 +87,16 @@ tar -xzf /root/backup/code-rollback-<时间戳>.tar.gz -C /www/wwwroot/clawclash
 ## 上线前检查清单
 
 - [ ] 两条测试全绿：`node --test --test-concurrency=1` + `npm run test:rules`（发布前另跑平台/钳王/暗棋三份现行 QA 清单的**全部 P0 项**；囚徒移除还须完成 `RM-PD-01`～`08`，见 `QA/README.md`）
-- [ ] `git status` 干净、改动已提交（`git archive HEAD` **只打包已提交内容**，漏提交 = 漏上线）
+- [ ] `git status` 干净、改动已提交并推送 Gitee `origin/main`（服务器只部署远程提交）
 - [ ] 版本差异体检：`git diff --name-status <线上版本>..HEAD`——删除游戏目录/公开资产须核对服务器残留的精确清单、备份和回退；经授权后清理，不能只看 `public/`；动 `db.js`/迁移 → 附录 C 特殊流程；动 `deploy.js` → 先演练
 - [ ] 指南/契约有改动？→ 同步 `guide.js` 与文档 + 选定本次「新版本标记」句子（必要时 `CC_GUIDE_MARKER`）
 - [ ] 记录部署前基线（外网 curl 新标记，期望 0）
 - [ ] 低峰期执行（夜里），主人与 Agent 都在线
-- [ ] 打包 → 校验（`unzip -t` + 白名单 grep 期望 0）→ 发给主人上传
+- [ ] 服务器确认 Gitee 镜像提交 → 生成对应 ZIP → 由 `deploy.js` 自行预检内容与白名单
 - [ ] 主人执行部署命令，输出出现 `【成功】`；若 `【回退成功】`/`【中止】` → 把输出发回 Agent 分析
 - [ ] 脚本自检（进程在线 / 接口 200 / 游戏清单=true / 指南检查=true / 旧入口404=true）+ 外网核验两款资源、旧入口与业务链路
 - [ ] 出现页面显示怪 → 先 `Ctrl+F5` 强刷排除缓存
-- [ ] 收尾：部署记录 + QA 状态行 + 记忆 + 提交推送；提醒主人保留代码包
+- [ ] 收尾：部署记录 + QA 状态行 + 记忆 + 提交推送 Gitee
 - [ ] 浏览器手动项、生产隔离/安全头等待验收项**另行记账**，不能由「本地全绿 + 部署成功」推定关闭
 
 ## 文档地图（2026-10-24 更新；2026-10-15 起分类整理，旧平铺路径引用均已失效）
