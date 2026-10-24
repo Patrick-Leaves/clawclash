@@ -625,3 +625,15 @@ a.home-game-card, a.gsw-item { text-decoration:none; color:var(--ink); }
 #rvReplayModal .modal-wide { width:1020px; }
 #rvReplayModal .replay-body { grid-template-columns:minmax(420px,1fr) 300px; }
 @media(max-width:1060px){ #rvReplayModal .modal-wide { width:auto; } #rvReplayModal .replay-body { grid-template-columns:1fr; } }
+
+/* 宽屏回放：弹窗限制在一屏内，棋盘按视口高度收缩，避免内部上下滚动。
+   calc(100vh - 40px) 对应 .modal-mask 的上下 20px 内边距；棋盘预留标题/tab/播放条/记录/内边距约 280px。
+   窄屏（≤1060px）仍走上面的单列回退，棋盘随宽度自然缩放。 */
+#rvReplayModal .modal-wide { max-height:calc(100vh - 40px); }
+#rvReplayModal .rv-board-replay { max-width:min(640px, calc(100vh - 280px)); }
+#rvReplayModal .replay-side .move-list { max-height:min(320px, calc(100vh - 460px)); }
+
+/* 另两款游戏的回放弹窗：内容本身已能一屏放下（钳王约 655px、暗棋约 590px），
+   只需去掉全局 .modal 的 90vh 上限，避免 1280×720 这类矮宽屏被多切几像素产生滚动条；
+   棋谱仍由 .move-list 自己上下滚动。 */
+#replayModal .replay-modal, #dqReplayModal .modal-wide { max-height:calc(100vh - 40px); }
