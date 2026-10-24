@@ -52,18 +52,9 @@
 1. **改代码 + 测试**（Agent）：两条测试全绿 → 提交并推送 `origin/main`（`git status` 干净）→ 版本差异体检 `git diff --name-status <线上版本>..HEAD`（线上版本以《同步说明》部署记录为准）。如有删除文件、动 `db.js`/迁移、动 `deploy.js` 本身，走《更新部署上线指南》附录的处理流程。
 2. **从 Gitee 部署**（主人在宝塔「终端」执行 Agent 给的一整段命令）：
    ```bash
-   cd /root/clawclash-gitee-source
-   git fetch origin main
-   REV=$(git rev-parse origin/main)
-   git checkout --detach "$REV"
-   SHORT=$(git rev-parse --short=7 "$REV")
-   ZIP=/www/wwwroot/clawclash/clawclash-deploy-$SHORT.zip
-   git archive --format=zip --output="$ZIP" "$REV"
-   cd /www/wwwroot/clawclash
-   unzip -o "$ZIP" deploy.js
-   node deploy.js "$ZIP"
+   bash /root/clawclash-gitee-source/scripts/deploy-from-gitee.sh
    ```
-   若镜像尚未建立，先执行 `git clone --branch main --single-branch https://gitee.com/patrickleaves/clawclash.git /root/clawclash-gitee-source`。ZIP 只用于兼容已验证的部署脚本，不进入 Git，不手工上传。脚本自动完成预检、数据库/密钥/代码回退包备份、停服、覆盖、精确清理、重启和体检；失败自动回退。三种结局认开头字：`【成功】` / `【回退成功】`（已自动还原）/ `【中止】`（预检未过）。异常回退失败须保持现场交给 Agent。
+   可加 `--commit <提交号>` 部署指定历史版本，加 `--help` 查看说明。全新服务器先一次性克隆镜像；已有旧镜像执行 `git -C /root/clawclash-gitee-source fetch origin main && git -C /root/clawclash-gitee-source checkout -B main origin/main` 取得脚本。固定命令内部锁定提交、生成临时 ZIP 并调用 `deploy.js`，自动完成预检、数据库/密钥/代码回退包备份、停服、覆盖、精确清理、重启和体检；失败自动回退。三种结局认开头字：`【成功】` / `【回退成功】`（已自动还原）/ `【中止】`（预检未过）。异常回退失败须保持现场交给 Agent。
 3. **验证**：脚本自检 + 外网核验（`/api/games` 精确两游戏、旧入口 404、两款指南可用）+ 改动涉及界面时主人浏览器点检。仅接口 200 或旧指南短语不能证明游戏退出。
 4. **记录结果**：主人把终端完整输出交给 Agent。
 5. **收尾**（Agent）：在《同步说明》文末追加「部署记录」、更新 `QA/README.md` 顶部状态行、更新记忆、提交并推送 Gitee。

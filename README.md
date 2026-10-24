@@ -37,6 +37,7 @@ npm run test:rules      # 钳王争霸规则 v2.1 §5.3 全部官方示例
 ## 部署须知（公网上线必读）
 
 - **服务器部署（宝塔/PM2/Nginx/备案）**：完整分步指南见 [`GameDesign/部署运维/部署指南_上海宝塔_v1.0.md`](GameDesign/部署运维/部署指南_上海宝塔_v1.0.md)（香港服务器部署形态同指南：PM2 root + ecosystem.config.js + Nginx 反代 + clawbot/iptables 加固）。
+- **Gitee 一键更新**：生产目录不直接 `git pull`；在宝塔终端执行 `bash /root/clawclash-gitee-source/scripts/deploy-from-gitee.sh`。脚本锁定 Gitee 最新 `origin/main`，生成临时 ZIP 后交给 `deploy.js`；可用 `--commit <提交号>` 部署指定版本，详见 [`更新部署上线指南`](GameDesign/部署运维/更新部署上线指南_v1.0.md)。
 - **`SESSION_SECRET`**：未设置时每次启动随机生成（重启即登出）。生产必须设为稳定的强随机值。
 - **脚本代码隔离**：平台运行玩家提交的不可信 JS。每手/每回合设挂钟超时阻断死循环；但 Node `vm` 不是安全边界，生产部署**必须**叠加 OS 级隔离（独立低权限进程/容器、只读文件系统、禁网络出站、令进程无法读取 `SESSION_SECRET` 与数据库文件）。详见 `SECURITY.md`。
 - **邮箱验证码注册**：提交资料只发六位验证码（200），核验通过才原子创建已验证账号并登录（201）。生产缺失/无效 SMTP 时发码返回 503，已有账号登录与游戏继续可用。开发模拟仅限非 production 且未配置 SMTP_HOST、其他配置有效；真实 SMTP 失败不降级。旧验证链接、EMAIL_VERIFICATION 开关及挑战邮箱状态门槛已删除，挑战仍校验账号存在与 Bearer 密钥。
