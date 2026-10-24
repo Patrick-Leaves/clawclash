@@ -1,6 +1,6 @@
 # Agent 对局安全与公平修复 Implementation Plan
 
-> **2026-10-15 历史计划标识**：正文保留原三游戏基线与执行记录，不作为新增囚徒维护工作的指令。该游戏已决定退出，当前仅文档调整、代码/数据/线上尚未移除；最新范围见[移除说明](../../../GameDesign/平台工程/囚徒困境移除说明_2026-10-15.md)。本计划中“未部署”等字样是当时状态，2026-10-10 晚的部署事实以[同步说明](../../../GameDesign/Agent与安全/Agent指南与安全修复同步说明_2026-10-10.md)为准。
+> **2026-10-24 历史计划标识**：正文保留原三游戏基线与执行记录，不作为新增囚徒维护工作的指令。该游戏已退出运行代码、生产服务、在线数据和头像，历史备份仍按范围保留；最新范围见[移除说明](../../../GameDesign/平台工程/囚徒困境移除说明_2026-10-15.md)。本计划中“未部署”等字样是当时状态，2026-10-10 晚的部署事实以[同步说明](../../../GameDesign/Agent与安全/Agent指南与安全修复同步说明_2026-10-10.md)为准。
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
