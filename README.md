@@ -124,7 +124,8 @@ test_rules.js        # 钳王争霸规则单元测试（针对 games/clawclash/e
 
 1. 新建 `games/<id>/` 目录：`index.js`（manifest：元数据、子进程任务、限额、指南、前端脚本清单——**不得 require db**，会被 runner 子进程加载）、`server.js`（服务端适配：`db.gameStore('<id>')` 即得全套数据读写，加上视图、挑战执行、专属路由）、`guide.js`、`engine/`、`public/`（前端插件：`panel.html` + `app.js`）。
 2. 在 `games/registry.js` 登记 `<id>`。
-3. 完事。根目录 `server.js`、`platform/`、`db.js`、`public/`（壳）均无需改动：新游戏自动获得全套 API（`/api/games/<id>/…`）、统一数据层（选手/密钥/版本/战报/反刷分，零 schema 工作）、天梯微缓存、结算/并发保护、Agent 指南路由，且游戏页 `/g/<id>` 自动可用（服务器按注册表组装：面板内联 + manifest 脚本注入），首页游戏卡与侧栏切换器自动出现该游戏。若有超出统一战报核心的数据（如钳王的逐局棋谱），用 `battles.ext/blob` 或经 `db.db` 句柄自建游戏私有表。
+3. 登记之后，`db.js`、`platform/` 与根 `server.js` 的路由挂载逻辑无需改动：新游戏自动获得全套 API（`/api/games/<id>/…`）、统一数据层（选手/密钥/版本/战报/反刷分，零 schema 工作）、天梯微缓存、结算/并发保护、Agent 指南路由，且游戏页 `/g/<id>` 自动可用（服务器按注册表组装：面板内联 + manifest 脚本注入），首页游戏卡与侧栏切换器自动出现该游戏。若有超出统一战报核心的数据（如钳王的逐局棋谱），用 `battles.ext/blob` 或经 `db.db` 句柄自建游戏私有表。
+4. **同步几处写死了「两款游戏」的位置**（漏改会让测试变红，或让部署体检把新游戏回退）：`deploy.js` 体检的游戏清单、`test/` 里写死两款游戏的 4 个测试文件、共享样式 `public/style.css`（面板显隐与专属样式），以及试玩要在浏览器本地跑内置对手时根 `server.js` 的引擎打包路由。完整清单与步骤见[新增游戏 SOP](GameDesign/平台工程/新增游戏SOP_v1.0.md)；头像前缀与 `limits` 的合规由 `test/registry-contract.test.js` 自动校验。
 
 ## 文档
 

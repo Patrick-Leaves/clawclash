@@ -2,7 +2,7 @@
 
 > 这是 Claw Clash 仓库的项目级说明，与主人电脑上的全局说明叠加使用（Codex 读 `C:\Users\Patri\.codex\AGENTS.md`、Claude 读 `C:\Users\Patri\.claude\CLAUDE.md`，本文件是项目特有知识的补充，冲突时以本文件为准）。全局说明里的协作要求（中文、说人话、完整可粘贴的命令、破坏性操作先问等）在这里同样有效。
 > **维护约定**：本文件是仓库内唯一的 Agent 说明文件——**不要另外新建 CLAUDE.md**（Claude 见到 CLAUDE.md 会不再读本文件；确有需要时，让 CLAUDE.md 只写一句「照 AGENTS.md 办」）。部署流程、测试命令或红线发生变化时，请同步更新本文件。
-> 最后更新：2026-10-24（生产业务版本 `1594e92`；Gitee 一键部署脚本已推送到 `a0fc224` 并在服务器完成帮助验证，尚未执行完整生产部署；在线囚徒数据/头像已清理并复核，PM2 已改为 `fork` 单进程；历史备份仍保留）
+> 最后更新：2026-10-24（生产业务版本 `1594e92`；Gitee 一键部署脚本已推送到 `a0fc224` 并在服务器完成帮助验证，尚未执行完整生产部署；在线囚徒数据/头像已清理并复核，PM2 已改为 `fork` 单进程；历史备份仍保留；新增游戏 SOP 已复审修订，并新增注册表契约测试）
 
 ## 这是什么
 
@@ -15,7 +15,7 @@
 ## 常用命令
 
 - **运行**：`node server.js` → http://localhost:3000（Node ≥ 22；零依赖，**无需** `npm install`）。
-- **全量测试**：`node --test --test-concurrency=1`（等价 `npm test`，2026-10-24 新增 Gitee 一键部署脚本后完整检查 259 项；后续按实际输出更新；npm 包装在本机会偶发 `spawn EPERM`，直接写 node 命令最稳）。
+- **全量测试**：`node --test --test-concurrency=1`（等价 `npm test`，2026-10-24 新增注册表契约测试后完整检查 263 项（此前 259 项）；后续按实际输出更新；npm 包装在本机会偶发 `spawn EPERM`，直接写 node 命令最稳）。
 - **规则测试**：`npm run test:rules`（12 项）——**不在 `npm test` 里，必须单独跑**。宣布「测试全绿」时必须两条都跑过。
 - **快速单元**：`npm run test:unit`（scoring/locks/settle 秒级）；两棋类安全定向复跑见 `QA/README.md`。
 - 预览配置：`.claude/launch.json`（开发固定 SESSION_SECRET，端口 3000）。
@@ -28,7 +28,7 @@
 - **分层**：`server.js`（HTTP 基建、账号、静态资源、MPA 页面组装、按注册表挂游戏路由——新增游戏无需改它）+ `platform/`（游戏无关通用能力：两步注册/邮件、游戏路由工厂、结算 `settle.js`、RP 公式 `scoring.js`、per-key 锁、天梯微缓存、execpool+runner 执行池）+ `games/<id>/`（`index.js` manifest + `server.js` 服务端适配 + `engine/` + `guide.js` + `public/` 前端插件）+ `public/`（前端壳）。
 - **统一数据层** `db.js`：`accounts` + 统一表族（players/密钥/版本/battles/哈希对，`game_id` 区分游戏）；`db.gameStore(gameId)` 工厂出全套读写；保留游戏的旧分表在首次启动时一次性迁移（留底并可回滚）；囚徒原表不再重命名/导入/删除，交由独立离线工具。
 - **manifest 不得 require `db`**：`games/registry.js` 会被 runner 子进程加载，混入 db 会在子进程里打开 SQLite 并被权限模型拦读。
-- **新增一款游戏** = 新建 `games/<id>/` + 在 registry 登记；平台代码零改动，自动获得全套 API/数据层/结算/指南路由/游戏页（见 `GameDesign/平台工程/新增游戏SOP_v1.0.md`）。
+- **新增一款游戏** = 新建 `games/<id>/` + 在 registry 登记 + 同步几处写死「两款游戏」的位置。`db.js`、`platform/` 的业务逻辑无需改动，新游戏自动获得全套 API/数据层/结算/指南路由/游戏页；但**必须同步改**：`deploy.js` 体检的游戏清单（现为严格等于 `clawclash`、`darkchess`，不改则部署必被自动回退）、`test/` 里写死两款游戏的 4 个测试文件、共享样式 `public/style.css`。完整清单与步骤见 `GameDesign/平台工程/新增游戏SOP_v1.0.md` 步骤 7.2、10；头像前缀与 `limits` 的合规由 `test/registry-contract.test.js` 自动校验。
 - **不可信代码执行**：所有玩家脚本经 `platform/execpool.js` 的常驻子进程池执行——env 白名单剥离机密、Node 权限模型（只读 platform/games）、挂钟硬超时处决换新。**vm 不是安全边界**；生产另有 clawbot 降权 + iptables 禁出网兜底（见 `SECURITY.md`）。
 - **前端**是 MPA：首页 `/` + 每游戏一页 `/g/<id>`（服务器组装：面板内联 + manifest 脚本注入），tab 级 hash 路由（`/g/darkchess#leaderboard`）。
 - **Agent 可见契约**（指南文字、API 响应字段）以《Agent 指南与安全修复同步说明》为现行权威；改契约要同步 `guide.js` + 相关文档，线上是否生效需独立核验。
@@ -81,6 +81,7 @@ tar -xzf /root/backup/code-rollback-<时间戳>.tar.gz -C /www/wwwroot/clawclash
 - [ ] `git status` 干净、改动已提交并推送 Gitee `origin/main`（服务器只部署远程提交）
 - [ ] 版本差异体检：`git diff --name-status <线上版本>..HEAD`——删除游戏目录/公开资产须核对服务器残留的精确清单、备份和回退；经授权后清理，不能只看 `public/`；动 `db.js`/迁移 → 附录 C 特殊流程；动 `deploy.js` → 先演练
 - [ ] 指南/契约有改动？→ 同步 `guide.js` 与文档 + 选定本次「新版本标记」句子（必要时 `CC_GUIDE_MARKER`）
+- [ ] 新增了游戏？→ 先把新 id 加进 `deploy.js` 体检的游戏清单（现为严格等于两款，不改则部署必被自动回退）并同步 `test/deploy-retirement.test.js`，按「动了 `deploy.js`」先本地演练；新版本证据改用「`/api/games` 精确清单含新 id」+「新游戏指南 `/games/<id>/agent-guide` 外网 200」（见新增游戏 SOP 步骤 10）
 - [ ] 记录部署前基线（外网 curl 新标记，期望 0）
 - [ ] 低峰期执行（夜里），主人与 Agent 都在线
 - [ ] 服务器确认 Gitee 镜像提交 → 生成对应 ZIP → 由 `deploy.js` 自行预检内容与白名单

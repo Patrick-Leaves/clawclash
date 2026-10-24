@@ -144,10 +144,10 @@ module.exports = {
 **`limits` 怎么估**：`局数 × 每局最坏耗时 + 编译/进程余量（约 25%–50%）`。每局最坏耗时 = 双方每局计时预算之和（两款现有游戏都是 10s + 10s = 20s）：烟雾 6 局 → 120s，取 150000；暗战单场制 1 局 → 20s，取 30000；钳王两局制 → 40s，取 60000。**宁可略大，别偏小**：偏小会让执行池在对局跑完前就 SIGKILL 子进程，请求回 500「执行失败」，Agent 分不清是自己代码的问题还是平台超时，烟雾永远过不了、发不出版本。也别随手拉得很大——执行池默认只有 4 个常驻 worker、等待队列 16、单账号/IP 同时最多 2 个任务（`platform/execpool.js`），一个超长任务会一直占住 worker 到超时。
 
 检查点：
-- [ ] `limits` 的每个键与 server.js 里 `execpool.run(gid, kind, …)` 的 kind 一一对应（漏配会直接抛「未注册的执行任务」）；
+- [ ] `limits` 的每个键与 server.js 里 `execpool.run(gid, kind, …)` 的 kind 一一对应（漏配会直接抛「未注册的执行任务」）。manifest 内部 `tasks` 的每个 kind 都有 `limits`，已由 `test/registry-contract.test.js` 自动校验；与 server.js 里 `execpool.run` 用到的 kind 是否对应，仍需人工核对；
 - [ ] `tasks` 的返回值可 JSON 序列化（走 IPC）；
 - [ ] `avatarPrefix` 合规：头像文件名是 `<前缀><选手id>.<png|jpg>`（`server.js` 的 `saveAvatarFile`），所以前缀必须是**非空的纯小写字母**，且不等于任何现有前缀。原因：选手 id 是纯数字、钳王的前缀是空串——新前缀若以数字开头（如 `'1'`），`'1'+2` 会与钳王选手 12 的 `12.png` 同名；若是「旧前缀 + 数字」（如暗战 `'d'` 与新的 `'d1'`），`'d1'+2` 会与 `'d'+12` 同名。纯字母前缀不可能出现这两种撞名。已占用/保留：`''`（钳王）、`'d'`（暗战）、`'p'`（囚徒历史前缀，旧资产与备份未处理完前不得复用）；
-- [ ] 前缀唯一性**目前没有任何自动校验**（`games/registry.js` 里没有断言，`test/` 里也没有）。登记前手动查：`git grep -n "avatarPrefix" -- games`；并在本游戏测试里加一条断言（遍历 `require('./games/registry').manifests`，断言前缀为纯小写字母且全局唯一）。
+- [ ] 前缀合规与唯一性由 `test/registry-contract.test.js` **自动校验**：它遍历全部已登记游戏，新游戏登记后自动被覆盖，违规时全量测试直接变红，信息里会点名是哪个游戏、违反哪条。规则：纯小写字母、除钳王外不得为空、不得占用保留前缀 `'p'`、互不重复、任何前缀都不能等于另一个前缀加数字。不必在游戏自己的测试里重复写；以后若要新增保留前缀，改该测试里的 `RESERVED_AVATAR_PREFIXES`。
 
 ---
 
@@ -335,7 +335,7 @@ route('GET', '/<id>-bots.js', (req, res) => sendCached(req, res, <ID>_BOTS_JS, '
   - 用 `git grep -nE "clawclash.{1,4}darkchess" -- test deploy.js` 可以找全这类写死的位置（命中里 `test/helpers/retirement-fixture.js` 是造数据的夹具，不是断言，可忽略）；
 - [ ] 新增本游戏规则单测，放在 `test/*.test.js`（规则文档官方示例全钉住；参照暗战的 `test/rules-examples.test.js`）。**不要**照搬根目录 `test_rules.js` 的做法——它是钳王专用脚本，不在 `npm test` 范围内，新文件会被默认的全量测试漏掉；
 - [ ] 新增「公开视图」单测（步骤 4(c)：隐藏信息被遮罩、未知字段被丢弃、坐标数组被克隆），不完美信息游戏必做；
-- [ ] （建议）新增 manifest 契约断言：`avatarPrefix` 合规且在 `require('./games/registry').manifests` 里唯一；`tasks` 的每个 kind 都有对应的 `limits`（步骤 3 检查点）；
+- [ ] `test/registry-contract.test.js` 会自动校验新游戏的 `avatarPrefix` 与 `limits`（步骤 3 检查点），属于全量测试的一部分——登记后跑全量测试若变红，按提示修 manifest，不需要自己再写这类断言；
 - [ ] （建议）在 `test/api.e2e.test.js` 模式上补一条本游戏的注册→建号→提交→挑战冒烟。
 
 **手动清单**（`node server.js` 后过一遍）：
@@ -374,7 +374,7 @@ route('GET', '/<id>-bots.js', (req, res) => sendCached(req, res, <ID>_BOTS_JS, '
 | # | 陷阱 | 后果 | 规避 |
 |---|---|---|---|
 | 1 | manifest（或其 require 链）引了 db/auth | runner 子进程打开 SQLite / 被权限模型拦（ERR_ACCESS_DENIED）| index.js 顶部注释写明「子进程安全」；只 require engine 与 guide |
-| 2 | `avatarPrefix` 与现有游戏重复，或以数字开头 / 是「旧前缀+数字」 | 跨游戏同 id 选手头像互相覆盖（文件名 = 前缀 + 选手 id） | 非空纯小写字母 + 全局唯一（步骤 3 检查点）；目前**无自动校验**，登记前手查 `git grep -n "avatarPrefix" -- games` 并在测试里加断言 |
+| 2 | `avatarPrefix` 与现有游戏重复，或以数字开头 / 是「旧前缀+数字」 | 跨游戏同 id 选手头像互相覆盖（文件名 = 前缀 + 选手 id） | 非空纯小写字母 + 全局唯一（步骤 3 检查点）；由 `test/registry-contract.test.js` 自动校验（登记后跑全量测试即可发现） |
 | 3 | 私有表先 prepare 后建表 | 启动即崩（no such table） | `db.db.exec(CREATE TABLE…)` 在所有 prepare 之前 |
 | 4 | 绕过 settleChallenge 手写结算 | 并发挑战互相覆盖丢分（复盘文档里那个事故） | 一律走 `settleChallenge`，差异只经 store 回调注入 |
 | 5 | 挑战响应把引擎座位（a/b）直接返给用户 | 前端/Agent 视角混乱 | server.js 里统一换算成 challenger/challenged 与 win/loss/draw |
@@ -419,7 +419,8 @@ route('GET', '/<id>-bots.js', (req, res) => sendCached(req, res, <ID>_BOTS_JS, '
   3. 步骤 9：列出写死两款游戏的 4 个测试文件；规则单测改放 `test/*.test.js`；两条测试命令都要跑；新增公开视图与回放脱敏的核对项；
   4. 步骤 6：补 `public/style.css` 的面板显隐规则与专属样式要求；
   5. 步骤 4(c)：补公开回放脱敏要求（白名单重建、函数放 `games/<id>/`），并按暗战/钳王真实代码更正 `agentMatches`、`opponentMatches`、`matchDetail` 的契约；
-  6. 步骤 3：`limits` 模板数字改为两款现值并给出估算公式；补 `avatarPrefix` 合规规则（含撞名推导）与「无自动校验」的说明；
+  6. 步骤 3：`limits` 模板数字改为两款现值并给出估算公式；补 `avatarPrefix` 合规规则（含撞名推导）；
   7. 步骤 2：`playMatch` 签名随游戏而异；整场超时的两层兜底；规则单测的存放位置；
   8. 复审时顺带更正的三处小错：随机流函数名（原文 `deriveRng(seed, seat)` 并不存在，实为暗战 `rngOf` / 钳王 `deriveRng(seed)`）、README 表名（原文「当前游戏」，实为「本地版本的两款游戏」）、manifest 模板里 `tasks.play` 用到却没 `require` 的 `runPlay` / `findBuiltin`；
-  9. 陷阱清单：更新 #2、#6，新增 #15–#19（来自对照代码的核实，不是真实接入时的事故）。
+  9. 陷阱清单：更新 #2、#6，新增 #15–#19（来自对照代码的核实，不是真实接入时的事故）；
+  10. 同日补充：新增 `test/registry-contract.test.js`，遍历注册表自动校验 `avatarPrefix` 与 `limits`；步骤 3、9 与陷阱 #2 随之由「没有自动校验、需自己加断言」改为「已自动校验」。同时更正 AGENTS.md、README、更新部署上线指南、平台系统说明、技术架构说明、QA 平台清单里「零改动 / 恰好两款游戏」的说法。
