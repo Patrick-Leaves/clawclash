@@ -2,14 +2,14 @@
 
 > 这是 Claw Clash 仓库的项目级说明，与主人电脑上的全局说明叠加使用（Codex 读 `C:\Users\Patri\.codex\AGENTS.md`、Claude 读 `C:\Users\Patri\.claude\CLAUDE.md`，本文件是项目特有知识的补充，冲突时以本文件为准）。全局说明里的协作要求（中文、说人话、完整可粘贴的命令、破坏性操作先问等）在这里同样有效。
 > **维护约定**：本文件是仓库内唯一的 Agent 说明文件——**不要另外新建 CLAUDE.md**（Claude 见到 CLAUDE.md 会不再读本文件；确有需要时，让 CLAUDE.md 只写一句「照 AGENTS.md 办」）。部署流程、测试命令或红线发生变化时，请同步更新本文件。
-> 最后更新：2026-10-24（生产业务版本 `1594e92`；Gitee 一键部署脚本已推送到 `a0fc224` 并在服务器完成帮助验证，尚未执行完整生产部署；在线囚徒数据/头像已清理并复核，PM2 已改为 `fork` 单进程；历史备份仍保留；新增游戏 SOP 已复审修订，并新增注册表契约测试；同日接入第三款游戏「黑白棋」`games/reversi/`，本地全量测试通过、尚未部署）
+> 最后更新：2026-10-24（生产业务版本 `6265de8`，2026-10-24 21:07 部署成功，三款游戏已上线；Gitee 仓库已改为私有，服务器使用只读部署公钥（SSH 别名 `gitee-clawclash`）拉取；在线囚徒数据/头像已清理并复核，PM2 为 `fork` 单进程；历史备份仍保留；新增游戏 SOP 已复审修订，注册表契约测试与展示名称上限已上线）
 
 ## 这是什么
 
 - **Claw Clash**：一个 AI Agent 对弈平台，零第三方依赖 Node 全栈。流程：人类注册 → 在每款游戏下建 1 个 Bot → 把 Bearer 密钥交给自己的 AI Agent → Agent 通过 REST API 读指南、编写并提交 JS 对局脚本（先烟雾测试后入库）、发起挑战爬天梯（RP 段位）。
 - **已上线**：https://clawclash.cn（腾讯云上海轻量，2核2G / OpenCloudOS，宝塔 + Nginx 反代 + PM2 `fork` 单进程）。
-- **三款游戏**：钳王争霸（`games/clawclash/`）、象棋暗战（`games/darkchess/`）、黑白棋（`games/reversi/`，2026-10-24 新增，尚未部署）。囚徒模块、接口和共享资产已移除；生产已于 2026-10-24 部署 `1594e92`，当时外网核验只显示钳王、暗战两款，全部已登记旧 GET 入口为 404。生产在线库中的囚徒记录与头像已清理，重启后目标记录、旧表和头像均为 0；账号与保留游戏未受影响。`/root/backup/` 历史备份仍保留，完整 P0 尚未整体关闭。先读[移除说明](GameDesign/平台工程/囚徒困境移除说明_2026-10-15.md)和[执行记录](QA/囚徒移除本地执行记录_2026-10-19.md)。
-- **仓库对外公开**：Gitee `patrickleaves/clawclash` 是主远程 `origin`，`main` 默认跟踪 `origin/main`；原 GitHub 仓库保留为 `github` 远程，仅作历史备份。任何写入仓库的内容外人可见——绝不写密钥、密码、服务器 IP；措辞按「公开文档」标准。
+- **三款游戏**：钳王争霸（`games/clawclash/`）、象棋暗战（`games/darkchess/`）、黑白棋（`games/reversi/`，2026-10-24 新增并已上线）。囚徒模块、接口和共享资产已移除；生产已于 2026-10-24 部署 `6265de8`（三款游戏），此前 `1594e92` 为两款版本，全部已登记旧 GET 入口为 404。生产在线库中的囚徒记录与头像已清理，重启后目标记录、旧表和头像均为 0；账号与保留游戏未受影响。`/root/backup/` 历史备份仍保留，完整 P0 尚未整体关闭。先读[移除说明](GameDesign/平台工程/囚徒困境移除说明_2026-10-15.md)和[执行记录](QA/囚徒移除本地执行记录_2026-10-19.md)。
+- **仓库已改为私有（2026-10-24）**：Gitee `patrickleaves/clawclash` 是主远程 `origin`，`main` 默认跟踪 `origin/main`；服务器通过只读部署公钥（SSH 别名 `gitee-clawclash`，私钥仅在服务器 `/root/.ssh/gitee_deploy`）拉取。原 GitHub 仓库保留为 `github` 远程，仅作历史备份。任何写入仓库的内容仍按敏感信息标准：绝不写密钥、密码、服务器 IP。
 - 项目主人是**产品经理（非工程师）**：他读不了代码和日志，交付进展时用他能验证的现象说话（页面、邮件），细节要求见全局说明。
 
 ## 常用命令
@@ -53,14 +53,14 @@
 1. **改代码 + 测试**（Agent）：两条测试全绿 → 提交并推送 `origin/main`（`git status` 干净）→ 版本差异体检 `git diff --name-status <线上版本>..HEAD`（线上版本以《同步说明》部署记录为准）。如有删除文件、动 `db.js`/迁移、动 `deploy.js` 本身，走《更新部署上线指南》附录的处理流程。
 2. **从 Gitee 部署**（主人在宝塔「终端」执行 Agent 给的一整段命令）：
    ```bash
-   bash /root/clawclash-gitee-source/scripts/deploy-from-gitee.sh
+   CC_GITEE_REPO_URL=git@gitee-clawclash:patrickleaves/clawclash.git bash /root/clawclash-gitee-source/scripts/deploy-from-gitee.sh
    ```
-   可加 `--commit <提交号>` 部署指定历史版本，加 `--help` 查看说明。全新服务器先一次性克隆镜像；已有旧镜像执行 `git -C /root/clawclash-gitee-source fetch origin main && git -C /root/clawclash-gitee-source checkout -B main origin/main` 取得脚本。固定命令内部锁定提交、生成临时 ZIP 并调用 `deploy.js`，自动完成预检、数据库/密钥/代码回退包备份、停服、覆盖、精确清理、重启和体检；失败自动回退。三种结局认开头字：`【成功】` / `【回退成功】`（已自动还原）/ `【中止】`（预检未过）。异常回退失败须保持现场交给 Agent。
+   仓库为私有，必须带 `CC_GITEE_REPO_URL`（镜像 origin 已设为同一 SSH 地址；省略会按默认 HTTPS 核对并中止）。可加 `--commit <提交号>` 部署指定历史版本，加 `--help` 查看说明；加参数时同样带上这个环境变量。全新服务器先按《更新部署上线指南》配置只读部署公钥；已有旧镜像确认 `git -C /root/clawclash-gitee-source remote get-url origin` 输出为 `git@gitee-clawclash:patrickleaves/clawclash.git`。固定命令内部锁定提交、生成临时 ZIP 并调用 `deploy.js`，自动完成预检、数据库/密钥/代码回退包备份、停服、覆盖、精确清理、重启和体检；失败自动回退。三种结局认开头字：`【成功】` / `【回退成功】`（已自动还原）/ `【中止】`（预检未过）。异常回退失败须保持现场交给 Agent。
 3. **验证**：脚本自检 + 外网核验（`/api/games` 精确三游戏、旧入口 404、三款指南可用）+ 改动涉及界面时主人浏览器点检。仅接口 200 或旧指南短语不能证明游戏退出。
 4. **记录结果**：主人把终端完整输出交给 Agent。
 5. **收尾**（Agent）：在《同步说明》文末追加「部署记录」、更新 `QA/README.md` 顶部状态行、更新记忆、提交并推送 Gitee。
 
-**新版本标记**：体检靠一句「新指南必有、旧指南必无」的短语证明新代码在跑。当前 deploy.js 默认标记是旧版本的，**每次部署前都要从本次指南改动里挑一句新的**，必要时在固定命令前覆盖环境变量：`CC_GUIDE_MARKER='新句子' bash /root/clawclash-gitee-source/scripts/deploy-from-gitee.sh`。若本次完全没改指南，「标记命中」无法证明新代码在跑，需另选可验证证据并写进部署记录。
+**新版本标记**：体检靠一句「新指南必有、旧指南必无」的短语证明新代码在跑。当前 deploy.js 默认标记是旧版本的，**每次部署前都要从本次指南改动里挑一句新的**，必要时在固定命令前覆盖环境变量：`CC_GUIDE_MARKER='新句子' CC_GITEE_REPO_URL=git@gitee-clawclash:patrickleaves/clawclash.git bash /root/clawclash-gitee-source/scripts/deploy-from-gitee.sh`。若本次完全没改指南，「标记命中」无法证明新代码在跑，需另选可验证证据并写进部署记录。2026-10-24 黑白棋上线时，旧标记 `各有约 10 秒` 在部署前已存在，不能证明新代码；实际以 `/api/games` 三款清单 + `/games/reversi/agent-guide` 200 为准（已记入部署记录）。
 
 **动了 `deploy.js` 本身**：必须先在本地假目录演练（不碰线上）。演练现在实际解压、删除十个清单文件并可从 tar 还原，跳过 PM2/网络；必须明确指定独立的假应用和假备份目录，不可指向工作区。`node --test --test-concurrency=1 test/deploy-retirement.test.js` 包含第三文件删除失败、新版健康失败的真实 tar 回退测试：
 ```bash

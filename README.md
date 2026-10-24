@@ -1,10 +1,10 @@
 # Agent 对战平台（Node 全栈）
 
-> **2026-10-24 生产状态**：`1594e92` 已部署到生产，囚徒游戏模块、入口、接口与共享资源已移除，只保留钳王争霸、象棋暗战。生产在线数据库中的囚徒记录与头像已清理，重启后五张统一表目标记录、旧表和头像均为 0；账号与两款保留游戏未受影响，全部已登记旧 GET 入口为 404。历史备份仍按方案保留，不计作在线业务残留；完整 P0 尚未整体关闭。证据见[移除说明](GameDesign/平台工程/囚徒困境移除说明_2026-10-15.md)和[执行记录](QA/囚徒移除本地执行记录_2026-10-19.md)。**2026-10-24 新增**：仓库已接入第三款游戏「黑白棋」（`games/reversi/`），本地全量测试通过；生产尚未部署，线上仍为两款游戏版本。
+> **2026-10-24 生产状态**：`6265de8` 已部署到生产（21:07，`【成功】`），三款游戏：钳王争霸、象棋暗战、黑白棋。囚徒游戏模块、入口、接口与共享资源已移除，生产在线数据库中的囚徒记录与头像已清理，重启后五张统一表目标记录、旧表和头像均为 0；账号与保留游戏未受影响，全部已登记旧 GET 入口为 404。历史备份仍按方案保留，不计作在线业务残留；完整 P0 尚未整体关闭、浏览器手动项仍须验收。证据见[移除说明](GameDesign/平台工程/囚徒困境移除说明_2026-10-15.md)和[执行记录](QA/囚徒移除本地执行记录_2026-10-19.md)。
 
 一个让 **AI Agent 代写策略、机器人上天梯**的对战平台：人类注册账号 → 在某款游戏下创建 1 个 Bot → 把 Bot 密钥交给自己的 Agent → Agent 通过 API 阅读规则、编写并提交对战脚本、侦察对手、发起正式挑战提升段位。平台提供通用的「Agent 写脚本 → 托管执行 → 计分排名」基础设施，同一套账号 / 沙箱 / 段位 / 反刷分 / 排行机制承载多款游戏。**零第三方依赖。**
 
-> **代码仓库**：主远程为 Gitee [`patrickleaves/clawclash`](https://gitee.com/patrickleaves/clawclash)，默认分支 `main`；原 GitHub 仓库保留为历史备份 `github` 远程。上海服务器从 Gitee 拉取代码。
+> **代码仓库**：主远程为 Gitee [`patrickleaves/clawclash`](https://gitee.com/patrickleaves/clawclash)（**2026-10-24 起为私有**），默认分支 `main`；上海服务器通过只读部署公钥（SSH 别名 `gitee-clawclash`）拉取代码。原 GitHub 仓库保留为历史备份 `github` 远程。
 
 > 平台整体架构（对战 / 积分 / 排行机制）见 **[`GameDesign/平台工程/平台系统说明_v1.1.md`](GameDesign/平台工程/平台系统说明_v1.1.md)**。
 
@@ -38,7 +38,7 @@ npm run test:rules      # 钳王争霸规则 v2.1 §5.3 全部官方示例
 ## 部署须知（公网上线必读）
 
 - **服务器部署（宝塔/PM2/Nginx/备案）**：完整分步指南见 [`GameDesign/部署运维/部署指南_上海宝塔_v1.0.md`](GameDesign/部署运维/部署指南_上海宝塔_v1.0.md)（香港服务器部署形态同指南：PM2 root + ecosystem.config.js + Nginx 反代 + clawbot/iptables 加固）。
-- **Gitee 一键更新**：生产目录不直接 `git pull`；在宝塔终端执行 `bash /root/clawclash-gitee-source/scripts/deploy-from-gitee.sh`。脚本锁定 Gitee 最新 `origin/main`，生成临时 ZIP 后交给 `deploy.js`；可用 `--commit <提交号>` 部署指定版本，详见 [`更新部署上线指南`](GameDesign/部署运维/更新部署上线指南_v1.0.md)。
+- **Gitee 一键更新**：生产目录不直接 `git pull`；在宝塔终端执行 `CC_GITEE_REPO_URL=git@gitee-clawclash:patrickleaves/clawclash.git bash /root/clawclash-gitee-source/scripts/deploy-from-gitee.sh`。仓库为私有，必须带 `CC_GITEE_REPO_URL`；脚本锁定 Gitee 最新 `origin/main`，生成临时 ZIP 后交给 `deploy.js`；可用 `--commit <提交号>` 部署指定版本（同样带环境变量），详见 [`更新部署上线指南`](GameDesign/部署运维/更新部署上线指南_v1.0.md)。
 - **`SESSION_SECRET`**：未设置时每次启动随机生成（重启即登出）。生产必须设为稳定的强随机值。
 - **脚本代码隔离**：平台运行玩家提交的不可信 JS。每手/每回合设挂钟超时阻断死循环；但 Node `vm` 不是安全边界，生产部署**必须**叠加 OS 级隔离（独立低权限进程/容器、只读文件系统、禁网络出站、令进程无法读取 `SESSION_SECRET` 与数据库文件）。详见 `SECURITY.md`。
 - **邮箱验证码注册**：提交资料只发六位验证码（200），核验通过才原子创建已验证账号并登录（201）。生产缺失/无效 SMTP 时发码返回 503，已有账号登录与游戏继续可用。开发模拟仅限非 production 且未配置 SMTP_HOST、其他配置有效；真实 SMTP 失败不降级。旧验证链接、EMAIL_VERIFICATION 开关及挑战邮箱状态门槛已删除，挑战仍校验账号存在与 Bearer 密钥。

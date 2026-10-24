@@ -361,7 +361,7 @@ route('GET', '/<id>-bots.js', (req, res) => sendCached(req, res, <ID>_BOTS_JS, '
 
 **发布**——流程以 [AGENTS.md](../../AGENTS.md)「部署流程」和[更新部署上线指南](../部署运维/更新部署上线指南_v1.0.md)为准，下面只写新增游戏特有的坑：
 
-- [ ] 常规路径不变：推送 Gitee `origin/main`（属对外发布，须先取得主人同意）→ 主人在服务器宝塔终端执行 `bash /root/clawclash-gitee-source/scripts/deploy-from-gitee.sh`。脚本锁定提交、生成 ZIP，由 `deploy.js` 完成一致备份、部署、体检和失败回退；生产目录不直接 `git pull`，低峰期执行。禁止分别复制 DB/WAL/SHM 作为备份（新游戏首次上线时统一表族会自动为其服务，无迁移动作）；
+- [ ] 常规路径不变：推送 Gitee `origin/main`（属对外发布，须先取得主人同意）→ 主人在服务器宝塔终端执行 `CC_GITEE_REPO_URL=git@gitee-clawclash:patrickleaves/clawclash.git bash /root/clawclash-gitee-source/scripts/deploy-from-gitee.sh`（Gitee 已私有，环境变量不能省）。脚本锁定提交、生成 ZIP，由 `deploy.js` 完成一致备份、部署、体检和失败回退；生产目录不直接 `git pull`，低峰期执行。禁止分别复制 DB/WAL/SHM 作为备份（新游戏首次上线时统一表族会自动为其服务，无迁移动作）；
 - [ ] **先改 `deploy.js` 的体检清单，否则上线必被回退**：部署后的新版体检（`checkHealth` 的 `requireNew`）要求 `/api/games` 的 id 清单**严格等于**当前注册表顺序（黑白棋接入后为 `['clawclash','darkchess','reversi']`）。再新增游戏后清单会变成四项，体检判「游戏清单=false」，**自动回退成【回退成功】，新游戏上不了线**。所以要把新 id 加进期望清单（顺序与 `registry.ids` 一致），并同步 `test/deploy-retirement.test.js`。这属于「动了 `deploy.js` 本身」：部署指南要求**先在本地假目录演练、演练通过才能发布**（命令见 AGENTS.md「部署流程」）；
 - [ ] **选定「新版本证据」**：体检里的指南标记只查**暗战**指南（固定访问 `/games/darkchess/agent-guide`）。本次若没改暗战指南，标记命中就证明不了新代码在跑——改用「`/api/games` 精确清单含新 id」加「外网访问 `/games/<id>/agent-guide` 返回 200 且含新游戏标题」作证据，写进部署记录；部署前先记基线（该路径此时应为 404）。需要覆盖标记时用 `CC_GUIDE_MARKER`；
 - [ ] 部署包必须仍含 `deploy-retired-prisoner.json`：`deploy.js` 预检目前无条件校验这份囚徒退出清单（缺失或不匹配就【中止】），别在改动里误删；囚徒退出收尾后若脚本调整，以脚本现状为准；
