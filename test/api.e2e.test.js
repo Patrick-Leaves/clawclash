@@ -277,25 +277,25 @@ test('API 端到端冒烟（真实 server + 临时库）', { timeout: 480000 }, 
     for(const k of ['seed','ch_code_hash','game_json'])assert.equal(Object.hasOwn(detail.json,k),false);
   });
 
-  await t.test('展示名称长度上限：账号昵称 16、棋手名称 12', async () => {
-    // 账号昵称超过 16 个字符 → 400，错误挂在 nickname 字段上（不进入发码流程）
+  await t.test('展示名称长度上限：账号昵称 8、棋手名称 8', async () => {
+    // 账号昵称超过 8 个字符 → 400，错误挂在 nickname 字段上（不进入发码流程）
     const tooLongNick = await api(B, 'POST', '/api/account/register', {
-      body: { registrationProtocol: 'email-code-v1', nickname: '字'.repeat(17), email: 'long-name@test.dev', password: 'password123' },
+      body: { registrationProtocol: 'email-code-v1', nickname: '字'.repeat(9), email: 'long-name@test.dev', password: 'password123' },
     });
     assert.equal(tooLongNick.status, 400, JSON.stringify(tooLongNick.json));
     assert.equal(tooLongNick.json.field, 'nickname');
-    assert.match(tooLongNick.json.error, /最多 16 个字符/);
-    // 棋手名称超过 12 个字符 → 创建与查重都 400（用尚未建黑白棋棋手的第三个账号，避开 409）
+    assert.match(tooLongNick.json.error, /最多 8 个字符/);
+    // 棋手名称超过 8 个字符 → 创建与查重都 400（用尚未建黑白棋棋手的第三个账号，避开 409）
     const tooLongPlayer = await api(B, 'POST', '/api/games/reversi/create', {
-      cookie: accts[2].cookie, body: { name: '字'.repeat(13) },
+      cookie: accts[2].cookie, body: { name: '字'.repeat(9) },
     });
     assert.equal(tooLongPlayer.status, 400, JSON.stringify(tooLongPlayer.json));
-    assert.match(tooLongPlayer.json.error, /最多 12 个字符/);
-    const tooLongCheck = await api(B, 'GET', '/api/games/reversi/name-check?name=' + encodeURIComponent('字'.repeat(13)));
+    assert.match(tooLongPlayer.json.error, /最多 8 个字符/);
+    const tooLongCheck = await api(B, 'GET', '/api/games/reversi/name-check?name=' + encodeURIComponent('字'.repeat(9)));
     assert.equal(tooLongCheck.status, 400, JSON.stringify(tooLongCheck.json));
-    assert.match(tooLongCheck.json.error, /最多 12 个字符/);
-    // 边界值 12 个字符可用（不实际建号，避免占用该账号的 Reversi 名额）
-    const maxCheck = await api(B, 'GET', '/api/games/reversi/name-check?name=' + encodeURIComponent('字'.repeat(12)));
+    assert.match(tooLongCheck.json.error, /最多 8 个字符/);
+    // 边界值 8 个字符可用（不实际建号，避免占用该账号的 Reversi 名额）
+    const maxCheck = await api(B, 'GET', '/api/games/reversi/name-check?name=' + encodeURIComponent('字'.repeat(8)));
     assert.equal(maxCheck.status, 200, JSON.stringify(maxCheck.json));
     assert.equal(maxCheck.json.available, true);
   });

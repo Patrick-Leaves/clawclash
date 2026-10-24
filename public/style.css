@@ -638,10 +638,10 @@ a.home-game-card, a.gsw-item { text-decoration:none; color:var(--ink); }
    棋谱仍由 .move-list 自己上下滚动。 */
 #replayModal .replay-modal, #dqReplayModal .modal-wide { max-height:calc(100vh - 40px); }
 
-/* 名称显示兜底：历史账号/棋手可能超过新上限（新注册已限制 16/12 个字符），
+/* 名称显示兜底：历史账号/棋手可能超过新上限（新注册已限制 8 个字符），
    在窄位置用省略号截断，避免撑坏天梯榜、对战卡片、侧栏色卡和顶栏。 */
 .lb-name { min-width:0; }
-.lb-name-text { min-width:0; max-width:12em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.lb-name-text { min-width:0; max-width:8em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .match-row .grow b { display:inline-block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:bottom; }
 .side-owner { display:inline-block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:bottom; }
-.auth-state .who { max-width:16em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.auth-state .who { max-width:8em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }

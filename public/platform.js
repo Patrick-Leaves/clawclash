@@ -12,10 +12,10 @@ const SMOKE_LABEL = { passed: '已通过', failed: '未通过', pending: '测试
 // 单场结果标签 / 结果 chip 配色类（胜/负/平三态，所有游戏通用）
 const RES_LABEL = { win: '胜', loss: '负', draw: '平' };
 const RES_CLS = { win: 'passed', loss: 'failed', draw: 'pending' };
-// 展示名称长度上限（与服务端 platform/names.js 保持一致）：账号昵称 16、棋手/Bot 名称 12。
+// 展示名称长度上限（与服务端 platform/names.js 保持一致）：账号昵称与棋手/Bot 名称均为 8。
 // 服务端按 Unicode 码点兜底；输入框的 maxlength 按 UTF-16 单元计数，中文/英文与码点一致。
-const ACCOUNT_NICKNAME_MAX = 16;
-const PLAYER_NAME_MAX = 12;
+const ACCOUNT_NICKNAME_MAX = 8;
+const PLAYER_NAME_MAX = 8;
 
 let ME = null; // { account, hasBot, bot } | null
 let pendingNav = null; // 仅由鉴权导航守卫写入；登录/注册成功后一次性消费

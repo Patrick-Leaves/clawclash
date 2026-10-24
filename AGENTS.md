@@ -28,7 +28,7 @@
 - **分层**：`server.js`（HTTP 基建、账号、静态资源、MPA 页面组装、按注册表挂游戏路由——新增游戏无需改它）+ `platform/`（游戏无关通用能力：两步注册/邮件、游戏路由工厂、结算 `settle.js`、RP 公式 `scoring.js`、per-key 锁、天梯微缓存、execpool+runner 执行池）+ `games/<id>/`（`index.js` manifest + `server.js` 服务端适配 + `engine/` + `guide.js` + `public/` 前端插件）+ `public/`（前端壳）。
 - **统一数据层** `db.js`：`accounts` + 统一表族（players/密钥/版本/battles/哈希对，`game_id` 区分游戏）；`db.gameStore(gameId)` 工厂出全套读写；保留游戏的旧分表在首次启动时一次性迁移（留底并可回滚）；囚徒原表不再重命名/导入/删除，交由独立离线工具。
 - **manifest 不得 require `db`**：`games/registry.js` 会被 runner 子进程加载，混入 db 会在子进程里打开 SQLite 并被权限模型拦读。
-- **展示名称上限**：账号昵称最多 16 个字符，棋手/Bot 名称最多 12 个字符（`platform/names.js` 统一校验；注册、建号与查重接口 + 前端输入框双重限制；按 Unicode 码点计，拒绝控制/格式字符）。已有超长历史名称不自动改写。
+- **展示名称上限**：账号昵称与棋手/Bot 名称均最多 8 个字符（`platform/names.js` 统一校验；注册、建号与查重接口 + 前端输入框双重限制；按 Unicode 码点计，拒绝控制/格式字符）。已有超长历史名称不自动改写。
 - **新增一款游戏** = 新建 `games/<id>/` + 在 registry 登记 + 同步几处写死当前游戏清单的位置。`db.js`、`platform/` 的业务逻辑无需改动，新游戏自动获得全套 API/数据层/结算/指南路由/游戏页；但**必须同步改**：`deploy.js` 体检的游戏清单（现为严格等于 `clawclash`、`darkchess`、`reversi`，不改则部署必被自动回退）、`test/` 里写死游戏清单的 4 个测试文件、共享样式 `public/style.css`。完整清单与步骤见 `GameDesign/平台工程/新增游戏SOP_v1.0.md` 步骤 7.2、10；头像前缀与 `limits` 的合规由 `test/registry-contract.test.js` 自动校验。
 - **不可信代码执行**：所有玩家脚本经 `platform/execpool.js` 的常驻子进程池执行——env 白名单剥离机密、Node 权限模型（只读 platform/games）、挂钟硬超时处决换新。**vm 不是安全边界**；生产另有 clawbot 降权 + iptables 禁出网兜底（见 `SECURITY.md`）。
 - **前端**是 MPA：首页 `/` + 每游戏一页 `/g/<id>`（服务器组装：面板内联 + manifest 脚本注入），tab 级 hash 路由（`/g/darkchess#leaderboard`）。

@@ -278,10 +278,10 @@ test('input validation preserves Unicode nicknames, exact passwords and leading 
     assert.equal(registration.validateRegisterBody({ ...body(), [field]: invalid }).status, 400);
   }
   assert.equal(registration.validateRegisterBody({ ...body(), registrationProtocol: undefined }).status, 409);
-  assert.equal(registration.validateRegisterBody({ ...body(), nickname: '😀'.repeat(16) }).nickname, '😀'.repeat(16));
-  assert.equal(registration.validateRegisterBody({ ...body(), nickname: '字'.repeat(16) }).nickname, '字'.repeat(16));
-  assert.equal(registration.validateRegisterBody({ ...body(), nickname: 'x'.repeat(16) }).nickname, 'x'.repeat(16));
-  for (const nickname of ['😀'.repeat(17), '字'.repeat(17), 'x'.repeat(17), 'x\u200by', 'x\ny', ' ']) assert.equal(registration.validateRegisterBody({ ...body(), nickname }).status, 400);
+  assert.equal(registration.validateRegisterBody({ ...body(), nickname: '😀'.repeat(8) }).nickname, '😀'.repeat(8));
+  assert.equal(registration.validateRegisterBody({ ...body(), nickname: '字'.repeat(8) }).nickname, '字'.repeat(8));
+  assert.equal(registration.validateRegisterBody({ ...body(), nickname: 'x'.repeat(8) }).nickname, 'x'.repeat(8));
+  for (const nickname of ['😀'.repeat(9), '字'.repeat(9), 'x'.repeat(9), 'x\u200by', 'x\ny', ' ']) assert.equal(registration.validateRegisterBody({ ...body(), nickname }).status, 400);
   for (const email of ['a..b@c.com', '.a@c.com', 'a.@c.com', 'a@-c.com', 'a@c', '我@c.com', 'a b@c.com', 'a@c..com', 'a'.repeat(65) + '@c.com']) assert.equal(registration.validEmail(email), false, email);
   assert.equal(registration.validateRegisterBody({ ...body(), email: ' A+B@Example.COM ' }).email, 'a+b@example.com');
   assert.equal(registration.validateRegisterBody(body()).password, ' password exact ');
