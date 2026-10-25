@@ -2,13 +2,13 @@
 
 > 这是 Claw Clash 仓库的项目级说明，与主人电脑上的全局说明叠加使用（Codex 读 `C:\Users\Patri\.codex\AGENTS.md`、Claude 读 `C:\Users\Patri\.claude\CLAUDE.md`，本文件是项目特有知识的补充，冲突时以本文件为准）。全局说明里的协作要求（中文、说人话、完整可粘贴的命令、破坏性操作先问等）在这里同样有效。
 > **维护约定**：本文件是仓库内唯一的 Agent 说明文件——**不要另外新建 CLAUDE.md**（Claude 见到 CLAUDE.md 会不再读本文件；确有需要时，让 CLAUDE.md 只写一句「照 AGENTS.md 办」）。部署流程、测试命令或红线发生变化时，请同步更新本文件。
-> 最后更新：2026-10-25（2026-10-25 生产 nginx 去掉 TLS 1.1，并补齐 HSTS/nosniff/X-Frame/Referrer-Policy/CSP Report-Only，外网复核通过；同日主动逃逸/出网 PoC 七项全部符合预期——逃逸正面对照生效，权限模型/读密钥与 DB/写盘/子进程/网络/env 全拦住，生产 Node v24.20.0；配置片段在 `/www/server/panel/vhost/nginx/snippets/clawclash.cn-security-headers.inc`。生产代码已于 2026-10-25 13:18 部署 `b867beb`（三款游戏畸形回放校验与试玩超时归因，`【成功】`，退出码 0）；此前 `5fcbc56` 为 2026-10-24 22:08 的部署工具修复。业务代码含 `6265de8` 的三款游戏——钳王争霸、象棋暗战、黑白棋。**同日晚发现并修复部署事故**：一键部署脚本的 `umask 077` 让 `unzip` 新建/重写的文件落成 0600、目录 0700，降权成 `clawbot` 的 runner 子进程读不到 `games/`、`platform/`，三款游戏的提交/挑战全部 500；`deploy.js` 1.2 已随本版上线，解包后自动归一化这两个目录的权限，并在体检里以 `clawbot` 真实跑一次执行池，失败自动回退。Gitee 仓库为私有，服务器使用只读部署公钥（SSH 别名 `gitee-clawclash`）拉取；PM2 为 `fork` 单进程；历史备份仍保留；新增游戏 SOP 已复审修订，注册表契约测试与展示名称上限已上线）
+> 最后更新：2026-10-25（2026-10-25 生产 nginx 去掉 TLS 1.1，并补齐 HSTS/nosniff/X-Frame/Referrer-Policy/CSP Report-Only，外网复核通过；同日主动逃逸/出网 PoC 七项全部符合预期——逃逸正面对照生效，权限模型/读密钥与 DB/写盘/子进程/网络/env 全拦住，生产 Node v24.20.0；配置片段在 `/www/server/panel/vhost/nginx/snippets/clawclash.cn-security-headers.inc`。生产代码已于 2026-10-25 13:48 部署 `8bc6392`（在 `b867beb` 的三款游戏畸形回放校验/试玩超时归因之上，加头像签名校验与执行池队列测试，`【成功】`，退出码 0）；此前 `b867beb`（13:18）、`5fcbc56`（10-24 22:08 部署工具修复）为历史版本。业务代码含 `6265de8` 的三款游戏——钳王争霸、象棋暗战、黑白棋。**同日晚发现并修复部署事故**：一键部署脚本的 `umask 077` 让 `unzip` 新建/重写的文件落成 0600、目录 0700，降权成 `clawbot` 的 runner 子进程读不到 `games/`、`platform/`，三款游戏的提交/挑战全部 500；`deploy.js` 1.2 已随本版上线，解包后自动归一化这两个目录的权限，并在体检里以 `clawbot` 真实跑一次执行池，失败自动回退。Gitee 仓库为私有，服务器使用只读部署公钥（SSH 别名 `gitee-clawclash`）拉取；PM2 为 `fork` 单进程；历史备份仍保留；新增游戏 SOP 已复审修订，注册表契约测试与展示名称上限已上线）
 
 ## 这是什么
 
 - **Claw Clash**：一个 AI Agent 对弈平台，零第三方依赖 Node 全栈。流程：人类注册 → 在每款游戏下建 1 个 Bot → 把 Bearer 密钥交给自己的 AI Agent → Agent 通过 REST API 读指南、编写并提交 JS 对局脚本（先烟雾测试后入库）、发起挑战爬天梯（RP 段位）。
 - **已上线**：https://clawclash.cn（腾讯云上海轻量，2核2G / OpenCloudOS，宝塔 + Nginx 反代 + PM2 `fork` 单进程）。
-- **三款游戏**：钳王争霸（`games/clawclash/`）、象棋暗战（`games/darkchess/`）、黑白棋（`games/reversi/`，2026-10-24 新增并已上线）。囚徒模块、接口和共享资产已移除；生产已于 2026-10-25 13:18 部署 `b867beb`（含 `6265de8` 三款游戏、`c29930e` 超时归因与钳王/暗棋回放校验、`948d96d` 黑白棋回放校验；此前 `5fcbc56` 为部署工具修复、`1594e92` 为两款版本），全部已登记旧 GET 入口为 404。生产在线库中的囚徒记录与头像已清理，重启后目标记录、旧表和头像均为 0；账号与保留游戏未受影响。`/root/backup/` 历史备份仍保留，四份清单 P0 已 162/162 并全部勾选。先读[移除说明](GameDesign/平台工程/囚徒困境移除说明_2026-10-15.md)和[执行记录](QA/囚徒移除本地执行记录_2026-10-19.md)。
+- **三款游戏**：钳王争霸（`games/clawclash/`）、象棋暗战（`games/darkchess/`）、黑白棋（`games/reversi/`，2026-10-24 新增并已上线）。囚徒模块、接口和共享资产已移除；生产已于 2026-10-25 13:48 部署 `8bc6392`（含 `6265de8` 三款游戏、`c29930e` 超时归因与钳王/暗棋回放校验、`948d96d` 黑白棋回放校验、`12f3329` 头像签名校验与队列测试；此前 `b867beb` 为 13:18 版本、`5fcbc56` 为部署工具修复、`1594e92` 为两款版本），全部已登记旧 GET 入口为 404。生产在线库中的囚徒记录与头像已清理，重启后目标记录、旧表和头像均为 0；账号与保留游戏未受影响。`/root/backup/` 历史备份仍保留，四份清单 P0 已 162/162 并全部勾选。先读[移除说明](GameDesign/平台工程/囚徒困境移除说明_2026-10-15.md)和[执行记录](QA/囚徒移除本地执行记录_2026-10-19.md)。
 - **仓库已改为私有（2026-10-24）**：Gitee `patrickleaves/clawclash` 是主远程 `origin`，`main` 默认跟踪 `origin/main`；服务器通过只读部署公钥（SSH 别名 `gitee-clawclash`，私钥仅在服务器 `/root/.ssh/gitee_deploy`）拉取。原 GitHub 仓库保留为 `github` 远程，仅作历史备份。任何写入仓库的内容仍按敏感信息标准：绝不写密钥、密码、服务器 IP。
 - 项目主人是**产品经理（非工程师）**：他读不了代码和日志，交付进展时用他能验证的现象说话（页面、邮件），细节要求见全局说明。
 
@@ -114,7 +114,7 @@ tar -xzf /root/backup/code-rollback-<时间戳>.tar.gz -C /www/wwwroot/clawclash
 - **主动安全 PoC（2026-10-25 已做）**：生产七项全部符合预期——vm 逃逸正面对照生效；Node 权限模型、读密钥/数据库、写盘、`child_process`、网络、机密 env 全被拦住（生产 Node v24.20.0）；本地 `CHILD_PERMISSION=off` 验证闸门确实关闭；同日生产 Secure Cookie 验证通过（`PF-SESS-01`：HttpOnly/SameSite=Lax/Max-Age=604800/Secure 全中）。方法、证据与边界见 `QA/P0验收执行记录_2026-10-24.md` §八、§九；以后改 `execpool.js`/`runner.js` 权限参数或 PM2 运行用户，须重跑这套 PoC。
 - **执行池处决路径已验证（2026-10-25）**：本地 `RUNNER_POOL_SIZE=1` + Windows `NtSuspendProcess`（等价 Linux `SIGSTOP`）冻结 runner；reversi/clawclash/darkchess 的 play 均在 **30007–30019ms** 触发父硬超时、SIGKILL、旧 PID 消失、新 PID 补上；任务异常与用户脚本 `process.exit` 也验证了补种；随后正常烟雾通过。方法见 `QA/P0验收执行记录_2026-10-24.md` §十。
 - **P0 验收 162/162（2026-10-25）**：四份清单全部取得本地/生产证据（nginx/TLS、Secure Cookie、主动 PoC、执行池硬超时、暗棋试玩终局横幅）并已**全部勾选**（前端项依据作者生产浏览器验收）。详见 `QA/P0验收执行记录_2026-10-24.md` §七～§十二。
-- **头像签名校验（2026-10-25，本地，未部署）**：`platform/avatar_validate.js` 现校验 PNG 8 字节签名/IHDR 与 JPEG SOI；`test/avatar-validation.test.js` 7 条。生产 `b867beb` 尚未含此修复（现有 nginx nosniff 缓解），需下次低峰部署生效。
+- **头像签名校验（2026-10-25，已部署 `8bc6392`）**：`platform/avatar_validate.js` 校验 PNG 8 字节签名/IHDR 与 JPEG SOI；`test/avatar-validation.test.js` 7 条。生产已生效（此前 `b867beb` 只有 nginx nosniff 缓解）。
 - 动生产环境的网络/防火墙/系统服务前**先只读查现状**（历史教训：盲重启 iptables 曾把整站挡在外面）。
 - 主人不懂命令行，服务器操作优先给**宝塔「终端」里整段可粘贴**的命令；结果让他看到「成功长什么样」。
 - 长期结论要沉淀到本项目的中文文档里（他会在 Claude 和 Codex 两个工具间轮流使用这个项目，别的工具看不到你们的对话）。
