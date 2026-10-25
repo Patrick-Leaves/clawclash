@@ -16,6 +16,7 @@ const auth = require('./auth');
 const rl = require('./ratelimit');
 const mail = require('./platform/mail');
 const { createRegistrationService } = require('./platform/registration');
+const { validateAvatarDataUrl } = require('./platform/avatar_validate');
 const registry = require('./games/registry');
 const { mountGameRoutes } = require('./platform/routes_game');
 
@@ -23,7 +24,6 @@ const PORT = process.env.PORT || 3000;
 const IS_PROD = process.env.NODE_ENV === 'production';
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const AVATAR_DIR = path.join(PUBLIC_DIR, 'avatars');
-const MAX_AVATAR_BYTES = 100 * 1024; // 100KB
 const MIN_PASSWORD_LEN = 8;
 const MAX_PASSWORD_LEN = 256; // 上限防超长密码拖慢 scrypt
 fs.mkdirSync(AVATAR_DIR, { recursive: true });
@@ -172,39 +172,7 @@ function originOf(req) {
   return `${proto}://${host}`;
 }
 
-// ---- 头像 dataURL 校验：类型 PNG/JPEG、≤100KB、1:1 正方形 ----
-function pngSize(buf) {
-  // 签名 + IHDR：宽高为大端 32 位，偏移 16/20
-  if (buf.length < 24) return null;
-  return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
-}
-function jpegSize(buf) {
-  // 扫描 SOF 标记取宽高
-  let i = 2;
-  while (i + 9 < buf.length) {
-    if (buf[i] !== 0xff) { i++; continue; }
-    const marker = buf[i + 1];
-    if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
-      return { h: buf.readUInt16BE(i + 5), w: buf.readUInt16BE(i + 7) };
-    }
-    const len = buf.readUInt16BE(i + 2);
-    i += 2 + len;
-  }
-  return null;
-}
-function validateAvatarDataUrl(dataUrl) {
-  const m = /^data:image\/(png|jpeg);base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl || '');
-  if (!m) return { error: '仅支持 PNG / JPG 图片' };
-  const type = m[1];
-  let buf;
-  try { buf = Buffer.from(m[2], 'base64'); } catch { return { error: '图片数据无法解析' }; }
-  if (buf.length === 0) return { error: '图片为空' };
-  if (buf.length > MAX_AVATAR_BYTES) return { error: `图片需 ≤ 100KB（当前 ${Math.round(buf.length / 1024)}KB）` };
-  const size = type === 'png' ? pngSize(buf) : jpegSize(buf);
-  if (!size || !size.w || !size.h) return { error: '无法识别图片尺寸' };
-  if (size.w !== size.h) return { error: `图片必须为正方形 1:1（当前 ${size.w}×${size.h}）` };
-  return { type, buf, ext: type === 'png' ? 'png' : 'jpg' };
-}
+// ---- 头像 dataURL 校验：类型 PNG/JPEG、≤100KB、1:1 正方形（实现见 platform/avatar_validate.js）----
 // 保存头像文件：清掉旧扩展名文件后写入。文件名 = <游戏前缀><玩家id>.<ext>（前缀防跨游戏 id 撞名互覆盖）
 function saveAvatarFile(prefix, id, v) {
   for (const ext of ['png', 'jpg']) {
