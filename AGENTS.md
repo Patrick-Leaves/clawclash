@@ -8,7 +8,7 @@
 
 - **Claw Clash**：一个 AI Agent 对弈平台，零第三方依赖 Node 全栈。流程：人类注册 → 在每款游戏下建 1 个 Bot → 把 Bearer 密钥交给自己的 AI Agent → Agent 通过 REST API 读指南、编写并提交 JS 对局脚本（先烟雾测试后入库）、发起挑战爬天梯（RP 段位）。
 - **已上线**：https://clawclash.cn（腾讯云上海轻量，2核2G / OpenCloudOS，宝塔 + Nginx 反代 + PM2 `fork` 单进程）。
-- **三款游戏**：钳王争霸（`games/clawclash/`）、象棋暗战（`games/darkchess/`）、黑白棋（`games/reversi/`，2026-10-24 新增并已上线）。囚徒模块、接口和共享资产已移除；生产已于 2026-10-25 13:18 部署 `b867beb`（含 `6265de8` 三款游戏、`c29930e` 超时归因与钳王/暗棋回放校验、`948d96d` 黑白棋回放校验；此前 `5fcbc56` 为部署工具修复、`1594e92` 为两款版本），全部已登记旧 GET 入口为 404。生产在线库中的囚徒记录与头像已清理，重启后目标记录、旧表和头像均为 0；账号与保留游戏未受影响。`/root/backup/` 历史备份仍保留，四份清单 P0 已 162/162 取得证据（勾选框待统一更新）。先读[移除说明](GameDesign/平台工程/囚徒困境移除说明_2026-10-15.md)和[执行记录](QA/囚徒移除本地执行记录_2026-10-19.md)。
+- **三款游戏**：钳王争霸（`games/clawclash/`）、象棋暗战（`games/darkchess/`）、黑白棋（`games/reversi/`，2026-10-24 新增并已上线）。囚徒模块、接口和共享资产已移除；生产已于 2026-10-25 13:18 部署 `b867beb`（含 `6265de8` 三款游戏、`c29930e` 超时归因与钳王/暗棋回放校验、`948d96d` 黑白棋回放校验；此前 `5fcbc56` 为部署工具修复、`1594e92` 为两款版本），全部已登记旧 GET 入口为 404。生产在线库中的囚徒记录与头像已清理，重启后目标记录、旧表和头像均为 0；账号与保留游戏未受影响。`/root/backup/` 历史备份仍保留，四份清单 P0 已 162/162 并全部勾选。先读[移除说明](GameDesign/平台工程/囚徒困境移除说明_2026-10-15.md)和[执行记录](QA/囚徒移除本地执行记录_2026-10-19.md)。
 - **仓库已改为私有（2026-10-24）**：Gitee `patrickleaves/clawclash` 是主远程 `origin`，`main` 默认跟踪 `origin/main`；服务器通过只读部署公钥（SSH 别名 `gitee-clawclash`，私钥仅在服务器 `/root/.ssh/gitee_deploy`）拉取。原 GitHub 仓库保留为 `github` 远程，仅作历史备份。任何写入仓库的内容仍按敏感信息标准：绝不写密钥、密码、服务器 IP。
 - 项目主人是**产品经理（非工程师）**：他读不了代码和日志，交付进展时用他能验证的现象说话（页面、邮件），细节要求见全局说明。
 
@@ -113,7 +113,7 @@ tar -xzf /root/backup/code-rollback-<时间戳>.tar.gz -C /www/wwwroot/clawclash
 - **生产 nginx 安全头（2026-10-25 起）**：站点配置 `/www/server/panel/vhost/nginx/clawclash.cn.conf`，反代 `proxy/clawclash.cn/*.conf`，安全头片段 `snippets/clawclash.cn-security-headers.inc`。HSTS 等必须写在反代 `location ^~ /` 与 `if ($static_filehxy7JMUp = 0)` 两层（server 级会被 location 的 `add_header` 取消继承）。宝塔面板重写反向代理会覆盖 location 内 include，改完要复查外网响应头；回退脚本 `/root/backup/nginx-20261025-112152/rollback.sh`。
 - **主动安全 PoC（2026-10-25 已做）**：生产七项全部符合预期——vm 逃逸正面对照生效；Node 权限模型、读密钥/数据库、写盘、`child_process`、网络、机密 env 全被拦住（生产 Node v24.20.0）；本地 `CHILD_PERMISSION=off` 验证闸门确实关闭；同日生产 Secure Cookie 验证通过（`PF-SESS-01`：HttpOnly/SameSite=Lax/Max-Age=604800/Secure 全中）。方法、证据与边界见 `QA/P0验收执行记录_2026-10-24.md` §八、§九；以后改 `execpool.js`/`runner.js` 权限参数或 PM2 运行用户，须重跑这套 PoC。
 - **执行池处决路径已验证（2026-10-25）**：本地 `RUNNER_POOL_SIZE=1` + Windows `NtSuspendProcess`（等价 Linux `SIGSTOP`）冻结 runner；reversi/clawclash/darkchess 的 play 均在 **30007–30019ms** 触发父硬超时、SIGKILL、旧 PID 消失、新 PID 补上；任务异常与用户脚本 `process.exit` 也验证了补种；随后正常烟雾通过。方法见 `QA/P0验收执行记录_2026-10-24.md` §十。
-- **P0 验收 162/162（2026-10-25）**：四份清单全部取得本地/生产证据（nginx/TLS、Secure Cookie、主动 PoC、执行池硬超时、暗棋试玩终局横幅）；**清单勾选框仍未改**，待部署与目标环境复核后统一更新。详见 `QA/P0验收执行记录_2026-10-24.md` §七～§十一。
+- **P0 验收 162/162（2026-10-25）**：四份清单全部取得本地/生产证据（nginx/TLS、Secure Cookie、主动 PoC、执行池硬超时、暗棋试玩终局横幅）并已**全部勾选**（前端项依据作者生产浏览器验收）。详见 `QA/P0验收执行记录_2026-10-24.md` §七～§十二。
 - 动生产环境的网络/防火墙/系统服务前**先只读查现状**（历史教训：盲重启 iptables 曾把整站挡在外面）。
 - 主人不懂命令行，服务器操作优先给**宝塔「终端」里整段可粘贴**的命令；结果让他看到「成功长什么样」。
 - 长期结论要沉淀到本项目的中文文档里（他会在 Claude 和 Codex 两个工具间轮流使用这个项目，别的工具看不到你们的对话）。
