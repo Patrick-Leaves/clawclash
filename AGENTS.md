@@ -2,7 +2,7 @@
 
 > 这是 Claw Clash 仓库的项目级说明，与主人电脑上的全局说明叠加使用（Codex 读 `C:\Users\Patri\.codex\AGENTS.md`、Claude 读 `C:\Users\Patri\.claude\CLAUDE.md`，本文件是项目特有知识的补充，冲突时以本文件为准）。全局说明里的协作要求（中文、说人话、完整可粘贴的命令、破坏性操作先问等）在这里同样有效。
 > **维护约定**：本文件是仓库内唯一的 Agent 说明文件——**不要另外新建 CLAUDE.md**（Claude 见到 CLAUDE.md 会不再读本文件；确有需要时，让 CLAUDE.md 只写一句「照 AGENTS.md 办」）。部署流程、测试命令或红线发生变化时，请同步更新本文件。
-> 最后更新：2026-10-24（生产版本 `5fcbc56`，2026-10-24 22:08 部署成功，退出码 0；业务代码仍为 `6265de8` 的三款游戏——钳王争霸、象棋暗战、黑白棋，`5fcbc56` 为部署工具修复。**同日晚发现并修复部署事故**：一键部署脚本的 `umask 077` 让 `unzip` 新建/重写的文件落成 0600、目录 0700，降权成 `clawbot` 的 runner 子进程读不到 `games/`、`platform/`，三款游戏的提交/挑战全部 500；`deploy.js` 1.2 已随本版上线，解包后自动归一化这两个目录的权限，并在体检里以 `clawbot` 真实跑一次执行池，失败自动回退。Gitee 仓库为私有，服务器使用只读部署公钥（SSH 别名 `gitee-clawclash`）拉取；PM2 为 `fork` 单进程；历史备份仍保留；新增游戏 SOP 已复审修订，注册表契约测试与展示名称上限已上线）
+> 最后更新：2026-10-25（2026-10-25 生产 nginx 去掉 TLS 1.1，并补齐 HSTS/nosniff/X-Frame/Referrer-Policy/CSP Report-Only，外网复核通过；同日主动逃逸/出网 PoC 七项全部符合预期——逃逸正面对照生效，权限模型/读密钥与 DB/写盘/子进程/网络/env 全拦住，生产 Node v24.20.0；配置片段在 `/www/server/panel/vhost/nginx/snippets/clawclash.cn-security-headers.inc`。生产代码仍 `5fcbc56`，2026-10-24 22:08 部署成功，退出码 0；业务代码仍为 `6265de8` 的三款游戏——钳王争霸、象棋暗战、黑白棋，`5fcbc56` 为部署工具修复。**同日晚发现并修复部署事故**：一键部署脚本的 `umask 077` 让 `unzip` 新建/重写的文件落成 0600、目录 0700，降权成 `clawbot` 的 runner 子进程读不到 `games/`、`platform/`，三款游戏的提交/挑战全部 500；`deploy.js` 1.2 已随本版上线，解包后自动归一化这两个目录的权限，并在体检里以 `clawbot` 真实跑一次执行池，失败自动回退。Gitee 仓库为私有，服务器使用只读部署公钥（SSH 别名 `gitee-clawclash`）拉取；PM2 为 `fork` 单进程；历史备份仍保留；新增游戏 SOP 已复审修订，注册表契约测试与展示名称上限已上线）
 
 ## 这是什么
 
@@ -15,13 +15,13 @@
 ## 常用命令
 
 - **运行**：`node server.js` → http://localhost:3000（Node ≥ 22；零依赖，**无需** `npm install`）。
-- **全量测试**：`node --test --test-concurrency=1`（等价 `npm test`，2026-10-24 新增试玩计时与回放校验等回归后完整检查 **324 项**（此前 305 项）；后续按实际输出更新；npm 包装在本机会偶发 `spawn EPERM`，直接写 node 命令最稳）。
+- **全量测试**：`node --test --test-concurrency=1`（等价 `npm test`，2026-10-24 平台 P0 批次补黑白棋回放校验等回归后完整检查 **327 项**（此前 324 项）；后续按实际输出更新；npm 包装在本机会偶发 `spawn EPERM`，直接写 node 命令最稳）。
 - **规则测试**：`npm run test:rules`（12 项）——**不在 `npm test` 里，必须单独跑**。宣布「测试全绿」时必须两条都跑过。
 - **快速单元**：`npm run test:unit`（scoring/locks/settle 秒级）；两棋类安全定向复跑见 `QA/README.md`。
 - 预览配置：`.claude/launch.json`（开发固定 SESSION_SECRET，端口 3000）。
 - `smtp-check.js`：给主人自测邮箱配置的交互式小工具（中文问答输出），改邮件相关逻辑后可让他跑一遍。
 - 本地开发库是 `sixchess.db`（历史名称，内容已是统一表族，已被 `.gitignore` 忽略）；**不要提交它**，误打进部署包会被 `deploy.js` 预检拒绝。
-- 已知测试真空：execpool 的杀进程/回收路径（SIGKILL 换新、溢出、补种）没有测试——改动 `platform/execpool.js` 前需手动验证；`test_rules.js` 不在 npm test glob 里（见上）。
+- 已知测试真空：execpool 的**任务异常/异常退出/30 秒硬超时**处决与补种已于 2026-10-25 本地故障注入验证（三款 play 均触发 SIGKILL 并换新 PID，见 `QA/P0验收执行记录_2026-10-24.md` §十）；但 `RECYCLE_AFTER=200`、`MAX_QUEUE` 溢出等队列路径仍无自动测试——改动 `platform/execpool.js` 前仍需手动复验；`test_rules.js` 不在 npm test glob 里（见上）。
 
 ## 架构要点（读多个文件才能拼出来的大图）
 
@@ -110,6 +110,10 @@ tar -xzf /root/backup/code-rollback-<时间戳>.tar.gz -C /www/wwwroot/clawclash
 ## 给主人干活时的提醒（其余见全局说明）
 
 - **运维待办（会过期，以《运维速查》§5 为准）**：备份无定时任务（建议每周手动跑一次）；SSL 证书 **2026-12-19 到期**（11-15、12-10 各检查一次）；www 子域名登录态与主域名不互通（只用不带 www 的）。
+- **生产 nginx 安全头（2026-10-25 起）**：站点配置 `/www/server/panel/vhost/nginx/clawclash.cn.conf`，反代 `proxy/clawclash.cn/*.conf`，安全头片段 `snippets/clawclash.cn-security-headers.inc`。HSTS 等必须写在反代 `location ^~ /` 与 `if ($static_filehxy7JMUp = 0)` 两层（server 级会被 location 的 `add_header` 取消继承）。宝塔面板重写反向代理会覆盖 location 内 include，改完要复查外网响应头；回退脚本 `/root/backup/nginx-20261025-112152/rollback.sh`。
+- **主动安全 PoC（2026-10-25 已做）**：生产七项全部符合预期——vm 逃逸正面对照生效；Node 权限模型、读密钥/数据库、写盘、`child_process`、网络、机密 env 全被拦住（生产 Node v24.20.0）；本地 `CHILD_PERMISSION=off` 验证闸门确实关闭；同日生产 Secure Cookie 验证通过（`PF-SESS-01`：HttpOnly/SameSite=Lax/Max-Age=604800/Secure 全中）。方法、证据与边界见 `QA/P0验收执行记录_2026-10-24.md` §八、§九；以后改 `execpool.js`/`runner.js` 权限参数或 PM2 运行用户，须重跑这套 PoC。
+- **执行池处决路径已验证（2026-10-25）**：本地 `RUNNER_POOL_SIZE=1` + Windows `NtSuspendProcess`（等价 Linux `SIGSTOP`）冻结 runner；reversi/clawclash/darkchess 的 play 均在 **30007–30019ms** 触发父硬超时、SIGKILL、旧 PID 消失、新 PID 补上；任务异常与用户脚本 `process.exit` 也验证了补种；随后正常烟雾通过。方法见 `QA/P0验收执行记录_2026-10-24.md` §十。
+- **P0 验收 162/162（2026-10-25）**：四份清单全部取得本地/生产证据（nginx/TLS、Secure Cookie、主动 PoC、执行池硬超时、暗棋试玩终局横幅）；**清单勾选框仍未改**，待部署与目标环境复核后统一更新。详见 `QA/P0验收执行记录_2026-10-24.md` §七～§十一。
 - 动生产环境的网络/防火墙/系统服务前**先只读查现状**（历史教训：盲重启 iptables 曾把整站挡在外面）。
 - 主人不懂命令行，服务器操作优先给**宝塔「终端」里整段可粘贴**的命令；结果让他看到「成功长什么样」。
 - 长期结论要沉淀到本项目的中文文档里（他会在 Claude 和 Codex 两个工具间轮流使用这个项目，别的工具看不到你们的对话）。
