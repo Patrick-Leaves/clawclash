@@ -99,6 +99,7 @@ test('API 端到端冒烟（真实 server + 临时库）', { timeout: 480000 }, 
   const B = srv.base;
   let ccMatchUrlId = null;
   let dqMatchUrlId = null;
+  let rvMatchUrlId = null;
 
   // 三个账号；每账号 1 名棋手（A/B/C），账号 1/2 另建暗棋选手
   const accts = [];
@@ -328,6 +329,7 @@ test('API 端到端冒烟（真实 server + 临时库）', { timeout: 480000 }, 
     assert.equal(j.games.length, 2, '双局制应返回两局摘要');
     assert.equal(j.games[0].challengerSide, 'black', '第 1 局挑战者执黑');
     assert.equal(j.games[1].challengerSide, 'white', '第 2 局挑战者执白');
+    rvMatchUrlId = j.games[0].matchUrlId;
     assert.equal(j.chScore + j.cdScore, 4, '双局合计满分 4 分');
     for (const g of j.games) {
       const detail = await api(B, 'GET', '/api/games/reversi/match/' + g.matchUrlId);
@@ -491,6 +493,13 @@ test('API 端到端冒烟（真实 server + 临时库）', { timeout: 480000 }, 
     assert.equal(dqBad.status, 422, JSON.stringify(dqBad.json));
     assert.equal(dqBad.json.ok, false);
     assert.match(dqBad.json.error, /回放/);
+
+    inspect.prepare('UPDATE reversi_matches SET game_json=? WHERE match_url_id=?')
+      .run('{', rvMatchUrlId);
+    const rvBad = await api(B, 'GET', '/api/games/reversi/match/' + rvMatchUrlId);
+    assert.equal(rvBad.status, 422, JSON.stringify(rvBad.json));
+    assert.equal(rvBad.json.ok, false);
+    assert.match(rvBad.json.error, /回放/);
     inspect.close();
   });
 });

@@ -14,6 +14,7 @@ const { findBuiltin } = require('./engine/builtins');
 const { TRAINING_BOTS } = require('./engine/training_bots');
 const { makeBot } = require('./engine/sandbox');
 const { publicBoard, publicHistory } = require('./public_view');
+const { validateReversiReplay } = require('./engine/replay_validate');
 
 // ---- 统一数据层（P3）：平台通用读写全部来自 gameStore；同 RP 次级排序按创建先后（默认） ----
 const coreStore = db.gameStore(manifest.id, {});
@@ -175,9 +176,18 @@ function opponentMatches(target, url) {
 function matchDetail(urlId) {
   const row = stmtGetMatch.get(urlId);
   if (!row) return null;
+  let gameData;
+  try {
+    gameData = JSON.parse(row.game_json);
+  } catch {
+    return { __replayError: { status: 422, body: { ok: false, error: '回放数据损坏：棋谱 JSON 解析失败' } } };
+  }
+  const replay = validateReversiReplay(row.seed, row.challenger_side, gameData && gameData.history);
+  if (!replay.ok) {
+    return { __replayError: { status: 422, body: { ok: false, error: `回放数据损坏：${replay.error}` } } };
+  }
   const ch = store.getById(row.challenger_player_id);
   const cd = store.getById(row.challenged_player_id);
-  const gameData = JSON.parse(row.game_json);
   return {
     ok: true,
     matchUrlId: row.match_url_id,
@@ -188,7 +198,7 @@ function matchDetail(urlId) {
     challengerSide: row.challenger_side,
     finalDiscs: { black: row.final_black, white: row.final_white },
     initialBoard: publicBoard(core.initBoard()),
-    history: publicHistory(gameData.history),
+    history: publicHistory(Array.isArray(gameData.history) ? gameData.history : []),
     challengerName: ch ? ch.name : null,
     challengedName: cd ? cd.name : null,
     challengerAvatar: ch ? ch.avatar : null,
