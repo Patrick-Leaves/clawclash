@@ -15,13 +15,13 @@
 ## 常用命令
 
 - **运行**：`node server.js` → http://localhost:3000（Node ≥ 22；零依赖，**无需** `npm install`）。
-- **全量测试**：`node --test --test-concurrency=1`（等价 `npm test`，2026-10-24 平台 P0 批次补黑白棋回放校验等回归后完整检查 **327 项**（此前 324 项）；后续按实际输出更新；npm 包装在本机会偶发 `spawn EPERM`，直接写 node 命令最稳）。
+- **全量测试**：`node --test --test-concurrency=1`（等价 `npm test`，2026-10-25 P1 补强（头像签名 7 项 + 执行池队列 2 项）后完整检查 **336 项**（此前 327 项）；后续按实际输出更新；npm 包装在本机会偶发 `spawn EPERM`，直接写 node 命令最稳）。
 - **规则测试**：`npm run test:rules`（12 项）——**不在 `npm test` 里，必须单独跑**。宣布「测试全绿」时必须两条都跑过。
 - **快速单元**：`npm run test:unit`（scoring/locks/settle 秒级）；两棋类安全定向复跑见 `QA/README.md`。
 - 预览配置：`.claude/launch.json`（开发固定 SESSION_SECRET，端口 3000）。
 - `smtp-check.js`：给主人自测邮箱配置的交互式小工具（中文问答输出），改邮件相关逻辑后可让他跑一遍。
 - 本地开发库是 `sixchess.db`（历史名称，内容已是统一表族，已被 `.gitignore` 忽略）；**不要提交它**，误打进部署包会被 `deploy.js` 预检拒绝。
-- 已知测试真空：execpool 的**任务异常/异常退出/30 秒硬超时**处决与补种已于 2026-10-25 本地故障注入验证（三款 play 均触发 SIGKILL 并换新 PID，见 `QA/P0验收执行记录_2026-10-24.md` §十）；但 `RECYCLE_AFTER=200`、`MAX_QUEUE` 溢出等队列路径仍无自动测试——改动 `platform/execpool.js` 前仍需手动复验；`test_rules.js` 不在 npm test glob 里（见上）。
+- 已知测试真空：execpool 的**任务异常/异常退出/30 秒硬超时**处决与补种已于 2026-10-25 本地故障注入验证（三款 play 均触发 SIGKILL 并换新 PID，见 `QA/P0验收执行记录_2026-10-24.md` §十）；`RECYCLE_AFTER=200` 换新与 `MAX_QUEUE=16` 背压已由 `test/execpool-recycle.test.js` 覆盖（2026-10-25）。仍无自动测试：`test_rules.js` 不在 npm test glob 里（见上）。
 
 ## 架构要点（读多个文件才能拼出来的大图）
 
@@ -114,6 +114,7 @@ tar -xzf /root/backup/code-rollback-<时间戳>.tar.gz -C /www/wwwroot/clawclash
 - **主动安全 PoC（2026-10-25 已做）**：生产七项全部符合预期——vm 逃逸正面对照生效；Node 权限模型、读密钥/数据库、写盘、`child_process`、网络、机密 env 全被拦住（生产 Node v24.20.0）；本地 `CHILD_PERMISSION=off` 验证闸门确实关闭；同日生产 Secure Cookie 验证通过（`PF-SESS-01`：HttpOnly/SameSite=Lax/Max-Age=604800/Secure 全中）。方法、证据与边界见 `QA/P0验收执行记录_2026-10-24.md` §八、§九；以后改 `execpool.js`/`runner.js` 权限参数或 PM2 运行用户，须重跑这套 PoC。
 - **执行池处决路径已验证（2026-10-25）**：本地 `RUNNER_POOL_SIZE=1` + Windows `NtSuspendProcess`（等价 Linux `SIGSTOP`）冻结 runner；reversi/clawclash/darkchess 的 play 均在 **30007–30019ms** 触发父硬超时、SIGKILL、旧 PID 消失、新 PID 补上；任务异常与用户脚本 `process.exit` 也验证了补种；随后正常烟雾通过。方法见 `QA/P0验收执行记录_2026-10-24.md` §十。
 - **P0 验收 162/162（2026-10-25）**：四份清单全部取得本地/生产证据（nginx/TLS、Secure Cookie、主动 PoC、执行池硬超时、暗棋试玩终局横幅）并已**全部勾选**（前端项依据作者生产浏览器验收）。详见 `QA/P0验收执行记录_2026-10-24.md` §七～§十二。
+- **头像签名校验（2026-10-25，本地，未部署）**：`platform/avatar_validate.js` 现校验 PNG 8 字节签名/IHDR 与 JPEG SOI；`test/avatar-validation.test.js` 7 条。生产 `b867beb` 尚未含此修复（现有 nginx nosniff 缓解），需下次低峰部署生效。
 - 动生产环境的网络/防火墙/系统服务前**先只读查现状**（历史教训：盲重启 iptables 曾把整站挡在外面）。
 - 主人不懂命令行，服务器操作优先给**宝塔「终端」里整段可粘贴**的命令；结果让他看到「成功长什么样」。
 - 长期结论要沉淀到本项目的中文文档里（他会在 Claude 和 Codex 两个工具间轮流使用这个项目，别的工具看不到你们的对话）。
