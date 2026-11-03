@@ -50,6 +50,12 @@ const DARKCHESS_BOTS_JS = [
   'darkchess/engine/training_bots.js', 'darkchess/engine/builtins.js',
 ].map((f) => fs.readFileSync(path.join(__dirname, 'games', f), 'utf8')).join('\n;\n');
 // 黑白棋专属打包（同上：独立路由，规则核心 + 引擎 + 训练棋手 + 内置对手查找）。
+// 巫师对决专属打包（规则核心的整数几何 + 参数表 + 引擎 + 训练对手/通用策略）。
+// 阶段 3 的浏览器本地试玩与动画回放会复用这些全局对象。
+const WIZARD_ENGINE_JS = [
+  'wizard/engine/fixed.js', 'wizard/engine/spellbook.js',
+  'wizard/engine/engine.js', 'wizard/engine/training_bots.js',
+].map((f) => fs.readFileSync(path.join(__dirname, 'games', f), 'utf8')).join('\n;\n');
 const REVERSI_BOTS_JS = [
   'reversi/engine/rules_core.js', 'reversi/engine/engine.js',
   'reversi/engine/training_bots.js', 'reversi/engine/builtins.js',
@@ -312,6 +318,10 @@ route('GET', '/darkchess-bots.js', (req, res) => {
 // 黑白棋专属打包（同上）
 route('GET', '/reversi-bots.js', (req, res) => {
   sendCached(req, res, REVERSI_BOTS_JS, 'text/javascript; charset=utf-8', 'no-cache');
+});
+// 巫师对决专属打包（同上）
+route('GET', '/wizard-engine.js', (req, res) => {
+  sendCached(req, res, WIZARD_ENGINE_JS, 'text/javascript; charset=utf-8', 'no-cache');
 });
 
 // 游戏清单（公开 API）。前端页面已改经 window.__PAGE__ 注入同源数据（见下方页面组装段），

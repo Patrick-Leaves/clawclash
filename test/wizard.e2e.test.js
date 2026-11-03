@@ -1,0 +1,144 @@
+'use strict';
+// 巫师对决 · 阶段 2 端到端：真实 server + 临时库，走完
+// 注册 → 建巫师 → 抽本命六咒 → 提交（烟雾用到本命咒，验证平台改动）→ 挑战 → 天梯与公开回放。
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { startApp } = require('./helpers/app');
+
+async function api(base, method, p, { cookie, bearer, body } = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (cookie) headers.Cookie = cookie;
+  if (bearer) headers.Authorization = 'Bearer ' + bearer;
+  const r = await fetch(base + p, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  const setCookie = r.headers.getSetCookie ? r.headers.getSetCookie() : [];
+  let json = null;
+  try { json = await r.json(); } catch { /* 非 JSON */ }
+  return { status: r.status, json, cookie: setCookie.length ? setCookie[0].split(';')[0] : null };
+}
+
+async function register(base, nick, email) {
+  const sent = await api(base, 'POST', '/api/account/register', {
+    body: { registrationProtocol: 'email-code-v1', nickname: nick, email, password: 'password123' },
+  });
+  assert.equal(sent.status, 200, JSON.stringify(sent.json));
+  const verified = await api(base, 'POST', '/api/account/verify-code', {
+    body: { email, registrationId: sent.json.registrationId, code: sent.json.devCode },
+  });
+  assert.equal(verified.status, 201, JSON.stringify(verified.json));
+  return verified.cookie;
+}
+
+const botCode = (tag) => `// ${tag}
+module.exports = function onTurn(me, opponent, game) {
+  if (game.clash) return { focus: 1 };
+  const s = me.spells.find((x) => x.level === 1 && x.cooldown === 0);
+  if (s && !me.casting) return { cast: { spell: s.id, aim: opponent.pos } };
+  return { move: null };
+};`;
+
+test('巫师对决：建号 → 本命六咒 → 提交（烟雾用本命咒）→ 挑战 → 天梯与公开回放', { timeout: 240000 }, async (t) => {
+  const srv = await startApp(t);
+  const B = srv.base;
+  const stamp = Date.now();
+
+  const cookieA = await register(B, '巫甲', `wz-a-${stamp}@test.dev`);
+  const cookieB = await register(B, '巫乙', `wz-b-${stamp}@test.dev`);
+
+  // 建两名巫师
+  const ca = await api(B, 'POST', '/api/games/wizard/create', { cookie: cookieA, body: { name: '巫甲' } });
+  assert.equal(ca.status, 201, JSON.stringify(ca.json));
+  const idA = ca.json.wizardId;
+  const cb = await api(B, 'POST', '/api/games/wizard/create', { cookie: cookieB, body: { name: '巫乙' } });
+  assert.equal(cb.status, 201, JSON.stringify(cb.json));
+  const idB = cb.json.wizardId;
+
+  // 本命六咒：公开、每级 2 个、重复读取不变
+  const sp1 = await api(B, 'GET', `/api/games/wizard/players/${idA}/spells`);
+  assert.equal(sp1.status, 200);
+  assert.equal(sp1.json.spells.length, 6);
+  for (const lv of [1, 2, 3]) assert.equal(sp1.json.spells.filter((s) => s.level === lv).length, 2);
+  assert.ok(sp1.json.guardian && sp1.json.guardianName);
+  const sp2 = await api(B, 'GET', `/api/games/wizard/players/${idA}/spells`);
+  assert.deepEqual(sp2.json.spells, sp1.json.spells, '本命咒必须永久固定');
+
+  // 取密钥
+  const prompt = await api(B, 'GET', '/api/games/wizard/me/prompt', { cookie: cookieA });
+  const keyA = (prompt.json.prompt.match(/sk_[A-Za-z0-9_-]+/) || [])[0];
+  assert.ok(keyA, 'prompt 中应含完整巫师密钥');
+  const promptB = await api(B, 'GET', '/api/games/wizard/me/prompt', { cookie: cookieB });
+  const keyB = (promptB.json.prompt.match(/sk_[A-Za-z0-9_-]+/) || [])[0];
+
+  // 失败的脚本：6 局都被拦、带明细、不占版本号
+  const bad = await api(B, 'POST', '/api/games/wizard/agent/code/submit', {
+    bearer: keyA, body: { code: 'module.exports = function () { throw new Error("boom"); };', submittedBy: 'e2e' },
+  });
+  assert.equal(bad.status, 422);
+  assert.equal(bad.json.failures.length, 6);
+  assert.ok(bad.json.failures.every((f) => f.reason === 'error'));
+
+  // 关键证明：烟雾测试拿到了这名巫师自己的本命六咒（平台 smokeContext 生效）
+  const ids = sp1.json.spells.map((s) => s.id).sort().join(',');
+  const prove = `module.exports = function (me, opponent, game) {
+    const got = me.spells.map((s) => s.id).sort().join(',');
+    if (got !== ${JSON.stringify(ids)}) throw new Error('smoke spells mismatch: ' + got);
+    return { move: null };
+  };`;
+  const okA = await api(B, 'POST', '/api/games/wizard/agent/code/submit', {
+    bearer: keyA, body: { code: prove, notes: '证明烟雾用到本命咒', submittedBy: 'e2e' },
+  });
+  assert.equal(okA.status, 200, JSON.stringify(okA.json));
+  assert.equal(okA.json.version, 1);
+
+  // 双方发布能打的脚本
+  assert.equal((await api(B, 'POST', '/api/games/wizard/agent/code/submit', {
+    bearer: keyA, body: { code: botCode('a'), notes: '实战', submittedBy: 'e2e' },
+  })).status, 200);
+  assert.equal((await api(B, 'POST', '/api/games/wizard/agent/code/submit', {
+    bearer: keyB, body: { code: botCode('b'), notes: '首版', submittedBy: 'e2e' },
+  })).status, 200);
+
+  // 挑战：一局定胜负
+  const ch = await api(B, 'POST', '/api/games/wizard/agent/challenge', {
+    bearer: keyA, body: { challengedWizardId: idB },
+  });
+  assert.equal(ch.status, 200, JSON.stringify(ch.json));
+  assert.ok(['challenger', 'challenged', 'draw'].includes(ch.json.result));
+  assert.ok(ch.json.ticks > 0 && ch.json.ticks <= 900);
+  assert.deepEqual(Object.keys(ch.json.hp).sort(), ['challenged', 'challenger']);
+  assert.equal(ch.json.spells.challenger.length, 6);
+  assert.equal(ch.json.scored, true);
+  assert.ok(ch.json.rpChange.challenger && ch.json.rpChange.challenged);
+
+  // 公开回放：白名单字段；不泄露 seed / 代码哈希 / 内部列
+  const md = await api(B, 'GET', '/api/games/wizard/match/' + ch.json.matchUrlId);
+  assert.equal(md.status, 200);
+  assert.equal(md.json.rulesVersion, 2);
+  assert.equal(md.json.spells.challenger.length, 6);
+  assert.equal(md.json.replayAvailable, false);
+  for (const k of ['seed', 'ch_code_hash', 'cd_code_hash', 'game_json', 'decision_log']) {
+    assert.equal(Object.hasOwn(md.json, k), false, '公开回放不得包含 ' + k);
+  }
+
+  // 我的战绩 / 侦察对手战绩
+  const mine = await api(B, 'GET', '/api/games/wizard/agent/matches', { bearer: keyA });
+  assert.equal(mine.status, 200);
+  assert.equal(mine.json.battles.length, 1);
+  const scout = await api(B, 'GET', `/api/games/wizard/agent/opponents/${idB}/matches`, { bearer: keyA });
+  assert.equal(scout.status, 200);
+  assert.equal(scout.json.total, 1);
+  assert.ok(scout.json.matches[0].chCodeHash, '侦察接口按白名单返回代码哈希（原有契约）');
+
+  // 天梯与列表
+  const lb = await api(B, 'GET', '/api/games/wizard/leaderboard');
+  assert.equal(lb.status, 200);
+  assert.deepEqual(lb.json.leaderboard.map((r) => r.wizardId).sort(), [idA, idB].sort());
+  const games = await api(B, 'GET', '/api/games');
+  assert.ok(games.json.games.some((g) => g.id === 'wizard'));
+  const guide = await fetch(B + '/games/wizard/agent-guide');
+  assert.equal(guide.status, 200);
+  assert.ok((await guide.text()).includes('巫师对决 Agent 指南'));
+
+  // 本命咒公开但不能被不同游戏密钥越权访问
+  assert.equal((await api(B, 'GET', `/api/games/wizard/players/${idA}/spells`, { bearer: 'sk_wrong' })).status, 200, '本命咒是公开信息');
+  assert.equal((await api(B, 'GET', '/api/games/wizard/agent/info', { bearer: 'sk_wrong' })).status, 401);
+});

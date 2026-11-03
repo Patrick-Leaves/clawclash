@@ -1,6 +1,7 @@
 # 新增一款游戏 · 标准作业流程（SOP）v1.0
 
 > **2026-10-24 当前状态**：接入示例以钳王争霸、象棋暗战为准；囚徒不再提供参考实现，其历史标识和头像前缀不得复用。**同日第三款游戏「黑白棋」（`games/reversi/`）已按本 SOP 接入、通过本地全量测试，并已于 2026-10-24 21:07 部署生产（`6265de8`），可作为最新的完整参考实现。** 生产在线囚徒数据与头像已清理并重启复核，普通启动不会重新导入；历史备份仍按范围保留。详见[移除说明](囚徒困境移除说明_2026-10-15.md)。
+> **2026-11-03 补记**：第四款「巫师对决」（`games/wizard/`）已按本 SOP 完成阶段 2 本地接入（注册表、`deploy.js` 四款清单、4 个写死清单的测试、共享样式、`/wizard-engine.js` 打包），**未部署**；它是首个需要「烟雾测试上下文」（`smokeContext`，见技术评估 §三）的游戏，可作为 UMD 引擎打包与平台钩子的参照。
 
 > **2026-10-24 复审修订**：对照代码核实后，更正了「新增游戏不用改平台文件」的旧说法——除登记外，还有几处写死了「两款游戏」或只认现有前缀的位置必须同步修改（清单见步骤 7.2），并补充了部署体检、测试、样式、公开回放脱敏、QA 清单等遗漏项。明细见文末「修订记录」。
 
@@ -293,7 +294,7 @@ const ids = ['clawclash', 'darkchess', '<id>'];
 | 位置 | 改什么 | 漏改的后果 |
 |---|---|---|
 | `games/registry.js` | `ids` 追加新 id（顺序即 `/api/games`、`/api/me` 的输出顺序） | 游戏根本不存在 |
-| `deploy.js` 的 `checkHealth` | 部署后体检的期望游戏清单（现为严格等于 `['clawclash','darkchess','reversi']`，含顺序）加入新 id（详见步骤 10） | 体检判「游戏清单=false」→ 自动回退，新游戏上不了线 |
+| `deploy.js` 的 `checkHealth` | 部署后体检的期望游戏清单（现为严格等于 `['clawclash','darkchess','reversi','wizard']`，含顺序）加入新 id（详见步骤 10） | 体检判「游戏清单=false」→ 自动回退，新游戏上不了线 |
 | 写死两款游戏的现有测试 | 4 个测试文件，逐个列在步骤 9 | 全量测试变红 |
 | `public/style.css` | 追加本游戏前缀的面板显隐规则与专属样式（步骤 6） | 所有 tab 面板同时显示 / 没有样式 |
 | 根 `server.js` 的打包路由 | **仅**当试玩要在浏览器本地跑内置对手时（步骤 8） | 浏览器拿不到引擎脚本 |
@@ -327,7 +328,7 @@ route('GET', '/<id>-bots.js', (req, res) => sendCached(req, res, <ID>_BOTS_JS, '
 
 **自动化**：
 - [ ] 两条测试命令都全绿：`node --test --test-concurrency=1`（等价 `npm test`；本机 npm 包装偶发 `spawn EPERM`，直接写 node 命令最稳）**和** `npm run test:rules`（钳王规则脚本，**不在** `npm test` 里，必须单独跑）；
-- [ ] **现有测试里写死了「当前恰好这几款游戏」（现为三款），必须同步修改**（前三个登记后立刻变红，第四个在你改 `deploy.js` 体检清单时变红；都不是你的游戏有 bug）：
+- [ ] **现有测试里写死了「当前恰好这几款游戏」（现为四款），必须同步修改**（前三个登记后立刻变红，第四个在你改 `deploy.js` 体检清单时变红；都不是你的游戏有 bug）：
   - `test/api.e2e.test.js`：`/api/me` 的 `players` 键必须恰好是 `clawclash,darkchess,reversi`（顺序同注册表）——追加新 id；同文件「旧囚徒路径全部退出，旧密钥不能越权」一节里，有个只列了当前游戏的 401 断言循环，建议把新游戏补进去；
   - `test/browser-bundles.test.js`：游戏清单必须恰好是当前注册表顺序，且**按游戏 id 分支断言各自的全局对象**——要给新游戏加自己的分支，并让它冷加载你的打包脚本；
   - `test/retired-data-preservation.test.js`：`/api/games` 的 id 清单必须恰好是当前注册表顺序；
@@ -362,7 +363,7 @@ route('GET', '/<id>-bots.js', (req, res) => sendCached(req, res, <ID>_BOTS_JS, '
 **发布**——流程以 [AGENTS.md](../../AGENTS.md)「部署流程」和[更新部署上线指南](../部署运维/更新部署上线指南_v1.0.md)为准，下面只写新增游戏特有的坑：
 
 - [ ] 常规路径不变：推送 Gitee `origin/main`（属对外发布，须先取得主人同意）→ 主人在服务器宝塔终端执行 `CC_GITEE_REPO_URL=git@gitee-clawclash:patrickleaves/clawclash.git bash /root/clawclash-gitee-source/scripts/deploy-from-gitee.sh`（Gitee 已私有，环境变量不能省）。脚本锁定提交、生成 ZIP，由 `deploy.js` 完成一致备份、部署、体检和失败回退；生产目录不直接 `git pull`，低峰期执行。禁止分别复制 DB/WAL/SHM 作为备份（新游戏首次上线时统一表族会自动为其服务，无迁移动作）；
-- [ ] **先改 `deploy.js` 的体检清单，否则上线必被回退**：部署后的新版体检（`checkHealth` 的 `requireNew`）要求 `/api/games` 的 id 清单**严格等于**当前注册表顺序（黑白棋接入后为 `['clawclash','darkchess','reversi']`）。再新增游戏后清单会变成四项，体检判「游戏清单=false」，**自动回退成【回退成功】，新游戏上不了线**。所以要把新 id 加进期望清单（顺序与 `registry.ids` 一致），并同步 `test/deploy-retirement.test.js`。这属于「动了 `deploy.js` 本身」：部署指南要求**先在本地假目录演练、演练通过才能发布**（命令见 AGENTS.md「部署流程」）；
+- [ ] **先改 `deploy.js` 的体检清单，否则上线必被回退**：部署后的新版体检（`checkHealth` 的 `requireNew`）要求 `/api/games` 的 id 清单**严格等于**当前注册表顺序（当前为 `['clawclash','darkchess','reversi','wizard']`）。再新增游戏后清单会变成四项，体检判「游戏清单=false」，**自动回退成【回退成功】，新游戏上不了线**。所以要把新 id 加进期望清单（顺序与 `registry.ids` 一致），并同步 `test/deploy-retirement.test.js`。这属于「动了 `deploy.js` 本身」：部署指南要求**先在本地假目录演练、演练通过才能发布**（命令见 AGENTS.md「部署流程」）；
 - [ ] **选定「新版本证据」**：体检里的指南标记只查**暗战**指南（固定访问 `/games/darkchess/agent-guide`）。本次若没改暗战指南，标记命中就证明不了新代码在跑——改用「`/api/games` 精确清单含新 id」加「外网访问 `/games/<id>/agent-guide` 返回 200 且含新游戏标题」作证据，写进部署记录；部署前先记基线（该路径此时应为 404）。需要覆盖标记时用 `CC_GUIDE_MARKER`；
 - [ ] 部署包必须仍含 `deploy-retired-prisoner.json`：`deploy.js` 预检目前无条件校验这份囚徒退出清单（缺失或不匹配就【中止】），别在改动里误删；囚徒退出收尾后若脚本调整，以脚本现状为准；
 - [ ] `deploy.js` 里的「必备文件」检查（预检的 `need`、解压后的存在检查）只列了两款老游戏的 `server.js`，不会拦住新游戏；想把新游戏也列为必备文件可酌情追加，**不是必须**。

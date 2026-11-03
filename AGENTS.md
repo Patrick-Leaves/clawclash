@@ -2,20 +2,20 @@
 
 > 这是 Claw Clash 仓库的项目级说明，与主人电脑上的全局说明叠加使用（Codex 读 `C:\Users\Patri\.codex\AGENTS.md`、Claude 读 `C:\Users\Patri\.claude\CLAUDE.md`，本文件是项目特有知识的补充，冲突时以本文件为准）。全局说明里的协作要求（中文、说人话、完整可粘贴的命令、破坏性操作先问等）在这里同样有效。
 > **维护约定**：本文件是仓库内唯一的 Agent 说明文件——**不要另外新建 CLAUDE.md**（Claude 见到 CLAUDE.md 会不再读本文件；确有需要时，让 CLAUDE.md 只写一句「照 AGENTS.md 办」）。部署流程、测试命令或红线发生变化时，请同步更新本文件。
-> 最后更新：2026-10-25（2026-10-25 生产 nginx 去掉 TLS 1.1，并补齐 HSTS/nosniff/X-Frame/Referrer-Policy/CSP Report-Only，外网复核通过；同日主动逃逸/出网 PoC 七项全部符合预期——逃逸正面对照生效，权限模型/读密钥与 DB/写盘/子进程/网络/env 全拦住，生产 Node v24.20.0；配置片段在 `/www/server/panel/vhost/nginx/snippets/clawclash.cn-security-headers.inc`。生产代码已于 2026-10-25 13:48 部署 `8bc6392`（在 `b867beb` 的三款游戏畸形回放校验/试玩超时归因之上，加头像签名校验与执行池队列测试，`【成功】`，退出码 0）；此前 `b867beb`（13:18）、`5fcbc56`（10-24 22:08 部署工具修复）为历史版本。业务代码含 `6265de8` 的三款游戏——钳王争霸、象棋暗战、黑白棋。**同日晚发现并修复部署事故**：一键部署脚本的 `umask 077` 让 `unzip` 新建/重写的文件落成 0600、目录 0700，降权成 `clawbot` 的 runner 子进程读不到 `games/`、`platform/`，三款游戏的提交/挑战全部 500；`deploy.js` 1.2 已随本版上线，解包后自动归一化这两个目录的权限，并在体检里以 `clawbot` 真实跑一次执行池，失败自动回退。Gitee 仓库为私有，服务器使用只读部署公钥（SSH 别名 `gitee-clawclash`）拉取；PM2 为 `fork` 单进程；历史备份仍保留；新增游戏 SOP 已复审修订，注册表契约测试与展示名称上限已上线）
+> 最后更新：2026-11-03（2026-11-03 阶段 2：第四款「巫师对决」已在仓库接入注册表、本地全量 410 项通过，**未部署**；`deploy.js` 期望清单已改为四款，下一次部署会把它一起带上线。此前 2026-10-25 生产 nginx 去掉 TLS 1.1，并补齐 HSTS/nosniff/X-Frame/Referrer-Policy/CSP Report-Only，外网复核通过；同日主动逃逸/出网 PoC 七项全部符合预期——逃逸正面对照生效，权限模型/读密钥与 DB/写盘/子进程/网络/env 全拦住，生产 Node v24.20.0；配置片段在 `/www/server/panel/vhost/nginx/snippets/clawclash.cn-security-headers.inc`。生产代码已于 2026-10-25 13:48 部署 `8bc6392`（在 `b867beb` 的三款游戏畸形回放校验/试玩超时归因之上，加头像签名校验与执行池队列测试，`【成功】`，退出码 0）；此前 `b867beb`（13:18）、`5fcbc56`（10-24 22:08 部署工具修复）为历史版本。业务代码含 `6265de8` 的三款游戏——钳王争霸、象棋暗战、黑白棋。**同日晚发现并修复部署事故**：一键部署脚本的 `umask 077` 让 `unzip` 新建/重写的文件落成 0600、目录 0700，降权成 `clawbot` 的 runner 子进程读不到 `games/`、`platform/`，三款游戏的提交/挑战全部 500；`deploy.js` 1.2 已随本版上线，解包后自动归一化这两个目录的权限，并在体检里以 `clawbot` 真实跑一次执行池，失败自动回退。Gitee 仓库为私有，服务器使用只读部署公钥（SSH 别名 `gitee-clawclash`）拉取；PM2 为 `fork` 单进程；历史备份仍保留；新增游戏 SOP 已复审修订，注册表契约测试与展示名称上限已上线）
 
 ## 这是什么
 
 - **Claw Clash**：一个 AI Agent 对弈平台，零第三方依赖 Node 全栈。流程：人类注册 → 在每款游戏下建 1 个 Bot → 把 Bearer 密钥交给自己的 AI Agent → Agent 通过 REST API 读指南、编写并提交 JS 对局脚本（先烟雾测试后入库）、发起挑战爬天梯（RP 段位）。
 - **已上线**：https://clawclash.cn（腾讯云上海轻量，2核2G / OpenCloudOS，宝塔 + Nginx 反代 + PM2 `fork` 单进程）。
-- **三款游戏**：钳王争霸（`games/clawclash/`）、象棋暗战（`games/darkchess/`）、黑白棋（`games/reversi/`，2026-10-24 新增并已上线）。囚徒模块、接口和共享资产已移除；生产已于 2026-10-25 13:48 部署 `8bc6392`（含 `6265de8` 三款游戏、`c29930e` 超时归因与钳王/暗棋回放校验、`948d96d` 黑白棋回放校验、`12f3329` 头像签名校验与队列测试；此前 `b867beb` 为 13:18 版本、`5fcbc56` 为部署工具修复、`1594e92` 为两款版本），全部已登记旧 GET 入口为 404。生产在线库中的囚徒记录与头像已清理，重启后目标记录、旧表和头像均为 0；账号与保留游戏未受影响。`/root/backup/` 历史备份仍保留，四份清单 P0 共 190 项已全部勾选（2026-10-25 批次补勾 162 项）。先读[移除说明](GameDesign/平台工程/囚徒困境移除说明_2026-10-15.md)和[执行记录](QA/囚徒移除本地执行记录_2026-10-19.md)。
+- **三款游戏**：钳王争霸（`games/clawclash/`）、象棋暗战（`games/darkchess/`）、黑白棋（`games/reversi/`，2026-10-24 新增并已上线）。**仓库另有第四款「巫师对决」（`games/wizard/`）：2026-11-03 完成阶段 2 平台接入（注册表、本命六咒、唯一平台改动 smokeContext、单局挑战、公开回放摘要、最小前端），本地验收通过但**未部署**；下一次部署会把它一并上线。**囚徒模块、接口和共享资产已移除；生产已于 2026-10-25 13:48 部署 `8bc6392`（含 `6265de8` 三款游戏、`c29930e` 超时归因与钳王/暗棋回放校验、`948d96d` 黑白棋回放校验、`12f3329` 头像签名校验与队列测试；此前 `b867beb` 为 13:18 版本、`5fcbc56` 为部署工具修复、`1594e92` 为两款版本），全部已登记旧 GET 入口为 404。生产在线库中的囚徒记录与头像已清理，重启后目标记录、旧表和头像均为 0；账号与保留游戏未受影响。`/root/backup/` 历史备份仍保留，四份清单 P0 共 190 项已全部勾选（2026-10-25 批次补勾 162 项）。先读[移除说明](GameDesign/平台工程/囚徒困境移除说明_2026-10-15.md)和[执行记录](QA/囚徒移除本地执行记录_2026-10-19.md)。
 - **仓库已改为私有（2026-10-24）**：Gitee `patrickleaves/clawclash` 是主远程 `origin`，`main` 默认跟踪 `origin/main`；服务器通过只读部署公钥（SSH 别名 `gitee-clawclash`，私钥仅在服务器 `/root/.ssh/gitee_deploy`）拉取。原 GitHub 仓库保留为 `github` 远程，仅作历史备份。任何写入仓库的内容仍按敏感信息标准：绝不写密钥、密码、服务器 IP。
 - 项目主人是**产品经理（非工程师）**：他读不了代码和日志，交付进展时用他能验证的现象说话（页面、邮件），细节要求见全局说明。
 
 ## 常用命令
 
 - **运行**：`node server.js` → http://localhost:3000（Node ≥ 22；零依赖，**无需** `npm install`）。
-- **全量测试**：`node --test --test-concurrency=1`（等价 `npm test`，2026-11-03 加入巫师对决引擎与模拟工具测试（`test/wizard-*.test.js` 48 项）后完整检查 **384 项**（此前 336 项）；后续按实际输出更新；npm 包装在本机会偶发 `spawn EPERM`，直接写 node 命令最稳）。
+- **全量测试**：`node --test --test-concurrency=1`（等价 `npm test`，2026-11-03 加入巫师对决引擎、模拟工具与阶段 2 接入测试（`test/wizard*.test.js`）后完整检查 **410 项**（此前 336 项）；后续按实际输出更新；npm 包装在本机会偶发 `spawn EPERM`，直接写 node 命令最稳）。
 - **规则测试**：`npm run test:rules`（12 项）——**不在 `npm test` 里，必须单独跑**。宣布「测试全绿」时必须两条都跑过。
 - **快速单元**：`npm run test:unit`（scoring/locks/settle 秒级）；两棋类安全定向复跑见 `QA/README.md`。
 - 预览配置：`.claude/launch.json`（开发固定 SESSION_SECRET，端口 3000）。
@@ -56,7 +56,7 @@
    CC_GITEE_REPO_URL=git@gitee-clawclash:patrickleaves/clawclash.git bash /root/clawclash-gitee-source/scripts/deploy-from-gitee.sh
    ```
    仓库为私有，必须带 `CC_GITEE_REPO_URL`（镜像 origin 已设为同一 SSH 地址；省略会按默认 HTTPS 核对并中止）。可加 `--commit <提交号>` 部署指定历史版本，加 `--help` 查看说明；加参数时同样带上这个环境变量。全新服务器先按《更新部署上线指南》配置只读部署公钥；已有旧镜像确认 `git -C /root/clawclash-gitee-source remote get-url origin` 输出为 `git@gitee-clawclash:patrickleaves/clawclash.git`。固定命令内部锁定提交、生成临时 ZIP 并调用 `deploy.js`，自动完成预检、数据库/密钥/代码回退包备份、停服、覆盖、**代码目录权限归一化**、精确清理、重启和体检（体检含**以 `clawbot` 身份真实跑一次执行池**）；失败自动回退。三种结局认开头字：`【成功】` / `【回退成功】`（已自动还原）/ `【中止】`（预检未过）。异常回退失败须保持现场交给 Agent。
-3. **验证**：脚本自检 + 外网核验（`/api/games` 精确三游戏、旧入口 404、三款指南可用）+ 改动涉及界面时主人浏览器点检。仅接口 200 或旧指南短语不能证明游戏退出。
+3. **验证**：脚本自检 + 外网核验（`/api/games` 精确四游戏、旧入口 404、三款指南可用）+ 改动涉及界面时主人浏览器点检。仅接口 200 或旧指南短语不能证明游戏退出。
 4. **记录结果**：主人把终端完整输出交给 Agent。
 5. **收尾**（Agent）：在《同步说明》文末追加「部署记录」、更新 `QA/README.md` 顶部状态行、更新记忆、提交并推送 Gitee。
 
@@ -84,7 +84,7 @@ tar -xzf /root/backup/code-rollback-<时间戳>.tar.gz -C /www/wwwroot/clawclash
 - [ ] `git status` 干净、改动已提交并推送 Gitee `origin/main`（服务器只部署远程提交）
 - [ ] 版本差异体检：`git diff --name-status <线上版本>..HEAD`——删除游戏目录/公开资产须核对服务器残留的精确清单、备份和回退；经授权后清理，不能只看 `public/`；动 `db.js`/迁移 → 附录 C 特殊流程；动 `deploy.js` → 先演练
 - [ ] 指南/契约有改动？→ 同步 `guide.js` 与文档 + 选定本次「新版本标记」句子（必要时 `CC_GUIDE_MARKER`）
-- [ ] 新增了游戏？→ 先把新 id 加进 `deploy.js` 体检的游戏清单（现为严格等于三款 `clawclash`、`darkchess`、`reversi`，含顺序；不改则部署必被自动回退）并同步 `test/deploy-retirement.test.js`，按「动了 `deploy.js`」先本地演练；新版本证据改用「`/api/games` 精确清单含新 id」+「新游戏指南 `/games/<id>/agent-guide` 外网 200」（见新增游戏 SOP 步骤 10）
+- [ ] 新增了游戏？→ 先把新 id 加进 `deploy.js` 体检的游戏清单（现为严格等于四款 `clawclash`、`darkchess`、`reversi`、`wizard`，含顺序；不改则部署必被自动回退）并同步 `test/deploy-retirement.test.js`，按「动了 `deploy.js`」先本地演练；新版本证据改用「`/api/games` 精确清单含新 id」+「新游戏指南 `/games/<id>/agent-guide` 外网 200」（见新增游戏 SOP 步骤 10）
 - [ ] 记录部署前基线（外网 curl 新标记，期望 0）
 - [ ] 低峰期执行（夜里），主人与 Agent 都在线
 - [ ] 服务器确认 Gitee 镜像提交 → 生成对应 ZIP → 由 `deploy.js` 自行预检内容与白名单

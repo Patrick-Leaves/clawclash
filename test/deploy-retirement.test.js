@@ -101,7 +101,7 @@ test('未知额外旧文件中止并回退，新包夹带旧文件在预检拒�
   await assert.rejects(d.createDeployment(bad.options).preflight(bad.zipPath), /旧文件/); oldRestored(bad);
 });
 test('新版健康检查精确三游戏与旧入口404，回退允许旧版额外游戏', async () => {
-  const d = api(); let ids = ['clawclash', 'darkchess', 'reversi'], oldStatus = 404; const calls = [];
+  const d = api(); let ids = ['clawclash', 'darkchess', 'reversi', 'wizard'], oldStatus = 404; const calls = [];
   const fetchText = async url => { calls.push(url); return url.endsWith('/api/games') ? { status: 200, body: JSON.stringify({ ok: true, games: ids.map(id => ({ id })) }) } : url.includes('darkchess/agent-guide') ? { status: 200, body: 'marker' } : { status: oldStatus, body: '' }; };
   assert.equal((await d.checkHealth({ online: true, requireNew: true, fetchText, marker: 'marker' })).ok, true);
   assert.ok(calls.some(u => u.endsWith('/g/prisoner'))); assert.ok(calls.some(u => u.endsWith('/api/leaderboard/prisoner'))); assert.ok(calls.some(u => u.endsWith('/agent-guide-prisoner')));
@@ -109,7 +109,7 @@ test('新版健康检查精确三游戏与旧入口404，回退允许旧版额�
   ids = ['clawclash', 'prisoner', 'darkchess', 'reversi']; assert.equal((await d.checkHealth({ online: true, requireNew: true, fetchText, marker: 'marker' })).ok, false);
   // 回退体检只要求当前三款都在，允许旧版多出已退出的 prisoner（历史回退场景）
   ids = ['clawclash', 'prisoner', 'darkchess', 'reversi']; assert.equal((await d.checkHealth({ online: true, requireNew: false, fetchText, marker: 'marker' })).ok, true);
-  ids = ['clawclash', 'darkchess', 'reversi']; oldStatus = 200; assert.equal((await d.checkHealth({ online: true, requireNew: true, fetchText, marker: 'marker' })).ok, false);
+  ids = ['clawclash', 'darkchess', 'reversi', 'wizard']; oldStatus = 200; assert.equal((await d.checkHealth({ online: true, requireNew: true, fetchText, marker: 'marker' })).ok, false);
 });
 
 test('健康检查读取真实临时服务的 API 契约', async t => {

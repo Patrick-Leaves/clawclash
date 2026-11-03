@@ -645,3 +645,21 @@ a.home-game-card, a.gsw-item { text-decoration:none; color:var(--ink); }
 .match-row .grow b { display:inline-block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:bottom; }
 .side-owner { display:inline-block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:bottom; }
 .auth-state .who { max-width:8em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+/* ============================================================
+   巫师对决（wizard）· 面板命名空间 wz*
+   面板显隐必须成对存在（漏写会让所有 tab 同时显示，SOP 陷阱 #17）
+   ============================================================ */
+.wz-panel { display: none; }
+.wz-panel.active { display: block; }
+.wz-quick { margin-top: 12px; }
+.wz-spells { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.wz-spell {
+  display: inline-block; padding: 4px 10px; border-radius: 999px;
+  font-size: 13px; border: 1px solid rgba(255, 255, 255, .18);
+  background: rgba(255, 255, 255, .06);
+}
+.wz-spell-l1 { border-color: #5cc8ff; color: #a8ecff; }
+.wz-spell-l2 { border-color: #b46cff; color: #d9b8ff; }
+.wz-spell-l3 { border-color: #ffb02e; color: #ffe066; }
+.wz-guide-link { color: #a8ecff; }

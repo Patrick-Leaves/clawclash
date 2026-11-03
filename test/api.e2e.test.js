@@ -128,7 +128,7 @@ test('API 端到端冒烟（真实 server + 临时库）', { timeout: 480000 }, 
     // /api/me 的通用结构：players 覆盖注册表所有游戏，未建号一律 null（不硬编码具体游戏集合）
     const players = me.json.players;
     assert.ok(players && 'clawclash' in players, 'players 应含注册表游戏');
-    assert.ok(Object.keys(players).join(',') === 'clawclash,darkchess,reversi', 'players 应遍历全部注册游戏');
+    assert.ok(Object.keys(players).join(',') === 'clawclash,darkchess,reversi,wizard', 'players 应遍历全部注册游戏');
     for (const gid of Object.keys(players)) assert.equal(players[gid], null, `未建号时 players.${gid} 应为 null`);
     // 选手详情仍由各游戏自己的 /me 端点判定（未建回 404）
     const botMe = await api(B, 'GET', '/api/bot/me', { cookie: accts[0].cookie });
@@ -375,7 +375,7 @@ test('API 端到端冒烟（真实 server + 临时库）', { timeout: 480000 }, 
         assert.equal(r.status,404,item.method+' '+item.path);
       }
     }
-    for(const gid of ['clawclash','darkchess','reversi'])assert.equal((await api(B,'GET','/api/games/'+gid+'/agent/info',{bearer:oldKey})).status,401);
+    for(const gid of ['clawclash','darkchess','reversi','wizard'])assert.equal((await api(B,'GET','/api/games/'+gid+'/agent/info',{bearer:oldKey})).status,401);
     assert.equal((await fetch(B+'/api/prisoner/play',{method:'OPTIONS'})).status,204);
   });
 

@@ -284,3 +284,12 @@ test('整场：每座位独立随机流，一方多消耗随机数不改变另�
   };
   assert.equal(firstOfB(false), firstOfB(true));
 });
+
+test('整场结果带上失败座位，方便烟雾测试只拦用户自己的失败', () => {
+  const r = E.playMatch({ a: idleBot, b: bot(() => { throw new Error('boom'); }) }, 3, { spells: { a: SET_A, b: SET_B } });
+  assert.equal(r.failedSeat, 'b');
+  const r2 = E.playMatch({ a: idleBot, b: idleBot }, 3, { spells: { a: SET_A, b: SET_B }, maxTicks: 30 });
+  assert.equal(r2.failedSeat, null);
+  const r3 = E.playMatch({ a: bot(() => 'x'), b: bot(() => 'y') }, 3, { spells: { a: SET_A, b: SET_B } });
+  assert.equal(r3.failedSeat, 'both');
+});

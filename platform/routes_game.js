@@ -11,6 +11,15 @@ const { rankLabel } = require('./scoring');
 const { PLAYER_NAME_MAX, nameError } = require('./names');
 const execpool = require('./execpool');
 
+// 烟雾测试上下文：游戏服务端适配可选提供 web.smokeContext(player)，把只读信息（如巫师的本命六咒）
+// 一并交给执行池。不提供时 payload 与改动前完全一致；抛错时退回只有代码，平台不受影响。
+function smokePayload(web, player, code) {
+  let extra = null;
+  try { extra = typeof web.smokeContext === 'function' ? web.smokeContext(player) : null; } catch { extra = null; }
+  if (!extra || typeof extra !== 'object') return { code };
+  return { ...extra, code };
+}
+
 function mountGameRoutes({ route, game, web, helpers }) {
   const { sendJson, rl, rateLimited, requireSession, getAccountById,
           validateAvatarDataUrl, saveAvatarFile, maskKey, originOf, sendMicroCached } = helpers;
@@ -171,7 +180,7 @@ function mountGameRoutes({ route, game, web, helpers }) {
     if (!submittedBy) return sendJson(res, 400, { ok: false, error: '缺少 submittedBy 字段' });
     await withLock(`pub:${gid}:` + player.id, async () => {
       let passed, failures;
-      try { ({ passed, failures } = await execpool.run(gid, 'smoke', { code }, `${gid}:` + player.id)); }
+      try { ({ passed, failures } = await execpool.run(gid, 'smoke', smokePayload(web, player, code), `${gid}:` + player.id)); }
       catch (e) { return sendJson(res, e && e.busy ? 503 : 500, { ok: false, error: e && e.busy ? '发布执行繁忙，请稍后重试' : '烟雾测试执行失败，请重试' }); }
       if (!passed) {
         return sendJson(res, 422, {
@@ -202,7 +211,7 @@ function mountGameRoutes({ route, game, web, helpers }) {
       if (current && current.code_hash === target.code_hash)
         return sendJson(res, 400, { ok: false, error: '目标版本代码与当前版本一致，无需回滚' });
       let passed, failures;
-      try { ({ passed, failures } = await execpool.run(gid, 'smoke', { code: target.code }, `${gid}:` + player.id)); }
+      try { ({ passed, failures } = await execpool.run(gid, 'smoke', smokePayload(web, player, target.code), `${gid}:` + player.id)); }
       catch (e) { return sendJson(res, e && e.busy ? 503 : 500, { ok: false, error: e && e.busy ? '执行繁忙，请稍后重试' : '烟雾测试执行失败，请重试' }); }
       if (!passed) {
         return sendJson(res, 422, { ok: false, smokeStatus: 'failed', message: '回滚目标代码烟雾测试未通过，未入库、不占用版本号', failures });
@@ -303,4 +312,4 @@ function mountGameRoutes({ route, game, web, helpers }) {
   });
 }
 
-module.exports = { mountGameRoutes };
+module.exports = { mountGameRoutes, smokePayload };

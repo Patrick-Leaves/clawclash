@@ -274,7 +274,9 @@
   function finishFails(st, fails) {
     const fa = fails.a, fb = fails.b;
     if (!fa && !fb) return false;
-    st.over = fa && fb ? { winner: 'draw', reason: 'bothFailed' } : { winner: fa ? 'b' : 'a', reason: fa || fb };
+    st.over = fa && fb
+      ? { winner: 'draw', reason: 'bothFailed', failedSeat: 'both' }
+      : { winner: fa ? 'b' : 'a', reason: fa || fb, failedSeat: fa ? 'a' : 'b' };
     return true;
   }
   function failureOf(raw) {
@@ -666,7 +668,7 @@
     const a = st.w.a, b = st.w.b;
     const endHash = fnv1a([st.tick, a.x, a.y, a.hp, b.x, b.y, b.hp, st.over.winner, st.over.reason].join('|'));
     return {
-      winner: st.over.winner, reason: st.over.reason, ticks: st.tick, leftSeat: st.leftSeat, version: st.version,
+      winner: st.over.winner, reason: st.over.reason, failedSeat: st.over.failedSeat || null, ticks: st.tick, leftSeat: st.leftSeat, version: st.version,
       spells: { a: a.spells.slice(), b: b.spells.slice() },
       hp: { a: a.hp, b: b.hp }, damage: { a: a.dmgDealt, b: b.dmgDealt }, hits: { a: a.hits, b: b.hits },
       stats: st.stats, endHash, rngLog: st.rngLog.slice(), log: st.log,

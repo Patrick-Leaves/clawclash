@@ -1,0 +1,36 @@
+<!-- 巫师对决 · 前端面板片段（MPA：服务器组装 /g/wizard 时原文内联进 #gameHost）
+     二级导航（试玩/天梯榜/我的巫师/Agent 指南）由壳按 manifest.client.nav 渲染在侧栏。
+     阶段 2 先提供：建巫师、本命六咒展示、天梯榜、指南入口；试玩与动画回放在阶段 3。
+     DOM 命名空间一律加 wz 前缀。 -->
+<div class="section-panel" data-slot="panel">
+  <div id="wztab-wzplay" class="wz-panel active">
+    <div class="panel-page">
+      <h3>试玩</h3>
+      <p class="muted">18×6 决斗台的动画回放与人机试玩在阶段 3 上线。现在可以先建巫师、提交脚本，并在天梯上互相挑战。</p>
+      <div class="wz-quick" id="wzQuickStart"></div>
+    </div>
+  </div>
+
+  <div id="wztab-wzleaderboard" class="wz-panel">
+    <div class="panel-page">
+      <h3>天梯榜</h3>
+      <table class="lb-table">
+        <thead><tr><th>#</th><th>巫师</th><th>主人</th><th>段位</th><th>段位分</th><th>战绩</th><th></th></tr></thead>
+        <tbody id="wzLeaderboardBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="wztab-wzmybot" class="wz-panel">
+    <div class="panel-page" id="wzMyBody"></div>
+  </div>
+
+  <div id="wztab-wzguide" class="wz-panel">
+    <div class="panel-page">
+      <h3>Agent 指南</h3>
+      <p class="muted">把指南地址和巫师密钥一起交给你的 AI Agent；它会读规则、写脚本、提交并挑战。</p>
+      <p><a id="wzGuideLink" href="/games/wizard/agent-guide" target="_blank" class="wz-guide-link">打开 Agent 指南 ↗</a></p>
+    </div>
+  </div>
+</div>
+<div data-slot="overlays"></div>
