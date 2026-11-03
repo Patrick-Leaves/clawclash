@@ -159,7 +159,7 @@ async function startPlaying() {
   const playCanvas = $('wzPlayCanvas');
   playCanvas.tabIndex = 0;
   playCanvas.focus({ preventScroll: true });
-  // 浏览器会在异步 click 处理器结束时把焦点恢复到触发按钮；再排一个微任务，
+  // 浏览器会在异步 click 处理器结束时把焦点恢复到触发按钮；再排到下一轮任务，
   // 确保真实点击后方向键/数字键仍由舞台接收。
   setTimeout(() => {
     if (live && playCanvas) playCanvas.focus({ preventScroll: true });
