@@ -10,6 +10,7 @@ const { rankLabel, wldInc } = require('../../platform/scoring');
 const manifest = require('./index');
 const S = require('./engine/spellbook');
 const { TRAINING } = require('./engine/training_bots');
+const E = require('./engine/engine');
 
 const GUARDIANS = ['deer', 'wolf', 'fox', 'owl', 'hare', 'otter'];
 const GUARDIAN_NAMES = { deer: '鹿', wolf: '狼', fox: '狐', owl: '猫头鹰', hare: '野兔', otter: '水獭' };
@@ -57,14 +58,20 @@ CREATE INDEX IF NOT EXISTS idx_wizard_matches_challenger ON wizard_matches(chall
 CREATE INDEX IF NOT EXISTS idx_wizard_matches_challenged ON wizard_matches(challenged_player_id);
 CREATE INDEX IF NOT EXISTS idx_wizard_matches_battle ON wizard_matches(battle_id);
 `);
+function ensureColumn(table, col, type) {
+  const cols = db.db.prepare(`PRAGMA table_info(${table})`).all();
+  if (!cols.some((c) => c.name === col)) db.db.exec(`ALTER TABLE ${table} ADD COLUMN ${col} ${type}`);
+}
+ensureColumn('wizard_matches', 'meta_json', 'TEXT');
+
 const stmtGetSpells = db.db.prepare('SELECT * FROM wizard_spells WHERE player_id=?');
 const stmtInsertSpells = db.db.prepare(
   'INSERT OR IGNORE INTO wizard_spells(player_id,spells,guardian,rules_version,drawn_at,source) VALUES(?,?,?,?,?,?)');
 const stmtInsertMatch = db.db.prepare(`
   INSERT INTO wizard_matches(match_url_id,challenger_player_id,challenged_player_id,ch_code_version,cd_code_version,
     ch_code_hash,cd_code_hash,rules_version,winner,reason,ticks,left_seat,ch_hp,cd_hp,ch_spells,cd_spells,
-    end_hash,decision_log,rng_log,seed,played_at,battle_id)
-  VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`);
+    end_hash,decision_log,rng_log,meta_json,seed,played_at,battle_id)
+  VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`);
 const stmtMatchByUrl = db.db.prepare('SELECT * FROM wizard_matches WHERE match_url_id=?');
 const stmtBattleMatch = db.db.prepare('SELECT * FROM wizard_matches WHERE battle_id=?');
 
@@ -109,6 +116,7 @@ function saveMatch({ urlId, challengerPlayerId, challengedPlayerId, chVer, cdVer
     JSON.stringify(r.spells.a), JSON.stringify(r.spells.b), r.endHash,
     r.decisionLog ? JSON.stringify(r.decisionLog) : null,
     r.rngLog ? JSON.stringify(r.rngLog) : null,
+    JSON.stringify({ maxTicks: r.maxTicks || 900, seatDrawn: r.seatDrawn !== false }),
     seed, db.now(), battleId ?? null);
 }
 
@@ -210,6 +218,29 @@ function opponentMatches(target, url) {
 function matchDetail(urlId) {
   const row = stmtMatchByUrl.get(urlId);
   if (!row) return null;
+  // 回放：用记录的决定与引擎随机结果在主进程重算，校验码不一致就遮断（不把错的回放放出去）
+  let replay = null;
+  let integrityOk = null;
+  if (row.decision_log && row.rng_log) {
+    let rec;
+    try {
+      const meta = row.meta_json ? JSON.parse(row.meta_json) : {};
+      rec = {
+        version: row.rules_version, leftSeat: row.left_seat,
+        spells: { a: JSON.parse(row.ch_spells), b: JSON.parse(row.cd_spells) },
+        decisionLog: JSON.parse(row.decision_log), rngLog: JSON.parse(row.rng_log),
+        maxTicks: meta.maxTicks || 900, seatDrawn: meta.seatDrawn !== false,
+      };
+      const rp = E.replayFrom(rec);
+      integrityOk = rp.endHash === row.end_hash;
+    } catch (e) {
+      return { __replayError: { status: 422, body: { ok: false, error: '回放数据损坏：' + e.message } } };
+    }
+    if (!integrityOk) {
+      return { __replayError: { status: 422, body: { ok: false, error: '回放重算与记录不一致，已遮断（可能为数据损坏）' } } };
+    }
+    replay = { ...rec, endHash: row.end_hash };
+  }
   const ch = store.getById(row.challenger_player_id);
   const cd = store.getById(row.challenged_player_id);
   return {
@@ -229,7 +260,9 @@ function matchDetail(urlId) {
     challengedName: cd ? cd.name : null,
     challengerAvatar: ch ? ch.avatar : null,
     challengedAvatar: cd ? cd.avatar : null,
-    replayAvailable: false,
+    replayAvailable: !!replay,
+    integrityOk,
+    replay,
   };
 }
 
@@ -310,13 +343,48 @@ const challenge = {
 };
 
 // ---- 游戏专属路由 ----
-function extraRoutes({ route, sendJson, rl, rateLimited, clientIp }) {
+function extraRoutes({ route, sendJson, rl, rateLimited, clientIp, requireSession }) {
   // 某巫师的本命六咒（公开：侦察对手是本游戏的核心乐趣）
   route('GET', /^\/api\/games\/wizard\/players\/(\d+)\/spells$/, (req, res, m) => {
     const p = store.getById(+m[1]);
     if (!p) return sendJson(res, 404, { ok: false, error: '巫师不存在' });
     const sp = ensureSpells(p.id);
     sendJson(res, 200, { ok: true, wizardId: p.id, wizardName: p.name, spells: sp.view, guardian: sp.guardian, guardianName: sp.guardianName });
+  });
+
+  // 观战：用自己已发布的脚本，在服务器执行池里打一名训练对手（30 秒短局），结果当回放看
+  route('POST', '/api/games/wizard/play', async (req, res, _m, body) => {
+    if (rateLimited(res, rl.allow('wizard-play:' + clientIp(req), 120, 60 * 1000))) return;
+    const { account, error } = requireSession(req);
+    if (error) return sendJson(res, 401, { ok: false, error });
+    const player = store.getByAccount(account.id);
+    if (!player) return sendJson(res, 422, { ok: false, error: '尚未创建巫师' });
+    const code = store.latestPassed(player.id);
+    if (!code) return sendJson(res, 422, { ok: false, error: '你还没有发布可用的脚本（需先通过烟雾测试）' });
+    const training = String(body.training || '');
+    if (!TRAINING.some((t) => t.id === training)) return sendJson(res, 400, { ok: false, error: '对手非法' });
+    const sp = ensureSpells(player.id);
+    const seed = crypto.randomInt(0, 1 << 30);
+    let r;
+    try {
+      r = await execpool.run('wizard', 'play', {
+        code: code.code, spells: sp.spells, training, seed, version: manifest.rulesVersion,
+      }, 'wizard-play:' + player.id);
+    } catch (e) {
+      return sendJson(res, e && e.busy ? 503 : 500, { ok: false, error: e && e.busy ? '试玩执行繁忙，请稍后重试' : '试玩执行失败' });
+    }
+    if (!r || r.loadFailed) return sendJson(res, 500, { ok: false, error: '脚本加载失败' });
+    const t = TRAINING.find((x) => x.id === training);
+    const battleResult = r.winner === 'a' ? 'win' : r.winner === 'b' ? 'loss' : 'draw';
+    sendJson(res, 200, {
+      ok: true, training: { id: t.id, name: t.name }, result: battleResult, reason: r.reason,
+      ticks: r.ticks, hp: { mine: r.hp.a, theirs: r.hp.b }, endHash: r.endHash,
+      replay: {
+        version: r.version, leftSeat: r.leftSeat, spells: r.spells,
+        decisionLog: r.decisionLog, rngLog: r.rngLog,
+        maxTicks: r.maxTicks, seatDrawn: r.seatDrawn, endHash: r.endHash,
+      },
+    });
   });
 
   // 对手清单：训练对手 + 天梯前 20

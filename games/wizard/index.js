@@ -7,6 +7,7 @@ const { makeBot } = require('./engine/sandbox');
 const { runSmokeTests } = require('./engine/smoke');
 const { buildGuide } = require('./guide');
 const S = require('./engine/spellbook');
+const { TRAINING } = require('./engine/training_bots');
 
 const SCORED_LIMIT = 10; // 反刷分：同一哈希对的计分场数上限（一场 = 一次挑战，即一局）
 
@@ -15,7 +16,8 @@ function pick(r) {
     winner: r.winner, reason: r.reason, failedSeat: r.failedSeat, ticks: r.ticks,
     leftSeat: r.leftSeat, version: r.version, spells: r.spells,
     hp: r.hp, damage: r.damage, hits: r.hits, stats: r.stats, endHash: r.endHash,
-    decisionLog: r.log || null, rngLog: r.rngLog || null,
+    decisionLog: r.decisionLog || null, rngLog: r.rngLog || null,
+    maxTicks: r.maxTicks || 900, seatDrawn: r.seatDrawn !== false,
   };
 }
 
@@ -36,7 +38,7 @@ module.exports = {
   guideMarkdown: buildGuide({ scoredLimit: SCORED_LIMIT }),
   client: {
     // /wizard-engine.js 须先于 app.js 加载（阶段 3 的动画回放会用到其全局对象）
-    scripts: ['/wizard-engine.js', '/games/wizard/app.js'],
+    scripts: ['/wizard-engine.js', '/games/wizard/render.js', '/games/wizard/app.js'],
     nav: [
       { key: 'wzplay', hash: 'play', label: '试玩' },
       { key: 'wzleaderboard', hash: 'leaderboard', label: '天梯榜' },
@@ -50,9 +52,22 @@ module.exports = {
   limits: {
     smoke: 90000,
     challenge: 45000,
+    play: 45000,   // 「看我的脚本打训练对手」：30 秒短局 + 余量
   },
   tasks: {
     smoke: (t) => runSmokeTests(t.code, t.spells, { version: t.version }),
+    // 观战：用玩家已发布的脚本打一名训练对手（30 秒短局），返回整场记录供浏览器回放
+    play(t) {
+      const def = TRAINING.find((x) => x.id === t.training);
+      if (!def) return { badTraining: true };
+      const { bot } = makeBot(t.code);
+      if (!bot) return { loadFailed: true };
+      const r = playMatch({ a: bot, b: def.make() }, t.seed, {
+        spells: { a: t.spells, b: def.spells }, version: t.version, leftSeat: 'a',
+        maxTicks: 300, perSideBudgetMs: 5000, log: true,
+      });
+      return pick(r);
+    },
     challenge(t) {
       const { bot: chBot } = makeBot(t.chCode);
       const { bot: cdBot } = makeBot(t.cdCode);

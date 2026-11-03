@@ -293,3 +293,16 @@ test('整场结果带上失败座位，方便烟雾测试只拦用户自己的�
   const r3 = E.playMatch({ a: bot(() => 'x'), b: bot(() => 'y') }, 3, { spells: { a: SET_A, b: SET_B } });
   assert.equal(r3.failedSeat, 'both');
 });
+
+test('放出事件带上瞄准点（供回放绘制光束方向）；自身类咒语没有瞄准点', () => {
+  const st = mk();
+  run(st, (seat, v, t) => {
+    if (seat === 'a' && t === 0) return { cast: { spell: 'fireball', aim: [15, 3] } };
+    if (seat === 'b' && t === 0) return { cast: { spell: 'shield' } };
+  }, 3);
+  const rel = st.events.filter((e) => e.type === 'release');
+  const fb = rel.find((e) => e.seat === 'a' && e.spell === 'fireball');
+  assert.deepEqual(fb.aim, [15000, 3000]);
+  const sh = rel.find((e) => e.seat === 'b' && e.spell === 'shield');
+  assert.equal(sh.aim, undefined);
+});

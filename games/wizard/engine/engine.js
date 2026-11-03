@@ -81,10 +81,12 @@
       rngOf: { a: mulberry32((seed ^ 0x5E3DA2B5) >>> 0), b: mulberry32((seed ^ 0x9C7E11D3) >>> 0) },
       stats: { clashes: 0, chants: [0, 0, 0, 0], interrupts: [0, 0, 0, 0], invalidCasts: 0,
         spell: Object.fromEntries(Object.keys(book).map((id) => [id, { cast: 0, release: 0, hit: 0, blocked: 0, intr: 0 }])) },
-      log: o.log ? [] : null, w: {},
+      log: o.log ? [] : null, replay: o.replay || null, w: {},
     };
     const spells = { a: validateSpells(book, o.spells && o.spells.a), b: validateSpells(book, o.spells && o.spells.b) };
-    const leftSeat = o.leftSeat === 'a' || o.leftSeat === 'b' ? o.leftSeat : (engineChoice(st, 2) === 0 ? 'a' : 'b');
+    const drawn = !(o.leftSeat === 'a' || o.leftSeat === 'b');
+    st.seatDrawn = drawn;
+    const leftSeat = drawn ? (engineChoice(st, 2) === 0 ? 'a' : 'b') : o.leftSeat;
     st.leftSeat = leftSeat;
     for (const seat of ['a', 'b']) {
       const side = seat === leftSeat ? 'left' : 'right';
@@ -318,7 +320,38 @@
     event(st, { type: 'chant', seat: w.seat, spell: sp.id });
   }
 
+  // 回放：按记录好的决定推进，绝不询问脚本；其余结算路径与正式对局完全相同
+  function replayDecisionPhase(st) {
+    const seats = ['a', 'b'];
+    const delivered = Math.min(st.w.a.lastSeq, st.w.b.lastSeq);
+    if (delivered > 0) st.events = st.events.filter((e) => e.seq > delivered);
+    const ask = {};
+    for (const s of seats) ask[s] = canBeAsked(st.w[s]);
+    if (st.clash) {
+      for (const s of seats) {
+        const rec = ask[s] ? st.replay.get(st.tick + ':' + s) : null;
+        const bid = rec && Number.isInteger(rec.focus) ? Math.max(0, Math.min(CLASH_BID_MAX, st.w[s].focus, rec.focus)) : 0;
+        st.w[s].focus -= bid;
+        st.clash.total[s] += bid;
+      }
+      st.clash.round++;
+      if (st.clash.round >= CLASH_ROUNDS) resolveClash(st);
+      return;
+    }
+    for (const s of seats) {
+      const w = st.w[s];
+      if (!ask[s]) {
+        w.move = w.st.dance > 0 ? DIRS8[engineChoice(st, 8)] : null;
+        continue;
+      }
+      const rec = st.replay.get(st.tick + ':' + s);
+      w.move = rec && rec.move ? rec.move : null;
+      if (rec && rec.cast) tryCast(st, w, { spell: rec.cast[0], aim: rec.cast[1] ? rec.cast[1].slice() : null });
+    }
+  }
+
   function decisionPhase(st, decide) {
+    if (st.replay) return replayDecisionPhase(st);
     const seats = ['a', 'b'];
     const delivered = Math.min(st.w.a.lastSeq, st.w.b.lastSeq);
     if (delivered > 0) st.events = st.events.filter((e) => e.seq > delivered);
@@ -509,10 +542,14 @@
       if (!w.chant || w.chant.release !== st.tick) continue;
       const sp = st.book[w.chant.spell];
       rel.push({ w, sp, aim: w.chant.aim });
+      const aim = w.chant.aim ? w.chant.aim.slice() : null;
       w.chant = null;
       w.cd[sp.id] = sp.cd;
       st.stats.spell[sp.id].release++;
-      event(st, { type: 'release', seat: s, spell: sp.id });
+      // 放出事件带瞄准点，供回放绘制光束/飞弹方向（自身与召唤类没有瞄准点）
+      event(st, aim && sp.type !== 'self' && sp.type !== 'summon'
+        ? { type: 'release', seat: s, spell: sp.id, aim }
+        : { type: 'release', seat: s, spell: sp.id });
     }
     if (!rel.length) return;
     for (const r of rel) {
@@ -668,10 +705,11 @@
     const a = st.w.a, b = st.w.b;
     const endHash = fnv1a([st.tick, a.x, a.y, a.hp, b.x, b.y, b.hp, st.over.winner, st.over.reason].join('|'));
     return {
-      winner: st.over.winner, reason: st.over.reason, failedSeat: st.over.failedSeat || null, ticks: st.tick, leftSeat: st.leftSeat, version: st.version,
+      winner: st.over.winner, reason: st.over.reason, failedSeat: st.over.failedSeat || null, ticks: st.tick,
+      leftSeat: st.leftSeat, seatDrawn: !!st.seatDrawn, maxTicks: st.maxTicks, version: st.version,
       spells: { a: a.spells.slice(), b: b.spells.slice() },
       hp: { a: a.hp, b: b.hp }, damage: { a: a.dmgDealt, b: b.dmgDealt }, hits: { a: a.hits, b: b.hits },
-      stats: st.stats, endHash, rngLog: st.rngLog.slice(), log: st.log,
+      stats: st.stats, endHash, rngLog: st.rngLog.slice(), decisionLog: st.log,
     };
   }
 
@@ -702,8 +740,37 @@
     return resultOf(st);
   }
 
+  // 用记录（playMatch 的返回值）+ 决定日志重放，返回与正式对局同构的结果
+  function replayFrom(rec) {
+    if (!rec || ![1, 2, 3].includes(rec.version)) throw new Error('回放使用了未知的规则版本');
+    if (!Array.isArray(rec.decisionLog)) throw new Error('回放缺少 decisionLog');
+    if (!Array.isArray(rec.rngLog)) throw new Error('回放缺少 rngLog');
+    if (!rec.spells || !Array.isArray(rec.spells.a) || !Array.isArray(rec.spells.b)) throw new Error('回放缺少本命咒');
+    const map = new Map();
+    for (const e of rec.decisionLog) {
+      if (!Array.isArray(e) || !Number.isInteger(e[0]) || (e[1] !== 'a' && e[1] !== 'b')) throw new Error('回放决定格式错误');
+      if (e[2] === 'bid') {
+        if (!Number.isInteger(e[3])) throw new Error('回放出价格式错误');
+        map.set(e[0] + ':' + e[1], { focus: e[3] });
+      } else {
+        const move = Array.isArray(e[2]) && e[2].length === 2 && e[2].every(Number.isInteger) ? [e[2][0], e[2][1]] : null;
+        // 自身/召唤类咒语没有瞄准点（aim 为 null），必须原样保留，否则回放会漏掉护壁、守护兽等施法
+        const cast = Array.isArray(e[3]) && e[3].length === 2 && typeof e[3][0] === 'string'
+          ? [e[3][0], Array.isArray(e[3][1]) ? [e[3][1][0], e[3][1][1]] : null] : null;
+        map.set(e[0] + ':' + e[1], { move, cast });
+      }
+    }
+    const rng = rec.seatDrawn === false ? rec.rngLog.slice() : rec.rngLog.slice(1);
+    const st = initMatchState({
+      version: rec.version, spells: rec.spells, leftSeat: rec.leftSeat,
+      maxTicks: rec.maxTicks || MAX_TICKS, rngLog: rng, replay: map,
+    });
+    while (!st.over) step(st, null);
+    return resultOf(st);
+  }
+
   return {
     MAX_TICKS, DECIDE_EVERY, MOVE_LIMIT_MS, DEFAULT_SIDE_BUDGET_MS,
-    initMatchState, step, buildView, finalOutcome, normalizeDecision, playMatch, publicBook,
+    initMatchState, step, buildView, finalOutcome, normalizeDecision, playMatch, replayFrom, publicBook,
   };
 });

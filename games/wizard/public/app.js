@@ -1,7 +1,8 @@
 'use strict';
-// 巫师对决 · 前端插件（MPA，阶段 2 最小版）
+// 巫师对决 · 前端插件（MPA）
 // 面板标记在同目录 panel.html，由服务器内联进 /g/wizard 后再加载本文件。
 // IIFE 隔离 JS；document 级选择属性一律加 wz 前缀。
+// 依赖先加载的 /wizard-engine.js（WizardEngine / WizardSpellbook / WizardTrainingBots）与 render.js（WizardRender）。
 (() => {
 const WZ_CFG = {
   noun: '巫师', createTitle: '创建巫师', createLabel: '创建巫师', nameLabel: '巫师名称', placeholder: '例如：星辉学徒',
@@ -12,14 +13,207 @@ const WZ_CFG = {
   async onCreated() { await refreshMe(); renderMy(); },
   async onAvatarUpdated() { await refreshMe(); renderMy(); },
 };
+const DEMO_SPELLS = ['stun', 'fireball', 'shield', 'petrify', 'shatter', 'blast'];
+
+let live = null;
+let liveSpells = [];
+let replayPlayer = null;
 
 const { show: showWzTab } = makeTabs({
   panelClass: 'wz-panel', panelPrefix: 'wztab-',
-  onTab: { wzleaderboard: loadLeaderboard, wzmybot: renderMy },
+  onTab: {
+    wzleaderboard: loadLeaderboard,
+    wzmybot: renderMy,
+    wzplay: () => { loadOpponents(); updateWatchBtn(); },
+  },
 });
 
+// ============================================================
+// 试玩与观战
+// ============================================================
+async function loadOpponents() {
+  const sel = $('wzOppSel');
+  if (!sel || sel.dataset.loaded) return;
+  const r = await apiFetch('GET', '/api/games/wizard/opponents');
+  if (!r.ok) return;
+  sel.innerHTML = r.training.map((t) => `<option value="${esc(t.id)}">${esc(t.name)}（训练对手）</option>`).join('');
+  sel.dataset.loaded = '1';
+}
+
+function updateWatchBtn() {
+  const btn = $('wzWatchBtn');
+  if (!btn) return;
+  const p = myPlayer('wizard');
+  btn.disabled = !p || !p.currentVersion;
+  btn.title = !p ? '先创建巫师' : !p.currentVersion ? '先发布一版脚本（通过烟雾测试）' : '';
+}
+
+function setHpBar(barId, textId, hp) {
+  const bar = $(barId), text = $(textId);
+  if (!bar || !text) return;
+  bar.style.width = Math.max(0, Math.min(100, hp)) + '%';
+  text.textContent = hp;
+}
+
+function renderSpellBar(spells) {
+  const el = $('wzSpellBar');
+  if (!el) return;
+  const book = WizardSpellbook.book(WizardSpellbook.LATEST);
+  el.innerHTML = (spells || []).map((s, i) => {
+    const ready = s.cooldown <= 0;
+    return `<button class="wz-spellbtn wz-spell-l${s.level}${ready ? '' : ' wz-cooling'}" data-wz-spell="${esc(s.id)}">
+      <em>${i + 1}</em>${esc((book[s.id] && book[s.id].name) || s.name)}<small>${ready ? '就绪' : s.cooldown.toFixed(1) + 's'}</small></button>`;
+  }).join('');
+  el.querySelectorAll('[data-wz-spell]').forEach((b) => b.addEventListener('click', () => live && live.cast(b.dataset.wzSpell)));
+}
+
+const KEY_DIRS = {
+  ArrowUp: [0, 1], ArrowDown: [0, -1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
+  w: [0, 1], s: [0, -1], a: [-1, 0], d: [1, 0],
+};
+const held = new Set();
+function currentDir() {
+  let dx = 0, dy = 0;
+  for (const k of held) { const d = KEY_DIRS[k]; if (d) { dx += d[0]; dy += d[1]; } }
+  return dx || dy ? [dx, dy] : null;
+}
+document.addEventListener('keydown', (e) => {
+  if (!live) return;
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) e.preventDefault();
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (KEY_DIRS[k]) { held.add(k); live.setDir(currentDir()); return; }
+  if (/^[1-6]$/.test(k)) {
+    const s = liveSpells[+k - 1];
+    if (s) live.cast(s.id);
+  }
+});
+document.addEventListener('keyup', (e) => {
+  if (!live) return;
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (KEY_DIRS[k]) { held.delete(k); live.setDir(currentDir()); }
+});
+
+async function startPlaying() {
+  const sel = $('wzOppSel');
+  const def = WizardTrainingBots.TRAINING.find((t) => t.id === (sel && sel.value));
+  if (!def) return toast('请选择对手');
+  if (live) { live.destroy(); live = null; }
+  held.clear();
+  let spells = DEMO_SPELLS;
+  let myName = '演示巫师';
+  const p = myPlayer('wizard');
+  if (p) {
+    const sp = await apiFetch('GET', '/api/games/wizard/players/' + p.id + '/spells');
+    if (sp.ok) { spells = sp.spells.map((x) => x.id); myName = p.name; }
+  }
+  $('wzPlayStatus').textContent = '对局中…';
+  liveSpells = spells.map((id) => ({ id }));
+  live = WizardRender.createLive($('wzPlayCanvas'), { bot: def, mySpells: spells, myName, botName: def.name }, {
+    onTick({ hp, over, view }) {
+      setHpBar('wzHpMe', 'wzHpMeText', hp.left);
+      setHpBar('wzHpOpp', 'wzHpOppText', hp.right);
+      if (view) renderSpellBar(view.me.spells);
+      if (!over && view) $('wzPlayStatus').textContent = `对局中… ${view.game.time.toFixed(1)}s`;
+    },
+    onEnd({ over }) {
+      const label = over.winner === 'a' ? '你赢了！' : over.winner === 'b' ? '你输了' : '平局';
+      $('wzPlayStatus').textContent = `${label}（${over.reason === 'ko' ? '击倒' : over.reason === 'time' ? '时间到' : '判定'}）`;
+      held.clear();
+    },
+  });
+  live.play();
+}
+
+// 观战：让服务器用我已发布的脚本打一名训练对手，然后当回放看
+async function watchMyScript() {
+  const sel = $('wzOppSel');
+  const training = sel && sel.value;
+  if (!training) return toast('请选择对手');
+  const p = myPlayer('wizard');
+  if (!p) return toast('先创建巫师');
+  $('wzWatchBtn').disabled = true;
+  const r = await apiFetch('POST', '/api/games/wizard/play', { training });
+  $('wzWatchBtn').disabled = false;
+  if (!r.ok) return toast(r.error || '观战执行失败');
+  showReplay(r.replay, { left: p.name, right: r.training.name });
+  $('wzRpResult').textContent = `观战：${r.result === 'win' ? '你的脚本获胜' : r.result === 'loss' ? '对手获胜' : '平局'}（${r.reason === 'ko' ? '击倒' : r.reason === 'time' ? '时间到' : '判定'}）`;
+}
+
+// ============================================================
+// 回放
+// ============================================================
+async function openReplay(urlId) {
+  const md = await apiFetch('GET', '/api/games/wizard/match/' + urlId);
+  if (!md.ok) return toast(md.error || '回放加载失败');
+  if (!md.replayAvailable) return toast('这场对局没有可用的回放数据');
+  showReplay(md.replay, { left: md.challengerName || '挑战者', right: md.challengedName || '被挑战者' });
+}
+
+function showReplay(payload, names) {
+  if (replayPlayer) { replayPlayer.destroy(); replayPlayer = null; }
+  showWzTab('wzreplay');
+  $('wzRpMeName').textContent = names.left;
+  $('wzRpOppName').textContent = names.right;
+  $('wzRpResult').textContent = '';
+  $('wzRpLog').innerHTML = '';
+  const prog = $('wzRpProgress');
+  prog.max = String((payload.maxTicks || 900) - 1);
+  prog.value = '0';
+  $('wzRpPlay').textContent = '⏸ 暂停';
+  document.querySelectorAll('[data-wz-speed]').forEach((b) => b.classList.toggle('active', b.dataset.wzSpeed === '1'));
+  replayPlayer = WizardRender.createReplay($('wzReplayCanvas'), payload, {
+    onTick({ tick, hp, clash, events }) {
+      if (hp) { setHpBar('wzRpHpLeft', 'wzRpHpLeftText', hp.left); setHpBar('wzRpHpRight', 'wzRpHpRightText', hp.right); }
+      prog.value = String(tick);
+      $('wzRpTime').textContent = (tick / 10).toFixed(1) + 's' + (clash ? ` · 角力 ${clash.round}/5` : '');
+      if (events) {
+        const log = $('wzRpLog');
+        for (const e of events) {
+          const who = e.who === 'me' ? names.left : names.right;
+          const name = WizardRender.SPELL_NAME[e.spell] || e.spell || '';
+          const text = e.type === 'hit' ? `${who} 的${name}命中 -${e.damage}`
+            : e.type === 'interrupt' ? `${who} 的${name}被打断`
+              : e.type === 'blocked' ? `${who} 挡下了${name}`
+                : e.type === 'clashEnd' ? (e.reason === 'tie' ? '光束对撞：两败俱伤' : `${who} 在对撞角力中取胜`)
+                  : null;
+          if (text) log.insertAdjacentHTML('afterbegin', `<div>${((e.time != null ? e.time : tick / 10)).toFixed(1)}s · ${esc(text)}</div>`);
+        }
+        while (log.children.length > 40) log.lastChild.remove();
+      }
+    },
+    onEnd({ over, integrityOk }) {
+      // 引擎座位 a = 左方（挑战者或「我」），b = 右方
+      const winnerName = over.winner === 'a' ? names.left : names.right;
+      $('wzRpResult').innerHTML = `结果：<b>${esc(over.winner === 'draw' ? '平局' : winnerName + ' 获胜')}</b> · 回放校验：${integrityOk ? '✅ 与记录一致' : '⚠️ 与记录不一致'}`;
+    },
+  });
+  replayPlayer.play();
+}
+
+function bindReplayControls() {
+  $('wzRpPlay').addEventListener('click', () => {
+    if (!replayPlayer) return;
+    replayPlayer.toggle();
+    $('wzRpPlay').textContent = $('wzRpPlay').textContent.includes('暂停') ? '▶ 播放' : '⏸ 暂停';
+  });
+  document.querySelectorAll('[data-wz-speed]').forEach((b) => b.addEventListener('click', () => {
+    if (!replayPlayer) return;
+    replayPlayer.setSpeed(+b.dataset.wzSpeed);
+    document.querySelectorAll('[data-wz-speed]').forEach((x) => x.classList.toggle('active', x === b));
+  }));
+  $('wzRpProgress').addEventListener('input', (e) => {
+    if (!replayPlayer) return;
+    replayPlayer.seek(+e.target.value);
+    $('wzRpPlay').textContent = '▶ 播放';
+  });
+}
+
+// ============================================================
+// 天梯 / 我的巫师
+// ============================================================
 function renderQuickStart() {
   const el = $('wzQuickStart');
+  if (!el) return;
   const p = myPlayer('wizard');
   el.innerHTML = p
     ? `<a class="wz-guide-link" href="#mybot">我的巫师：${esc(p.name)} · ${esc(p.rank)}（${p.rp} 分）→</a>`
@@ -33,13 +227,14 @@ async function loadLeaderboard() {
   if (!r.ok) return toast(r.error || '榜单加载失败');
   renderLeaderboardRows($('wzLeaderboardBody'), r.leaderboard, {
     idField: 'wizardId', emptyText: '还没有巫师上榜',
-    onDetail: (id) => { location.hash = 'mybot'; toast('巫师详情与回放将在阶段 3 上线'); void id; },
+    onDetail: () => { location.hash = 'mybot'; toast('公开详情页将在后续版本提供'); },
   });
 }
 
 function spellChips(view) {
   return view.map((s) => `<span class="wz-spell wz-spell-l${s.level}" title="${esc(s.id)}">${esc(s.level)}级 · ${esc(s.name)}</span>`).join('');
 }
+const resultLabel = (r) => (r === 'win' ? '胜' : r === 'loss' ? '负' : '平');
 
 async function renderMy() {
   const el = $('wzMyBody');
@@ -53,27 +248,49 @@ async function renderMy() {
   }
   const me = await apiFetch('GET', '/api/games/wizard/me');
   const spells = await apiFetch('GET', '/api/games/wizard/players/' + p.id + '/spells');
+  const matches = await apiFetch('GET', '/api/games/wizard/me/matches?limit=10');
   el.innerHTML = `
     ${overviewCardHtml(p)}
     <div class="card"><h3>本命六咒（永久绑定）</h3>
       <div class="wz-spells">${spells.ok ? spellChips(spells.spells) : '<span class="muted">读取失败</span>'}</div>
       <p class="muted">守护兽形态：${spells.ok ? esc(spells.guardianName) : '—'}　·　每级 2 个，不可更换、不可重置。</p>
     </div>
-    ${me.ok ? accessCardHtml({ noun: '巫师', guidePath: '/games/wizard/agent-guide', maskedKey: me.wizard.maskedKey }) : ''}`;
+    ${me.ok ? accessCardHtml({ noun: '巫师', guidePath: '/games/wizard/agent-guide', maskedKey: me.wizard.maskedKey }) : ''}
+    <div class="card"><h3>最近对局</h3>
+      ${matches.ok && matches.battles.length ? `<table class="lb-table wz-matches"><thead><tr><th>时间</th><th>对手</th><th>结果</th><th>回放</th></tr></thead><tbody>
+        ${matches.battles.map((b) => `<tr><td>${new Date(b.playedAt * 1000).toLocaleString()}</td><td>${esc(b.opponentName)}</td>
+          <td>${resultLabel(b.result)}${b.scored ? '' : '（练习）'}</td>
+          <td>${b.reason ? `<button class="mini" data-wz-replay="${esc(b.matchUrlId)}">观看</button>` : '—'}</td></tr>`).join('')}
+      </tbody></table>` : '<p class="muted">还没有对局。发布脚本后去天梯挑战，或先在本页试玩。</p>'}
+    </div>`;
   if (me.ok) bindAccessCard(el, {
     promptUrl: '/api/games/wizard/me/prompt',
     rotateUrl: '/api/games/wizard/me/rotate-key',
     onRotated: () => renderMy(),
   });
+  el.querySelectorAll('[data-wz-replay]').forEach((b) => b.addEventListener('click', () => openReplay(b.dataset.wzReplay)));
+  updateWatchBtn();
 }
 
-function onShow() { renderQuickStart(); }
-function onAuthChange() { renderQuickStart(); if (document.getElementById('wztab-wzmybot')?.classList.contains('active')) renderMy(); else renderQuickStart(); }
+function onShow() { renderQuickStart(); updateWatchBtn(); }
+function onAuthChange() {
+  renderQuickStart();
+  updateWatchBtn();
+  const tab = document.getElementById('wztab-wzmybot');
+  if (tab && tab.classList.contains('active')) renderMy();
+}
 function showMine() { renderMy(); }
+
+bindReplayControls();
+$('wzStartBtn').addEventListener('click', startPlaying);
+$('wzWatchBtn').addEventListener('click', watchMyScript);
+loadOpponents();
+renderQuickStart();
+updateWatchBtn();
 
 Platform.registerGame({
   id: 'wizard',
-  init() { renderQuickStart(); },
+  init() { renderQuickStart(); updateWatchBtn(); },
   onShow,
   showTab: showWzTab,
   showMine,

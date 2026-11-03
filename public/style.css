@@ -663,3 +663,32 @@ a.home-game-card, a.gsw-item { text-decoration:none; color:var(--ink); }
 .wz-spell-l2 { border-color: #b46cff; color: #d9b8ff; }
 .wz-spell-l3 { border-color: #ffb02e; color: #ffe066; }
 .wz-guide-link { color: #a8ecff; }
+
+/* 巫师对决 · 画布 / HUD / 试玩与回放（阶段 3） */
+.wz-controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+.wz-stage-wrap { position: relative; margin: 8px 0; }
+.wz-canvas {
+  width: 100%; max-width: 480px; aspect-ratio: 480 / 300; display: block;
+  background: #0b0e1a; border-radius: 10px; image-rendering: pixelated;
+  border: 1px solid rgba(168, 236, 255, .18);
+}
+.wz-hud { display: flex; gap: 16px; max-width: 480px; margin-top: 6px; font-size: 12px; }
+.wz-hp { flex: 1; display: flex; align-items: center; gap: 6px; }
+.wz-hp-right { flex-direction: row-reverse; }
+.wz-hpbar { flex: 1; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+.wz-hpbar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #5cc8ff, #2e7dff); transition: width .1s linear; }
+.wz-hp-right .wz-hpbar i { background: linear-gradient(90deg, #ff7a1a, #ff3b3b); float: right; }
+.wz-spellbar { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+.wz-spellbtn {
+  position: relative; padding: 6px 10px 6px 24px; border-radius: 8px; font-size: 12px;
+  border: 1px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .06); cursor: pointer;
+}
+.wz-spellbtn em { position: absolute; left: 6px; top: 6px; font-style: normal; opacity: .7; }
+.wz-spellbtn small { display: block; opacity: .65; }
+.wz-spellbtn.wz-cooling { opacity: .45; }
+.wz-replay-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+.wz-replay-controls input[type=range] { flex: 1; min-width: 140px; }
+.wz-speed.active { border-color: #5cc8ff; color: #a8ecff; }
+.wz-result { margin: 8px 0; font-size: 14px; }
+.wz-eventlog { max-height: 140px; overflow: auto; font-size: 12px; color: var(--muted, #9aa6c4); margin-top: 6px; }
+.wz-match-row { display: flex; justify-content: space-between; }

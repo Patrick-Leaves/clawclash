@@ -1,13 +1,51 @@
 <!-- 巫师对决 · 前端面板片段（MPA：服务器组装 /g/wizard 时原文内联进 #gameHost）
      二级导航（试玩/天梯榜/我的巫师/Agent 指南）由壳按 manifest.client.nav 渲染在侧栏。
-     阶段 2 先提供：建巫师、本命六咒展示、天梯榜、指南入口；试玩与动画回放在阶段 3。
+     阶段 3：45 度画布试玩与对局回放；外观与精灵图在阶段 4。
      DOM 命名空间一律加 wz 前缀。 -->
 <div class="section-panel" data-slot="panel">
+  <!-- ===== 键盘试玩（浏览器本地，零网络） ===== -->
   <div id="wztab-wzplay" class="wz-panel active">
     <div class="panel-page">
-      <h3>试玩</h3>
-      <p class="muted">18×6 决斗台的动画回放与人机试玩在阶段 3 上线。现在可以先建巫师、提交脚本，并在天梯上互相挑战。</p>
-      <div class="wz-quick" id="wzQuickStart"></div>
+      <h3>试玩 <small class="muted">· 与训练对手在本地对战，不占服务器</small></h3>
+      <div class="wz-controls">
+        <label>对手 <select id="wzOppSel"></select></label>
+        <button id="wzStartBtn" class="primary">开始对局</button>
+        <button id="wzWatchBtn" class="secondary" disabled>看我的脚本打一场</button>
+        <span id="wzPlayStatus" class="status-line"></span>
+      </div>
+      <div class="wz-stage-wrap">
+        <canvas id="wzPlayCanvas" class="wz-canvas" width="480" height="300"></canvas>
+        <div class="wz-hud">
+          <div class="wz-hp"><b>我</b><div class="wz-hpbar"><i id="wzHpMe"></i></div><span id="wzHpMeText">100</span></div>
+          <div class="wz-hp wz-hp-right"><b>对手</b><div class="wz-hpbar"><i id="wzHpOpp"></i></div><span id="wzHpOppText">100</span></div>
+        </div>
+      </div>
+      <div class="wz-spellbar" id="wzSpellBar"></div>
+      <p class="muted">操作：方向键 / WASD 走动；数字键 1–6 释放对应咒语（朝对手当前位置）。每 0.3 秒受理一次输入。</p>
+    </div>
+  </div>
+
+  <!-- ===== 对局回放 ===== -->
+  <div id="wztab-wzreplay" class="wz-panel">
+    <div class="panel-page">
+      <h3>对局回放</h3>
+      <div class="wz-stage-wrap">
+        <canvas id="wzReplayCanvas" class="wz-canvas" width="480" height="300"></canvas>
+        <div class="wz-hud">
+          <div class="wz-hp"><b id="wzRpMeName">挑战者</b><div class="wz-hpbar"><i id="wzRpHpLeft"></i></div><span id="wzRpHpLeftText">100</span></div>
+          <div class="wz-hp wz-hp-right"><b id="wzRpOppName">被挑战者</b><div class="wz-hpbar"><i id="wzRpHpRight"></i></div><span id="wzRpHpRightText">100</span></div>
+        </div>
+      </div>
+      <div class="wz-replay-controls">
+        <button id="wzRpPlay">▶ 播放</button>
+        <button class="wz-speed" data-wz-speed="0.5">0.5×</button>
+        <button class="wz-speed" data-wz-speed="1">1×</button>
+        <button class="wz-speed" data-wz-speed="2">2×</button>
+        <input type="range" id="wzRpProgress" min="0" max="900" value="0" />
+        <span id="wzRpTime">0.0s</span>
+      </div>
+      <div id="wzRpResult" class="wz-result"></div>
+      <div id="wzRpLog" class="wz-eventlog"></div>
     </div>
   </div>
 

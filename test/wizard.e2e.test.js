@@ -97,6 +97,15 @@ test('巫师对决：建号 → 本命六咒 → 提交（烟雾用本命咒）�
     bearer: keyB, body: { code: botCode('b'), notes: '首版', submittedBy: 'e2e' },
   })).status, 200);
 
+  // 观战：用已发布脚本在服务器执行池打训练对手，返回可回放的整场记录
+  const watch = await api(B, 'POST', '/api/games/wizard/play', { cookie: cookieA, body: { training: 'apprentice' } });
+  assert.equal(watch.status, 200, JSON.stringify(watch.json));
+  assert.ok(['win', 'loss', 'draw'].includes(watch.json.result));
+  assert.ok(watch.json.replay.decisionLog.length > 0);
+  assert.equal(watch.json.replay.leftSeat, 'a');
+  assert.equal((await api(B, 'POST', '/api/games/wizard/play', { body: { training: 'apprentice' } })).status, 401);
+  assert.equal((await api(B, 'POST', '/api/games/wizard/play', { cookie: cookieA, body: { training: 'nope' } })).status, 400);
+
   // 挑战：一局定胜负
   const ch = await api(B, 'POST', '/api/games/wizard/agent/challenge', {
     bearer: keyA, body: { challengedWizardId: idB },
@@ -114,7 +123,11 @@ test('巫师对决：建号 → 本命六咒 → 提交（烟雾用本命咒）�
   assert.equal(md.status, 200);
   assert.equal(md.json.rulesVersion, 2);
   assert.equal(md.json.spells.challenger.length, 6);
-  assert.equal(md.json.replayAvailable, false);
+  assert.equal(md.json.replayAvailable, true);
+  assert.equal(md.json.integrityOk, true, '服务端重算必须与记录一致');
+  assert.ok(md.json.replay.decisionLog.length > 0, '回放应带逐帧决定');
+  assert.ok(md.json.replay.rngLog.length > 0, '回放应带引擎随机结果');
+  assert.ok(md.json.replay.endHash, '回放应带终局校验码供浏览器复核');
   for (const k of ['seed', 'ch_code_hash', 'cd_code_hash', 'game_json', 'decision_log']) {
     assert.equal(Object.hasOwn(md.json, k), false, '公开回放不得包含 ' + k);
   }
