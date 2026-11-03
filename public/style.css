@@ -692,3 +692,57 @@ a.home-game-card, a.gsw-item { text-decoration:none; color:var(--ink); }
 .wz-result { margin: 8px 0; font-size: 14px; }
 .wz-eventlog { max-height: 140px; overflow: auto; font-size: 12px; color: var(--muted, #9aa6c4); margin-top: 6px; }
 .wz-match-row { display: flex; justify-content: space-between; }
+
+/* 巫师对决 · 外观选择 / 本地像素化（阶段 4） */
+.wz-create-name-only .avatar-picker, .wz-create-name-only .field-label, .wz-create-name-only .hint { display: none; }
+.wz-appearance-mask { padding: 16px; }
+.wz-appearance-modal { width: min(800px, 100%); max-width: 800px; max-height: calc(100dvh - 32px); overflow-y: auto; background: #f8fcff; }
+.wz-appearance-modal .icon-btn, .wz-appearance-actions button { min-width: 44px; min-height: 44px; }
+.wz-appearance-presets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.wz-preset { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 132px; padding: 8px 4px; border: 1px solid rgba(168,236,255,.2); border-radius: 8px; background: #151a2e; color: #d8e2f0; cursor: pointer; font-size: 12px; }
+.wz-preset[aria-pressed=true] { border-color: #a8ecff; box-shadow: 0 0 0 1px #a8ecff; background: #232a45; }
+.wz-preset:hover:not(:disabled) { color: #e6fbff; border-color: #5cc8ff; }
+.wz-preset:focus-visible { outline: 2px solid #ffd84a; outline-offset: 2px; }
+.wz-preset-sprite { display: block; width: 64px; height: 96px; background-repeat: no-repeat; background-size: 256px 96px; image-rendering: pixelated; }
+.wz-preset:hover .wz-preset-sprite, .wz-preset:focus-visible .wz-preset-sprite, .wz-preset[aria-pressed=true] .wz-preset-sprite { animation: wz-preset-frames 1.6s steps(4) infinite; }
+@keyframes wz-preset-frames { from { background-position-x: 0; } to { background-position-x: -256px; } }
+.wz-preset-hint { font-size: 12px; margin: 8px 0 16px; }
+.wz-upload-entry { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 12px 0; border-top: 1px solid rgba(168,236,255,.18); }
+.wz-upload-entry > label { font-weight: 600; }
+.wz-upload-entry input { max-width: 100%; min-height: 44px; font-size: 12px; }
+.wz-upload-entry small { width: 100%; }
+.wz-upload-editor { display: grid; grid-template-columns: minmax(0, 1fr) 224px; gap: 20px; padding: 12px 0; }
+.wz-upload-editor.hidden { display: none; }
+.wz-upload-editor h3 { font-size: 15px; }
+.wz-upload-editor p { font-size: 12px; line-height: 1.5; }
+.wz-crop-canvas { width: min(320px, 100%); height: auto; display: block; border: 1px solid #62677d; touch-action: none; cursor: move; }
+.wz-range-label { display: flex; gap: 8px; align-items: center; min-height: 44px; margin: 4px 0; font-size: 13px; }
+.wz-range-label input { flex: 1; min-width: 80px; min-height: 44px; accent-color: #5cc8ff; }
+.wz-pixel-options { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 13px; }
+.wz-pixel-options label { display: flex; align-items: center; gap: 4px; min-height: 44px; }
+.wz-pixel-options input { accent-color: #5cc8ff; }
+.wz-pixel-options select { padding: 4px; }
+.wz-pixel-preview { display: block; box-sizing: content-box; width: 192px; height: 288px; image-rendering: pixelated; border: 1px solid #62677d; background: repeating-conic-gradient(#232a45 0% 25%, #343e63 0% 50%) 0 0 / 16px 16px; }
+.wz-pixel-stage { display: block; box-sizing: content-box; width: 224px; height: 152px; max-width: 100%; image-rendering: pixelated; border: 1px solid #343e63; }
+.wz-appearance-error { color: #a43e20; min-height: 1.4em; font-size: 13px; }
+.wz-appearance-summary { font-size: 13px; color: var(--ink, #2f4858); }
+.wz-appearance-actions { position: sticky; bottom: -24px; display: flex; justify-content: flex-end; gap: 12px; margin: 16px -2px -2px; padding: 12px 2px; background: #f8fcff; border-top: 1px solid var(--line2, #c9e2ef); z-index: 1; }
+.wz-appearance-current { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
+.wz-current-sprite { width: 64px; height: 96px; flex: 0 0 64px; image-rendering: pixelated; }
+.wz-current-preset { display: block; width: 64px; height: 96px; background-size: 256px 96px; background-repeat: no-repeat; }
+.wz-current-upload { display: block; width: 64px; height: 96px; image-rendering: pixelated; object-fit: contain; }
+.wz-avatar-sample { width: 48px; height: 48px; margin-left: auto; flex: 0 0 48px; }
+.wz-avatar-sample img { width: 48px; height: 48px; object-fit: contain; image-rendering: pixelated; }
+.wz-avatar-sample small { display: block; text-align: center; white-space: nowrap; margin-top: 4px; color: var(--muted, #9aa6c4); font-size: 11px; }
+@media (max-width: 620px) {
+  .wz-appearance-mask { padding: 8px; }
+  .wz-appearance-modal { padding: 16px; max-height: calc(100dvh - 16px); }
+  .wz-appearance-presets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wz-upload-editor { grid-template-columns: minmax(0, 1fr); }
+  .wz-preview-column { display: flex; flex-direction: column; align-items: center; }
+  .wz-appearance-actions { bottom: -16px; gap: 8px; }
+  .wz-appearance-actions button { padding: 8px 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wz-preset:hover .wz-preset-sprite, .wz-preset:focus-visible .wz-preset-sprite, .wz-preset[aria-pressed=true] .wz-preset-sprite { animation: none; }
+}

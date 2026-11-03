@@ -10,14 +10,40 @@ const WZ_CFG = {
     create: '/api/games/wizard/create', nameCheck: '/api/games/wizard/name-check',
     preset: '/api/games/wizard/me/avatar/preset', upload: '/api/games/wizard/me/avatar',
   },
-  async onCreated() { await refreshMe(); renderMy(); },
-  async onAvatarUpdated() { await refreshMe(); renderMy(); },
+  async onCreated() { await refreshMe(); await renderMy(); await openAppearance(); },
 };
 const DEMO_SPELLS = ['stun', 'fireball', 'shield', 'petrify', 'shatter', 'blast'];
 
 let live = null;
 let liveSpells = [];
 let replayPlayer = null;
+
+// 建号只填名称，外观统一在巫师自己的2:3选择器里修改，避免共享1:1头像与立绘各走各的。
+function openWizardCreate() {
+  openCreatePlayer(WZ_CFG);
+  const modal = $('createBotModal');
+  if (modal) modal.classList.add('wz-create-name-only');
+  const sub = document.querySelector('#createBotModal .modal-sub');
+  if (sub) sub.textContent = '先起个名字，创建后可选择巫师外观；脚本由你的 Agent 稍后提交。';
+}
+async function getAppearance(id) {
+  const result = await apiFetch('GET', '/api/games/wizard/players/' + id + '/appearance');
+  return result.ok ? result : { kind: 'preset', preset: 1 };
+}
+async function openAppearance() {
+  const p = myPlayer('wizard');
+  if (!p) return toast('先创建巫师');
+  if (live) { live.destroy(); live = null; held.clear(); $('wzPlayStatus').textContent = '试玩已结束，更换外观后可重新开始'; }
+  const appearance = await getAppearance(p.id);
+  WizardPixelate.open({
+    appearance,
+    submit: (url, body) => apiFetch('POST', url, body),
+    async onSaved() {
+      await refreshMe(); await renderMy();
+      renderQuickStart(); toast('外观已保存，下一场对局会使用新形象');
+    },
+  });
+}
 
 const { show: showWzTab } = makeTabs({
   panelClass: 'wz-panel', panelPrefix: 'wztab-',
@@ -79,6 +105,8 @@ function currentDir() {
 }
 document.addEventListener('keydown', (e) => {
   if (!live) return;
+  if (document.getElementById('wzAppearanceModal') && !document.getElementById('wzAppearanceModal').classList.contains('hidden')) return;
+  if (e.target && /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName)) return;
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) e.preventDefault();
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   if (KEY_DIRS[k]) { held.add(k); live.setDir(currentDir()); return; }
@@ -89,6 +117,8 @@ document.addEventListener('keydown', (e) => {
 });
 document.addEventListener('keyup', (e) => {
   if (!live) return;
+  if (document.getElementById('wzAppearanceModal') && !document.getElementById('wzAppearanceModal').classList.contains('hidden')) return;
+  if (e.target && /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName)) return;
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   if (KEY_DIRS[k]) { held.delete(k); live.setDir(currentDir()); }
 });
@@ -101,14 +131,17 @@ async function startPlaying() {
   held.clear();
   let spells = DEMO_SPELLS;
   let myName = '演示巫师';
+  let myAppearance = { kind: 'preset', preset: 1 };
   const p = myPlayer('wizard');
   if (p) {
     const sp = await apiFetch('GET', '/api/games/wizard/players/' + p.id + '/spells');
-    if (sp.ok) { spells = sp.spells.map((x) => x.id); myName = p.name; }
+    myAppearance = await getAppearance(p.id);
+    if (sp.ok) { spells = sp.spells.map((x) => x.id); myName = p.name; myAppearance.guardian = sp.guardian; }
   }
   $('wzPlayStatus').textContent = '对局中…';
   liveSpells = spells.map((id) => ({ id }));
-  live = WizardRender.createLive($('wzPlayCanvas'), { bot: def, mySpells: spells, myName, botName: def.name }, {
+  live = WizardRender.createLive($('wzPlayCanvas'), { bot: def, mySpells: spells, myName, botName: def.name,
+    appearances: { a: myAppearance, b: { kind: 'preset', preset: 2 } } }, {
     onTick({ hp, over, view }) {
       setHpBar('wzHpMe', 'wzHpMeText', hp.left);
       setHpBar('wzHpOpp', 'wzHpOppText', hp.right);
@@ -219,13 +252,16 @@ function renderQuickStart() {
     ? `<a class="wz-guide-link" href="#mybot">我的巫师：${esc(p.name)} · ${esc(p.rank)}（${p.rp} 分）→</a>`
     : '<button class="primary" id="wzCreateBtn">创建我的巫师</button>';
   const btn = $('wzCreateBtn');
-  if (btn) btn.addEventListener('click', () => openCreatePlayer(WZ_CFG));
+  if (btn) btn.addEventListener('click', openWizardCreate);
 }
 
 async function loadLeaderboard() {
   const r = await apiFetch('GET', '/api/games/wizard/leaderboard');
   if (!r.ok) return toast(r.error || '榜单加载失败');
-  renderLeaderboardRows($('wzLeaderboardBody'), r.leaderboard, {
+  // 榜单有短缓存；本人刚改完外观时，用refreshMe得到的新头像覆盖自己的那一行。
+  const mine = myPlayer('wizard');
+  const rows = r.leaderboard.map((row) => mine && row.wizardId === mine.id ? { ...row, avatar: mine.avatar } : row);
+  renderLeaderboardRows($('wzLeaderboardBody'), rows, {
     idField: 'wizardId', emptyText: '还没有巫师上榜',
     onDetail: () => { location.hash = 'mybot'; toast('公开详情页将在后续版本提供'); },
   });
@@ -243,14 +279,24 @@ async function renderMy() {
     el.innerHTML = `<div class="card"><h3>还没有巫师</h3>
       <p class="muted">创建一名巫师，系统会立刻抽定你的六个本命咒（每级 2 个）——它们永远固定，不能更换。</p>
       <button class="primary" id="wzCreateBtn2">创建我的巫师</button></div>`;
-    $('wzCreateBtn2').addEventListener('click', () => openCreatePlayer(WZ_CFG));
+    $('wzCreateBtn2').addEventListener('click', openWizardCreate);
     return;
   }
   const me = await apiFetch('GET', '/api/games/wizard/me');
   const spells = await apiFetch('GET', '/api/games/wizard/players/' + p.id + '/spells');
   const matches = await apiFetch('GET', '/api/games/wizard/me/matches?limit=10');
+  const appearance = await getAppearance(p.id);
+  const appearanceName = appearance.kind === 'upload' ? '我的上传外观' : WizardPixelate.NAMES[(appearance.preset || 1) - 1];
+  const sprite = appearance.kind === 'upload'
+    ? `<img class="wz-current-upload" src="${esc(appearance.spriteUrl)}" alt="我的巫师立绘" />`
+    : `<span class="wz-current-preset" style="background-image:url('${WizardPixelate.presetUrl(appearance.preset || 1)}')" role="img" aria-label="${esc(appearanceName)}"></span>`;
   el.innerHTML = `
     ${overviewCardHtml(p)}
+    <div class="card wz-appearance-card"><h3>巫师外观</h3><div class="wz-appearance-current">
+      <div class="wz-current-sprite">${sprite}</div><div><b>${esc(appearanceName)}</b>
+      <p class="muted">只改变形象，本命六咒保持不变。</p><button class="secondary" id="wzChangeAppearance">更换外观</button></div>
+      <div class="wz-avatar-sample" title="天梯榜头像">${avatarHtml(p.avatar)}<small>天梯头像</small></div>
+    </div></div>
     <div class="card"><h3>本命六咒（永久绑定）</h3>
       <div class="wz-spells">${spells.ok ? spellChips(spells.spells) : '<span class="muted">读取失败</span>'}</div>
       <p class="muted">守护兽形态：${spells.ok ? esc(spells.guardianName) : '—'}　·　每级 2 个，不可更换、不可重置。</p>
@@ -268,6 +314,7 @@ async function renderMy() {
     rotateUrl: '/api/games/wizard/me/rotate-key',
     onRotated: () => renderMy(),
   });
+  $('wzChangeAppearance').addEventListener('click', openAppearance);
   el.querySelectorAll('[data-wz-replay]').forEach((b) => b.addEventListener('click', () => openReplay(b.dataset.wzReplay)));
   updateWatchBtn();
 }

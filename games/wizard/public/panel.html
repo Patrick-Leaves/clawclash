@@ -1,6 +1,6 @@
 <!-- 巫师对决 · 前端面板片段（MPA：服务器组装 /g/wizard 时原文内联进 #gameHost）
      二级导航（试玩/天梯榜/我的巫师/Agent 指南）由壳按 manifest.client.nav 渲染在侧栏。
-     阶段 3：45 度画布试玩与对局回放；外观与精灵图在阶段 4。
+     阶段 4：像素精灵图、专属外观选择与浏览器本地上传像素化。
      DOM 命名空间一律加 wz 前缀。 -->
 <div class="section-panel" data-slot="panel">
   <!-- ===== 键盘试玩（浏览器本地，零网络） ===== -->
@@ -71,4 +71,31 @@
     </div>
   </div>
 </div>
-<div data-slot="overlays"></div>
+<div data-slot="overlays">
+  <div id="wzAppearanceModal" class="modal-mask hidden wz-appearance-mask" role="dialog" aria-modal="true" aria-labelledby="wzAppearanceTitle">
+    <div class="modal wz-appearance-modal">
+      <div class="modal-head"><h2 id="wzAppearanceTitle">选择外观</h2><button id="wzAppearanceClose" class="icon-btn" type="button" aria-label="关闭外观选择">✕</button></div>
+      <p class="muted">选一个原创像素巫师，或上传自己的图。可暂时跳过，之后在“我的巫师”更换。</p>
+      <div id="wzAppearancePresets" class="wz-appearance-presets" aria-label="十二个预设外观"></div>
+      <p class="wz-preset-hint muted">鼠标移到预设上、键盘聚焦或点选，可预览四个动作。</p>
+      <div class="wz-upload-entry"><label for="wzAppearanceFile">上传自己的图</label><input id="wzAppearanceFile" type="file" accept="image/png,image/jpeg,image/webp" aria-label="选择自己的外观图片" /><small class="muted">PNG / JPG / WebP · 原图至少 32×48 · 最大 10MB</small></div>
+      <div id="wzUploadEditor" class="wz-upload-editor hidden">
+        <div class="wz-crop-column">
+          <h3>1. 调整 2:3 框选</h3><canvas id="wzCropCanvas" class="wz-crop-canvas" width="320" height="260" aria-label="原图框选预览，可拖动白框，也可使用下方滑块"></canvas>
+          <p class="muted">拖动白框调整位置，或用下方滑块精确调整。</p>
+          <label class="wz-range-label">放大 <input id="wzCropZoom" type="range" min="1" max="4" step="0.05" value="1" /></label>
+          <label class="wz-range-label">左右 <input id="wzCropX" type="range" min="0" max="100" step="1" value="50" /></label>
+          <label class="wz-range-label">上下 <input id="wzCropY" type="range" min="0" max="100" step="1" value="50" /></label>
+          <div class="wz-pixel-options"><label>颜色上限 <select id="wzColorLimit"><option value="8">8 色</option><option value="12">12 色</option><option value="16" selected>16 色</option></select></label>
+            <label><input id="wzRemoveBackground" type="checkbox" />去背景</label><label><input id="wzAddOutline" type="checkbox" />1 像素描边</label></div>
+          <p class="muted">去背景会去掉与图片边缘相近的底色，效果不合适可取消勾选。</p>
+        </div>
+        <div class="wz-preview-column"><h3>2. 看看像素化效果</h3><canvas id="wzPixelPreview" class="wz-pixel-preview" width="32" height="48" aria-label="32乘48像素立绘，六倍预览"></canvas>
+          <p class="muted">6 倍预览 · 原图不会上传</p><h4>站在舞台上</h4><canvas id="wzPixelStage" class="wz-pixel-stage" width="224" height="152" aria-label="立绘站在舞台上的小样"></canvas></div>
+      </div>
+      <div id="wzAppearanceError" class="wz-appearance-error" role="alert" aria-live="polite"></div>
+      <p id="wzAppearanceSummary" class="wz-appearance-summary" aria-live="polite"></p>
+      <div class="wz-appearance-actions"><button id="wzAppearanceCancel" class="secondary" type="button">取消 / 暂时跳过</button><button id="wzAppearanceConfirm" class="primary" type="button" disabled>确认使用</button></div>
+    </div>
+  </div>
+</div>
