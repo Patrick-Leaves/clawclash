@@ -1,0 +1,9 @@
+{
+  "stun": { "dmg": 6, "cd": 28, "status": { "stun": 3 } },
+  "guardian": { "charges": 2, "cd": 160, "charge": { "dmg": 6 } },
+  "shadowblade": { "dmg": 16, "range": 9000, "bleed": { "dmg": 4 } },
+  "tickle": { "dmg": 8, "cd": 12 },
+  "frost": { "dmg": 8, "cd": 20 },
+  "shield": { "cd": 70 },
+  "dispel": { "cd": 70 }
+}

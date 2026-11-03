@@ -17,3 +17,5 @@ smtp-local.json
 
 # 本地打出的部署代码包（上传服务器用，不入库）
 clawclash-deploy-*.zip
+# 巫师对决离线平衡模拟的原始输出（体积大，只提交中文报告）
+tools/wizard-sim/out/

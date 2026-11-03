@@ -1,0 +1,706 @@
+'use strict';
+// 巫师对决对局引擎（规则 v1.0）。一帧 = 0.1 秒；每 3 帧询问一次脚本；一帧严格按 7 步结算（§七）：
+//   1 决策 → 2 移动 → 3 吟唱放出（含光束对撞）→ 4 飞弹 → 5 区域与持续伤害 → 6 计时 → 7 胜负。
+// 内部全部是毫格 / 帧整数；交给脚本的视图换算成格 / 秒，且坐标翻转成「自己在左半场」。
+// 对外暴露单帧原语（initMatchState / step / buildView / finalOutcome）与整场 playMatch，
+// Node 子进程对局、离线平衡模拟、浏览器回放都用同一套推进逻辑。
+(function (root, factory) {
+  if (typeof module !== 'undefined' && module.exports) module.exports = factory(require('./fixed'), require('./spellbook'));
+  else root.WizardEngine = factory(root.WizardFixed, root.WizardSpellbook);
+})(typeof self !== 'undefined' ? self : this, function (F, S) {
+  const W = 18000, H = 6000, MID = 9000, R = 400, BEAM_HALF = 200;
+  const X_BOUNDS = { left: [400, 8600], right: [9400, 17600] };
+  const Y_BOUNDS = [400, 5600];
+  const SPEED = 300, CHANT_FACTOR = 600, SHIELD_FACTOR = 500;
+  const MAX_TICKS = 900, DECIDE_EVERY = 3;
+  const FOCUS_START = 5, FOCUS_MAX = 10, FOCUS_EVERY = 30;
+  const CLASH_ROUNDS = 5, CLASH_BID_MAX = 3, CLASH_BONUS = 5;
+  const MOVE_LIMIT_MS = 3000, DEFAULT_SIDE_BUDGET_MS = 15000;
+  const TIMED = ['stun', 'hang', 'dance', 'disarm', 'silence', 'petrify'];
+  const INTERRUPTING = ['stun', 'hang', 'dance', 'disarm', 'silence'];
+  const DIRS8 = [[1000, 0], [707, 707], [0, 1000], [-707, 707], [-1000, 0], [-707, -707], [0, -1000], [707, -707]];
+  const FAIL = typeof Symbol === 'function' ? Symbol('wizardFail') : '__wizardFail';
+
+  const otherSeat = (s) => (s === 'a' ? 'b' : 'a');
+  const isFiniteNum = (v) => typeof v === 'number' && Number.isFinite(v);
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // 引擎自己的随机（座位、乱舞方向、魔焰蔓延）：记录成整数日志，回放时按日志重现、无需种子
+  function engineChoice(st, n) {
+    if (st.rngReplay) {
+      const v = st.rngReplay.shift();
+      if (!Number.isInteger(v) || v < 0 || v >= n) throw new Error('引擎随机结果日志不匹配');
+      return v;
+    }
+    const v = Math.floor(st.engineRng() * n);
+    st.rngLog.push(v);
+    return v;
+  }
+
+  function validateSpells(book, list) {
+    if (!Array.isArray(list) || list.length !== 6 || new Set(list).size !== 6) throw new Error('本命咒必须是 6 个不重复的咒语');
+    const perLevel = { 1: 0, 2: 0, 3: 0 };
+    for (const id of list) {
+      if (!book[id]) throw new Error('未知咒语：' + id);
+      perLevel[book[id].level]++;
+    }
+    if (perLevel[1] !== 2 || perLevel[2] !== 2 || perLevel[3] !== 2) throw new Error('本命咒必须每级恰好 2 个');
+    return list.slice();
+  }
+
+  function newWizard(seat, side, pos, spells) {
+    return {
+      seat, side, x: pos[0], y: pos[1], hp: 100, focus: FOCUS_START,
+      spells, cd: Object.fromEntries(spells.map((id) => [id, 0])),
+      chant: null, move: null,
+      st: { stun: 0, hang: 0, dance: 0, disarm: 0, silence: 0, petrify: 0, slowT: 0, slowF: 1000 },
+      bleed: null, shield: 0, guardian: null, locked: false,
+      dmgDealt: 0, hits: 0, lastSeq: 0, usedMs: 0,
+    };
+  }
+
+  // options: { seed, spells:{a,b}, leftSeat?, pos?:{a,b}（毫格，测试用）, maxTicks?, version?, rngLog?（回放）, log?,
+  //            book?（试验参数表，仅离线平衡模拟用） }
+  function initMatchState(o) {
+    const version = o.version || S.LATEST;
+    const book = o.book || S.book(version);
+    const seed = Number.isInteger(o.seed) ? o.seed : 0;
+    const st = {
+      version, book, seed, tick: 0, maxTicks: o.maxTicks || MAX_TICKS, over: null, clash: null,
+      projectiles: [], zones: [], events: [], seq: 0, nextId: 1,
+      engineRng: mulberry32((seed ^ 0x2F6B1C3D) >>> 0),
+      rngLog: [], rngReplay: Array.isArray(o.rngLog) ? o.rngLog.slice() : null,
+      rngOf: { a: mulberry32((seed ^ 0x5E3DA2B5) >>> 0), b: mulberry32((seed ^ 0x9C7E11D3) >>> 0) },
+      stats: { clashes: 0, chants: [0, 0, 0, 0], interrupts: [0, 0, 0, 0], invalidCasts: 0,
+        spell: Object.fromEntries(Object.keys(book).map((id) => [id, { cast: 0, release: 0, hit: 0, blocked: 0, intr: 0 }])) },
+      log: o.log ? [] : null, w: {},
+    };
+    const spells = { a: validateSpells(book, o.spells && o.spells.a), b: validateSpells(book, o.spells && o.spells.b) };
+    const leftSeat = o.leftSeat === 'a' || o.leftSeat === 'b' ? o.leftSeat : (engineChoice(st, 2) === 0 ? 'a' : 'b');
+    st.leftSeat = leftSeat;
+    for (const seat of ['a', 'b']) {
+      const side = seat === leftSeat ? 'left' : 'right';
+      const pos = (o.pos && o.pos[seat]) || (side === 'left' ? [3000, 3000] : [15000, 3000]);
+      st.w[seat] = newWizard(seat, side, pos.slice(), spells[seat]);
+    }
+    return st;
+  }
+
+  function event(st, e) {
+    e.seq = ++st.seq;
+    e.tick = st.tick;
+    st.events.push(e);
+  }
+
+  function clampWizard(w) {
+    const xb = X_BOUNDS[w.side];
+    w.x = Math.min(xb[1], Math.max(xb[0], w.x));
+    w.y = Math.min(Y_BOUNDS[1], Math.max(Y_BOUNDS[0], w.y));
+  }
+  const clampStage = (x, y) => [Math.min(W, Math.max(0, x)), Math.min(H, Math.max(0, y))];
+  const canBeAsked = (w) => w.st.stun === 0 && w.st.hang === 0 && w.st.dance === 0;
+
+  // ---------- 脚本视图 ----------
+  const PUBLIC_BOOK = new WeakMap();   // 参数表对象 → 冻结的脚本视角参数表
+  function deepFreeze(o) {
+    for (const v of Object.values(o)) if (v && typeof v === 'object') deepFreeze(v);
+    return Object.freeze(o);
+  }
+  function publicBook(book) {
+    if (PUBLIC_BOOK.has(book)) return PUBLIC_BOOK.get(book);
+    const out = {};
+    for (const [id, s] of Object.entries(book)) {
+      const p = { level: s.level, type: s.type, name: s.name, chant: s.chant / 10, cooldown: s.cd / 10, damage: s.dmg || 0 };
+      if (s.speed) p.speed = s.speed / 100;
+      if (s.radius) p.radius = s.radius / 1000;
+      if (s.range) p.range = s.range / 1000;
+      if (s.knock) p.knockback = s.knock / 1000;
+      if (s.wallBonus) p.wallBonus = s.wallBonus;
+      if (s.status) p.status = Object.fromEntries(Object.entries(s.status).map(([k, v]) => [k, v / 10]));
+      if (s.slow) p.slow = { factor: s.slow.factor / 1000, time: s.slow.ticks / 10 };
+      if (s.bleed) p.bleed = { damage: s.bleed.dmg, every: s.bleed.every / 10, times: s.bleed.times };
+      if (s.duration) p.duration = s.duration / 10;
+      if (s.charges) p.charges = s.charges;
+      if (s.charge) p.charge = { damage: s.charge.dmg, speed: s.charge.speed / 100, radius: s.charge.radius / 1000, knockback: s.charge.knock / 1000 };
+      if (s.flight) p.flight = s.flight / 10;
+      if (s.tickDmg) Object.assign(p, { tickDamage: s.tickDmg, every: s.every / 10, spreadEvery: s.spreadEvery / 10, spreadDistance: s.spreadDist / 1000 });
+      out[id] = p;
+    }
+    const frozen = deepFreeze(out);
+    PUBLIC_BOOK.set(book, frozen);
+    return frozen;
+  }
+
+  // 脚本可用的几何小工具（脚本视角的格坐标，浮点即可，不参与引擎判定）
+  function segPointDist(ax, ay, bx, by, px, py) {
+    const dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
+    let t = len2 ? ((px - ax) * dx + (py - ay) * dy) / len2 : 0;
+    t = Math.max(0, Math.min(1, t));
+    return Math.hypot(px - (ax + dx * t), py - (ay + dy * t));
+  }
+  const RULES = deepFreeze({
+    dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); },
+    beamHits(from, aim, point, range) {
+      const dx = aim[0] - from[0], dy = aim[1] - from[1];
+      const len = Math.hypot(dx, dy);
+      if (!len) return false;
+      let tMax = Infinity;
+      if (dx > 0) tMax = Math.min(tMax, (18 - from[0]) / dx); else if (dx < 0) tMax = Math.min(tMax, -from[0] / dx);
+      if (dy > 0) tMax = Math.min(tMax, (6 - from[1]) / dy); else if (dy < 0) tMax = Math.min(tMax, -from[1] / dy);
+      if (isFiniteNum(range)) tMax = Math.min(tMax, range / len);
+      return segPointDist(from[0], from[1], from[0] + dx * tMax, from[1] + dy * tMax, point[0], point[1]) <= 0.6;
+    },
+    projectileEta(p, point) {
+      const rx = point[0] - p.pos[0], ry = point[1] - p.pos[1];
+      const vx = p.vel[0], vy = p.vel[1];
+      const r = p.radius + 0.4;
+      const a = vx * vx + vy * vy;
+      if (!a) return rx * rx + ry * ry <= r * r ? 0 : null;
+      // |r - v t| = R 的最小非负解
+      const b = -2 * (rx * vx + ry * vy), c = rx * rx + ry * ry - r * r;
+      if (c <= 0) return 0;
+      const disc = b * b - 4 * a * c;
+      if (disc < 0) return null;
+      const t = (-b - Math.sqrt(disc)) / (2 * a);
+      if (t < 0) return null;
+      if (isFiniteNum(p.rangeLeft) && Math.sqrt(a) * t > p.rangeLeft + r) return null;
+      return t;
+    },
+  });
+
+  function buildView(st, seat) {
+    const w = st.w[seat], o = st.w[otherSeat(seat)];
+    const flip = w.side === 'right';
+    const fx = (x) => (flip ? W - x : x) / 1000;
+    const fy = (y) => y / 1000;
+    const book = st.book;
+    const wizView = (x) => ({
+      pos: [fx(x.x), fy(x.y)], hp: x.hp, focus: x.focus,
+      spells: x.spells.map((id) => ({ id, level: book[id].level, name: book[id].name, cooldown: x.cd[id] / 10 })),
+      status: {
+        stun: x.st.stun / 10, hang: x.st.hang / 10, dance: x.st.dance / 10, disarm: x.st.disarm / 10,
+        silence: x.st.silence / 10, petrify: x.st.petrify / 10,
+        bleed: x.bleed ? (x.bleed.next - st.tick + (x.bleed.left - 1) * x.bleed.every) / 10 : 0,
+        slow: { factor: x.st.slowT > 0 ? x.st.slowF / 1000 : 1, time: x.st.slowT / 10 },
+      },
+      casting: x.chant ? {
+        spell: x.chant.spell,
+        aim: x.chant.aim ? [fx(x.chant.aim[0]), fy(x.chant.aim[1])] : null,
+        releaseIn: (x.chant.release - st.tick) / 10,
+      } : null,
+      shield: x.shield / 10,
+      guardian: x.guardian ? { time: (x.guardian.expire - st.tick) / 10, charges: x.guardian.charges } : null,
+      locked: x.locked,
+    });
+    const projectiles = st.projectiles.map((p) => {
+      const dx = p.ax - p.sx, dy = p.ay - p.sy, len = F.isqrt(dx * dx + dy * dy) || 1;
+      const vx = (dx * p.speed) / len / 100, vy = (dy * p.speed) / len / 100;
+      return {
+        owner: p.owner === seat ? 'me' : 'opponent', spell: p.spell, pos: [fx(p.x), fy(p.y)],
+        vel: [flip ? -vx : vx, vy], radius: p.radius / 1000, rangeLeft: (p.range - p.dist) / 1000,
+      };
+    });
+    const zones = st.zones.map((z) => ({
+      owner: z.owner === seat ? 'me' : 'opponent', spell: z.spell, center: [fx(z.x), fy(z.y)], radius: z.radius / 1000,
+      landsIn: z.spell === 'blast' ? (z.land - st.tick) / 10 : 0,
+      timeLeft: z.spell === 'blast' ? (z.land - st.tick) / 10 : (z.end - st.tick) / 10,
+    }));
+    const events = st.events.filter((e) => e.seq > w.lastSeq).map((e) => {
+      const v = { time: e.tick / 10, type: e.type, who: e.seat === seat ? 'me' : 'opponent' };
+      if (e.spell) v.spell = e.spell;
+      if (e.damage !== undefined) v.damage = e.damage;
+      if (e.status) v.status = e.status;
+      if (e.reason) v.reason = e.reason;
+      return v;
+    });
+    const xb = X_BOUNDS.left;
+    return {
+      me: wizView(w), opponent: wizView(o),
+      game: {
+        tick: st.tick, time: st.tick / 10, timeLimit: st.maxTicks / 10,
+        stage: { w: W / 1000, h: H / 1000, midline: MID / 1000, myX: [xb[0] / 1000, xb[1] / 1000], oppX: [X_BOUNDS.right[0] / 1000, X_BOUNDS.right[1] / 1000], y: [Y_BOUNDS[0] / 1000, Y_BOUNDS[1] / 1000] },
+        projectiles, zones, events,
+        clash: st.clash ? { round: st.clash.round + 1, myTotal: st.clash.total[seat], oppTotal: st.clash.total[otherSeat(seat)] } : null,
+        spellbook: publicBook(st.book), random: st.rngOf[seat], rules: RULES,
+      },
+    };
+  }
+
+  // ---------- 返回值规范化（§十四.3 / §十四.4） ----------
+  function normalizeDecision(raw, side) {
+    if (raw === null || raw === undefined) return { move: null, cast: null };
+    if (typeof raw !== 'object' || Array.isArray(raw)) return { illegal: true };
+    let move = null;
+    if (raw.move !== undefined && raw.move !== null) {
+      const m = raw.move;
+      if (!Array.isArray(m) || m.length < 2 || !isFiniteNum(m[0]) || !isFiniteNum(m[1])) return { illegal: true };
+      const k = Math.max(Math.abs(m[0]), Math.abs(m[1]));
+      if (k > 0) {
+        const dx = Math.round((m[0] / k) * 1000), dy = Math.round((m[1] / k) * 1000);
+        if (dx !== 0 || dy !== 0) move = [side === 'right' ? -dx : dx, dy];
+      }
+    }
+    let cast = null;
+    if (raw.cast !== undefined && raw.cast !== null) {
+      const c = raw.cast;
+      if (typeof c !== 'object' || Array.isArray(c) || typeof c.spell !== 'string') return { illegal: true };
+      let aim = null;
+      if (c.aim !== undefined && c.aim !== null) {
+        if (!Array.isArray(c.aim) || c.aim.length < 2 || !isFiniteNum(c.aim[0]) || !isFiniteNum(c.aim[1])) return { illegal: true };
+        const ax = Math.round(c.aim[0] * 1000), ay = Math.round(c.aim[1] * 1000);
+        aim = clampStage(side === 'right' ? W - ax : ax, ay);
+      }
+      cast = { spell: c.spell, aim };
+    }
+    return { move, cast };
+  }
+
+  function normalizeBid(raw, focus) {
+    const v = raw && typeof raw === 'object' ? raw.focus : undefined;
+    if (!isFiniteNum(v)) return 0;
+    return Math.max(0, Math.min(CLASH_BID_MAX, focus, Math.floor(v)));
+  }
+
+  // ---------- 第 1 步：决策 ----------
+  function finishFails(st, fails) {
+    const fa = fails.a, fb = fails.b;
+    if (!fa && !fb) return false;
+    st.over = fa && fb ? { winner: 'draw', reason: 'bothFailed' } : { winner: fa ? 'b' : 'a', reason: fa || fb };
+    return true;
+  }
+  function failureOf(raw) {
+    return raw && typeof raw === 'object' && raw[FAIL] ? raw[FAIL] : null;
+  }
+
+  function castBlockReason(st, w, cast, sp) {
+    if (!sp || !w.spells.includes(cast.spell)) return 'notOwned';
+    if (w.cd[cast.spell] > 0) return 'cooldown';
+    if (w.chant) return 'chanting';
+    if (w.locked) return 'locked';
+    if (w.shield > 0) return 'shielded';
+    if ((w.st.disarm > 0 || w.st.silence > 0) && cast.spell !== 'dispel') return 'silenced';
+    if (sp.type !== 'self' && sp.type !== 'summon') {
+      if (!cast.aim || (cast.aim[0] === w.x && cast.aim[1] === w.y)) return 'badAim';
+    }
+    return null;
+  }
+
+  function tryCast(st, w, cast) {
+    const sp = st.book[cast.spell];
+    const reason = castBlockReason(st, w, cast, sp);
+    if (reason) {
+      st.stats.invalidCasts++;
+      event(st, { type: 'invalidCast', seat: w.seat, spell: cast.spell, reason });
+      return;
+    }
+    st.stats.chants[sp.level]++;
+    st.stats.spell[sp.id].cast++;
+    if (sp.chant === 0) {
+      w.cd[sp.id] = sp.cd;
+      st.stats.spell[sp.id].release++;
+      event(st, { type: 'release', seat: w.seat, spell: sp.id });
+      applySelf(st, w, sp);
+      return;
+    }
+    const needsAim = sp.type !== 'self' && sp.type !== 'summon';
+    w.chant = { spell: sp.id, aim: needsAim ? cast.aim.slice() : null, start: st.tick, release: st.tick + sp.chant };
+    event(st, { type: 'chant', seat: w.seat, spell: sp.id });
+  }
+
+  function decisionPhase(st, decide) {
+    const seats = ['a', 'b'];
+    const delivered = Math.min(st.w.a.lastSeq, st.w.b.lastSeq);
+    if (delivered > 0) st.events = st.events.filter((e) => e.seq > delivered);
+
+    const ask = {}, views = {};
+    for (const s of seats) {
+      ask[s] = canBeAsked(st.w[s]);
+      if (ask[s]) views[s] = buildView(st, s);
+    }
+    const fails = {}, raws = {};
+    for (const s of seats) {
+      if (!ask[s]) continue;
+      st.w[s].lastSeq = st.seq;
+      const raw = decide(s, views[s]);
+      const fail = failureOf(raw);
+      if (fail) { fails[s] = fail; continue; }
+      if (raw !== null && raw !== undefined && (typeof raw !== 'object' || Array.isArray(raw))) { fails[s] = 'illegal'; continue; }
+      raws[s] = raw;
+    }
+
+    if (st.clash) {
+      if (finishFails(st, fails)) return;
+      for (const s of seats) {
+        const bid = ask[s] ? normalizeBid(raws[s], st.w[s].focus) : 0;
+        st.w[s].focus -= bid;
+        st.clash.total[s] += bid;
+        if (st.log) st.log.push([st.tick, s, 'bid', bid]);
+      }
+      st.clash.round++;
+      if (st.clash.round >= CLASH_ROUNDS) resolveClash(st);
+      return;
+    }
+
+    const norm = {};
+    for (const s of seats) {
+      if (!ask[s] || fails[s]) continue;
+      const d = normalizeDecision(raws[s], st.w[s].side);
+      if (d.illegal) fails[s] = 'illegal'; else norm[s] = d;
+    }
+    if (finishFails(st, fails)) return;
+    for (const s of seats) {
+      const w = st.w[s];
+      if (!ask[s]) {
+        w.move = w.st.dance > 0 ? DIRS8[engineChoice(st, 8)] : null;
+        continue;
+      }
+      w.move = norm[s].move;
+      if (st.log) st.log.push([st.tick, s, norm[s].move, norm[s].cast ? [norm[s].cast.spell, norm[s].cast.aim] : null]);
+      if (norm[s].cast) tryCast(st, w, norm[s].cast);
+    }
+  }
+
+  // ---------- 第 2 步：移动 ----------
+  function movePhase(st) {
+    for (const s of ['a', 'b']) {
+      const w = st.w[s];
+      if (w.locked || w.st.stun || w.st.hang || w.st.petrify || !w.move) continue;
+      let num = SPEED, den = 1;
+      if (w.chant) { num *= CHANT_FACTOR; den *= 1000; }
+      if (w.shield > 0) { num *= SHIELD_FACTOR; den *= 1000; }
+      if (w.st.slowT > 0) { num *= w.st.slowF; den *= 1000; }
+      const stepLen = Math.floor(num / den);
+      const [dx, dy] = w.move;
+      const len = F.isqrt(dx * dx + dy * dy);
+      w.x += Math.trunc((dx * stepLen) / len);
+      w.y += Math.trunc((dy * stepLen) / len);
+      clampWizard(w);
+    }
+  }
+
+  // ---------- 命中与效果 ----------
+  function interrupt(st, w) {
+    const sp = st.book[w.chant.spell];
+    w.cd[sp.id] = Math.ceil(sp.cd / 2);
+    st.stats.interrupts[sp.level]++;
+    st.stats.spell[sp.id].intr++;
+    event(st, { type: 'interrupt', seat: w.seat, spell: sp.id });
+    w.chant = null;
+  }
+
+  function damage(st, attacker, target, amount) {
+    target.hp -= amount;
+    if (attacker && attacker !== target) attacker.dmgDealt += amount;
+  }
+
+  // opt: { unblockable, bonus, reflected }
+  function applyHit(st, att, tgt, sp, opt = {}) {
+    if (!opt.unblockable && tgt.shield > 0) {
+      st.stats.spell[sp.id].blocked++;
+      event(st, { type: 'blocked', seat: tgt.seat, spell: sp.id, reason: 'shield' });
+      if (sp.type === 'beam' && sp.level === 1 && !opt.reflected) {
+        const end = F.beamEnd(tgt.x, tgt.y, att.x, att.y, Infinity);
+        if (F.pointSegWithin(att.x, att.y, tgt.x, tgt.y, end[0], end[1], BEAM_HALF + R)) {
+          event(st, { type: 'reflect', seat: tgt.seat, spell: sp.id });
+          applyHit(st, tgt, att, sp, { reflected: true });
+        }
+      }
+      return false;
+    }
+    if (!opt.unblockable && tgt.guardian && tgt.guardian.charges > 0) {
+      tgt.guardian.charges--;
+      st.stats.spell[sp.id].blocked++;
+      event(st, { type: 'blocked', seat: tgt.seat, spell: sp.id, reason: 'guardian' });
+      if (tgt.guardian.charges === 0) tgt.guardian = null;
+      return false;
+    }
+    let dmg = (sp.dmg || 0) + (opt.bonus || 0);
+    if (sp.knock) {
+      const before = tgt.x;
+      tgt.x += tgt.side === 'left' ? -sp.knock : sp.knock;
+      clampWizard(tgt);
+      if (Math.abs(tgt.x - before) < sp.knock && sp.wallBonus) dmg += sp.wallBonus;
+    }
+    if (tgt.st.hang > 0 && dmg > 0) dmg = Math.floor((dmg * 5) / 4);
+    damage(st, att, tgt, dmg);
+    att.hits++;
+    st.stats.spell[sp.id].hit++;
+    let interrupts = dmg > 0;
+    if (sp.status) {
+      for (const [k, v] of Object.entries(sp.status)) {
+        tgt.st[k] = Math.max(tgt.st[k], v);
+        if (INTERRUPTING.includes(k)) interrupts = true;
+        if (k === 'dance') tgt.move = DIRS8[engineChoice(st, 8)];
+      }
+    }
+    if (sp.slow) {
+      tgt.st.slowF = tgt.st.slowT > 0 ? Math.min(tgt.st.slowF, sp.slow.factor) : sp.slow.factor;
+      tgt.st.slowT = Math.max(tgt.st.slowT, sp.slow.ticks);
+    }
+    if (sp.bleed) tgt.bleed = { owner: att.seat, dmg: sp.bleed.dmg, every: sp.bleed.every, left: sp.bleed.times, next: st.tick + sp.bleed.every };
+    event(st, { type: 'hit', seat: att.seat, spell: sp.id, damage: dmg });
+    if (interrupts && tgt.chant) interrupt(st, tgt);
+    return true;
+  }
+
+  function applySelf(st, w, sp) {
+    if (sp.id === 'shield') {
+      w.shield = sp.duration;
+    } else if (sp.id === 'dispel') {
+      for (const k of TIMED) w.st[k] = 0;
+      w.st.slowT = 0; w.st.slowF = 1000;
+      w.bleed = null;
+      st.projectiles = st.projectiles.filter((p) => p.owner === w.seat || !F.within(p.x, p.y, w.x, w.y, sp.radius));
+    } else if (sp.id === 'guardian') {
+      w.guardian = { expire: st.tick + sp.duration, charges: sp.charges };
+    }
+  }
+
+  function spawnProjectile(st, owner, spec, spellId, from, aim) {
+    if (from[0] === aim[0] && from[1] === aim[1]) return;
+    st.projectiles.push({
+      id: st.nextId++, owner, spell: spellId, spec,
+      sx: from[0], sy: from[1], ax: aim[0], ay: aim[1], x: from[0], y: from[1],
+      dist: 0, born: st.tick, speed: spec.speed, radius: spec.radius, range: spec.range,
+    });
+  }
+
+  // ---------- 光束对撞 ----------
+  function startClash(st, r1, r2) {
+    st.clash = { round: 0, total: { a: 0, b: 0 }, beam: { [r1.w.seat]: r1.sp.id, [r2.w.seat]: r2.sp.id } };
+    st.stats.clashes++;
+    for (const w of [r1.w, r2.w]) {
+      if (w.chant) interrupt(st, w);
+      w.locked = true;
+      w.move = null;
+    }
+    event(st, { type: 'clash', seat: r1.w.seat, spell: r1.sp.id });
+  }
+
+  function resolveClash(st) {
+    const c = st.clash;
+    st.clash = null;
+    st.w.a.locked = false; st.w.b.locked = false;
+    if (c.total.a === c.total.b) {
+      event(st, { type: 'clashEnd', seat: 'a', reason: 'tie' });
+      return;
+    }
+    const win = c.total.a > c.total.b ? 'a' : 'b';
+    event(st, { type: 'clashEnd', seat: win, spell: c.beam[win], reason: 'win' });
+    applyHit(st, st.w[win], st.w[otherSeat(win)], st.book[c.beam[win]], { unblockable: true, bonus: CLASH_BONUS });
+  }
+
+  // ---------- 第 3 步：吟唱推进与放出 ----------
+  function releasePhase(st) {
+    let rel = [];
+    for (const s of ['a', 'b']) {
+      const w = st.w[s];
+      if (!w.chant || w.chant.release !== st.tick) continue;
+      const sp = st.book[w.chant.spell];
+      rel.push({ w, sp, aim: w.chant.aim });
+      w.chant = null;
+      w.cd[sp.id] = sp.cd;
+      st.stats.spell[sp.id].release++;
+      event(st, { type: 'release', seat: s, spell: sp.id });
+    }
+    if (!rel.length) return;
+    for (const r of rel) {
+      if (r.sp.type === 'beam') r.seg = [r.w.x, r.w.y].concat(F.beamEnd(r.w.x, r.w.y, r.aim[0], r.aim[1], r.sp.range || Infinity));
+    }
+    const beams = rel.filter((r) => r.seg);
+    if (beams.length === 2 && F.segSegWithin(...beams[0].seg, ...beams[1].seg, BEAM_HALF * 2)) {
+      startClash(st, beams[0], beams[1]);
+      rel = rel.filter((r) => !r.seg);
+    }
+    // 同帧内：自身与召唤先生效，再生成飞弹 / 区域，最后结算光束与扇形
+    for (const r of rel) if (r.sp.type === 'self' || r.sp.type === 'summon') applySelf(st, r.w, r.sp);
+    for (const r of rel) {
+      if (r.sp.type === 'proj') spawnProjectile(st, r.w.seat, r.sp, r.sp.id, [r.w.x, r.w.y], r.aim);
+      else if (r.sp.id === 'blast') st.zones.push({ spell: 'blast', owner: r.w.seat, x: r.aim[0], y: r.aim[1], land: st.tick + r.sp.flight, radius: r.sp.radius, sp: r.sp });
+      else if (r.sp.id === 'hellfire') st.zones.push({ spell: 'hellfire', owner: r.w.seat, x: r.aim[0], y: r.aim[1], start: st.tick, end: st.tick + r.sp.duration, radius: r.sp.radius, sp: r.sp });
+    }
+    const hits = [];
+    for (const r of rel) {
+      const tgt = st.w[otherSeat(r.w.seat)];
+      if (r.seg && F.pointSegWithin(tgt.x, tgt.y, r.seg[0], r.seg[1], r.seg[2], r.seg[3], BEAM_HALF + R)) hits.push([r.w, tgt, r.sp]);
+      if (r.sp.type === 'cone' && F.coneHit(r.w.x, r.w.y, r.aim[0], r.aim[1], tgt.x, tgt.y, r.sp.radius + R)) hits.push([r.w, tgt, r.sp]);
+    }
+    for (const [att, tgt, sp] of hits) applyHit(st, att, tgt, sp);
+  }
+
+  // ---------- 第 4 步：飞弹、守护兽冲撞、爆燃落地 ----------
+  function projectilePhase(st) {
+    const keep = [];
+    for (const p of st.projectiles) {
+      if (p.born === st.tick) { keep.push(p); continue; }
+      const fromX = p.x, fromY = p.y;
+      p.dist = Math.min(p.dist + p.speed, p.range);
+      [p.x, p.y] = F.along(p.sx, p.sy, p.ax, p.ay, p.dist);
+      const tgt = st.w[otherSeat(p.owner)];
+      if (F.pointSegWithin(tgt.x, tgt.y, fromX, fromY, p.x, p.y, p.radius + R)) {
+        applyHit(st, st.w[p.owner], tgt, p.spec);
+        continue;
+      }
+      if (p.dist >= p.range || p.x < 0 || p.x > W || p.y < 0 || p.y > H) continue;
+      keep.push(p);
+    }
+    st.projectiles = keep;
+    for (const s of ['a', 'b']) {
+      const w = st.w[s];
+      if (!w.guardian || w.guardian.expire !== st.tick) continue;
+      const g = w.guardian;
+      w.guardian = null;
+      if (g.charges > 0) {
+        const spec = Object.assign({ id: 'guardian', level: 3, type: 'proj' }, st.book.guardian.charge);
+        const o = st.w[otherSeat(s)];
+        spawnProjectile(st, s, spec, 'guardian', [w.x, w.y], [o.x, o.y]);
+        event(st, { type: 'charge', seat: s, spell: 'guardian' });
+      }
+    }
+    const zones = [];
+    for (const z of st.zones) {
+      if (z.spell === 'blast' && z.land === st.tick) {
+        const tgt = st.w[otherSeat(z.owner)];
+        if (F.within(tgt.x, tgt.y, z.x, z.y, z.radius + R)) applyHit(st, st.w[z.owner], tgt, z.sp, { unblockable: true });
+        continue;
+      }
+      zones.push(z);
+    }
+    st.zones = zones;
+  }
+
+  // ---------- 第 5 步：魔焰与流血 ----------
+  function zonePhase(st) {
+    const zones = [];
+    for (const z of st.zones) {
+      if (z.spell !== 'hellfire') { zones.push(z); continue; }
+      const age = st.tick - z.start;
+      if (age > 0 && age < z.sp.duration && age % z.sp.spreadEvery === 0) {
+        const d = DIRS8[engineChoice(st, 8)];
+        [z.x, z.y] = clampStage(z.x + Math.trunc((d[0] * z.sp.spreadDist) / 1000), z.y + Math.trunc((d[1] * z.sp.spreadDist) / 1000));
+      }
+      if (age > 0 && age % z.sp.every === 0) {
+        for (const s of ['a', 'b']) {
+          const w = st.w[s];
+          if (F.within(w.x, w.y, z.x, z.y, z.radius + R)) {
+            damage(st, st.w[z.owner], w, z.sp.tickDmg);
+            event(st, { type: 'burn', seat: s, spell: 'hellfire', damage: z.sp.tickDmg });
+          }
+        }
+      }
+      if (age < z.sp.duration) zones.push(z);
+    }
+    st.zones = zones;
+    for (const s of ['a', 'b']) {
+      const w = st.w[s];
+      if (!w.bleed || w.bleed.next !== st.tick) continue;
+      damage(st, st.w[w.bleed.owner], w, w.bleed.dmg);
+      event(st, { type: 'bleed', seat: s, spell: 'shadowblade', damage: w.bleed.dmg });
+      w.bleed.left--;
+      w.bleed.next += w.bleed.every;
+      if (w.bleed.left === 0) w.bleed = null;
+    }
+  }
+
+  // ---------- 第 6 步：计时 ----------
+  function timerPhase(st) {
+    for (const s of ['a', 'b']) {
+      const w = st.w[s];
+      for (const k of TIMED) if (w.st[k] > 0) w.st[k]--;
+      if (w.st.slowT > 0 && --w.st.slowT === 0) w.st.slowF = 1000;
+      for (const id of w.spells) if (w.cd[id] > 0) w.cd[id]--;
+      if (w.shield > 0) w.shield--;
+      if (st.tick % FOCUS_EVERY === FOCUS_EVERY - 1 && w.focus < FOCUS_MAX) w.focus++;
+    }
+  }
+
+  // ---------- 第 7 步：胜负 ----------
+  function finalOutcome(st, doubleKo) {
+    const a = st.w.a, b = st.w.b;
+    if (!doubleKo && a.hp !== b.hp) return { winner: a.hp > b.hp ? 'a' : 'b', reason: 'time' };
+    if (a.dmgDealt !== b.dmgDealt) return { winner: a.dmgDealt > b.dmgDealt ? 'a' : 'b', reason: 'tiebreakDamage' };
+    if (a.hits !== b.hits) return { winner: a.hits > b.hits ? 'a' : 'b', reason: 'tiebreakHits' };
+    return { winner: 'draw', reason: 'draw' };
+  }
+
+  function judgePhase(st) {
+    const aDead = st.w.a.hp <= 0, bDead = st.w.b.hp <= 0;
+    if (aDead || bDead) {
+      st.over = aDead && bDead ? finalOutcome(st, true) : { winner: aDead ? 'b' : 'a', reason: 'ko' };
+      return;
+    }
+    if (st.tick >= st.maxTicks - 1) st.over = finalOutcome(st, false);
+  }
+
+  function step(st, decide) {
+    if (st.over) return st.over;
+    if (st.tick % DECIDE_EVERY === 0) decisionPhase(st, decide);
+    if (!st.over) {
+      movePhase(st);
+      releasePhase(st);
+      projectilePhase(st);
+      zonePhase(st);
+      timerPhase(st);
+      judgePhase(st);
+    }
+    st.tick++;
+    return st.over;
+  }
+
+  function fnv1a(str) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return h.toString(16).padStart(8, '0');
+  }
+
+  function resultOf(st) {
+    const a = st.w.a, b = st.w.b;
+    const endHash = fnv1a([st.tick, a.x, a.y, a.hp, b.x, b.y, b.hp, st.over.winner, st.over.reason].join('|'));
+    return {
+      winner: st.over.winner, reason: st.over.reason, ticks: st.tick, leftSeat: st.leftSeat, version: st.version,
+      spells: { a: a.spells.slice(), b: b.spells.slice() },
+      hp: { a: a.hp, b: b.hp }, damage: { a: a.dmgDealt, b: b.dmgDealt }, hits: { a: a.hits, b: b.hits },
+      stats: st.stats, endHash, rngLog: st.rngLog.slice(), log: st.log,
+    };
+  }
+
+  // bots: { a: { onTurn(me, opponent, game, timeoutMs) }, b: ... }
+  // options: { spells:{a,b}, leftSeat?, maxTicks?, version?, perSideBudgetMs?, now?, timing?, log? }
+  function playMatch(bots, seed, options = {}) {
+    const st = initMatchState({ seed, spells: options.spells, leftSeat: options.leftSeat, maxTicks: options.maxTicks, version: options.version, log: options.log, book: options.book });
+    const budget = options.perSideBudgetMs ?? DEFAULT_SIDE_BUDGET_MS;
+    const timing = options.timing !== false;
+    const now = options.now || (() => Date.now());
+    const decide = (seat, view) => {
+      const w = st.w[seat];
+      const t0 = timing ? now() : 0;
+      try {
+        const limit = Math.min(MOVE_LIMIT_MS, budget - w.usedMs);
+        const out = bots[seat].onTurn(view.me, view.opponent, view.game, limit);
+        if (timing) {
+          w.usedMs += now() - t0;
+          if (w.usedMs > budget) return { [FAIL]: 'runtime' };
+        }
+        return out;
+      } catch (e) {
+        if (timing) w.usedMs += now() - t0;
+        return { [FAIL]: e && e.timeout ? 'runtime' : 'error' };
+      }
+    };
+    while (!st.over) step(st, decide);
+    return resultOf(st);
+  }
+
+  return {
+    MAX_TICKS, DECIDE_EVERY, MOVE_LIMIT_MS, DEFAULT_SIDE_BUDGET_MS,
+    initMatchState, step, buildView, finalOutcome, normalizeDecision, playMatch, publicBook,
+  };
+});

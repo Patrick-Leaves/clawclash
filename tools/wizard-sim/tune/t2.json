@@ -1,0 +1,11 @@
+{
+  "stun": { "dmg": 5, "cd": 32, "status": { "stun": 3 } },
+  "guardian": { "charges": 1, "duration": 50, "cd": 160, "charge": { "dmg": 10 } },
+  "shadowblade": { "chant": 6, "dmg": 14, "range": 9000, "bleed": { "dmg": 4 } },
+  "tickle": { "dmg": 8, "cd": 12 },
+  "frost": { "dmg": 8, "cd": 20 },
+  "shield": { "cd": 90 },
+  "dispel": { "cd": 90 },
+  "hellfire": { "tickDmg": 5 },
+  "blast": { "dmg": 24 }
+}

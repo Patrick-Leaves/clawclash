@@ -1,0 +1,19 @@
+{
+  "stun": { "dmg": 5, "cd": 36, "status": { "stun": 3 } },
+  "disarm": { "cd": 48 },
+  "tickle": { "dmg": 9, "cd": 12 },
+  "frost": { "dmg": 9, "cd": 20 },
+  "cleave": { "dmg": 10 },
+  "shield": { "cd": 120, "duration": 9 },
+  "dispel": { "cd": 130 },
+  "dance": { "status": { "dance": 24 } },
+  "petrify": { "status": { "petrify": 28 } },
+  "impede": { "dmg": 6 },
+  "silence": { "status": { "silence": 36 } },
+  "guardian": { "chant": 12, "charges": 1, "duration": 40, "cd": 200, "charge": { "dmg": 10 } },
+  "shadowblade": { "chant": 6, "dmg": 18, "range": 9000, "bleed": { "dmg": 4 } },
+  "hellfire": { "tickDmg": 5 },
+  "blast": { "dmg": 26 },
+  "hang": { "status": { "hang": 24 } },
+  "shatter": { "dmg": 28 }
+}
