@@ -338,12 +338,13 @@ route('GET', '/api/games', (req, res) => {
   }) });
 });
 // 游戏前端资产：games/<id>/public/ 下的面板片段与插件脚本（no-cache 协商缓存，部署即生效）
-route('GET', /^\/games\/([a-z0-9_-]+)\/(([a-z0-9_-]+\.(?:js|html)))$/, (req, res, m) => {
+// 仅允许单层文件名；精灵图另外允许固定 sprites/ 目录，不接受任意目录或路径片段。
+route('GET', /^\/games\/([a-z0-9_-]+)\/((?:sprites\/)?[a-z0-9_-]+\.(?:js|html|png|svg))$/, (req, res, m) => {
   if (!registry.manifests[m[1]]) { res.writeHead(404); return res.end('Not Found'); }
   const fp = path.join(__dirname, 'games', m[1], 'public', m[2]);
   fs.readFile(fp, (err, data) => {
     if (err) { res.writeHead(404); return res.end('Not Found'); }
-    sendCached(req, res, data, m[2].endsWith('.js') ? 'text/javascript; charset=utf-8' : 'text/html; charset=utf-8', 'no-cache');
+    sendCached(req, res, data, MIME[path.extname(m[2])], 'no-cache');
   });
 });
 

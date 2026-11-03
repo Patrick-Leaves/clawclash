@@ -3,6 +3,8 @@
 // 注册 → 建巫师 → 抽本命六咒 → 提交（烟雾用到本命咒，验证平台改动）→ 挑战 → 天梯与公开回放。
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const { startApp } = require('./helpers/app');
 
 async function api(base, method, p, { cookie, bearer, body } = {}) {
@@ -107,6 +109,11 @@ test('巫师对决：建号 → 本命六咒 → 提交（烟雾用本命咒）�
   assert.equal((await api(B, 'POST', '/api/games/wizard/play', { cookie: cookieA, body: { training: 'nope' } })).status, 400);
 
   // 挑战：一局定胜负
+  // 临时服务器仅隔离数据库；头像仍写共享目录，所以先保存同名开发头像并在结束后恢复。
+  const avatarPaths = ['png', 'jpg'].map((ext) => path.join(__dirname, '../public/avatars', `w${idA}.${ext}`));
+  const avatarBackups = avatarPaths.map((fp) => fs.existsSync(fp) ? fs.readFileSync(fp) : null);
+  t.after(() => avatarPaths.forEach((fp, i) => { if (avatarBackups[i]) fs.writeFileSync(fp, avatarBackups[i]); else if (fs.existsSync(fp)) fs.unlinkSync(fp); }));
+  assert.equal((await api(B, 'POST', '/api/games/wizard/me/appearance/preset', { cookie: cookieA, body: { preset: 3 } })).status, 200);
   const ch = await api(B, 'POST', '/api/games/wizard/agent/challenge', {
     bearer: keyA, body: { challengedWizardId: idB },
   });
@@ -117,6 +124,7 @@ test('巫师对决：建号 → 本命六咒 → 提交（烟雾用本命咒）�
   assert.equal(ch.json.spells.challenger.length, 6);
   assert.equal(ch.json.scored, true);
   assert.ok(ch.json.rpChange.challenger && ch.json.rpChange.challenged);
+  assert.equal((await api(B, 'POST', '/api/games/wizard/me/appearance/preset', { cookie: cookieA, body: { preset: 8 } })).status, 200);
 
   // 公开回放：白名单字段；不泄露 seed / 代码哈希 / 内部列
   const md = await api(B, 'GET', '/api/games/wizard/match/' + ch.json.matchUrlId);
@@ -128,6 +136,9 @@ test('巫师对决：建号 → 本命六咒 → 提交（烟雾用本命咒）�
   assert.ok(md.json.replay.decisionLog.length > 0, '回放应带逐帧决定');
   assert.ok(md.json.replay.rngLog.length > 0, '回放应带引擎随机结果');
   assert.ok(md.json.replay.endHash, '回放应带终局校验码供浏览器复核');
+  assert.equal(md.json.appearanceSnapshot, true);
+  assert.equal(md.json.replay.appearances.a.preset, 3, '换外观后历史回放仍保留当时预设');
+  assert.equal(md.json.replay.appearances.b.preset, 1, '没有外观记录的旧玩家默认外观可降级');
   for (const k of ['seed', 'ch_code_hash', 'cd_code_hash', 'game_json', 'decision_log']) {
     assert.equal(Object.hasOwn(md.json, k), false, '公开回放不得包含 ' + k);
   }

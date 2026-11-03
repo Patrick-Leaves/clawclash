@@ -3,6 +3,8 @@
 // 响应视图、单局挑战执行与游戏专属路由。
 // 注意：本文件含 db 访问，绝不能被 games/registry（runner 子进程也会加载）引用。
 const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
 const db = require('../../db');
 const execpool = require('../../platform/execpool');
 const { settleChallenge } = require('../../platform/settle');
@@ -11,6 +13,7 @@ const manifest = require('./index');
 const S = require('./engine/spellbook');
 const { TRAINING } = require('./engine/training_bots');
 const E = require('./engine/engine');
+const { validateWizardSpriteDataUrl, parsePng, encodePng, makeSquareAvatarBuffer } = require('./pixel_validate');
 
 const GUARDIANS = ['deer', 'wolf', 'fox', 'owl', 'hare', 'otter'];
 const GUARDIAN_NAMES = { deer: '鹿', wolf: '狼', fox: '狐', owl: '猫头鹰', hare: '野兔', otter: '水獭' };
@@ -57,12 +60,23 @@ CREATE TABLE IF NOT EXISTS wizard_matches (
 CREATE INDEX IF NOT EXISTS idx_wizard_matches_challenger ON wizard_matches(challenger_player_id);
 CREATE INDEX IF NOT EXISTS idx_wizard_matches_challenged ON wizard_matches(challenged_player_id);
 CREATE INDEX IF NOT EXISTS idx_wizard_matches_battle ON wizard_matches(battle_id);
+CREATE TABLE IF NOT EXISTS wizard_appearance (
+  player_id INTEGER PRIMARY KEY,
+  kind TEXT NOT NULL CHECK(kind IN ('preset','upload')),
+  preset INTEGER,
+  sprite TEXT,
+  updated_at INTEGER NOT NULL
+);
 `);
 function ensureColumn(table, col, type) {
   const cols = db.db.prepare(`PRAGMA table_info(${table})`).all();
   if (!cols.some((c) => c.name === col)) db.db.exec(`ALTER TABLE ${table} ADD COLUMN ${col} ${type}`);
 }
 ensureColumn('wizard_matches', 'meta_json', 'TEXT');
+ensureColumn('wizard_appearance', 'kind', "TEXT NOT NULL DEFAULT 'preset'");
+ensureColumn('wizard_appearance', 'preset', 'INTEGER');
+ensureColumn('wizard_appearance', 'sprite', 'TEXT');
+ensureColumn('wizard_appearance', 'updated_at', 'INTEGER NOT NULL DEFAULT 0');
 
 const stmtGetSpells = db.db.prepare('SELECT * FROM wizard_spells WHERE player_id=?');
 const stmtInsertSpells = db.db.prepare(
@@ -74,6 +88,26 @@ const stmtInsertMatch = db.db.prepare(`
   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`);
 const stmtMatchByUrl = db.db.prepare('SELECT * FROM wizard_matches WHERE match_url_id=?');
 const stmtBattleMatch = db.db.prepare('SELECT * FROM wizard_matches WHERE battle_id=?');
+const stmtGetAppearance = db.db.prepare('SELECT * FROM wizard_appearance WHERE player_id=?');
+const stmtSetAppearance = db.db.prepare(`INSERT INTO wizard_appearance(player_id,kind,preset,sprite,updated_at)
+  VALUES(?,?,?,?,?) ON CONFLICT(player_id) DO UPDATE SET kind=excluded.kind,preset=excluded.preset,sprite=excluded.sprite,updated_at=excluded.updated_at`);
+
+// 默认固定为星辉学徒（1）。上传快照只含已规范重编码的 PNG，不执行用户内容。
+function appearanceFor(playerId, snapshot = false) {
+  const row = stmtGetAppearance.get(playerId);
+  if (!row || row.kind !== 'upload') return { kind: 'preset', preset: row && row.preset || 1 };
+  return { kind: 'upload', preset: null, spriteUrl: snapshot ? row.sprite : `/api/games/wizard/players/${playerId}/sprite?v=${row.updated_at}` };
+}
+function appearanceSnapshot(playerId) {
+  const p = store.getById(playerId);
+  return { ...appearanceFor(playerId, true), guardian: ensureSpells(playerId).guardian, avatar: p ? p.avatar : null };
+}
+function presetSpriteBuffer(preset) {
+  const atlas = parsePng(fs.readFileSync(path.join(__dirname, 'public', 'sprites', `wizard-${String(preset).padStart(2, '0')}.png`)));
+  const rgba = Buffer.alloc(32 * 48 * 4);
+  for (let y = 0; y < 48; y++) atlas.rgba.copy(rgba, y * 32 * 4, y * atlas.width * 4, (y * atlas.width + 32) * 4);
+  return encodePng(32, 48, rgba);
+}
 
 // ---- 本命六咒：首次读取时抽取（并发首读由主键 INSERT OR IGNORE 兜底，只会有一份结果）----
 function pickTwo(level) {
@@ -110,13 +144,13 @@ function parseSpellRow(row) {
 
 // ---- 对局摘要 ----
 function saveMatch({ urlId, challengerPlayerId, challengedPlayerId, chVer, cdVer, chHash, cdHash, r,
-                    winner, rulesVersion, seed, battleId }) {
+                    winner, rulesVersion, seed, battleId, appearances }) {
   stmtInsertMatch.run(urlId, challengerPlayerId, challengedPlayerId, chVer, cdVer, chHash, cdHash,
     rulesVersion, winner, r.reason, r.ticks, r.leftSeat, r.hp.a, r.hp.b,
     JSON.stringify(r.spells.a), JSON.stringify(r.spells.b), r.endHash,
     r.decisionLog ? JSON.stringify(r.decisionLog) : null,
     r.rngLog ? JSON.stringify(r.rngLog) : null,
-    JSON.stringify({ maxTicks: r.maxTicks || 900, seatDrawn: r.seatDrawn !== false }),
+    JSON.stringify({ maxTicks: r.maxTicks || 900, seatDrawn: r.seatDrawn !== false, appearances }),
     seed, db.now(), battleId ?? null);
 }
 
@@ -243,6 +277,9 @@ function matchDetail(urlId) {
   }
   const ch = store.getById(row.challenger_player_id);
   const cd = store.getById(row.challenged_player_id);
+  let meta = {}; try { meta = JSON.parse(row.meta_json || '{}'); } catch {}
+  const appearances = meta.appearances || { a: appearanceSnapshot(row.challenger_player_id), b: appearanceSnapshot(row.challenged_player_id) };
+  if (replay) replay.appearances = appearances;
   return {
     ok: true,
     matchUrlId: row.match_url_id,
@@ -258,8 +295,10 @@ function matchDetail(urlId) {
     },
     challengerName: ch ? ch.name : null,
     challengedName: cd ? cd.name : null,
-    challengerAvatar: ch ? ch.avatar : null,
-    challengedAvatar: cd ? cd.avatar : null,
+    challengerAvatar: appearances.a.avatar || (ch ? ch.avatar : null),
+    challengedAvatar: appearances.b.avatar || (cd ? cd.avatar : null),
+    appearances,
+    appearanceSnapshot: !!meta.appearances,
     replayAvailable: !!replay,
     integrityOk,
     replay,
@@ -274,6 +313,7 @@ const challenge = {
     const seed = crypto.randomInt(0, 1 << 30);
     const chSp = ensureSpells(challenger.id);
     const cdSp = ensureSpells(challenged.id);
+    const appearances = { a: appearanceSnapshot(challenger.id), b: appearanceSnapshot(challenged.id) };
 
     let result;
     try {
@@ -315,7 +355,7 @@ const challenge = {
           saveMatch({
             urlId: matchUrlId, challengerPlayerId: chFresh.id, challengedPlayerId: cdFresh.id,
             chVer: chCode.version, cdVer: cdCode.version, chHash: chCode.code_hash, cdHash: cdCode.code_hash,
-            r: result, winner: battleResult, rulesVersion: result.version, seed, battleId,
+            r: result, winner: battleResult, rulesVersion: result.version, seed, battleId, appearances,
           });
         },
       },
@@ -343,7 +383,69 @@ const challenge = {
 };
 
 // ---- 游戏专属路由 ----
-function extraRoutes({ route, sendJson, rl, rateLimited, clientIp, requireSession }) {
+function extraRoutes({ route, sendJson, rl, rateLimited, clientIp, requireSession, saveAvatarFile }) {
+  const owned = (req, res) => {
+    // Bearer 不能代替人类会话；即使混用 Cookie，也拒绝 Agent 外观写请求。
+    if (req.headers.authorization) { sendJson(res, 401, { ok: false, error: '外观只能由本人登录网页后修改' }); return null; }
+    const { account, error } = requireSession(req);
+    if (error) { sendJson(res, 401, { ok: false, error: '请先登录，再修改巫师外观' }); return null; }
+    const p = store.getByAccount(account.id);
+    if (!p) { sendJson(res, 422, { ok: false, error: '请先创建巫师' }); return null; }
+    return p;
+  };
+  const saveLook = (player, kind, preset, spriteBuf) => {
+    const stamp = Date.now();
+    const avatarBuf = makeSquareAvatarBuffer(spriteBuf);
+    const paths = ['png', 'jpg'].map((ext) => path.join(__dirname, '../../public/avatars', `w${player.id}.${ext}`));
+    const previous = paths.map((fp) => fs.existsSync(fp) ? fs.readFileSync(fp) : null);
+    let avatar;
+    db.db.exec('BEGIN');
+    try {
+      const filename = saveAvatarFile('w', player.id, { ext: 'png', buf: avatarBuf });
+      avatar = `upload:${filename}?v=${stamp}`;
+      stmtSetAppearance.run(player.id, kind, preset, kind === 'upload' ? 'data:image/png;base64,' + spriteBuf.toString('base64') : null, stamp);
+      store.updateAvatar(player.id, avatar); db.db.exec('COMMIT');
+    } catch (err) {
+      db.db.exec('ROLLBACK');
+      paths.forEach((fp, i) => { if (previous[i]) fs.writeFileSync(fp, previous[i]); else if (fs.existsSync(fp)) fs.unlinkSync(fp); });
+      throw err;
+    }
+    return { ok: true, ...appearanceFor(player.id), avatar };
+  };
+  route('GET', /^\/api\/games\/wizard\/players\/(\d+)\/appearance$/, (_req, res, m) => {
+    if (!store.getById(+m[1])) return sendJson(res, 404, { ok: false, error: '巫师不存在' });
+    sendJson(res, 200, { ok: true, ...appearanceFor(+m[1]) }, { 'Cache-Control': 'no-cache' });
+  });
+  route('GET', /^\/api\/games\/wizard\/players\/(\d+)\/sprite$/, (req, res, m) => {
+    const row = stmtGetAppearance.get(+m[1]);
+    if (!store.getById(+m[1]) || !row || row.kind !== 'upload') { res.writeHead(404); return res.end('Not Found'); }
+    const buf = Buffer.from(row.sprite.split(',')[1], 'base64');
+    const etag = '"' + crypto.createHash('sha256').update(buf).digest('base64') + '"';
+    const headers = { 'Content-Type': 'image/png', 'Cache-Control': 'no-cache', ETag: etag, 'X-Content-Type-Options': 'nosniff' };
+    if (req.headers['if-none-match'] === etag) { res.writeHead(304, headers); return res.end(); }
+    res.writeHead(200, headers); res.end(buf);
+  });
+  route('POST', '/api/games/wizard/me/appearance/preset', (req, res, _m, body) => {
+    const player = owned(req, res); if (!player) return;
+    if (!Number.isInteger(body.preset) || body.preset < 1 || body.preset > 12) return sendJson(res, 400, { ok: false, error: '请选择 1–12 中的一名巫师' });
+    sendJson(res, 200, saveLook(player, 'preset', body.preset, presetSpriteBuffer(body.preset)));
+  });
+  route('POST', '/api/games/wizard/me/appearance/upload', (req, res, _m, body) => {
+    const player = owned(req, res); if (!player) return;
+    const v = validateWizardSpriteDataUrl(body.spriteDataUrl);
+    if (v.error) return sendJson(res, 400, { ok: false, error: v.error });
+    // 方图也必须复核；保存时始终从立绘重建，确保榜单与舞台是同一形象。
+    try {
+      if (typeof body.avatarDataUrl !== 'string' || !/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(body.avatarDataUrl)) throw Error('格式');
+      if (body.avatarDataUrl.length > 136568) throw Error('大小');
+      const buf = Buffer.from(body.avatarDataUrl.split(',')[1], 'base64');
+      if (buf.length > 100 * 1024) throw Error('大小');
+      if (buf.length < 24 || buf.readUInt32BE(16) !== 48 || buf.readUInt32BE(20) !== 48) throw Error('尺寸');
+      const a = parsePng(buf);
+      if (a.width !== 48 || a.height !== 48 || a.colors > 16) throw Error('尺寸或颜色');
+    } catch { return sendJson(res, 400, { ok: false, error: '方形头像需为 48×48、最多 16 色且不超过 100KB 的 PNG，请重新生成预览' }); }
+    sendJson(res, 200, saveLook(player, 'upload', null, v.buf));
+  });
   // 某巫师的本命六咒（公开：侦察对手是本游戏的核心乐趣）
   route('GET', /^\/api\/games\/wizard\/players\/(\d+)\/spells$/, (req, res, m) => {
     const p = store.getById(+m[1]);
@@ -383,6 +485,7 @@ function extraRoutes({ route, sendJson, rl, rateLimited, clientIp, requireSessio
         version: r.version, leftSeat: r.leftSeat, spells: r.spells,
         decisionLog: r.decisionLog, rngLog: r.rngLog,
         maxTicks: r.maxTicks, seatDrawn: r.seatDrawn, endHash: r.endHash,
+        appearances: { a: appearanceSnapshot(player.id), b: { kind: 'preset', preset: TRAINING.findIndex((x) => x.id === training) + 2, guardian: GUARDIANS[TRAINING.findIndex((x) => x.id === training)] } },
       },
     });
   });

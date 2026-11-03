@@ -38,7 +38,7 @@ module.exports = {
   guideMarkdown: buildGuide({ scoredLimit: SCORED_LIMIT }),
   client: {
     // /wizard-engine.js 须先于 app.js 加载（阶段 3 的动画回放会用到其全局对象）
-    scripts: ['/wizard-engine.js', '/games/wizard/render.js', '/games/wizard/app.js'],
+    scripts: ['/wizard-engine.js', '/games/wizard/render.js', '/games/wizard/pixelate.js', '/games/wizard/app.js'],
     nav: [
       { key: 'wzplay', hash: 'play', label: '试玩' },
       { key: 'wzleaderboard', hash: 'leaderboard', label: '天梯榜' },

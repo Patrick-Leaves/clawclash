@@ -23,6 +23,57 @@
 
   const proj = (x, y) => [ORIGIN_X + (x - y) * (TILE_W / 2), ORIGIN_Y + (x + y) * (TILE_H / 2)];
   const lerp = (a, b, t) => a + (b - a) * t;
+  const images = new Map();
+  const deaths = new WeakMap();
+  function imageFor(url) {
+    if (!url || typeof root.Image !== 'function') return null;
+    if (!images.has(url)) {
+      const item = { image: new root.Image(), ready: false, failed: false };
+      images.set(url, item);
+      item.image.onload = () => { item.ready = true; };
+      item.image.onerror = () => { item.failed = true; };
+      item.image.src = url;
+    }
+    const item = images.get(url);
+    return item.ready && !item.failed ? item : null;
+  }
+  function spriteUrl(look) {
+    if (look && look.kind === 'upload') return look.spriteUrl;
+    const n = look && Number.isInteger(look.preset) && look.preset >= 1 && look.preset <= 12 ? look.preset : 1;
+    return `/games/wizard/sprites/wizard-${String(n).padStart(2, '0')}.png`;
+  }
+  function whiteImage(item) {
+    if (item.white) return item.white;
+    if (!root.document) return null;
+    const c = root.document.createElement('canvas');
+    c.width = item.image.width; c.height = item.image.height;
+    const p = c.getContext('2d'); p.drawImage(item.image, 0, 0);
+    p.globalCompositeOperation = 'source-in'; p.fillStyle = '#ffffff'; p.fillRect(0, 0, c.width, c.height);
+    item.white = c; return c;
+  }
+  function drawSprite(ctx, w, side, opts) {
+    const look = opts.appearance || { kind: 'preset', preset: side === 'left' ? 1 : 2 };
+    const item = imageFor(spriteUrl(look));
+    if (!item) return false;
+    const [x, y] = proj(w.pos[0], w.pos[1]);
+    const hurt = opts.flash && opts.flash[side] > 0, dead = w.hp <= 0;
+    const frame = look.kind === 'upload' ? 0 : dead ? 3 : hurt ? 2 : w.casting ? 1 : 0;
+    ctx.save(); ctx.translate(Math.round(x), Math.round(y + (dead ? 0 : Math.sin(opts.time / 300) >= 0 ? 1 : 0)));
+    if (side === 'right') ctx.scale(-1, 1);
+    if (w.status && w.status.hang > 0) { ctx.translate(0, -48); ctx.scale(1, -1); }
+    if (dead) {
+      const p = opts.defeatProgress || 0;
+      ctx.globalAlpha = 1 - 0.6 * p;
+      ctx.rotate(look.kind === 'upload' ? Math.PI / 2 * p : -Math.PI / 2 * (1 - p));
+    }
+    ctx.drawImage(item.image, frame * 32, 0, 32, 48, -16, -46, 32, 48);
+    if (hurt) {
+      const white = whiteImage(item);
+      if (white) { ctx.globalAlpha = .85; ctx.drawImage(white, frame * 32, 0, 32, 48, -16, -46, 32, 48); }
+    }
+    if (w.casting && !dead) { ctx.fillStyle = SPELL_COLOR[w.casting.spell] || '#fff'; ctx.fillRect(9, -34, 2, 2); }
+    ctx.restore(); return true;
+  }
 
   function drawStage(ctx, time) {
     ctx.fillStyle = '#0b0e1a';
@@ -73,6 +124,8 @@
     const pal = PALETTE[side];
     const bob = Math.sin((opts.time + (side === 'left' ? 0 : 300)) / 300) * 1.2;
     const st = w.status || {};
+    const hasSprite = drawSprite(ctx, w, side, opts);
+    if (!hasSprite) {
     ctx.save();
     ctx.translate(sx, sy + bob);
     if (flip) ctx.scale(-1, 1);
@@ -98,13 +151,14 @@
       ctx.fillRect(-8, -33, 16, 26);
     }
     ctx.restore();
+    }
     // 状态图标（不镜像）
     const top = proj(w.pos[0], w.pos[1]);
     if (st.stun > 0) star(ctx, top[0], top[1] - 40, '#ffe066');
     if (st.silence > 0) bubble(ctx, top[0] + 10, top[1] - 38, '…', '#2a2f7a');
     if (st.dance > 0) bubble(ctx, top[0] - 10, top[1] - 38, '♪', '#ff6fc8');
     if (w.shield > 0) shieldBubble(ctx, top[0], top[1] - 16);
-    if (w.guardian) guardianBlob(ctx, top[0] + (flip ? -18 : 18), top[1] - 8, side);
+    if (w.guardian) guardianBlob(ctx, top[0] + (flip ? -18 : 18), top[1] - 8, side, opts.appearance && opts.appearance.guardian, opts.time);
     if (w.casting) {
       // 吟唱魔法阵 + 读条 + 咒语名
       const c = SPELL_COLOR[w.casting.spell] || '#fff';
@@ -144,7 +198,16 @@
     ctx.fillStyle = 'rgba(46,125,255,.18)';
     ctx.beginPath(); ctx.arc(x, y, 17, Math.PI, Math.PI * 2); ctx.fill();
   }
-  function guardianBlob(ctx, x, y, side) {
+  function guardianBlob(ctx, x, y, side, guardian, time, charging = false) {
+    const id = ['deer', 'wolf', 'fox', 'owl', 'hare', 'otter'].includes(guardian) ? guardian : 'deer';
+    const item = imageFor(`/games/wizard/sprites/guardian-${id}.png`);
+    if (item) {
+      ctx.save(); ctx.translate(Math.round(x), Math.round(y));
+      if (side === 'right') ctx.scale(-1, 1);
+      const frame = charging ? 2 : Math.floor((time || 0) / 400) % 2;
+      ctx.drawImage(item.image, frame * 48, 0, 48, 32, -24, -20, 48, 32);
+      ctx.restore(); return;
+    }
     ctx.fillStyle = 'rgba(216,226,240,.9)';
     ctx.beginPath(); ctx.ellipse(x, y, 7, 4, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = 'rgba(168,236,255,.5)';
@@ -195,9 +258,14 @@
     ctx.globalAlpha = 1;
   }
 
-  function drawProjectiles(ctx, list) {
+  function drawProjectiles(ctx, list, appearances, time) {
     for (const p of list) {
       const [x, y] = proj(p.pos[0], p.pos[1]);
+      if (p.spell === 'guardian') {
+        const a = appearances && appearances[p.owner === 'me' ? 'a' : 'b'];
+        guardianBlob(ctx, x, y, p.owner === 'me' ? 'left' : 'right', a && a.guardian, time, true);
+        continue;
+      }
       const r = Math.max(2, p.radius * 26);
       const c = SPELL_COLOR[p.spell] || '#fff';
       ctx.fillStyle = c;
@@ -258,6 +326,7 @@
   // ------------------------------------------------------------
   function drawScene(ctx, opts) {
     const { view, fx, time, flash, alpha } = opts;
+    ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, RAW_W, RAW_H);
     drawStage(ctx, time);
     drawZones(ctx, view.game.zones, time);
@@ -266,11 +335,14 @@
       { kind: 'w', data: view.me, side: 'left', key: view.me.pos[0] + view.me.pos[1] },
       { kind: 'w', data: view.opponent, side: 'right', key: view.opponent.pos[0] + view.opponent.pos[1] },
     ].sort((a, b) => a.key - b.key);
+    const fallen = deaths.get(ctx) || {};
+    deaths.set(ctx, fallen);
     for (const a of actors) {
+      if (a.data.hp <= 0) { if (fallen[a.side] == null) fallen[a.side] = time; } else delete fallen[a.side];
       drawShadow(ctx, a.data.pos[0], a.data.pos[1]);
-      drawWizard(ctx, a.data, a.side, { time, flash, chantFull: 12 });
+      drawWizard(ctx, a.data, a.side, { time, flash, chantFull: 12, appearance: opts.appearances && opts.appearances[a.side === 'left' ? 'a' : 'b'], defeatProgress: Math.min(1, (time - fallen[a.side]) / 500) });
     }
-    drawProjectiles(ctx, view.game.projectiles);
+    drawProjectiles(ctx, view.game.projectiles, opts.appearances, time);
     drawEffects(ctx, fx, time);
     drawClash(ctx, view.game.clash, time);
     if (alpha !== 1) { /* 位置插值在调用方完成 */ }
@@ -359,7 +431,7 @@
         if (prevPos.b) v.opponent.pos = [lerp(prevPos.b[0], v.opponent.pos[0], alpha) || v.opponent.pos[0], lerp(prevPos.b[1], v.opponent.pos[1], alpha) || v.opponent.pos[1]];
         void eps;
       }
-      drawScene(ctx, { view: v, fx, time: now, flash });
+      drawScene(ctx, { view: v, fx, time: now, flash, appearances: payload.appearances });
     }
     function frame(now) {
       if (!last) last = now;
@@ -406,7 +478,7 @@
   // ------------------------------------------------------------
   // 键盘试玩（浏览器本地；人类固定左半场）
   // ------------------------------------------------------------
-  function createLive(canvas, { bot, mySpells, myName, botName }, hooks = {}) {
+  function createLive(canvas, { bot, mySpells, myName, botName, appearances }, hooks = {}) {
     const E = root.WizardEngine;
     const ctx = canvas.getContext('2d');
     canvas.width = RAW_W; canvas.height = RAW_H;
@@ -461,7 +533,7 @@
         v.me.pos = [lerp(prevPos.a[0], v.me.pos[0], alpha), lerp(prevPos.a[1], v.me.pos[1], alpha)];
         v.opponent.pos = [lerp(prevPos.b[0], v.opponent.pos[0], alpha), lerp(prevPos.b[1], v.opponent.pos[1], alpha)];
       }
-      drawScene(ctx, { view: v, fx, time: now, flash });
+      drawScene(ctx, { view: v, fx, time: now, flash, appearances });
       raf = requestAnimationFrame(frame);
     }
     stepOnce(); // 先出一帧初始画面（tick 0 决策）
