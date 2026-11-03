@@ -155,11 +155,11 @@
       // 止咒令：被封咒 / 缴械 / 定身 / 重减速 / 流血时解除
       if (ready(me, 'dispel') && !me.casting && !me.locked && me.shield === 0) {
         const s = me.status;
-        if (s.disarm > 0.5 || s.silence > 0.5 || s.petrify > 0.5 || s.bleed > 0.5 || (s.slow.time > 0.8 && s.slow.factor <= 0.5)) return { spell: 'dispel' };
+        if (s.disarm > 0.5 || s.silence > 0.5 || s.bleed > 0.5 || (s.slow.time > 0.8 && s.slow.factor <= 0.5)) return { spell: 'dispel' };
       }
       if (!canCast(me)) return null;
-      // 护壁：威胁马上到、而且躲不开（被定身）或者是绝招
-      if (danger && ready(me, 'shield') && danger.time <= 0.35 && (me.status.petrify > 0 || danger.severity >= 2)) return { spell: 'shield' };
+      // 护壁：威胁马上到、来不及躲，而且不是一级小咒
+      if (danger && ready(me, 'shield') && danger.time <= 0.35 && danger.severity >= 2) return { spell: 'shield' };
       // 守护兽：没有迫在眉睫的威胁时召唤
       if (ready(me, 'guardian') && !me.guardian && (!danger || danger.time > 1.2) && game.random() < 0.5) return { spell: 'guardian' };
       return null;
@@ -235,9 +235,9 @@
   }
 
   const TRAINING = [
-    { id: 'apprentice', name: '见习巫师', spells: ['stun', 'fireball', 'shield', 'petrify', 'shatter', 'blast'], make: makeApprentice },
+    { id: 'apprentice', name: '见习巫师', spells: ['stun', 'fireball', 'shield', 'petrify', 'guardian', 'blast'], make: makeApprentice },
     { id: 'reckless', name: '莽撞决斗者', spells: ['tickle', 'cleave', 'impede', 'silence', 'hang', 'hellfire'], make: makeReckless },
-    { id: 'veteran', name: '老练决斗者', spells: ['disarm', 'frost', 'dispel', 'dance', 'guardian', 'shadowblade'], make: () => makeDuelist() },
+    { id: 'veteran', name: '老练决斗者', spells: ['disarm', 'frost', 'dispel', 'dance', 'shatter', 'shadowblade'], make: () => makeDuelist() },
   ];
 
   return { TRAINING, makeDuelist, makeApprentice, makeReckless };

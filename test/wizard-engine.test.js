@@ -25,7 +25,7 @@ test('示例 1：一级光束靠反应躲不开', () => {
     if (seat === 'b' && t >= 3) return { move: [0, 1] };
   }, 3);
   assert.equal(st.w.b.y, 3300);
-  assert.equal(st.w.b.hp, 92);
+  assert.equal(st.w.b.hp, 97);
   assert.equal(st.w.b.st.stun, 4);
 });
 
@@ -82,7 +82,7 @@ test('示例 4：光束对撞与角力，出价累计多者胜', () => {
   assert.equal(st.w.b.hp, 100);
   run(st, plan, 78);
   assert.equal(st.clash, null);
-  assert.equal(st.w.b.hp, 87);
+  assert.equal(st.w.b.hp, 92);
   assert.equal(st.w.b.st.stun, 4);
   assert.equal(st.w.a.focus, 0);
   assert.equal(st.w.b.focus, 1);
@@ -101,7 +101,7 @@ test('角力出价越界：夹到 min(3, 当前专注)，非数字记 0', () => 
   run(st, plan, 78);
   assert.equal(st.w.a.focus, 0, 'a 第 1 回合投 2（夹取），之后无专注可投');
   assert.equal(st.w.b.focus, 5, 'b 每回合记 0');
-  assert.equal(st.w.b.hp, 87, 'a 累计 2 > 0，b 承受昏雷咒 8 + 5');
+  assert.equal(st.w.b.hp, 92, 'a 累计 2 > 0，b 承受昏雷咒 3 + 5');
 });
 
 test('示例 5：护壁挡下一级光束并反弹', () => {
@@ -113,14 +113,14 @@ test('示例 5：护壁挡下一级光束并反弹', () => {
     return { cast: { spell: 'stun', aim: v.opponent.pos } };
   }, 93);
   assert.equal(st.w.b.hp, 100);
-  assert.equal(st.w.a.hp, 92);
+  assert.equal(st.w.a.hp, 97);
   assert.equal(st.w.a.st.stun, 4);
 });
 
 test('示例 6：击退撞墙额外伤害并减速', () => {
   const st = mk({ a: ['stun', 'fireball', 'impede', 'petrify', 'shatter', 'blast'], pos: { a: [3000, 2000], b: [17000, 2000] } });
   run(st, (seat, v, t) => (seat === 'a' && t === 0 ? { cast: { spell: 'impede', aim: v.opponent.pos } } : null), 30);
-  assert.equal(st.w.b.hp, 90);
+  assert.equal(st.w.b.hp, 88);
   assert.equal(st.w.b.x, 17600);
   assert.equal(st.w.b.st.slowF, 300);
   assert.ok(st.w.b.st.slowT > 0);
@@ -149,6 +149,22 @@ test('脚本坐标翻转：右方巫师看到自己在左半场，瞄准点换�
   assert.deepEqual(st.w.b.chant.aim, [3000, 3000]);
 });
 
+test('石缚咒是原著的全身束缚：不能移动、不能念咒、不被询问，并打断吟唱', () => {
+  const st = mk();
+  const askedB = [];
+  run(st, (seat, v, t) => {
+    if (seat === 'b') askedB.push(t);
+    if (seat === 'a' && t === 0) return { cast: { spell: 'petrify', aim: v.opponent.pos } };
+    if (seat === 'b' && t === 3) return { cast: { spell: 'shatter', aim: v.opponent.pos } };
+    if (seat === 'b' && t > 6) return { move: [0, 1] };
+  }, 27);
+  assert.equal(st.w.b.chant, null, '吟唱被打断');
+  assert.equal(st.w.b.cd.shatter, 23, '第 6 帧打断，冷却减半为 45 帧，第 6–27 帧倒数 22 帧');
+  for (const t of [9, 12, 15, 18]) assert.ok(!askedB.includes(t), `第 ${t} 帧不应询问被束缚的一方`);
+  assert.ok(askedB.includes(21) && askedB.includes(24) && askedB.includes(27), '束缚结束后恢复询问');
+  assert.equal(st.w.b.y, 5100, '第 20 帧末束缚解除，第 21–27 帧共走出 7 步');
+});
+
 test('边走边念：吟唱中移速 ×0.6', () => {
   const st = mk();
   run(st, (seat, v, t) => (seat === 'a' && t === 0 ? { move: [0, 1], cast: { spell: 'shatter', aim: v.opponent.pos } } : null), 0);
@@ -172,7 +188,7 @@ test('施法条件不满足只忽略并记 invalidCast，不判负', () => {
 test('高速飞弹按整段路径判定，不会从巫师身上穿过去', () => {
   const st = mk();
   run(st, (seat, v, t) => (seat === 'b' && t === 0 ? { cast: { spell: 'frost', aim: v.opponent.pos } } : null), 20);
-  assert.equal(st.w.a.hp, 94);
+  assert.equal(st.w.a.hp, 90);
   assert.equal(st.w.a.st.slowF, 500);
 });
 
@@ -182,13 +198,13 @@ test('区域咒挡不住：护壁中的巫师仍被爆燃咒炸到', () => {
     if (seat === 'a' && t === 0) return { cast: { spell: 'blast', aim: v.opponent.pos } };
     if (seat === 'b' && t === 9) return { cast: { spell: 'shield' } };
   }, 19);
-  assert.equal(st.w.b.hp, 80);
+  assert.equal(st.w.b.hp, 78);
 });
 
 test('魔焰会烧到施法者自己，自伤不计入造成的伤害', () => {
   const st = mk({ a: ['stun', 'fireball', 'shield', 'petrify', 'hellfire', 'blast'] });
   run(st, (seat, v, t) => (seat === 'a' && t === 0 ? { cast: { spell: 'hellfire', aim: [3.5, 3] } } : null), 17);
-  assert.equal(st.w.a.hp, 94);
+  assert.equal(st.w.a.hp, 95);
   assert.equal(st.w.a.dmgDealt, 0);
 });
 
@@ -199,7 +215,7 @@ test('守护兽替主人挡下光束', () => {
     if (seat === 'a' && t === 12) return { cast: { spell: 'stun', aim: v.opponent.pos } };
   }, 15);
   assert.equal(st.w.b.hp, 100);
-  assert.equal(st.w.b.guardian.charges, 2);
+  assert.equal(st.w.b.guardian.charges, 1);
 });
 
 test('止咒令可以在封咒中念，并解除封咒', () => {
@@ -209,7 +225,7 @@ test('止咒令可以在封咒中念，并解除封咒', () => {
     if (seat === 'b' && t === 9) return { cast: { spell: 'dispel' } };
   }, 12);
   assert.equal(st.w.b.st.silence, 0);
-  assert.equal(st.w.b.cd.dispel, 59);
+  assert.equal(st.w.b.cd.dispel, 79);
 });
 
 test('本命咒必须每级恰好 2 个且来自咒语库', () => {
@@ -224,7 +240,7 @@ test('引擎可使用试验参数表（离线调平衡）：命中伤害与脚�
   assert.equal(E.buildView(st, 'a').game.spellbook.stun.damage, 3);
   run(st, (seat, v, t) => (seat === 'a' && t === 0 ? { cast: { spell: 'stun', aim: v.opponent.pos } } : null), 3);
   assert.equal(st.w.b.hp, 97);
-  assert.equal(E.buildView(mk(), 'a').game.spellbook.stun.damage, 8, '正式版视图不受影响');
+  assert.equal(E.buildView(mk(), 'a').game.spellbook.stun.damage, 3, '正式版视图不受影响');
 });
 
 // ---- 整场对局 ----

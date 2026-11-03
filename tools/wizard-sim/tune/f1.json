@@ -1,0 +1,10 @@
+{
+  "stun": { "dmg": 6, "cd": 26 },
+  "tickle": { "cd": 12 },
+  "frost": { "dmg": 8 },
+  "shield": { "cd": 80, "duration": 12 },
+  "dispel": { "cd": 80 },
+  "petrify": { "status": { "petrify": 15 } },
+  "guardian": { "charges": 2, "cd": 180 },
+  "shadowblade": { "chant": 6, "dmg": 16, "range": 9000, "bleed": { "dmg": 4 } }
+}

@@ -17,7 +17,7 @@
   const CLASH_ROUNDS = 5, CLASH_BID_MAX = 3, CLASH_BONUS = 5;
   const MOVE_LIMIT_MS = 3000, DEFAULT_SIDE_BUDGET_MS = 15000;
   const TIMED = ['stun', 'hang', 'dance', 'disarm', 'silence', 'petrify'];
-  const INTERRUPTING = ['stun', 'hang', 'dance', 'disarm', 'silence'];
+  const INTERRUPTING = ['stun', 'hang', 'dance', 'disarm', 'silence', 'petrify'];
   const DIRS8 = [[1000, 0], [707, 707], [0, 1000], [-707, 707], [-1000, 0], [-707, -707], [0, -1000], [707, -707]];
   const FAIL = typeof Symbol === 'function' ? Symbol('wizardFail') : '__wizardFail';
 
@@ -106,7 +106,8 @@
     w.y = Math.min(Y_BOUNDS[1], Math.max(Y_BOUNDS[0], w.y));
   }
   const clampStage = (x, y) => [Math.min(W, Math.max(0, x)), Math.min(H, Math.max(0, y))];
-  const canBeAsked = (w) => w.st.stun === 0 && w.st.hang === 0 && w.st.dance === 0;
+  // 眩晕、倒吊、乱舞、石缚（原著的全身束缚）期间不询问脚本
+  const canBeAsked = (w) => w.st.stun === 0 && w.st.hang === 0 && w.st.dance === 0 && w.st.petrify === 0;
 
   // ---------- 脚本视图 ----------
   const PUBLIC_BOOK = new WeakMap();   // 参数表对象 → 冻结的脚本视角参数表

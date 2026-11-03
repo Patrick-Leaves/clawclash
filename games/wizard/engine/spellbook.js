@@ -30,9 +30,37 @@
     hellfire: { level: 3, type: 'area', name: '魔焰', chant: 12, cd: 120, duration: 40, radius: 1500, tickDmg: 6, every: 5, spreadEvery: 10, spreadDist: 500 },
   };
 
-  const VERSIONS = { 1: V1 };
+  // 第 2 版（2026-11-03）：按「原著感优先、禁止必胜/必败」重调，依据见平衡报告第 2 轮。
+  // 与被替换的第 1 版相比：昏雷咒变成短吟唱的真打断技；痒笑咒是连续的短眩晕小控；
+  // 守护兽从 3 层护盾变成「挡两次小咒或一次大招 + 冲撞」；护壁、止咒令变成每局一两次的关键技。
+  const V2 = {
+    // —— 一级·主战咒 ——
+    stun: { level: 1, type: 'beam', name: '昏雷咒', chant: 3, cd: 30, dmg: 3, status: { stun: 5 } },
+    disarm: { level: 1, type: 'beam', name: '缴杖咒', chant: 3, cd: 50, dmg: 6, status: { disarm: 15 } },
+    tickle: { level: 1, type: 'proj', name: '痒笑咒', chant: 3, cd: 12, dmg: 7, speed: 1000, radius: 200, range: 18000, knock: 0, status: { stun: 4 } },
+    fireball: { level: 1, type: 'proj', name: '炎弹咒', chant: 3, cd: 20, dmg: 10, speed: 900, radius: 250, range: 12000 },
+    frost: { level: 1, type: 'proj', name: '霜冻咒', chant: 3, cd: 25, dmg: 10, speed: 1100, radius: 200, range: 18000, slow: { factor: 500, ticks: 20 } },
+    cleave: { level: 1, type: 'cone', name: '裂风咒', chant: 3, cd: 20, dmg: 11, radius: 5000 },
+    // —— 二级·控场咒 ——
+    shield: { level: 2, type: 'self', name: '护壁咒', chant: 0, cd: 80, duration: 10 },
+    petrify: { level: 2, type: 'beam', name: '石缚咒', chant: 6, cd: 60, dmg: 0, status: { petrify: 15 } },
+    impede: { level: 2, type: 'proj', name: '阻滞咒', chant: 6, cd: 50, dmg: 6, speed: 800, radius: 600, range: 18000, knock: 2000, wallBonus: 6, slow: { factor: 300, ticks: 20 } },
+    silence: { level: 2, type: 'beam', name: '噤声咒', chant: 6, cd: 70, dmg: 0, status: { silence: 36 } },
+    dispel: { level: 2, type: 'self', name: '止咒令', chant: 3, cd: 80, radius: 1500 },
+    dance: { level: 2, type: 'proj', name: '乱舞咒', chant: 6, cd: 60, dmg: 0, speed: 900, radius: 250, range: 18000, status: { dance: 24 } },
+    // —— 三级·绝招 ——
+    shatter: { level: 3, type: 'proj', name: '碎裂咒', chant: 12, cd: 90, dmg: 30, speed: 700, radius: 350, range: 18000 },
+    blast: { level: 3, type: 'area', name: '爆燃咒', chant: 9, cd: 90, dmg: 22, flight: 8, radius: 1500 },
+    shadowblade: { level: 3, type: 'beam', name: '无影刃', chant: 9, cd: 90, dmg: 14, range: 9000, bleed: { dmg: 4, every: 5, times: 4 } },
+    guardian: { level: 3, type: 'summon', name: '守护兽召唤', chant: 12, cd: 300, duration: 30, charges: 2,
+      charge: { dmg: 10, speed: 800, radius: 500, range: 18000, knock: 2000 } },
+    hang: { level: 3, type: 'beam', name: '倒悬咒', chant: 9, cd: 100, dmg: 4, status: { hang: 28 } },
+    hellfire: { level: 3, type: 'area', name: '魔焰', chant: 12, cd: 120, duration: 40, radius: 1500, tickDmg: 5, every: 5, spreadEvery: 10, spreadDist: 500 },
+  };
+
+  const VERSIONS = { 1: V1, 2: V2 };
   for (const book of Object.values(VERSIONS)) for (const [id, s] of Object.entries(book)) s.id = id;
-  const LATEST = 1;
+  const LATEST = 2;
 
   function book(version) {
     const b = VERSIONS[version];

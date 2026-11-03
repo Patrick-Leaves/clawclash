@@ -64,11 +64,51 @@ test('derive：在某一版基础上覆盖部分参数得到试验参数表，�
   assert.throws(() => S.derive(1, { nope: { dmg: 1 } }));
 });
 
+// 第 2 版（2026-11-03）：按「原著感优先、禁止必胜/必败」重调的数值，平衡报告第 2 轮
+// [代号, 级别, 类型, 吟唱帧, 冷却帧, 伤害]
+const TABLE_V2 = [
+  ['stun', 1, 'beam', 3, 30, 3], ['disarm', 1, 'beam', 3, 50, 6], ['tickle', 1, 'proj', 3, 12, 7],
+  ['fireball', 1, 'proj', 3, 20, 10], ['frost', 1, 'proj', 3, 25, 10], ['cleave', 1, 'cone', 3, 20, 11],
+  ['shield', 2, 'self', 0, 80, 0], ['petrify', 2, 'beam', 6, 60, 0], ['impede', 2, 'proj', 6, 50, 6],
+  ['silence', 2, 'beam', 6, 70, 0], ['dispel', 2, 'self', 3, 80, 0], ['dance', 2, 'proj', 6, 60, 0],
+  ['shatter', 3, 'proj', 12, 90, 30], ['blast', 3, 'area', 9, 90, 22], ['shadowblade', 3, 'beam', 9, 90, 14],
+  ['guardian', 3, 'summon', 12, 300, 0], ['hang', 3, 'beam', 9, 100, 4], ['hellfire', 3, 'area', 12, 120, 0],
+];
+
+test('第 2 版（现行）的 18 个咒语：级别、类型、吟唱、冷却、伤害逐项一致', () => {
+  const book = S.book(2);
+  assert.equal(S.LATEST, 2);
+  assert.deepEqual(Object.keys(book).sort(), TABLE_V2.map((r) => r[0]).sort());
+  for (const [id, level, type, chant, cd, dmg] of TABLE_V2) {
+    const s = book[id];
+    assert.equal(s.level, level, id + ' level');
+    assert.equal(s.type, type, id + ' type');
+    assert.equal(s.chant, chant, id + ' chant');
+    assert.equal(s.cd, cd, id + ' cd');
+    assert.equal(s.dmg || 0, dmg, id + ' dmg');
+  }
+});
+
+test('第 2 版保持原著手感的关键数值：昏雷咒短吟唱带眩晕、痒笑咒是连续小控、守护兽挡两次', () => {
+  const b = S.book(2);
+  assert.deepEqual([b.stun.chant, b.stun.status.stun, b.stun.cd > b.stun.chant], [3, 5, true]);
+  assert.deepEqual([b.tickle.knock, b.tickle.status.stun, b.tickle.cd], [0, 4, 12]);
+  assert.deepEqual([b.guardian.charges, b.guardian.duration, b.guardian.charge.dmg], [2, 30, 10]);
+  assert.deepEqual([b.petrify.chant, b.petrify.status.petrify], [6, 15]);
+  assert.deepEqual([b.shield.duration, b.hellfire.tickDmg], [10, 5]);
+  assert.deepEqual([b.blast.flight, b.hang.status.hang], [8, 28]);
+});
+
+test('第 1 版保留可查：旧对局按旧参数重放', () => {
+  assert.equal(S.book(1).stun.dmg, 8);
+  assert.equal(S.book(1).guardian.charges, 3);
+});
+
 test('每个咒语都有自创名；参数表按规则版本号取用，未知版本抛错', () => {
   const b = S.book(1);
   assert.equal(b.stun.name, '昏雷咒');
   assert.equal(b.hellfire.name, '魔焰');
   for (const s of Object.values(b)) assert.ok(s.name && s.name.length >= 2, s.id);
-  assert.equal(S.LATEST, 1);
+  assert.equal(S.LATEST, 2);
   assert.throws(() => S.book(999));
 });

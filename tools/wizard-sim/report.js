@@ -21,9 +21,9 @@ function mergeCombos(main, confirm) {
 function analyze(main, confirm) {
   const book = S.book(main.meta.version);
   const combos = mergeCombos(main, confirm).map((c, i) => ({ i, ...c, r: T.rate(c.w, c.d, c.g) }));
-  for (const c of combos) c.cls = T.classify(c.r);
-  const counts = { in: 0, unsure: 0, out: 0 };
-  for (const c of combos) counts[c.cls]++;
+  for (const c of combos) { c.cls = T.classify(c.r); c.gate = T.classify(c.r, T.GATE); }
+  const counts = { in: 0, unsure: 0, out: 0 }, gate = { in: 0, unsure: 0, out: 0 };
+  for (const c of combos) { counts[c.cls]++; gate[c.gate]++; }
   const sorted = combos.slice().sort((a, b) => b.r.p - a.r.p);
   const spells = main.spells.map((s) => ({ ...s, r: T.rate(s.w, s.d, s.g), name: book[s.id].name, level: book[s.id].level }));
   const n = main.spellIds.length;
@@ -46,7 +46,7 @@ function analyze(main, confirm) {
     doubleArea: group((ids) => ids.includes('blast') && ids.includes('hellfire')),
     doubleDark: group((ids) => ids.includes('shadowblade') && ids.includes('hellfire')),
   };
-  return { combos, counts, sorted, spells, mMax, mMin, groups };
+  return { combos, counts, gate, sorted, spells, mMax, mMin, groups };
 }
 
 function comboLabel(ids, book) { return ids.map((id) => book[id].name).join('、'); }
@@ -63,12 +63,13 @@ function render(main, confirm) {
   L.push('');
   L.push('| 指标 | 结果 | 门槛 |');
   L.push('|---|---|---|');
-  L.push(`| 组合胜率在 45%–55% 的组合 | ${a.counts.in} / 3375 | 全部 |`);
-  L.push(`| 点估计越界但统计上不确定 | ${a.counts.unsure} | — |`);
-  L.push(`| 统计上确定越界（95% 区间整段在带外） | ${a.counts.out} | 0 |`);
-  L.push(`| 组合胜率范围 | ${pct(a.sorted[a.sorted.length - 1].r.p)} – ${pct(a.sorted[0].r.p)} | 45%–55% |`);
+  L.push(`| **组合胜率在 30%–70%（硬门槛：无必胜 / 必败）** | ${a.gate.in} / 3375 | 全部 |`);
+  L.push(`| 点估计越过 30% / 70% 但统计上不确定 | ${a.gate.unsure} | 需大样本复核 |`);
+  L.push(`| 统计上确定越过 30% / 70% | ${a.gate.out} | 0 |`);
+  L.push(`| 组合胜率在 45%–55%（参考线） | ${a.counts.in} / 3375 | 越多越好 |`);
+  L.push(`| 组合胜率范围 | ${pct(a.sorted[a.sorted.length - 1].r.p)} – ${pct(a.sorted[0].r.p)} | 30%–70% |`);
   const sp = a.spells.slice().sort((x, y) => y.r.p - x.r.p);
-  L.push(`| 咒语携带方胜率范围 | ${pct(sp[sp.length - 1].r.p)}（${sp[sp.length - 1].name}）– ${pct(sp[0].r.p)}（${sp[0].name}） | 45%–55% |`);
+  L.push(`| 咒语携带方胜率范围 | ${pct(sp[sp.length - 1].r.p)}（${sp[sp.length - 1].name}）– ${pct(sp[0].r.p)}（${sp[0].name}） | 参考 45%–55% |`);
   L.push(`| 咒语两两对打最大胜率（代理指标） | ${pct(a.mMax.r.p)}（携带${book[a.mMax.a].name} 对 携带${book[a.mMax.b].name}） | ≤ 70% |`);
   L.push(`| 平局率 | ${pct(t.drawRate)} | < 2% |`);
   L.push(`| 平均一局时长 | ${t.avgSeconds.toFixed(1)} 秒 | 30–75 秒 |`);
@@ -116,7 +117,8 @@ if (require.main === module) {
   const { markdown, analysis } = render(main, confirm);
   process.stdout.write(markdown + '\n');
   if (process.env.WIZ_FLAGGED_OUT) {
-    const flagged = analysis.combos.filter((c) => c.cls !== 'in').map((c) => c.i);
+    // 需要大样本复核的组合：点估计离 30% / 70% 不足 3 个百分点或已越过
+    const flagged = analysis.combos.filter((c) => c.r.p < 0.33 || c.r.p > 0.67).map((c) => c.i);
     fs.writeFileSync(process.env.WIZ_FLAGGED_OUT, JSON.stringify(flagged));
   }
 }

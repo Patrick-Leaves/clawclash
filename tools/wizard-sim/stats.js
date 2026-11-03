@@ -2,7 +2,8 @@
 // 巫师对决离线平衡模拟的统计工具：组合枚举、胜率与 Wilson 区间、三档判定、可复现伪随机。
 const S = require('../../games/wizard/engine/spellbook');
 
-const BAND = [0.45, 0.55];
+const BAND = [0.45, 0.55];   // 参考线：越接近 50% 越好
+const GATE = [0.30, 0.70];   // 硬门槛（主人 2026-11-03）：任何组合都不能是必胜 / 必败
 const Z95 = 1.96;
 
 function pairs(ids) {
@@ -29,10 +30,10 @@ function rate(wins, draws, games) {
   return { p, lo: center - half, hi: center + half, n };
 }
 
-// in：点估计在 45%–55%；out：整个 95% 区间都在带外（统计上确定越界）；unsure：其余
-function classify(r) {
-  if (r.p >= BAND[0] && r.p <= BAND[1]) return 'in';
-  if (r.hi < BAND[0] || r.lo > BAND[1]) return 'out';
+// in：点估计在区间内；out：整个 95% 区间都在区间外（统计上确定越界）；unsure：其余
+function classify(r, band = BAND) {
+  if (r.p >= band[0] && r.p <= band[1]) return 'in';
+  if (r.hi < band[0] || r.lo > band[1]) return 'out';
   return 'unsure';
 }
 
@@ -46,4 +47,4 @@ function prng(seed) {
   };
 }
 
-module.exports = { BAND, allCombos, rate, classify, prng };
+module.exports = { BAND, GATE, allCombos, rate, classify, prng };
