@@ -155,6 +155,10 @@ async function startPlaying() {
     },
   });
   live.play();
+  // 点击开始后焦点原本留在按钮上，会被输入保护拦住；把焦点交给舞台接收试玩按键。
+  const playCanvas = $('wzPlayCanvas');
+  playCanvas.tabIndex = 0;
+  playCanvas.focus({ preventScroll: true });
 }
 
 // 观战：让服务器用我已发布的脚本打一名训练对手，然后当回放看

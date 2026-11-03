@@ -725,7 +725,7 @@ a.home-game-card, a.gsw-item { text-decoration:none; color:var(--ink); }
 .wz-pixel-preview { display: block; box-sizing: content-box; width: 192px; height: 288px; image-rendering: pixelated; border: 1px solid #62677d; background: repeating-conic-gradient(#232a45 0% 25%, #343e63 0% 50%) 0 0 / 16px 16px; }
 .wz-pixel-stage { display: block; box-sizing: content-box; width: 224px; height: 152px; max-width: 100%; image-rendering: pixelated; border: 1px solid #343e63; }
 .wz-appearance-error { color: #a43e20; min-height: 1.4em; font-size: 13px; }
-.wz-appearance-summary { font-size: 13px; color: var(--ink, #2f4858); }
+.wz-appearance-summary { font-size: 13px; color: #2f4858; }
 .wz-appearance-actions { position: sticky; bottom: -24px; display: flex; justify-content: flex-end; gap: 12px; margin: 16px -2px -2px; padding: 12px 2px; background: #f8fcff; border-top: 1px solid var(--line2, #c9e2ef); z-index: 1; }
 .wz-appearance-current { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
 .wz-current-sprite { width: 64px; height: 96px; flex: 0 0 64px; image-rendering: pixelated; }

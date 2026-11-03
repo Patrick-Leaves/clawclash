@@ -34,6 +34,18 @@ test('区域平均缩小到32×48，8/12/16色量化都守住上限', () => {
   }
 });
 
+test('极宽和极高原图预处理保持比例，小于输出的短边仍可采样', () => {
+  assert.equal(typeof Pixel.fitSourceSize, 'function', '原图尺寸按同一个比例缩小');
+  for (const [width, height, want] of [[16000, 80, { width: 1600, height: 8 }], [80, 16000, { width: 8, height: 1600 }], [64, 96, { width: 64, height: 96 }]]) {
+    assert.deepEqual(Pixel.fitSourceSize(width, height), want);
+  }
+  const source = image(8, 1600, (x) => x < 4 ? [200, 20, 40, 255] : [20, 40, 200, 255]);
+  const out = Pixel.pixelate(source, Pixel.cropRect(8, 1600), { colors: 16 });
+  assert.deepEqual([out.width, out.height], [32, 48]);
+  assert.deepEqual(Array.from(out.data.subarray(0, 4)), [200, 20, 40, 255]);
+  assert.deepEqual(Array.from(out.data.subarray(31 * 4, 32 * 4)), [20, 40, 200, 255]);
+});
+
 test('去背景和描边一起使用后仍不超色，并保留人物中心', () => {
   const source = image(32, 48, (x, y) => (x > 9 && x < 22 && y > 8 && y < 40 ? [190, 40, 60, 255] : [240, 240, 240, 255]));
   const out = Pixel.pixelate(source, Pixel.cropRect(32, 48), { colors: 8, removeBackground: true, outline: true });
@@ -96,23 +108,24 @@ test('另选文件时清除旧预览，坏图不能把上一次的外观误保�
 });
 
 test('巫师建号后打开专属选择器，试玩带上本人外观及守护兽', async () => {
-  const nodes = new Map(), calls = [], pickers = [];
-  let player = null, cfg = null, liveConfig = null, tabs = null, leaderboard = null;
+  const nodes = new Map(), calls = [], pickers = [], documentEvents = new Map(), directions = [], casts = [];
+  let player = null, cfg = null, liveConfig = null, tabs = null, leaderboard = null, focused = null;
   function node(id) {
     if (!nodes.has(id)) nodes.set(id, { id, value: 'steady', dataset: {}, style: {}, disabled: false, innerHTML: '', textContent: '',
-      classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
+      tagName: id === 'wzPlayCanvas' ? 'CANVAS' : 'BUTTON', tabIndex: -1, focus() { if (this.tabIndex >= 0 || this.tagName === 'BUTTON') focused = this; },
+      classList: { add() {}, remove() {}, toggle() {}, contains() { return id === 'wzAppearanceModal'; } },
       addEventListener(event, fn) { this[event] = fn; }, querySelectorAll() { return []; }, querySelector() { return null; } });
     return nodes.get(id);
   }
   const context = vm.createContext({
     console, setTimeout, clearTimeout, Uint8ClampedArray, location: {},
     $: node, esc: (s) => String(s), toast() {}, myPlayer: () => player,
-    document: { addEventListener() {}, getElementById: node, querySelectorAll() { return []; }, querySelector() { return null; } },
+    document: { addEventListener(type, fn) { documentEvents.set(type, fn); }, getElementById: node, querySelectorAll() { return []; }, querySelector() { return null; } },
     makeTabs(options) { tabs = options; return { show() {} }; }, refreshMe: async () => {}, overviewCardHtml: () => '', accessCardHtml: () => '', bindAccessCard() {},
     renderLeaderboardRows(_node, rows) { leaderboard = rows; }, avatarHtml: () => '<img>', openCreatePlayer(value) { cfg = value; },
     WizardPixelate: { ...Pixel, open(options) { pickers.push(options); } },
     WizardSpellbook: { LATEST: 2 }, WizardTrainingBots: { TRAINING: [{ id: 'steady', name: '练习对手' }] },
-    WizardRender: { createLive(_canvas, options) { liveConfig = options; return { play() {}, destroy() {} }; } },
+    WizardRender: { createLive(_canvas, options) { liveConfig = options; return { play() {}, destroy() {}, setDir(dir) { directions.push(dir); }, cast(id) { casts.push(id); } }; } },
     Platform: { registerGame() {} },
     apiFetch: async (method, url) => {
       calls.push({ method, url });
@@ -129,9 +142,17 @@ test('巫师建号后打开专属选择器，试玩带上本人外观及守护�
   player = { id: 7, name: '巫师甲', currentVersion: 1, avatar: 'fresh-avatar' };
   await cfg.onCreated();
   assert.equal(pickers.length, 1);
+  node('wzStartBtn').focus();
   await node('wzStartBtn').click();
   assert.equal(liveConfig.appearances.a.preset, 9);
   assert.equal(liveConfig.appearances.a.guardian, 'fox');
+  assert.equal(focused.id, 'wzPlayCanvas', '开始后舞台接过焦点，方向键和数字键立即可用');
+  documentEvents.get('keydown')({ key: 'ArrowRight', target: focused, preventDefault() {} });
+  assert.deepEqual(Array.from(directions.at(-1)), [1, 0]);
+  documentEvents.get('keyup')({ key: 'ArrowRight', target: focused });
+  assert.equal(directions.at(-1), null);
+  documentEvents.get('keydown')({ key: '1', target: focused, preventDefault() {} });
+  assert.equal(casts.at(-1), 'stun');
   await tabs.onTab.wzleaderboard();
   assert.equal(leaderboard[0].avatar, 'fresh-avatar');
 });

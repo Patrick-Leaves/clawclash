@@ -66,6 +66,7 @@
       ctx.globalAlpha = 1 - 0.6 * p;
       ctx.rotate(look.kind === 'upload' ? Math.PI / 2 * p : -Math.PI / 2 * (1 - p));
     }
+    if (w.status && w.status.petrify > 0) ctx.filter = 'grayscale(1) brightness(0.85)';
     ctx.drawImage(item.image, frame * 32, 0, 32, 48, -16, -46, 32, 48);
     if (hurt) {
       const white = whiteImage(item);

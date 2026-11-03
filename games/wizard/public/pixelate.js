@@ -21,6 +21,11 @@
     if (width > 16384 || height > 16384 || width * height > 64000000) return '原图太大，请先缩小到 6400 万像素以内';
     return null;
   }
+  function fitSourceSize(width, height) {
+    const factor = Math.min(1, 1600 / Math.max(width, height));
+    // 两边使用同一比例；短边不足输出尺寸时由后面的区域采样放大，不在这里拉伸。
+    return { width: Math.max(1, Math.round(width * factor)), height: Math.max(1, Math.round(height * factor)) };
+  }
   function average(source, crop) {
     const out = new Uint8ClampedArray(32 * 48 * 4);
     for (let y = 0; y < 48; y++) for (let x = 0; x < 32; x++) {
@@ -203,8 +208,8 @@
         const message = validateSource({ type: file.type, width: img.naturalWidth, height: img.naturalHeight });
         if (message) return error(message);
         // 原图只在浏览器解码，先等比缩至1600以内再做区域平均，避免每次拖动处理巨量像素。
-        const buffer = document.createElement('canvas'), factor = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
-        buffer.width = Math.max(32, Math.round(img.naturalWidth * factor)); buffer.height = Math.max(48, Math.round(img.naturalHeight * factor));
+        const buffer = document.createElement('canvas'), size = fitSourceSize(img.naturalWidth, img.naturalHeight);
+        buffer.width = size.width; buffer.height = size.height;
         const ctx = buffer.getContext('2d', { willReadFrequently: true }); ctx.drawImage(img, 0, 0, buffer.width, buffer.height);
         source = { width: buffer.width, height: buffer.height, data: ctx.getImageData(0, 0, buffer.width, buffer.height).data }; image = buffer;
         $('wzCropZoom').value = '1'; $('wzCropX').value = '50'; $('wzCropY').value = '50'; $('wzColorLimit').value = '16';
@@ -255,5 +260,5 @@
     modal.classList.remove('hidden'); $('wzAppearanceClose').focus();
     return { close };
   }
-  return { NAMES, presetUrl, cropRect, validateSource, pixelate, squareAvatar, createDraft, open };
+  return { NAMES, presetUrl, cropRect, validateSource, fitSourceSize, pixelate, squareAvatar, createDraft, open };
 });
