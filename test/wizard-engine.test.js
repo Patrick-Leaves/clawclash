@@ -5,6 +5,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const E = require('../games/wizard/engine/engine');
+const { makeBot } = require('../games/wizard/engine/sandbox');
 
 const SET_A = ['stun', 'fireball', 'shield', 'petrify', 'shatter', 'blast'];
 const SET_B = ['disarm', 'frost', 'shield', 'petrify', 'shatter', 'blast'];
@@ -185,6 +186,23 @@ test('施法条件不满足只忽略并记 invalidCast，不判负', () => {
   assert.ok(st.events.some((e) => e.type === 'invalidCast' && e.seat === 'a'));
 });
 
+test('同帧互相命中：已放出的咒语不会被同帧后续命中收回', () => {
+  const st = mk({
+    a: ['stun', 'fireball', 'shield', 'petrify', 'shatter', 'blast'],
+    b: ['cleave', 'frost', 'shield', 'petrify', 'shatter', 'blast'],
+    pos: { a: [8600, 3000], b: [9400, 3000] },
+  });
+  const plan = (seat, v, t) => t === 0
+    ? { cast: { spell: seat === 'a' ? 'stun' : 'cleave', aim: v.opponent.pos } }
+    : {};
+  run(st, plan, 3);
+  assert.deepEqual([st.w.a.hp, st.w.b.hp], [89, 97]);
+  assert.deepEqual([st.stats.spell.stun.hit, st.stats.spell.cleave.hit], [1, 1]);
+  assert.equal(st.w.a.chant, null);
+  assert.equal(st.w.b.chant, null);
+  assert.equal(st.events.filter((e) => e.type === 'hit').length, 2);
+});
+
 test('高速飞弹按整段路径判定，不会从巫师身上穿过去', () => {
   const st = mk();
   run(st, (seat, v, t) => (seat === 'b' && t === 0 ? { cast: { spell: 'frost', aim: v.opponent.pos } } : null), 20);
@@ -256,6 +274,78 @@ test('整场：返回非对象判 illegal，抛异常判 error', () => {
   assert.deepEqual([r3.winner, r3.reason], ['draw', 'bothFailed']);
 });
 
+test('整场：单次挂钟超时与累计思考超时都判 runtime', () => {
+  const timeoutBot = makeBot('module.exports = function () { for (;;) {} };').bot;
+  const immediate = E.playMatch({ a: timeoutBot, b: idleBot }, 3, {
+    spells: { a: SET_A, b: SET_B }, maxTicks: 3,
+  });
+  assert.deepEqual([immediate.winner, immediate.reason], ['b', 'runtime']);
+
+  let clock = 0;
+  const cumulative = E.playMatch({
+    a: bot(() => { clock += 4000; return {}; }),
+    b: idleBot,
+  }, 3, {
+    spells: { a: SET_A, b: SET_B }, maxTicks: 30,
+    now: () => clock,
+  });
+  assert.deepEqual([cumulative.winner, cumulative.reason], ['b', 'runtime']);
+});
+
+test('脚本入参是独立快照：修改 me/opponent/game 不会污染引擎状态', () => {
+  const st = mk();
+  const v = E.buildView(st, 'a');
+  v.me.pos[0] = 999;
+  v.me.status.stun = 999;
+  v.opponent.pos[0] = 999;
+  v.opponent.spells[0].id = 'tampered';
+  v.game.stage.myX[0] = 999;
+  v.game.projectiles.push({ owner: 'me' });
+  v.game.zones.push({ spell: 'tampered' });
+  v.game.events.push({ type: 'tampered' });
+  try { v.game.spellbook.stun.damage = 999; } catch { /* 冻结对象应拒绝修改 */ }
+  const again = E.buildView(st, 'a');
+  assert.deepEqual(again.me.pos, [3, 3]);
+  assert.equal(again.me.status.stun, 0);
+  assert.deepEqual(again.opponent.pos, [15, 3]);
+  assert.notEqual(again.opponent.spells[0].id, 'tampered');
+  assert.equal(again.game.stage.myX[0], 0.4);
+  assert.deepEqual(again.game.projectiles, []);
+  assert.deepEqual(again.game.zones, []);
+  assert.deepEqual(again.game.events, []);
+  assert.equal(again.game.spellbook.stun.damage, 3);
+});
+
+test('八种状态能力矩阵：询问、移动、念咒和持续效果符合规则表', () => {
+  const cases = [
+    ['stun', { stun: 5 }, 0, 3000, false],
+    ['hang', { hang: 5 }, 0, 3000, false],
+    ['dance', { dance: 5 }, 0, null, false],
+    ['disarm', { disarm: 5 }, 1, 3300, false],
+    ['silence', { silence: 5 }, 1, 3300, false],
+    ['petrify', { petrify: 5 }, 0, 3000, false],
+    ['slow', { slowT: 5, slowF: 500 }, 1, 3090, true],
+    ['bleed', { bleed: { owner: 'b', dmg: 1, every: 5, left: 1, next: 5 } }, 1, 3180, true],
+  ];
+  for (const [name, state, expectedAsked, expectedY, mayCast] of cases) {
+    const st = mk();
+    if (name === 'bleed') st.w.a.bleed = state.bleed;
+    else Object.assign(st.w.a.st, state);
+    let asked = 0;
+    E.step(st, (seat, v) => {
+      if (seat !== 'a') return {};
+      asked++;
+      return { move: [0, 1], cast: { spell: 'fireball', aim: v.opponent.pos } };
+    });
+    assert.equal(asked, expectedAsked, name + ' 是否询问');
+    if (name === 'dance') assert.ok(st.w.a.x !== 3000 || st.w.a.y !== 3000, '乱舞应随机移动');
+    else assert.equal(st.w.a.y, expectedY, name + ' 移动结果');
+    if (mayCast) assert.ok(st.w.a.chant, name + ' 应允许念咒');
+    else assert.equal(st.w.a.chant, null, name + ' 不应开始念咒');
+    if (name === 'disarm' || name === 'silence') assert.ok(st.events.some((e) => e.type === 'invalidCast'), name + ' 应记录非法施法');
+  }
+});
+
 test('整场：move 不是两个有限数字判 illegal', () => {
   const r = E.playMatch({ a: bot(() => ({ move: [1, NaN] })), b: idleBot }, 3, { spells: { a: SET_A, b: SET_B } });
   assert.deepEqual([r.winner, r.reason], ['b', 'illegal']);
@@ -305,4 +395,19 @@ test('放出事件带上瞄准点（供回放绘制光束方向）；自身类�
   assert.deepEqual(fb.aim, [15000, 3000]);
   const sh = rel.find((e) => e.seat === 'b' && e.spell === 'shield');
   assert.equal(sh.aim, undefined);
+});
+
+test('旧规则版本回放使用当时参数表，而不是当前版本', () => {
+  const first = (version) => E.playMatch({
+    a: bot((me, v) => me.spells[0].cooldown === 0 ? { cast: { spell: 'stun', aim: v.pos } } : {}),
+    b: idleBot,
+  }, 7, { spells: { a: SET_A, b: SET_B }, leftSeat: 'a', maxTicks: 6, version, log: true, timing: false });
+  const v1 = first(1);
+  const v2 = first(2);
+  assert.equal(v1.hp.b, 92);
+  assert.equal(v2.hp.b, 97);
+  const replayed = E.replayFrom(v1);
+  assert.equal(replayed.version, 1);
+  assert.equal(replayed.hp.b, 92);
+  assert.equal(replayed.endHash, v1.endHash);
 });

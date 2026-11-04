@@ -15,7 +15,7 @@
 ## 常用命令
 
 - **运行**：`node server.js` → http://localhost:3000（Node ≥ 22；零依赖，**无需** `npm install`）。
-- **全量测试**：`node --test --test-concurrency=1`（等价 `npm test`，2026-11-04 阶段 4 收尾实际 **451/451**；巫师专属 `node --test --test-concurrency=1 test/wizard*.test.js` **114/114**；`npm run test:rules` **12/12**。此前阶段 3 基线为 415 项；npm 包装在本机会偶发 `spawn EPERM`，直接写 node 命令最稳）。
+- **全量测试**：`node --test --test-concurrency=1`（等价 `npm test`，2026-11-04 阶段 5 本地前置检查实际 **460/460**；巫师专属 `node --test --test-concurrency=1 test/wizard*.test.js` **123/123**；`npm run test:rules` **12/12**。此前阶段 4 基线为 451 项；npm 包装在本机会偶发 `spawn EPERM`，直接写 node 命令最稳）。
 - **规则测试**：`npm run test:rules`（12 项）——**不在 `npm test` 里，必须单独跑**。宣布「测试全绿」时必须两条都跑过。
 - **快速单元**：`npm run test:unit`（scoring/locks/settle 秒级）；两棋类安全定向复跑见 `QA/README.md`。
 - 预览配置：`.claude/launch.json`（开发固定 SESSION_SECRET，端口 3000）。

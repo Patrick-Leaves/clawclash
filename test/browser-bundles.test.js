@@ -9,7 +9,7 @@ test('全部已登记游戏的实际浏览器包可冷加载，且不再携带�
   if(game.id==='clawclash'){assert.equal(typeof sandbox.ClawTraining.getTrainingBot,'function');assert.equal(typeof sandbox.ClawBuiltins.findBuiltin,'function');}
   else if(game.id==='darkchess'){assert.equal(typeof sandbox.DarkchessTraining.getTrainingBot,'function');}
   else if(game.id==='reversi'){assert.equal(typeof sandbox.ReversiTraining.getTrainingBot,'function');assert.equal(typeof sandbox.ReversiRules.initBoard,'function');}
-  else {assert.equal(typeof sandbox.WizardTrainingBots.makeDuelist,'function');assert.equal(typeof sandbox.WizardSpellbook.book,'function');assert.equal(typeof sandbox.WizardEngine.initMatchState,'function');}
+  else {assert.equal(typeof sandbox.WizardTrainingBots.makeDuelist,'function');assert.equal(typeof sandbox.WizardSpellbook.book,'function');assert.equal(typeof sandbox.WizardEngine.initMatchState,'function');assert.equal(typeof sandbox.WizardReplayValidate.validateReplayRecord,'function');}
   assert.equal(sandbox.PdRules,undefined);assert.equal(sandbox.PdTraining,undefined);
  }
 });

@@ -53,7 +53,7 @@ const DARKCHESS_BOTS_JS = [
 // 巫师对决专属打包（规则核心的整数几何 + 参数表 + 引擎 + 训练对手/通用策略）。
 // 阶段 3 的浏览器本地试玩与动画回放会复用这些全局对象。
 const WIZARD_ENGINE_JS = [
-  'wizard/engine/fixed.js', 'wizard/engine/spellbook.js',
+  'wizard/engine/fixed.js', 'wizard/engine/spellbook.js', 'wizard/engine/replay_validate.js',
   'wizard/engine/engine.js', 'wizard/engine/training_bots.js',
 ].map((f) => fs.readFileSync(path.join(__dirname, 'games', f), 'utf8')).join('\n;\n');
 const REVERSI_BOTS_JS = [

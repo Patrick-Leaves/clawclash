@@ -5,6 +5,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { DatabaseSync } = require('node:sqlite');
 const { startApp } = require('./helpers/app');
 
 async function api(base, method, p, { cookie, bearer, body } = {}) {
@@ -69,6 +70,26 @@ test('巫师对决：建号 → 本命六咒 → 提交（烟雾用本命咒）�
   assert.ok(keyA, 'prompt 中应含完整巫师密钥');
   const promptB = await api(B, 'GET', '/api/games/wizard/me/prompt', { cookie: cookieB });
   const keyB = (promptB.json.prompt.match(/sk_[A-Za-z0-9_-]+/) || [])[0];
+
+  // 新游戏密钥只能访问自己的游戏；反向也必须拒绝。
+  const claw = await api(B, 'POST', '/api/games/clawclash/create', { cookie: cookieA, body: { name: '钳甲' } });
+  assert.equal(claw.status, 201, JSON.stringify(claw.json));
+  const clawPrompt = await api(B, 'GET', '/api/games/clawclash/me/prompt', { cookie: cookieA });
+  const clawKey = (clawPrompt.json.prompt.match(/sk_[A-Za-z0-9_-]+/) || [])[0];
+  assert.ok(clawKey);
+  const dark = await api(B, 'POST', '/api/games/darkchess/create', { cookie: cookieA, body: { name: '暗甲' } });
+  assert.equal(dark.status, 201, JSON.stringify(dark.json));
+  const darkPrompt = await api(B, 'GET', '/api/games/darkchess/me/prompt', { cookie: cookieA });
+  const darkKey = (darkPrompt.json.prompt.match(/sk_[A-Za-z0-9_-]+/) || [])[0];
+  const reversi = await api(B, 'POST', '/api/games/reversi/create', { cookie: cookieA, body: { name: '黑甲' } });
+  assert.equal(reversi.status, 201, JSON.stringify(reversi.json));
+  const reversiPrompt = await api(B, 'GET', '/api/games/reversi/me/prompt', { cookie: cookieA });
+  const reversiKey = (reversiPrompt.json.prompt.match(/sk_[A-Za-z0-9_-]+/) || [])[0];
+  for (const [gid, key] of [['clawclash', clawKey], ['darkchess', darkKey], ['reversi', reversiKey]]) {
+    assert.ok(key, gid + ' 密钥');
+    assert.equal((await api(B, 'GET', `/api/games/${gid}/agent/info`, { bearer: keyA })).status, 401);
+    assert.equal((await api(B, 'GET', '/api/games/wizard/agent/info', { bearer: key })).status, 401);
+  }
 
   // 失败的脚本：6 局都被拦、带明细、不占版本号
   const bad = await api(B, 'POST', '/api/games/wizard/agent/code/submit', {
@@ -142,6 +163,19 @@ test('巫师对决：建号 → 本命六咒 → 提交（烟雾用本命咒）�
   for (const k of ['seed', 'ch_code_hash', 'cd_code_hash', 'game_json', 'decision_log']) {
     assert.equal(Object.hasOwn(md.json, k), false, '公开回放不得包含 ' + k);
   }
+
+  // 回放日志被篡改时，接口应给出人话错误，不返回半截回放。
+  const inspect = new DatabaseSync(srv.dbFile);
+  const stored = inspect.prepare('SELECT decision_log FROM wizard_matches WHERE match_url_id=?').get(ch.json.matchUrlId);
+  inspect.prepare('UPDATE wizard_matches SET decision_log=? WHERE match_url_id=?')
+    .run(JSON.stringify([[9999, 'a', null, null]]), ch.json.matchUrlId);
+  const malformed = await api(B, 'GET', '/api/games/wizard/match/' + ch.json.matchUrlId);
+  assert.equal(malformed.status, 422, JSON.stringify(malformed.json));
+  assert.equal(malformed.json.ok, false);
+  assert.match(malformed.json.error, /回放/);
+  inspect.prepare('UPDATE wizard_matches SET decision_log=? WHERE match_url_id=?')
+    .run(stored.decision_log, ch.json.matchUrlId);
+  inspect.close();
 
   // 我的战绩 / 侦察对手战绩
   const mine = await api(B, 'GET', '/api/games/wizard/agent/matches', { bearer: keyA });

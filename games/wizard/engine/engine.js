@@ -5,9 +5,9 @@
 // 对外暴露单帧原语（initMatchState / step / buildView / finalOutcome）与整场 playMatch，
 // Node 子进程对局、离线平衡模拟、浏览器回放都用同一套推进逻辑。
 (function (root, factory) {
-  if (typeof module !== 'undefined' && module.exports) module.exports = factory(require('./fixed'), require('./spellbook'));
-  else root.WizardEngine = factory(root.WizardFixed, root.WizardSpellbook);
-})(typeof self !== 'undefined' ? self : this, function (F, S) {
+  if (typeof module !== 'undefined' && module.exports) module.exports = factory(require('./fixed'), require('./spellbook'), require('./replay_validate'));
+  else root.WizardEngine = factory(root.WizardFixed, root.WizardSpellbook, root.WizardReplayValidate || null);
+})(typeof self !== 'undefined' ? self : this, function (F, S, ReplayValidate) {
   const W = 18000, H = 6000, MID = 9000, R = 400, BEAM_HALF = 200;
   const X_BOUNDS = { left: [400, 8600], right: [9400, 17600] };
   const Y_BOUNDS = [400, 5600];
@@ -742,7 +742,8 @@
 
   // 用记录（playMatch 的返回值）+ 决定日志重放，返回与正式对局同构的结果
   function replayFrom(rec) {
-    if (!rec || ![1, 2, 3].includes(rec.version)) throw new Error('回放使用了未知的规则版本');
+    if (ReplayValidate && typeof ReplayValidate.validateReplayRecord === 'function') ReplayValidate.validateReplayRecord(rec);
+    if (!rec || ![1, 2].includes(rec.version)) throw new Error('回放使用了未知的规则版本');
     if (!Array.isArray(rec.decisionLog)) throw new Error('回放缺少 decisionLog');
     if (!Array.isArray(rec.rngLog)) throw new Error('回放缺少 rngLog');
     if (!rec.spells || !Array.isArray(rec.spells.a) || !Array.isArray(rec.spells.b)) throw new Error('回放缺少本命咒');
