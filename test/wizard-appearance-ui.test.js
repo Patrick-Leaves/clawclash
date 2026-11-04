@@ -107,9 +107,9 @@ test('另选文件时清除旧预览，坏图不能把上一次的外观误保�
   assert.equal(count, 0);
 });
 
-test('巫师建号后打开专属选择器，试玩带上本人外观及守护兽', async () => {
+test('创建巫师打开同一张昵称+外观弹窗，试玩带上本人外观及守护兽', async () => {
   const nodes = new Map(), calls = [], pickers = [], documentEvents = new Map(), directions = [], casts = [];
-  let player = null, cfg = null, liveConfig = null, tabs = null, leaderboard = null, focused = null;
+  let player = null, liveConfig = null, tabs = null, leaderboard = null, focused = null;
   function node(id) {
     if (!nodes.has(id)) nodes.set(id, { id, value: 'steady', dataset: {}, style: {}, disabled: false, innerHTML: '', textContent: '',
       tagName: id === 'wzPlayCanvas' ? 'CANVAS' : 'BUTTON', tabIndex: -1, focus() { if (this.tabIndex >= 0 || this.tagName === 'BUTTON') focused = this; },
@@ -122,9 +122,9 @@ test('巫师建号后打开专属选择器，试玩带上本人外观及守护�
     $: node, esc: (s) => String(s), toast() {}, myPlayer: () => player,
     document: { addEventListener(type, fn) { documentEvents.set(type, fn); }, getElementById: node, querySelectorAll() { return []; }, querySelector() { return null; } },
     makeTabs(options) { tabs = options; return { show() {} }; }, refreshMe: async () => {}, overviewCardHtml: () => '', accessCardHtml: () => '', bindAccessCard() {},
-    renderLeaderboardRows(_node, rows) { leaderboard = rows; }, avatarHtml: () => '<img>', openCreatePlayer(value) { cfg = value; },
-    WizardPixelate: { ...Pixel, open(options) { pickers.push(options); } },
-    WizardSpellbook: { LATEST: 2 }, WizardTrainingBots: { TRAINING: [{ id: 'steady', name: '练习对手' }] },
+    renderLeaderboardRows(_node, rows) { leaderboard = rows; }, avatarHtml: () => '<img>', openCreatePlayer() {},
+    WizardPixelate: { ...Pixel, open(options) { pickers.push(options); return true; } },
+    WizardSpellbook: { LATEST: 2, book() { return { stun: { name: '昏雷咒' }, fireball: { name: '炎弹咒' }, shield: { name: '护壁咒' }, petrify: { name: '石缚咒' }, shatter: { name: '碎裂咒' }, blast: { name: '爆燃咒' } }; } }, WizardTrainingBots: { TRAINING: [{ id: 'steady', name: '练习对手' }] },
     WizardRender: { createLive(_canvas, options) { liveConfig = options; return { play() {}, destroy() {}, setDir(dir) { directions.push(dir); }, cast(id) { casts.push(id); } }; } },
     Platform: { registerGame() {} },
     apiFetch: async (method, url) => {
@@ -138,10 +138,8 @@ test('巫师建号后打开专属选择器，试玩带上本人外观及守护�
   });
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../games/wizard/public/app.js'), 'utf8'), context);
   await node('wzCreateBtn').click();
-  assert.ok(cfg);
-  player = { id: 7, name: '巫师甲', currentVersion: 1, avatar: 'fresh-avatar' };
-  await cfg.onCreated();
   assert.equal(pickers.length, 1);
+  player = { id: 7, name: '巫师甲', currentVersion: 1, avatar: 'fresh-avatar' };
   node('wzStartBtn').focus();
   await node('wzStartBtn').click();
   assert.equal(liveConfig.appearances.a.preset, 9);

@@ -679,6 +679,8 @@ a.home-game-card, a.gsw-item { text-decoration:none; color:var(--ink); }
 .wz-hpbar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #5cc8ff, #2e7dff); transition: width .1s linear; }
 .wz-hp-right .wz-hpbar i { background: linear-gradient(90deg, #ff7a1a, #ff3b3b); float: right; }
 .wz-spellbar { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+.wz-spell-legend { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 12px; margin: 8px 0 12px; padding: 10px 12px; border: 1px solid rgba(92,200,255,.25); border-radius: 10px; background: rgba(18,25,57,.65); color: #d8e2f0; font-size: 12px; }
+.wz-spell-legend b { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 4px; border-radius: 6px; background: #263564; color: #ffe38a; }
 .wz-spellbtn {
   position: relative; padding: 6px 10px 6px 24px; border-radius: 8px; font-size: 12px;
   border: 1px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .06); cursor: pointer;
@@ -700,7 +702,8 @@ a.home-game-card, a.gsw-item { text-decoration:none; color:var(--ink); }
 .wz-appearance-modal .icon-btn, .wz-appearance-actions button { min-width: 44px; min-height: 44px; }
 .wz-appearance-presets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .wz-preset { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 132px; padding: 8px 4px; border: 1px solid rgba(168,236,255,.2); border-radius: 8px; background: #151a2e; color: #d8e2f0; cursor: pointer; font-size: 12px; }
-.wz-preset[aria-pressed=true] { border-color: #a8ecff; box-shadow: 0 0 0 1px #a8ecff; background: #232a45; }
+.wz-preset[aria-pressed=true] { border: 2px solid #ffd84a; box-shadow: 0 0 0 2px #5b3b15, 0 0 18px rgba(255,216,74,.42); background: #2b3154; transform: translateY(-2px); }
+.wz-preset[aria-pressed=true]::after { content: '已选'; align-self: stretch; margin: 2px 6px -2px; padding: 2px 6px; border-radius: 999px; background: #ffd84a; color: #1a1730; font-size: 11px; font-weight: 800; }
 .wz-preset:hover:not(:disabled) { color: #e6fbff; border-color: #5cc8ff; }
 .wz-preset:focus-visible { outline: 2px solid #ffd84a; outline-offset: 2px; }
 .wz-preset-sprite { display: block; width: 64px; height: 96px; background-repeat: no-repeat; background-size: 256px 96px; image-rendering: pixelated; }
@@ -734,6 +737,19 @@ a.home-game-card, a.gsw-item { text-decoration:none; color:var(--ink); }
 .wz-avatar-sample { width: 48px; height: 48px; margin-left: auto; flex: 0 0 48px; }
 .wz-avatar-sample img { width: 48px; height: 48px; object-fit: contain; image-rendering: pixelated; }
 .wz-avatar-sample small { display: block; text-align: center; white-space: nowrap; margin-top: 4px; color: var(--muted, #9aa6c4); font-size: 11px; }
+.wz-section { margin-bottom: 18px; }
+.wz-empty-hero { text-align: center; padding: 44px 24px; }
+.wz-empty-mark { width: 58px; height: 58px; margin: 0 auto 12px; display: grid; place-items: center; border-radius: 18px; background: linear-gradient(135deg,#243b79,#6b3b8f); color: #ffe38a; font-size: 28px; box-shadow: 0 10px 30px rgba(38,50,110,.28); }
+.wz-appearance-name-wrap { margin: 8px 0 14px; }
+.wz-public-head { display: flex; align-items: center; gap: 18px; padding: 18px; margin-bottom: 18px; border-radius: 16px; background: linear-gradient(135deg,#131e44,#2d2256); color: #f4f6ff; }
+.wz-public-head h2 { margin: 0 0 4px; }
+.wz-public-head .muted { color: #b7c5ea; margin: 2px 0; }
+.wz-public-head > button { margin-left: auto; }
+.wz-public-portrait { width: 82px; height: 112px; display: grid; place-items: center; border-radius: 12px; background: #0d1330; border: 1px solid rgba(255,255,255,.18); }
+.wz-public-sprite { width: 64px; height: 96px; object-fit: contain; image-rendering: pixelated; }
+.wz-public-preset { display: block; background-size: 256px 96px; background-repeat: no-repeat; background-position: 0 0; }
+.wz-public-match { margin: 8px 0; }
+@media (max-width: 620px) { .wz-spell-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 620px) {
   .wz-appearance-mask { padding: 8px; }
   .wz-appearance-modal { padding: 16px; max-height: calc(100dvh - 16px); }

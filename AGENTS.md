@@ -2,7 +2,7 @@
 
 > 这是 Claw Clash 仓库的项目级说明，与主人电脑上的全局说明叠加使用（Codex 读 `C:\Users\Patri\.codex\AGENTS.md`、Claude 读 `C:\Users\Patri\.claude\CLAUDE.md`，本文件是项目特有知识的补充，冲突时以本文件为准）。全局说明里的协作要求（中文、说人话、完整可粘贴的命令、破坏性操作先问等）在这里同样有效。
 > **维护约定**：本文件是仓库内唯一的 Agent 说明文件——**不要另外新建 CLAUDE.md**（Claude 见到 CLAUDE.md 会不再读本文件；确有需要时，让 CLAUDE.md 只写一句「照 AGENTS.md 办」）。部署流程、测试命令或红线发生变化时，请同步更新本文件。
-> 最后更新：2026-11-04（阶段 4：第四款「巫师对决」已接上本地外观实现：12 款原创占位巫师、6 种守护兽、外观接口、专属上传像素化、48×48 平台方头像与回放外观快照；本轮验证结果见 QA 与阶段交接续记，**未推送本轮、未部署**。阶段 5 须另获主人授权；`deploy.js` 期望清单已改为四款，下一次部署会把它一起带上线。此前 2026-10-25 生产 nginx 去掉 TLS 1.1，并补齐 HSTS/nosniff/X-Frame/Referrer-Policy/CSP Report-Only，外网复核通过；同日主动逃逸/出网 PoC 七项全部符合预期——逃逸正面对照生效，权限模型/读密钥与 DB/写盘/子进程/网络/env 全拦住，生产 Node v24.20.0；配置片段在 `/www/server/panel/vhost/nginx/snippets/clawclash.cn-security-headers.inc`。生产代码已于 2026-10-25 13:48 部署 `8bc6392`（在 `b867beb` 的三款游戏畸形回放校验/试玩超时归因之上，加头像签名校验与执行池队列测试，`【成功】`，退出码 0）；此前 `b867beb`（13:18）、`5fcbc56`（10-24 22:08 部署工具修复）为历史版本。业务代码含 `6265de8` 的三款游戏——钳王争霸、象棋暗战、黑白棋。**同日晚发现并修复部署事故**：一键部署脚本的 `umask 077` 让 `unzip` 新建/重写的文件落成 0600、目录 0700，降权成 `clawbot` 的 runner 子进程读不到 `games/`、`platform/`，三款游戏的提交/挑战全部 500；`deploy.js` 1.2 已随本版上线，解包后自动归一化这两个目录的权限，并在体检里以 `clawbot` 真实跑一次执行池，失败自动回退。Gitee 仓库为私有，服务器使用只读部署公钥（SSH 别名 `gitee-clawclash`）拉取；PM2 为 `fork` 单进程；历史备份仍保留；新增游戏 SOP 已复审修订，注册表契约测试与展示名称上限已上线）
+> 最后更新：2026-11-05（阶段 4：第四款「巫师对决」已接上本地外观与界面升级：12 款原创占位巫师、6 种守护兽、昵称+外观同窗创建、创建后锁定、公开详情/回放、内嵌指南、favicon、试玩咒名与分层战斗视觉；巫师专属测试 128/128，全量测试命令退出码 0，规则 12/12；**未推送本轮、未部署**。阶段 5 须另获主人授权；`deploy.js` 期望清单已改为四款，下一次部署会把它一起带上线。此前 2026-10-25 生产 nginx 去掉 TLS 1.1，并补齐 HSTS/nosniff/X-Frame/Referrer-Policy/CSP Report-Only，外网复核通过；同日主动逃逸/出网 PoC 七项全部符合预期——逃逸正面对照生效，权限模型/读密钥与 DB/写盘/子进程/网络/env 全拦住，生产 Node v24.20.0；配置片段在 `/www/server/panel/vhost/nginx/snippets/clawclash.cn-security-headers.inc`。生产代码已于 2026-10-25 13:48 部署 `8bc6392`（在 `b867beb` 的三款游戏畸形回放校验/试玩超时归因之上，加头像签名校验与执行池队列测试，`【成功】`，退出码 0）；此前 `b867beb`（13:18）、`5fcbc56`（10-24 22:08 部署工具修复）为历史版本。业务代码含 `6265de8` 的三款游戏——钳王争霸、象棋暗战、黑白棋。**同日晚发现并修复部署事故**：一键部署脚本的 `umask 077` 让 `unzip` 新建/重写的文件落成 0600、目录 0700，降权成 `clawbot` 的 runner 子进程读不到 `games/`、`platform/`，三款游戏的提交/挑战全部 500；`deploy.js` 1.2 已随本版上线，解包后自动归一化这两个目录的权限，并在体检里以 `clawbot` 真实跑一次执行池，失败自动回退。Gitee 仓库为私有，服务器使用只读部署公钥（SSH 别名 `gitee-clawclash`）拉取；PM2 为 `fork` 单进程；历史备份仍保留；新增游戏 SOP 已复审修订，注册表契约测试与展示名称上限已上线）
 
 ## 这是什么
 
@@ -15,7 +15,7 @@
 ## 常用命令
 
 - **运行**：`node server.js` → http://localhost:3000（Node ≥ 22；零依赖，**无需** `npm install`）。
-- **全量测试**：`node --test --test-concurrency=1`（等价 `npm test`，2026-11-04 阶段 5 本地前置检查实际 **460/460**；巫师专属 `node --test --test-concurrency=1 test/wizard*.test.js` **123/123**；`npm run test:rules` **12/12**。此前阶段 4 基线为 451 项；npm 包装在本机会偶发 `spawn EPERM`，直接写 node 命令最稳）。
+- **全量测试**：`node --test --test-concurrency=1`（等价 `npm test`，本轮命令实际退出码 0、无失败；巫师专属 `node --test --test-concurrency=1 test/wizard*.test.js` **128/128**；`npm run test:rules` **12/12**。此前阶段 4 基线为 451 项；npm 包装在本机会偶发 `spawn EPERM`，直接写 node 命令最稳）。
 - **规则测试**：`npm run test:rules`（12 项）——**不在 `npm test` 里，必须单独跑**。宣布「测试全绿」时必须两条都跑过。
 - **快速单元**：`npm run test:unit`（scoring/locks/settle 秒级）；两棋类安全定向复跑见 `QA/README.md`。
 - 预览配置：`.claude/launch.json`（开发固定 SESSION_SECRET，端口 3000）。

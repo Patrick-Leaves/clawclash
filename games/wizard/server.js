@@ -14,6 +14,7 @@ const S = require('./engine/spellbook');
 const { TRAINING } = require('./engine/training_bots');
 const E = require('./engine/engine');
 const { validateWizardSpriteDataUrl, parsePng, encodePng, makeSquareAvatarBuffer } = require('./pixel_validate');
+const { PLAYER_NAME_MAX, nameError } = require('../../platform/names');
 
 const GUARDIANS = ['deer', 'wolf', 'fox', 'owl', 'hare', 'otter'];
 const GUARDIAN_NAMES = { deer: '鹿', wolf: '狼', fox: '狐', owl: '猫头鹰', hare: '野兔', otter: '水獭' };
@@ -384,6 +385,68 @@ const challenge = {
 
 // ---- 游戏专属路由 ----
 function extraRoutes({ route, sendJson, rl, rateLimited, clientIp, requireSession, saveAvatarFile }) {
+  const parseAvatarDataUrl = (dataUrl) => {
+    try {
+      if (typeof dataUrl !== 'string' || !/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(dataUrl)) throw Error('格式');
+      if (dataUrl.length > 136568) throw Error('大小');
+      const buf = Buffer.from(dataUrl.split(',')[1], 'base64');
+      if (buf.length > 100 * 1024) throw Error('大小');
+      const a = parsePng(buf);
+      if (a.width !== 48 || a.height !== 48 || a.colors > 16) throw Error('尺寸或颜色');
+      return buf;
+    } catch { return null; }
+  };
+
+  // 巫师专属原子创建：需由 server.js 在通用平台 create 路由前挂载本 extraRoutes。
+  // 这样昵称、外观、头像、密钥要么全部成功，要么数据库和头像文件都回滚。
+  route('POST', '/api/games/wizard/create', (req, res, _m, body) => {
+    if (req.headers.authorization) return sendJson(res, 401, { ok: false, error: '创建巫师只能由本人登录网页完成' });
+    const { account, error } = requireSession(req);
+    if (error) return sendJson(res, 401, { ok: false, error });
+    if (store.getByAccount(account.id)) return sendJson(res, 409, { ok: false, error: '每账号在每款游戏仅 1 名巫师' });
+    const name = typeof body.name === 'string' ? body.name.trim() : '';
+    const nameErr = nameError(name, PLAYER_NAME_MAX, '巫师名称');
+    if (nameErr) return sendJson(res, 400, { ok: false, error: nameErr });
+    if (store.getByName(name)) return sendJson(res, 409, { ok: false, error: '该名称已被其他巫师占用，换一个吧' });
+
+    const appearance = body && body.appearance;
+    let kind, preset = null, spriteBuf, avatarBuf;
+    if (appearance && appearance.kind === 'preset') {
+      preset = +appearance.preset;
+      if (!Number.isInteger(preset) || preset < 1 || preset > 12)
+        return sendJson(res, 400, { ok: false, error: '请选择 1–12 中的一名巫师' });
+      kind = 'preset';
+      spriteBuf = presetSpriteBuffer(preset);
+    } else if (appearance && appearance.kind === 'upload') {
+      const v = validateWizardSpriteDataUrl(appearance.spriteDataUrl);
+      if (v.error) return sendJson(res, 400, { ok: false, error: v.error });
+      avatarBuf = parseAvatarDataUrl(appearance.avatarDataUrl);
+      if (!avatarBuf) return sendJson(res, 400, { ok: false, error: '方形头像需为 48×48、最多 16 色且不超过 100KB 的 PNG，请重新生成预览' });
+      kind = 'upload'; spriteBuf = v.buf;
+    } else {
+      return sendJson(res, 400, { ok: false, error: '创建巫师必须同时选择一个预设或确认上传外观' });
+    }
+    if (!avatarBuf) avatarBuf = makeSquareAvatarBuffer(spriteBuf);
+
+    let player = null, avatarPath = null;
+    db.db.exec('BEGIN');
+    try {
+      player = store.create(account.id, name, 'preset:1');
+      const key = store.createApiKey(player.id);
+      void key; // 密钥仍通过已有 Prompt 接口读取，不在创建响应中返回
+      const filename = saveAvatarFile('w', player.id, { ext: 'png', buf: avatarBuf });
+      avatarPath = path.join(__dirname, '../../public/avatars', filename);
+      stmtSetAppearance.run(player.id, kind, preset, kind === 'upload' ? 'data:image/png;base64,' + spriteBuf.toString('base64') : null, Date.now());
+      store.updateAvatar(player.id, `upload:${filename}?v=${Date.now()}`);
+      db.db.exec('COMMIT');
+      return sendJson(res, 201, { ok: true, wizardId: player.id });
+    } catch (e) {
+      try { db.db.exec('ROLLBACK'); } catch {}
+      if (avatarPath && fs.existsSync(avatarPath)) { try { fs.unlinkSync(avatarPath); } catch {} }
+      return sendJson(res, 500, { ok: false, error: '巫师创建失败，请重试' });
+    }
+  });
+
   const owned = (req, res) => {
     // Bearer 不能代替人类会话；即使混用 Cookie，也拒绝 Agent 外观写请求。
     if (req.headers.authorization) { sendJson(res, 401, { ok: false, error: '外观只能由本人登录网页后修改' }); return null; }
@@ -427,22 +490,18 @@ function extraRoutes({ route, sendJson, rl, rateLimited, clientIp, requireSessio
   });
   route('POST', '/api/games/wizard/me/appearance/preset', (req, res, _m, body) => {
     const player = owned(req, res); if (!player) return;
+    if (stmtGetAppearance.get(player.id)) return sendJson(res, 409, { ok: false, error: '巫师创建后外观不能更换' });
     if (!Number.isInteger(body.preset) || body.preset < 1 || body.preset > 12) return sendJson(res, 400, { ok: false, error: '请选择 1–12 中的一名巫师' });
     sendJson(res, 200, saveLook(player, 'preset', body.preset, presetSpriteBuffer(body.preset)));
   });
   route('POST', '/api/games/wizard/me/appearance/upload', (req, res, _m, body) => {
     const player = owned(req, res); if (!player) return;
+    if (stmtGetAppearance.get(player.id)) return sendJson(res, 409, { ok: false, error: '巫师创建后外观不能更换' });
     const v = validateWizardSpriteDataUrl(body.spriteDataUrl);
     if (v.error) return sendJson(res, 400, { ok: false, error: v.error });
     // 方图也必须复核；保存时始终从立绘重建，确保榜单与舞台是同一形象。
     try {
-      if (typeof body.avatarDataUrl !== 'string' || !/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(body.avatarDataUrl)) throw Error('格式');
-      if (body.avatarDataUrl.length > 136568) throw Error('大小');
-      const buf = Buffer.from(body.avatarDataUrl.split(',')[1], 'base64');
-      if (buf.length > 100 * 1024) throw Error('大小');
-      if (buf.length < 24 || buf.readUInt32BE(16) !== 48 || buf.readUInt32BE(20) !== 48) throw Error('尺寸');
-      const a = parsePng(buf);
-      if (a.width !== 48 || a.height !== 48 || a.colors > 16) throw Error('尺寸或颜色');
+      if (!parseAvatarDataUrl(body.avatarDataUrl)) throw Error('尺寸');
     } catch { return sendJson(res, 400, { ok: false, error: '方形头像需为 48×48、最多 16 色且不超过 100KB 的 PNG，请重新生成预览' }); }
     sendJson(res, 200, saveLook(player, 'upload', null, v.buf));
   });

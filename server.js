@@ -406,8 +406,10 @@ for (const gid of registry.ids) {
   const game = registry.manifests[gid];
   const web = require('./games/' + gid + '/server'); // 服务端适配（含 db 访问；runner 子进程绝不加载）
   gameWebs[gid] = web; // /api/me 的各游戏选手概要据此读取
+  // 巫师创建需要在通用 create 前一次性校验并保存外观；其他游戏保持原有注册顺序。
+  if (gid === 'wizard' && web.extraRoutes) web.extraRoutes({ route, ...helpers });
   mountGameRoutes({ route, game, web, helpers });
-  if (web.extraRoutes) web.extraRoutes({ route, ...helpers });
+  if (gid !== 'wizard' && web.extraRoutes) web.extraRoutes({ route, ...helpers });
 }
 
 // ============================================================

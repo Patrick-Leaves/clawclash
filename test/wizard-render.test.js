@@ -13,7 +13,7 @@ function harness({ broken = false } = {}) {
   const ctx = new Proxy({ filter: 'none', save() { savedFilters.push(this.filter); }, restore() { this.filter = savedFilters.pop(); }, measureText: () => ({ width: 10 }), drawImage: (...v) => { calls.push(v); filters.push(ctx.filter); }, scale: (...v) => calls.push(['scale', ...v]) }, { get(t, k) { return k in t ? t[k] : () => {}; } });
   const wizard = (extra = {}) => ({ pos: [3, 3], hp: 100, status: {}, casting: null, shield: 0, guardian: null, ...extra });
   const draw = (extra = {}, right = {}, appearances = { a: { kind: 'preset', preset: 3 }, b: { kind: 'preset', preset: 12 } }, flash = {}) => context.WizardRender.drawScene(ctx, { view: { me: wizard(extra), opponent: wizard({ pos: [15, 3], ...right }), game: { zones: [], projectiles: [], clash: null } }, fx: [], time: 1000, flash, appearances });
-  return { calls, filters, ctx, draw };
+  return { calls, filters, ctx, draw, context };
 }
 test('精灵渲染按站立/施法/受击/倒地选帧，并把右方镜像', () => {
   const h = harness(); h.draw();
@@ -47,4 +47,12 @@ test('石缚中的精灵变灰，解除后与另一方恢复原配色', () => {
   h.filters.length = 0;
   h.draw({ status: { petrify: 0 } });
   assert.equal(h.filters[0], 'none');
+});
+
+test('战斗特效有 96 个上限，过期特效会立即回收', () => {
+  const context = harness();
+  assert.equal(context.context.WizardRender.PARTICLE_LIMIT, 96);
+  const old = { type: 'burst', at: [1, 1], color: '#fff', time: 100, life: 50 };
+  const live = Array.from({ length: 110 }, (_, i) => ({ type: 'burst', at: [i, 1], color: '#fff', time: 0, life: 1000 }));
+  assert.equal(context.context.WizardRender.pruneEffects([old, ...live]).length, 96);
 });

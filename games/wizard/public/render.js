@@ -4,6 +4,7 @@
 // 世界坐标单位：格（0–18 × 0–6）；绘制时投影到 32×16 的菱形地砖上。
 (function (root) {
   const TILE_W = 32, TILE_H = 16, RAW_W = 480, RAW_H = 300;
+  const PARTICLE_LIMIT = 96;
   const ORIGIN_X = 140, ORIGIN_Y = 42;
   const PALETTE = {
     left: { robe: '#2e7dff', robeDark: '#1e4fa8', hat: '#5cc8ff', trim: '#e6fbff' },
@@ -25,6 +26,11 @@
   const lerp = (a, b, t) => a + (b - a) * t;
   const images = new Map();
   const deaths = new WeakMap();
+  function pruneEffects(list) {
+    if (!Array.isArray(list)) return [];
+    const live = list.filter((e) => !e || !Number.isFinite(e.time) || !Number.isFinite(e.life) || e.time < e.life);
+    return live.length > PARTICLE_LIMIT ? live.slice(live.length - PARTICLE_LIMIT) : live;
+  }
   function imageFor(url) {
     if (!url || typeof root.Image !== 'function') return null;
     if (!images.has(url)) {
@@ -77,8 +83,18 @@
   }
 
   function drawStage(ctx, time) {
-    ctx.fillStyle = '#0b0e1a';
+    ctx.fillStyle = '#080b18';
     ctx.fillRect(0, 0, RAW_W, RAW_H);
+    // 远景窗与柱：固定图案，不依赖随机数，回放逐帧稳定。
+    ctx.fillStyle = '#111a35';
+    ctx.fillRect(18, 22, 92, 74); ctx.fillRect(RAW_W - 110, 22, 92, 74);
+    ctx.fillStyle = '#1e2c52';
+    ctx.fillRect(28, 32, 72, 54); ctx.fillRect(RAW_W - 100, 32, 72, 54);
+    ctx.fillStyle = '#2d4b73';
+    ctx.fillRect(58, 32, 2, 54); ctx.fillRect(RAW_W - 60, 32, 2, 54);
+    ctx.fillRect(28, 58, 72, 2); ctx.fillRect(RAW_W - 100, 58, 72, 2);
+    ctx.fillStyle = '#182342';
+    ctx.fillRect(6, 12, 8, 188); ctx.fillRect(RAW_W - 14, 12, 8, 188);
     // 背景高窗星光
     for (let i = 0; i < 24; i++) {
       const x = (i * 97) % RAW_W, y = (i * 53) % 80;
@@ -103,6 +119,10 @@
         ctx.fill();
         ctx.strokeStyle = 'rgba(11,14,26,.55)';
         ctx.stroke();
+        if ((x + y) % 4 === 0) {
+          ctx.fillStyle = 'rgba(168,236,255,.18)';
+          ctx.fillRect(sx - 4, sy - 1, 8, 1);
+        }
       }
     }
     // 中线符文
@@ -110,6 +130,11 @@
     ctx.strokeStyle = 'rgba(168,236,255,.5)';
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(mx0, my0); ctx.lineTo(mx1, my1); ctx.stroke();
+    for (const [rx, ry] of [[2, 1], [16, 1], [2, 5], [16, 5]]) {
+      const [sx, sy] = proj(rx, ry);
+      ctx.strokeStyle = 'rgba(255,224,102,.55)';
+      ctx.beginPath(); ctx.moveTo(sx, sy - 4); ctx.lineTo(sx + 4, sy); ctx.lineTo(sx, sy + 4); ctx.lineTo(sx - 4, sy); ctx.closePath(); ctx.stroke();
+    }
   }
 
   function drawShadow(ctx, x, y) {
@@ -222,6 +247,10 @@
       const k = e.time / e.life;
       ctx.globalAlpha = Math.max(0, 1 - k);
       if (e.type === 'beam') {
+        ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = e.jag ? 3.2 : 4;
+        const [gx0, gy0] = proj(e.from[0], e.from[1]);
+        const [gx1, gy1] = proj(e.to[0], e.to[1]);
+        ctx.beginPath(); ctx.moveTo(gx0, gy0); ctx.lineTo(gx1, gy1); ctx.stroke();
         ctx.strokeStyle = e.color; ctx.lineWidth = e.jag ? 1.6 : 2.4;
         const [x0, y0] = proj(e.from[0], e.from[1]);
         const [x1, y1] = proj(e.to[0], e.to[1]);
@@ -239,6 +268,8 @@
       } else if (e.type === 'burst') {
         const [x, y] = proj(e.at[0], e.at[1]);
         const r = 6 + k * 18;
+        ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(x, y, r * .65, 0, Math.PI * 2); ctx.stroke();
         ctx.strokeStyle = e.color; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
         ctx.fillStyle = e.color;
@@ -254,6 +285,9 @@
         const [x, y] = proj(e.from[0], e.from[1]);
         ctx.strokeStyle = e.color; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(x, y, 26, e.ang - 0.5, e.ang + 0.5); ctx.stroke();
+        ctx.globalAlpha *= .35;
+        ctx.fillStyle = e.color;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(e.ang - .5) * 26, y + Math.sin(e.ang - .5) * 14); ctx.lineTo(x + Math.cos(e.ang + .5) * 26, y + Math.sin(e.ang + .5) * 14); ctx.closePath(); ctx.fill();
       }
     }
     ctx.globalAlpha = 1;
@@ -344,7 +378,7 @@
       drawWizard(ctx, a.data, a.side, { time, flash, chantFull: 12, appearance: opts.appearances && opts.appearances[a.side === 'left' ? 'a' : 'b'], defeatProgress: Math.min(1, (time - fallen[a.side]) / 500) });
     }
     drawProjectiles(ctx, view.game.projectiles, opts.appearances, time);
-    drawEffects(ctx, fx, time);
+    drawEffects(ctx, pruneEffects(fx), time);
     drawClash(ctx, view.game.clash, time);
     if (alpha !== 1) { /* 位置插值在调用方完成 */ }
   }
@@ -439,7 +473,7 @@
       const dt = Math.min(120, now - last); last = now;
       for (const e of fx) e.time += dt;
       flash.left = Math.max(0, flash.left - dt); flash.right = Math.max(0, flash.right - dt);
-      fx = fx.filter((e) => e.time < e.life);
+      fx = pruneEffects(fx);
       if (playing && !st.over) {
         acc += dt * speed;
         while (acc >= tickMs && !st.over) { acc -= tickMs; stepOnce(); }
@@ -522,7 +556,7 @@
       const dt = Math.min(120, now - last); last = now;
       for (const e of fx) e.time += dt;
       flash.left = Math.max(0, flash.left - dt); flash.right = Math.max(0, flash.right - dt);
-      fx = fx.filter((e) => e.time < e.life);
+      fx = pruneEffects(fx);
       if (playing && !st.over) {
         acc += dt;
         while (acc >= tickMs && !st.over) { acc -= tickMs; stepOnce(); }
@@ -550,5 +584,5 @@
     };
   }
 
-  root.WizardRender = { RAW_W, RAW_H, drawScene, createReplay, createLive, SPELL_NAME, SPELL_COLOR };
+  root.WizardRender = { RAW_W, RAW_H, PARTICLE_LIMIT, pruneEffects, drawScene, createReplay, createLive, SPELL_NAME, SPELL_COLOR };
 })(typeof self !== 'undefined' ? self : this);

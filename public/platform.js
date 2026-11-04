@@ -437,11 +437,26 @@ function posterReversiSvg(i) {
     <circle cx="258" cy="42" r="46" fill="rgba(255,255,255,.18)"/>
   </svg>`;
 }
+function posterWizardSvg(i) {
+  const id = 'posterWizard' + i;
+  const glow = i % 2 ? '#ffb45b' : '#72d6ff';
+  return `<svg class="poster-svg" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><linearGradient id="${id}bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#101a3a"/><stop offset="1" stop-color="#33205d"/></linearGradient><filter id="${id}g"><feGaussianBlur stdDeviation="4"/></filter></defs>
+    <rect width="320" height="180" fill="url(#${id}bg)"/>
+    <path d="M42 148 160 105 278 148 160 172z" fill="#1c2a52" stroke="#6a74b8" stroke-width="3"/>
+    <path d="M70 135 160 105 250 135" fill="none" stroke="#f0c85b" stroke-width="2" opacity=".8"/>
+    <g transform="translate(58 53)"><path d="M16 54h34l-4 29H20z" fill="#4c71c9" stroke="#10152d" stroke-width="3"/><path d="M11 56 33 13l22 43z" fill="#2a3b8d" stroke="#10152d" stroke-width="3"/><circle cx="33" cy="43" r="9" fill="#f7bd8f"/><path d="M21 35h24" stroke="#ffd96f" stroke-width="5"/><path d="M48 74 70 31" stroke="#f6d36a" stroke-width="3"/></g>
+    <g transform="translate(220 54) scale(-1 1)"><path d="M16 54h34l-4 29H20z" fill="#b85079" stroke="#10152d" stroke-width="3"/><path d="M11 56 33 13l22 43z" fill="#652a74" stroke="#10152d" stroke-width="3"/><circle cx="33" cy="43" r="9" fill="#f7bd8f"/><path d="M21 35h24" stroke="#8cf1ff" stroke-width="5"/><path d="M48 74 70 31" stroke="#8cf1ff" stroke-width="3"/></g>
+    <g filter="url(#${id}g)" opacity=".8" fill="${glow}"><circle cx="160" cy="94" r="14"/><circle cx="148" cy="94" r="4"/><circle cx="172" cy="94" r="4"/></g>
+    <path d="M130 94h60M160 72v44" stroke="${glow}" stroke-width="3"/><path d="m160 82 6 12-6 12-6-12z" fill="#fff5a6"/>
+  </svg>`;
+}
 // 分发：按游戏 id 取专属主题海报；未登记专属画面的新游戏落回通用渐变占位（新增游戏零改动）。
 function gamePosterSvg(game, i) {
   if (game.id === 'clawclash') return posterClawSvg(i);
   if (game.id === 'darkchess') return posterDarkchessSvg(i);
   if (game.id === 'reversi') return posterReversiSvg(i);
+  if (game.id === 'wizard') return posterWizardSvg(i);
   return posterFallbackSvg(game.nameEn || game.name, i);
 }
 

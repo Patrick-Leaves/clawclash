@@ -48,10 +48,10 @@ test('巫师对决：建号 → 本命六咒 → 提交（烟雾用本命咒）�
   const cookieB = await register(B, '巫乙', `wz-b-${stamp}@test.dev`);
 
   // 建两名巫师
-  const ca = await api(B, 'POST', '/api/games/wizard/create', { cookie: cookieA, body: { name: '巫甲' } });
+  const ca = await api(B, 'POST', '/api/games/wizard/create', { cookie: cookieA, body: { name: '巫甲', appearance: { kind: 'preset', preset: 3 } } });
   assert.equal(ca.status, 201, JSON.stringify(ca.json));
   const idA = ca.json.wizardId;
-  const cb = await api(B, 'POST', '/api/games/wizard/create', { cookie: cookieB, body: { name: '巫乙' } });
+  const cb = await api(B, 'POST', '/api/games/wizard/create', { cookie: cookieB, body: { name: '巫乙', appearance: { kind: 'preset', preset: 1 } } });
   assert.equal(cb.status, 201, JSON.stringify(cb.json));
   const idB = cb.json.wizardId;
 
@@ -134,7 +134,11 @@ test('巫师对决：建号 → 本命六咒 → 提交（烟雾用本命咒）�
   const avatarPaths = ['png', 'jpg'].map((ext) => path.join(__dirname, '../public/avatars', `w${idA}.${ext}`));
   const avatarBackups = avatarPaths.map((fp) => fs.existsSync(fp) ? fs.readFileSync(fp) : null);
   t.after(() => avatarPaths.forEach((fp, i) => { if (avatarBackups[i]) fs.writeFileSync(fp, avatarBackups[i]); else if (fs.existsSync(fp)) fs.unlinkSync(fp); }));
-  assert.equal((await api(B, 'POST', '/api/games/wizard/me/appearance/preset', { cookie: cookieA, body: { preset: 3 } })).status, 200);
+  assert.equal((await api(B, 'GET', `/api/games/wizard/players/${idA}/appearance`)).json.preset, 3);
+  // 模拟没有外观记录的历史巫师，回放应降级到固定的 1 号预设。
+  const legacyAppearance = new DatabaseSync(srv.dbFile);
+  legacyAppearance.prepare('DELETE FROM wizard_appearance WHERE player_id=?').run(idB);
+  legacyAppearance.close();
   const ch = await api(B, 'POST', '/api/games/wizard/agent/challenge', {
     bearer: keyA, body: { challengedWizardId: idB },
   });
@@ -145,7 +149,8 @@ test('巫师对决：建号 → 本命六咒 → 提交（烟雾用本命咒）�
   assert.equal(ch.json.spells.challenger.length, 6);
   assert.equal(ch.json.scored, true);
   assert.ok(ch.json.rpChange.challenger && ch.json.rpChange.challenged);
-  assert.equal((await api(B, 'POST', '/api/games/wizard/me/appearance/preset', { cookie: cookieA, body: { preset: 8 } })).status, 200);
+  const locked = await api(B, 'POST', '/api/games/wizard/me/appearance/preset', { cookie: cookieA, body: { preset: 8 } });
+  assert.equal(locked.status, 409);
 
   // 公开回放：白名单字段；不泄露 seed / 代码哈希 / 内部列
   const md = await api(B, 'GET', '/api/games/wizard/match/' + ch.json.matchUrlId);
@@ -158,8 +163,14 @@ test('巫师对决：建号 → 本命六咒 → 提交（烟雾用本命咒）�
   assert.ok(md.json.replay.rngLog.length > 0, '回放应带引擎随机结果');
   assert.ok(md.json.replay.endHash, '回放应带终局校验码供浏览器复核');
   assert.equal(md.json.appearanceSnapshot, true);
-  assert.equal(md.json.replay.appearances.a.preset, 3, '换外观后历史回放仍保留当时预设');
+  assert.equal(md.json.replay.appearances.a.preset, 3, '历史回放保留创建时预设');
   assert.equal(md.json.replay.appearances.b.preset, 1, '没有外观记录的旧玩家默认外观可降级');
+  const publicInfo = await api(B, 'GET', `/api/games/wizard/players/${idB}/public`);
+  assert.equal(publicInfo.status, 200);
+  assert.equal(publicInfo.json.wizard.id, idB);
+  const publicMatches = await api(B, 'GET', `/api/games/wizard/players/${idB}/matches/public`);
+  assert.equal(publicMatches.status, 200);
+  assert.ok(publicMatches.json.battles.some((b) => b.matchUrlId === ch.json.matchUrlId));
   for (const k of ['seed', 'ch_code_hash', 'cd_code_hash', 'game_json', 'decision_log']) {
     assert.equal(Object.hasOwn(md.json, k), false, '公开回放不得包含 ' + k);
   }
