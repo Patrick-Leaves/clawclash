@@ -29,7 +29,7 @@
 - **统一数据层** `db.js`：`accounts` + 统一表族（players/密钥/版本/battles/哈希对，`game_id` 区分游戏）；`db.gameStore(gameId)` 工厂出全套读写；保留游戏的旧分表在首次启动时一次性迁移（留底并可回滚）；囚徒原表不再重命名/导入/删除，交由独立离线工具。
 - **manifest 不得 require `db`**：`games/registry.js` 会被 runner 子进程加载，混入 db 会在子进程里打开 SQLite 并被权限模型拦读。
 - **展示名称上限**：账号昵称与棋手/Bot 名称均最多 8 个字符（`platform/names.js` 统一校验；注册、建号与查重接口 + 前端输入框双重限制；按 Unicode 码点计，拒绝控制/格式字符）。已有超长历史名称不自动改写。
-- **新增一款游戏** = 新建 `games/<id>/` + 在 registry 登记 + 同步几处写死当前游戏清单的位置。`db.js`、`platform/` 的业务逻辑无需改动，新游戏自动获得全套 API/数据层/结算/指南路由/游戏页；但**必须同步改**：`deploy.js` 体检的游戏清单（现为严格等于 `clawclash`、`darkchess`、`reversi`，不改则部署必被自动回退）、`test/` 里写死游戏清单的 4 个测试文件、共享样式 `public/style.css`。完整清单与步骤见 `GameDesign/平台工程/新增游戏SOP_v1.0.md` 步骤 7.2、10；头像前缀与 `limits` 的合规由 `test/registry-contract.test.js` 自动校验。
+- **新增一款游戏** = 新建 `games/<id>/` + 在 registry 登记 + 同步几处写死当前游戏清单的位置。`db.js`、`platform/` 的业务逻辑无需改动，新游戏自动获得全套 API/数据层/结算/指南路由/游戏页；但**必须同步改**：`deploy.js` 体检的游戏清单（当前仓库严格等于 `clawclash`、`darkchess`、`reversi`、`wizard`；生产仍是三款，巫师待授权部署；清单不同步会自动回退）、`test/` 里写死游戏清单的 4 个测试文件、共享样式 `public/style.css`。完整清单与步骤见 `GameDesign/平台工程/新增游戏SOP_v1.0.md` 步骤 7.2、10；头像前缀与 `limits` 的合规由 `test/registry-contract.test.js` 自动校验。
 - **不可信代码执行**：所有玩家脚本经 `platform/execpool.js` 的常驻子进程池执行——env 白名单剥离机密、Node 权限模型（只读 platform/games）、挂钟硬超时处决换新。**vm 不是安全边界**；生产另有 clawbot 降权 + iptables 禁出网兜底（见 `SECURITY.md`）。
 - **前端**是 MPA：首页 `/` + 每游戏一页 `/g/<id>`（服务器组装：面板内联 + manifest 脚本注入），tab 级 hash 路由（`/g/darkchess#leaderboard`）。
 - **Agent 可见契约**（指南文字、API 响应字段）以《Agent 指南与安全修复同步说明》为现行权威；改契约要同步 `guide.js` + 相关文档，线上是否生效需独立核验。
@@ -56,7 +56,7 @@
    CC_GITEE_REPO_URL=git@gitee-clawclash:patrickleaves/clawclash.git bash /root/clawclash-gitee-source/scripts/deploy-from-gitee.sh
    ```
    仓库为私有，必须带 `CC_GITEE_REPO_URL`（镜像 origin 已设为同一 SSH 地址；省略会按默认 HTTPS 核对并中止）。可加 `--commit <提交号>` 部署指定历史版本，加 `--help` 查看说明；加参数时同样带上这个环境变量。全新服务器先按《更新部署上线指南》配置只读部署公钥；已有旧镜像确认 `git -C /root/clawclash-gitee-source remote get-url origin` 输出为 `git@gitee-clawclash:patrickleaves/clawclash.git`。固定命令内部锁定提交、生成临时 ZIP 并调用 `deploy.js`，自动完成预检、数据库/密钥/代码回退包备份、停服、覆盖、**代码目录权限归一化**、精确清理、重启和体检（体检含**以 `clawbot` 身份真实跑一次执行池**）；失败自动回退。三种结局认开头字：`【成功】` / `【回退成功】`（已自动还原）/ `【中止】`（预检未过）。异常回退失败须保持现场交给 Agent。
-3. **验证**：脚本自检 + 外网核验（`/api/games` 精确四游戏、旧入口 404、三款指南可用）+ 改动涉及界面时主人浏览器点检。仅接口 200 或旧指南短语不能证明游戏退出。
+3. **验证**：脚本自检 + 外网核验（仓库/下次部署应为 `/api/games` 精确四游戏；当前生产仍为三款，巫师未部署；旧入口 404、已上线指南可用）+ 改动涉及界面时主人浏览器点检。仅接口 200 或旧指南短语不能证明游戏退出。
 4. **记录结果**：主人把终端完整输出交给 Agent。
 5. **收尾**（Agent）：在《同步说明》文末追加「部署记录」、更新 `QA/README.md` 顶部状态行、更新记忆、提交并推送 Gitee。
 
@@ -89,7 +89,7 @@ tar -xzf /root/backup/code-rollback-<时间戳>.tar.gz -C /www/wwwroot/clawclash
 - [ ] 低峰期执行（夜里），主人与 Agent 都在线
 - [ ] 服务器确认 Gitee 镜像提交 → 生成对应 ZIP → 由 `deploy.js` 自行预检内容与白名单
 - [ ] 主人执行部署命令，输出出现 `【成功】`；若 `【回退成功】`/`【中止】` → 把输出发回 Agent 分析
-- [ ] 脚本自检（进程在线 / 接口 200 / 游戏清单=true / 指南检查=true / 旧入口404=true / 执行池体检=true）+ 外网核验三款资源、旧入口与业务链路
+- [ ] 脚本自检（进程在线 / 接口 200 / 游戏清单=true / 指南检查=true / 旧入口404=true / 执行池体检=true）+ 外网核验当前生产三款资源、旧入口与业务链路；巫师部署后补验第四款资源与指南
 - [ ] PM2 只有 1 个 Web 主进程且 `exec_mode=fork_mode`；`ecosystem.config.js` 不得设置 `instances`（即使值为 1 也会启用 cluster）
 - [ ] 出现页面显示怪 → 先 `Ctrl+F5` 强刷排除缓存
 - [ ] 收尾：部署记录 + QA 状态行 + 记忆 + 提交推送 Gitee
