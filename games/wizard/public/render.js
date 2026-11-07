@@ -386,15 +386,12 @@
   // ------------------------------------------------------------
   // 回放驱动
   // ------------------------------------------------------------
-  function mapDecisions(log) {
-    const map = new Map();
-    for (const e of log) {
-      if (!Array.isArray(e) || !Number.isInteger(e[0])) continue;
-      map.set(e[0] + ':' + e[1], e[2] === 'bid'
-        ? { focus: e[3] }
-        : { move: Array.isArray(e[2]) ? e[2].slice() : null, cast: Array.isArray(e[3]) ? [e[3][0], Array.isArray(e[3][1]) ? e[3][1].slice() : null] : null });
-    }
-    return map;
+  // 决定日志 → 回放表的实现已迁到导播层 director.js（页面按脚本顺序先载入它）；这里只在
+  // createReplay 真正建状态时懒查一次，避免把同一份逻辑抄两遍。
+  function decisionsOf(log) {
+    const D = root.WizardDirector;
+    if (!D || typeof D.mapDecisions !== 'function') throw new Error('回放需要先载入导播层 director.js');
+    return D.mapDecisions(log);
   }
 
   function createReplay(canvas, payload, hooks = {}) {
@@ -411,7 +408,7 @@
       const rng = payload.seatDrawn === false ? payload.rngLog.slice() : payload.rngLog.slice(1);
       st = E.initMatchState({
         version: payload.version, spells: payload.spells, leftSeat: payload.leftSeat,
-        rngLog: rng, replay: mapDecisions(payload.decisionLog), maxTicks: payload.maxTicks || 900,
+        rngLog: rng, replay: decisionsOf(payload.decisionLog), maxTicks: payload.maxTicks || 900,
       });
       fx = []; flash = { left: 0, right: 0 }; lastSeq = 0;
       prevPos = null; alpha = 0;
