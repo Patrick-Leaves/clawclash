@@ -32,8 +32,16 @@ function openWizardCreate() {
     },
     async onSaved() {
       wrap.classList.add('hidden');
-      await refreshMe();
-      await renderMy();
+      skipNextWizardAuthListRender = true;
+      try {
+        await refreshMe();
+      } finally {
+        // refreshMe 网络失败时不会触发 onAuthChange，不能把跳过标记留给下一次无关刷新。
+        skipNextWizardAuthListRender = false;
+      }
+      skipNextWizardListTabRender = true;
+      showWzTab('wzmybot');
+      renderWizardList();
       renderQuickStart();
       toast('巫师已创建，外观已锁定');
     },
@@ -67,7 +75,8 @@ const { show: showWzTab } = makeTabs({
   panelClass: 'wz-panel', panelPrefix: 'wztab-',
   onTab: {
     wzleaderboard: loadLeaderboard,
-    wzmybot: renderMy,
+    wzmybot: () => { if (skipNextWizardListTabRender) { skipNextWizardListTabRender = false; return; } renderWizardList(); },
+    wzdetail: () => { if (skipNextWizardDetailTabRender) { skipNextWizardDetailTabRender = false; return; } showWizardDetail(); },
     wzplay: () => { loadOpponents(); updateWatchBtn(); },
   },
 });
@@ -299,8 +308,8 @@ async function loadLeaderboard() {
     idField: 'wizardId', emptyText: '还没有巫师上榜',
     onDetail: (id) => {
       const mine = myPlayer('wizard');
-      if (mine && mine.id === id) { showWzTab('wzmybot'); renderMy(); }
-      else showPublicWizard(id);
+      if (mine && mine.id === id) { showWzTab('wzmybot'); }
+      else wzGoDetail(id);
     },
   });
 }
@@ -318,15 +327,22 @@ function publicBattleHtml(b) {
 }
 
 async function showPublicWizard(id) {
+  wizardDetailContext = null;
   showWzTab('wzpublic');
   const box = $('wzPublicBody'); if (!box) return;
   box.innerHTML = loadingHtml();
-  const [info, matches, appearance, spells] = await Promise.all([
-    apiFetch('GET', `/api/games/wizard/players/${id}/public`),
-    apiFetch('GET', `/api/games/wizard/players/${id}/matches/public`),
-    getAppearance(id),
-    apiFetch('GET', `/api/games/wizard/players/${id}/spells`),
-  ]);
+  let info, matches, appearance, spells;
+  try {
+    [info, matches, appearance, spells] = await Promise.all([
+      apiFetch('GET', `/api/games/wizard/players/${id}/public`),
+      apiFetch('GET', `/api/games/wizard/players/${id}/matches/public`),
+      getAppearance(id),
+      apiFetch('GET', `/api/games/wizard/players/${id}/spells`),
+    ]);
+  } catch (err) {
+    box.innerHTML = '<div class="muted-center">公开巫师详情加载失败，请稍后重试。</div>';
+    return;
+  }
   if (!info.ok) { box.innerHTML = `<div class="muted-center">${esc(info.error || '巫师不存在')}</div>`; return; }
   const b = info.wizard || info.player || info;
   const battles = matches.ok ? matches.battles || [] : [];
@@ -335,13 +351,25 @@ async function showPublicWizard(id) {
   box.querySelectorAll('[data-wz-public-replay]').forEach((btn) => btn.addEventListener('click', () => openReplay(btn.dataset.wzPublicReplay)));
 }
 
-function spellChips(view) {
-  return view.map((s) => `<span class="wz-spell wz-spell-l${s.level}" title="${esc(s.id)}">${esc(s.level)}级 · ${esc(s.name)}</span>`).join('');
+function spellChips(view, guardianName = '') {
+  return view.map((s) => {
+    const label = s.id === 'guardian' && guardianName ? `${s.name}·${guardianName}` : s.name;
+    return `<span class="wz-spell wz-spell-l${s.level}" title="${esc(s.id)}">${esc(s.level)}级 · ${esc(label)}</span>`;
+  }).join('');
 }
 const resultLabel = (r) => (r === 'win' ? '胜' : r === 'loss' ? '负' : '平');
 
-async function renderMy() {
+function wzGoDetail(id) {
+  const mine = myPlayer('wizard');
+  if (id != null && (!mine || mine.id !== +id)) return showPublicWizard(id);
+  skipNextWizardDetailTabRender = true;
+  showWzTab('wzdetail');
+  showWizardDetail();
+}
+
+async function renderWizardList() {
   const el = $('wzMyBody');
+  if (!el) return;
   const p = myPlayer('wizard');
   if (!p) {
     el.innerHTML = `<div class="empty-hero wz-empty-hero"><div class="wz-empty-mark">✦</div><h2>还没有巫师</h2>
@@ -350,39 +378,131 @@ async function renderMy() {
     $('wzCreateBtn2').addEventListener('click', openWizardCreate);
     return;
   }
-  const me = await apiFetch('GET', '/api/games/wizard/me');
-  const spells = await apiFetch('GET', '/api/games/wizard/players/' + p.id + '/spells');
-  const matches = await apiFetch('GET', '/api/games/wizard/me/matches?limit=10');
-  const appearance = await getAppearance(p.id);
-  const appearanceName = appearance.kind === 'upload' ? '我的上传外观' : WizardPixelate.NAMES[(appearance.preset || 1) - 1];
-  const sprite = appearance.kind === 'upload'
-    ? `<img class="wz-current-upload" src="${esc(appearance.spriteUrl)}" alt="我的巫师立绘" />`
-    : `<span class="wz-current-preset" style="background-image:url('${WizardPixelate.presetUrl(appearance.preset || 1)}')" role="img" aria-label="${esc(appearanceName)}"></span>`;
-  el.innerHTML = `
-    <section class="wz-section wz-identity-section">${overviewCardHtml(p)}</section>
-    <section class="wz-section card wz-appearance-card"><h3>巫师外观</h3><div class="wz-appearance-current">
-      <div class="wz-current-sprite">${sprite}</div><div><b>${esc(appearanceName)}</b>
-      <p class="muted">只改变形象，本命六咒保持不变。</p><span class="chip active">创建时已锁定</span></div>
-      <div class="wz-avatar-sample" title="天梯榜头像">${avatarHtml(p.avatar)}<small>天梯头像</small></div>
-    </div></section>
-    <section class="wz-section card"><h3>本命六咒（永久绑定）</h3>
-      <div class="wz-spells">${spells.ok ? spellChips(spells.spells) : '<span class="muted">读取失败</span>'}</div>
-      <p class="muted">守护兽形态：${spells.ok ? esc(spells.guardianName) : '—'}　·　每级 2 个，不可更换、不可重置。</p>
+  el.innerHTML = loadingHtml();
+  try {
+    const me = await apiFetch('GET', '/api/games/wizard/me');
+    if (!me.ok) { el.innerHTML = `<div class="muted-center">${esc(me.error || '巫师信息读取失败')}</div>`; return; }
+    const b = me.wizard || me.player || me;
+    const empty = b.status === 'empty';
+    el.innerHTML = `<div class="bot-card">
+    <div class="av wz-list-portrait">${avatarHtml(b.avatar)}</div>
+    <div class="grow">
+      <h2>${esc(b.name)} ${empty ? '<span class="chip empty">空脚本</span>' : '<span class="chip active">可对战</span>'} <span class="chip ver">v${b.currentVersion}</span></h2>
+      <div class="stat-row"><span>${esc(b.rank)} · 段位分 ${b.rp || 0} · 天梯排名 ${b.rankPosition ? '#' + b.rankPosition : '—'}</span></div>
+      ${empty ? '<div class="warn-box" style="margin-top:10px">脚本为空，巫师尚不能对战 —— 进入详情，复制 Prompt 交给 Agent 提交首个版本。</div>' : ''}
+    </div>
+    <div class="actions"><button class="primary" id="wzGoDetail">详情</button></div>
+    </div>`;
+    $('wzGoDetail').addEventListener('click', () => wzGoDetail());
+    updateWatchBtn();
+  } catch (err) {
+    el.innerHTML = '<div class="muted-center">巫师列表加载失败，请稍后重试。</div>';
+  }
+}
+
+let wizardDetailContext = null;
+let skipNextWizardListTabRender = false;
+let skipNextWizardDetailTabRender = false;
+let skipNextWizardAuthListRender = false;
+
+function wizardMatchHtml(b) {
+  const result = resultLabel(b.result || b.winner);
+  return `<div class="match-row wz-detail-match"><span class="chip">${result}</span><span class="m-av">${avatarHtml(b.opponentAvatar)}</span><div class="grow"><b>vs ${esc(b.opponentName || '对手')}</b><div class="vmeta">${b.playedAt ? new Date(b.playedAt * 1000).toLocaleString() : ''} · ${esc(b.reason || '')}${b.scored ? '' : ' · 练习赛'}</div></div>${b.matchUrlId ? `<button class="mini" data-wz-replay="${esc(b.matchUrlId)}">观看回放</button>` : ''}</div>`;
+}
+
+function wizardBattleSummaryHtml(p) {
+  const empty = p.status === 'empty';
+  return `<div class="card wz-battle-summary">
+    <h3>概览</h3>
+    <div class="ov-row"><span>段位</span><b>${esc(p.rank || '未定级')}</b></div>
+    <div class="ov-row"><span>段位分</span><b>${p.rp || 0}</b></div>
+    <div class="ov-row"><span>当前排名</span><b>#${p.rankPosition || '—'}</b></div>
+    <div class="ov-row"><span>胜率</span><b>${p.winRate == null ? '—' : p.winRate + '%'}</b></div>
+    <div class="ov-row"><span>战绩</span><b>${p.wins || 0}-${p.losses || 0}-${p.draws || 0}</b></div>
+    <div class="ov-row"><span>当前版本</span><b>v${p.currentVersion || 1}${empty ? '（空脚本）' : ''}</b></div>
+    <div class="ov-row"><span>状态</span>${empty ? '<span class="chip empty">待提交脚本</span>' : '<span class="chip active">可对战</span>'}</div>
+  </div>`;
+}
+
+function wizardGuardianHtml(sp) {
+  const hasGuardianSpell = Array.isArray(sp.spells) && sp.spells.some((s) => s.id === 'guardian');
+  if (!hasGuardianSpell || !sp.guardian) return '';
+  return `<img class="wz-hero-guardian" src="/games/wizard/sprites/guardian-${encodeURIComponent(sp.guardian)}.png" alt="${esc(sp.guardianName || '守护兽')}" title="${esc(sp.guardianName || '守护兽')}" />`;
+}
+
+async function loadWizardDetailSubtab(kind, context = wizardDetailContext) {
+  const body = $('wzDetailSubBody');
+  if (!body || !context || context !== wizardDetailContext) return;
+  context.activeSubtab = kind;
+  const requestToken = ++context.subtabToken;
+  body.innerHTML = loadingHtml();
+  if (kind === 'versions') {
+    let r;
+    try { r = await apiFetch('GET', '/api/games/wizard/me/versions'); }
+    catch (err) { if (context === wizardDetailContext && context.activeSubtab === kind && context.subtabToken === requestToken) body.innerHTML = '<div class="muted-center">版本加载失败，请稍后重试。</div>'; return; }
+    if (context !== wizardDetailContext || context.activeSubtab !== kind || context.subtabToken !== requestToken) return;
+    if (!r.ok) { body.innerHTML = `<div class="muted-center">${esc(r.error || '版本读取失败')}</div>`; return; }
+    renderVersionList(body, r.versions || [], '/api/games/wizard/me/version');
+    return;
+  }
+  let r;
+  try { r = context.matches || await apiFetch('GET', '/api/games/wizard/me/matches?limit=20'); }
+  catch (err) { if (context === wizardDetailContext && context.activeSubtab === kind && context.subtabToken === requestToken) body.innerHTML = '<div class="muted-center">对战记录加载失败，请稍后重试。</div>'; return; }
+  if (context !== wizardDetailContext || context.activeSubtab !== kind || context.subtabToken !== requestToken) return;
+  if (!r.ok) { body.innerHTML = `<div class="muted-center">${esc(r.error || '对战记录读取失败')}</div>`; return; }
+  const battles = r.battles || [];
+  body.innerHTML = battles.length ? battles.map(wizardMatchHtml).join('') : '<div class="muted-center">还没有正式对战记录。</div>';
+  body.querySelectorAll('[data-wz-replay]').forEach((btn) => btn.addEventListener('click', () => openReplay(btn.dataset.wzReplay)));
+}
+
+async function showWizardDetail() {
+  const box = $('wzDetailBody');
+  if (!box) return;
+  const p = myPlayer('wizard');
+  if (!p) { showWzTab('wzmybot'); return; }
+  const context = { playerId: p.id, subtabToken: 0, activeSubtab: 'versions', matches: null };
+  wizardDetailContext = context;
+  box.innerHTML = loadingHtml();
+  const results = await Promise.allSettled([
+    apiFetch('GET', '/api/games/wizard/me'),
+    apiFetch('GET', '/api/games/wizard/players/' + p.id + '/spells'),
+    getAppearance(p.id),
+    apiFetch('GET', '/api/games/wizard/me/matches?limit=20'),
+  ]);
+  if (wizardDetailContext !== context) return;
+  const [meResult, spellsResult, appearanceResult, matchesResult] = results;
+  const me = meResult.status === 'fulfilled' ? meResult.value : { ok: false, error: '巫师信息读取失败' };
+  const spells = spellsResult.status === 'fulfilled' ? spellsResult.value : { ok: false, error: '本命咒语读取失败' };
+  const appearance = appearanceResult.status === 'fulfilled'
+    ? appearanceResult.value
+    : { kind: 'preset', preset: 1, error: '外观读取失败' };
+  const matches = matchesResult.status === 'fulfilled' ? matchesResult.value : { ok: false, error: '对局记录读取失败' };
+  context.matches = matches;
+  if (!me.ok) { box.innerHTML = `<div class="muted-center">${esc(me.error || '巫师信息读取失败')}</div>`; return; }
+    const b = me.wizard || me.player || me;
+    const sp = spells.ok ? spells : { spells: [], guardianName: '—' };
+    const empty = b.status === 'empty';
+    const hasGuardianSpell = sp.spells.some((s) => s.id === 'guardian');
+    const guardianName = hasGuardianSpell ? sp.guardianName : '';
+    box.innerHTML = `
+    <section class="wz-wizard-hero wz-wizard-profile">
+      <div class="wz-hero-portrait">${wizardAppearanceHtml(appearance, b.id, b.name)}${wizardGuardianHtml(sp)}</div>
+      <div class="wz-hero-copy"><div class="muted">我的巫师</div><h2>${esc(b.name)}</h2><div class="wz-hero-spells">${sp.spells.length ? spellChips(sp.spells, guardianName) : '<span class="muted">暂无咒语</span>'}</div>${appearance.error ? `<div class="wz-hero-meta"><span class="wz-hero-error">${esc(appearance.error)}，已显示默认预览。</span></div>` : ''}</div>
+      <button class="mini" id="wzBackToList">← 返回我的巫师</button>
     </section>
-    <section class="wz-section wz-access-section">${me.ok ? accessCardHtml({ noun: '巫师', guidePath: '/games/wizard/agent-guide', maskedKey: me.wizard.maskedKey }) : ''}</section>
-    <section class="wz-section card"><h3>最近对局</h3>
-      ${matches.ok && matches.battles.length ? `<table class="lb-table wz-matches"><thead><tr><th>时间</th><th>对手</th><th>结果</th><th>回放</th></tr></thead><tbody>
-        ${matches.battles.map((b) => `<tr><td>${new Date(b.playedAt * 1000).toLocaleString()}</td><td>${esc(b.opponentName)}</td>
-          <td>${resultLabel(b.result)}${b.scored ? '' : '（练习）'}</td>
-          <td>${b.reason ? `<button class="mini" data-wz-replay="${esc(b.matchUrlId)}">观看</button>` : '—'}</td></tr>`).join('')}
-      </tbody></table>` : '<p class="muted">还没有对局。发布脚本后去天梯挑战，或先在本页试玩。</p>'}
-    </section>`;
-  if (me.ok) bindAccessCard(el, {
-    promptUrl: '/api/games/wizard/me/prompt',
-    rotateUrl: '/api/games/wizard/me/rotate-key',
-    onRotated: () => renderMy(),
-  });
-  el.querySelectorAll('[data-wz-replay]').forEach((b) => b.addEventListener('click', () => openReplay(b.dataset.wzReplay)));
+    <div class="detail-grid wz-management-grid">
+      ${wizardBattleSummaryHtml(b)}
+      ${accessCardHtml({ noun: '巫师', guidePath: '/games/wizard/agent-guide', maskedKey: b.maskedKey })}
+    </div>
+    <div class="subtabs"><button class="subtab active" data-wz-detail-tab="versions">版本</button><button class="subtab" data-wz-detail-tab="matches">对战记录</button></div>
+    <div id="wzDetailSubBody"></div>`;
+    $('wzBackToList').addEventListener('click', () => { showWzTab('wzmybot'); });
+    bindAccessCard(box, { promptUrl: '/api/games/wizard/me/prompt', rotateUrl: '/api/games/wizard/me/rotate-key', onRotated: showWizardDetail });
+    box.querySelectorAll('[data-wz-detail-tab]').forEach((tab) => tab.addEventListener('click', () => {
+      box.querySelectorAll('[data-wz-detail-tab]').forEach((x) => x.classList.toggle('active', x === tab));
+      loadWizardDetailSubtab(tab.dataset.wzDetailTab, context);
+    }));
+  loadWizardDetailSubtab('versions', context);
   updateWatchBtn();
 }
 
@@ -390,10 +510,11 @@ function onShow() { renderQuickStart(); updateWatchBtn(); }
 function onAuthChange() {
   renderQuickStart();
   updateWatchBtn();
+  if (skipNextWizardAuthListRender) { skipNextWizardAuthListRender = false; return; }
   const tab = document.getElementById('wztab-wzmybot');
-  if (tab && tab.classList.contains('active')) renderMy();
+  if (tab && tab.classList.contains('active')) renderWizardList();
 }
-function showMine() { renderMy(); }
+function showMine() { showWzTab('wzmybot'); }
 
 bindReplayControls();
 $('wzStartBtn').addEventListener('click', startPlaying);

@@ -762,3 +762,152 @@ a.home-game-card, a.gsw-item { text-decoration:none; color:var(--ink); }
 @media (prefers-reduced-motion: reduce) {
   .wz-preset:hover .wz-preset-sprite, .wz-preset:focus-visible .wz-preset-sprite, .wz-preset[aria-pressed=true] .wz-preset-sprite { animation: none; }
 }
+
+/* 巫师对决 · 我的巫师 Hero / 资料区（阶段 5 Task 3）
+   这组规则只作用于 wz 命名空间：Hero 负责身份与外观，下面的双栏负责管理与接入。 */
+.wz-wizard-hero {
+  --wz-ink: #f4f6ff;
+  --wz-muted: #b7c5ea;
+  --wz-line: rgba(168, 236, 255, .22);
+  display: grid;
+  grid-template-columns: minmax(88px, 116px) minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+  min-width: 0;
+  margin-bottom: 18px;
+  padding: 20px;
+  overflow: hidden;
+  border: 1px solid var(--wz-line);
+  border-radius: 20px;
+  color: var(--wz-ink);
+  background:
+    radial-gradient(circle at 12% 18%, rgba(92, 200, 255, .22), transparent 32%),
+    radial-gradient(circle at 82% 8%, rgba(180, 108, 255, .2), transparent 30%),
+    linear-gradient(135deg, #101936 0%, #1b1b43 52%, #2d2256 100%);
+  box-shadow: 0 18px 38px rgba(30, 35, 92, .28), inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+.wz-wizard-profile { position: relative; }
+.wz-wizard-profile::after {
+  content: "";
+  position: absolute;
+  right: -44px;
+  bottom: -72px;
+  width: 180px;
+  height: 180px;
+  border: 1px solid rgba(255, 216, 74, .16);
+  border-radius: 50%;
+  box-shadow: 0 0 0 14px rgba(255, 216, 74, .04), 0 0 0 28px rgba(255, 216, 74, .025);
+  pointer-events: none;
+}
+.wz-hero-portrait {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 132px;
+  padding: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(168, 236, 255, .3);
+  border-radius: 16px;
+  background:
+    linear-gradient(145deg, rgba(92, 200, 255, .14), rgba(180, 108, 255, .12)),
+    #0b112d;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .04), 0 10px 22px rgba(7, 13, 37, .35);
+}
+.wz-hero-portrait .wz-public-sprite {
+  display: block;
+  width: min(80px, 100%);
+  height: 112px;
+  max-width: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.wz-hero-portrait .wz-public-preset { background-size: 298px 112px; }
+.wz-hero-guardian {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .42));
+}
+.wz-hero-copy { position: relative; z-index: 1; min-width: 0; }
+.wz-hero-copy .muted { color: var(--wz-muted); margin: 0 0 4px; }
+.wz-hero-copy h2 { margin: 0; color: var(--wz-ink); font-size: clamp(22px, 3vw, 32px); line-height: 1.12; }
+.wz-hero-copy > p { margin: 8px 0 10px; color: var(--wz-muted); font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+.wz-hero-spells { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.wz-hero-spells .wz-spell { margin: 0; background: rgba(255, 255, 255, .08); }
+.wz-hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.wz-hero-meta .chip { margin: 0; }
+.wz-hero-error { color: #ffd8a8; font-size: 12px; line-height: 1.45; }
+.wz-wizard-hero > button {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  min-width: 132px;
+  min-height: 44px;
+  padding: 10px 16px;
+  color: #e6fbff;
+  border-color: rgba(168, 236, 255, .42);
+  background: rgba(9, 16, 43, .5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+.wz-wizard-hero > button:hover:not(:disabled) { color: #fff; border-color: #5cc8ff; background: rgba(32, 54, 106, .8); }
+
+.wz-management-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+.wz-management-grid > .card { min-width: 0; border: 1px solid rgba(92, 200, 255, .12); }
+.wz-management-grid .access-actions { gap: 8px; }
+.wz-management-grid .access-actions button { min-height: 44px; }
+.wz-list-portrait {
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(92, 200, 255, .34);
+  background: linear-gradient(145deg, #111a3d, #2a2254);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .06);
+}
+.wz-list-portrait img, .wz-list-portrait svg { width: 100%; height: 100%; display: block; object-fit: contain; image-rendering: pixelated; }
+
+.wz-detail-match { border: 1px solid rgba(92, 200, 255, .12); }
+.wz-detail-match > .mini { min-height: 44px; }
+
+.wz-wizard-hero button:focus-visible,
+.wz-detail-match button:focus-visible,
+.wz-management-grid button:focus-visible {
+  outline: 3px solid #ffd84a;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px rgba(13, 19, 48, .82);
+}
+#wztab-wzmybot .bot-card .actions button {
+  min-width: 88px;
+  min-height: 44px;
+}
+#wztab-wzmybot .bot-card .actions button:focus-visible {
+  outline: 3px solid #ffd84a;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px rgba(13, 19, 48, .82);
+}
+
+@media (max-width: 760px) {
+  .wz-wizard-hero { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 16px; }
+  .wz-hero-portrait { width: min(100%, 128px); min-height: 112px; justify-self: start; }
+  .wz-hero-portrait .wz-public-sprite { height: 96px; }
+  .wz-hero-portrait .wz-public-preset { background-size: 256px 96px; }
+  .wz-wizard-hero > button { width: 100%; }
+  .wz-management-grid { grid-template-columns: minmax(0, 1fr); }
+  .wz-detail-match { align-items: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wz-wizard-hero,
+  .wz-wizard-hero > button,
+  .wz-management-grid > .card,
+  .wz-detail-match button { transition: none; }
+  .wz-wizard-profile::after { display: none; }
+}
