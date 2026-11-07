@@ -294,13 +294,15 @@ Platform.boardAnim = {
 // 内联 SVG 图标（全站零 emoji / 零素材）
 // ============================================================
 function brandMarkSvg() {
-  // 平台徽标：薄荷 vs 珊瑚两枚对望三角 = 对弈；圆角海天渐变底
-  return `<svg viewBox="0 0 40 40" class="brand-svg" aria-hidden="true">
-    <defs><linearGradient id="bmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9f1ff"/><stop offset="1" stop-color="#bfe9df"/></linearGradient></defs>
-    <rect x="2" y="2" width="36" height="36" rx="12" fill="url(#bmg)" stroke="#6fd6c4" stroke-width="1.5"/>
-    <path d="M12 12 L21 20 L12 28 Z" fill="#3fb39e"/>
-    <path d="M28 12 L19 20 L28 28 Z" fill="#ff8a73"/>
-    <circle cx="20" cy="20" r="2.6" fill="#fff"/>
+  // 平台徽标：深夜蓝竞技场中，薄荷与珊瑚两枚相向几何体围住金色星核。
+  return `<svg viewBox="0 0 64 64" class="brand-svg" aria-hidden="true">
+    <rect x="2" y="2" width="60" height="60" rx="16" fill="#12233f"/>
+    <rect x="3.5" y="3.5" width="57" height="57" rx="14.5" fill="none" stroke="#2d466e" stroke-width="1.5"/>
+    <circle cx="32" cy="32" r="21" fill="none" stroke="#2d466e" stroke-width="1.2" opacity=".85"/>
+    <path d="M14 20 L26 32 L14 44" fill="none" stroke="#6fd6c4" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M50 20 L38 32 L50 44" fill="none" stroke="#ff8a73" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M32 21 35 29 43 32 35 35 32 43 29 35 21 32 29 29 Z" fill="#ffd45e" stroke="#fff3b0" stroke-width="1.5" stroke-linejoin="round"/>
+    <circle cx="32" cy="32" r="3.2" fill="#fff8d7"/>
   </svg>`;
 }
 function chevronSvg() {
