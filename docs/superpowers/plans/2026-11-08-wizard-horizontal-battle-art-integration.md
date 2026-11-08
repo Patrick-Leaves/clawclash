@@ -67,6 +67,8 @@ Task 3 的背景资产制作和 Task 4 的角色/特效资产制作可在 Task 2
 
 ### Task 1: 把新 Spec 登记为现行视觉契约
 
+- [x] Task 1 已完成：Spec 登记、交接记录、QA 条目与 diff 检查完成。
+
 **Files:**
 - Modify: `GameDesign/游戏设计/巫师对决美术与特效规格_v1.0.md`
 - Modify: `GameDesign/游戏设计/巫师对决_阶段交接_2026-11-03.md`
@@ -77,19 +79,21 @@ Task 3 的背景资产制作和 Task 4 的角色/特效资产制作可在 Task 2
 - Consumes: 新 Spec 的镜头、投影、资产和验收条款。
 - Produces: 文档明确说明旧的“45°等距菱形、长边左上→右下”只代表历史实现；新视觉以本 Spec 为准，18×6 仅为逻辑坐标。
 
-- [ ] **Step 1: 在旧美术规格顶部增加替代声明**
+- [x] **Step 1: 在旧美术规格顶部增加替代声明**
   - 明确本 Spec 替代 §2 的视觉投影定义。
   - 保留旧色板、18 咒形状表、用户上传协议和角色命名，避免误读为规则废止。
-- [ ] **Step 2: 在阶段交接文档增加“阶段 5 美术接入待实施”记录**
+- [x] **Step 2: 在阶段交接文档增加“阶段 5 美术接入待实施”记录**
   - 记录第 5 张样图路径、未接入、未推送、未部署和费用预算边界。
-- [ ] **Step 3: 在 QA 清单新增 WZ-ART-01 至 WZ-ART-05**
+- [x] **Step 3: 在 QA 清单新增 WZ-ART-01 至 WZ-ART-05**
   - 条目分别覆盖横向几何、分层、锚点、炎弹事件链和试玩/回放一致性。
-- [ ] **Step 4: 运行 `git diff --check`**
+- [x] **Step 4: 运行 `git diff --check`**
   - 预期无空白错误。
 
 ---
 
 ### Task 2: 建立纯视觉契约模块和测试
+
+- [x] Task 2 已完成：视觉纯函数模块、浏览器登记、契约测试与本地提交完成。
 
 **Files:**
 - Create: `games/wizard/public/visual.js`
@@ -108,23 +112,23 @@ Task 3 的背景资产制作和 Task 4 的角色/特效资产制作可在 Task 2
   - `WizardVisual.fireballFrame(stage, progress) -> { atlas:string, index:int, pivot:[x,y] }`。
   - Node 环境使用 `module.exports`，浏览器环境挂 `root.WizardVisual`。
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
   - `project([0,0]) === [48,276]`、`project([18,6]) === [592,120]`。
   - x 递增时 screenX 严格递增；y 递增时 screenY 严格递减。
   - 越界坐标被夹回，不产生 NaN 或画布外异常。
   - HD 巫师帧宽高为 64×96，锚点为 [32,92]；旧上传帧宽高为 32×48。
   - 炎弹图集返回 8 帧，命中特效返回 6 帧；stage 不合法时抛出可读错误。
   - layerOrder 返回八层且顺序与 Spec 一致。
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
   - Run: `node --test --test-concurrency=1 test/wizard-visual-contract.test.js`
   - Expected: FAIL，提示 `WizardVisual` 尚未定义。
-- [ ] **Step 3: 实现纯函数模块**
+- [x] **Step 3: 实现纯函数模块**
   - 只放常量、夹值、投影、资源路径和帧选择；不访问 DOM、不读取系统时间、不加载图片。
-- [ ] **Step 4: 登记浏览器脚本并运行测试**
+- [x] **Step 4: 登记浏览器脚本并运行测试**
   - 在 `games/wizard/index.js` 的 `client.scripts` 中让 `visual.js` 先于 `render.js` 加载。
   - Run: 同 Step 1。
   - Expected: 全部 PASS。
-- [ ] **Step 5: 提交本地小步**
+- [x] **Step 5: 提交本地小步**
   - `git add games/wizard/public/visual.js games/wizard/index.js test/wizard-visual-contract.test.js`
   - `git commit -m "feat(wizard): 冻结横向战场视觉投影契约"`
   - 仅本地提交，不推送。
@@ -132,6 +136,8 @@ Task 3 的背景资产制作和 Task 4 的角色/特效资产制作可在 Task 2
 ---
 
 ### Task 3: 制作横向战场背景、前景并接入分层绘制
+
+- [x] Task 3 已完成：背景/前景工程素材、分层绘制、回退与测试完成。
 
 **Files:**
 - Create: `tools/wizard-art/horizontal-battle.js`
@@ -148,24 +154,24 @@ Task 3 的背景资产制作和 Task 4 的角色/特效资产制作可在 Task 2
   - `horizontal-battle.js`：确定性生成/校验 640×360 PNG；前景透明安全区不遮挡舞台活动区。
   - `asset-check.js`：输出人类可读的尺寸、帧数、颜色和锚点错误。
   - `render.js`：按八层顺序绘制新背景；图片失败时回退旧背景和程序化大厅。
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
   - 背景/前景尺寸必须为 640×360。
   - 背景 alpha 全为 255；前景允许透明但舞台活动区的安全采样点 alpha 必须为 0。
   - 长边采样点的 y 值一致；前后边缘与栏杆不出现斜向漂移。
   - 资源加载失败时仍出现程序化地面和角色，不抛异常。
   - drawScene 的层顺序必须是 back → floor → shadow → actors/projectiles → effects → front → HUD。
-- [ ] **Step 2: 运行确认失败**
+- [x] **Step 2: 运行确认失败**
   - Run: `node --test --test-concurrency=1 test/wizard-render.test.js`
   - Expected: 新增用例失败，因为新资源和分层绘制尚未存在。
-- [ ] **Step 3: 实现确定性背景工具**
+- [x] **Step 3: 实现确定性背景工具**
   - 先用现有第 5 张样图作为构图参考，制作可复现的像素背景；若需要继续调用 Wokey，先暂停并取得新费用授权。
   - 不把整张概念图直接塞进游戏；必须输出远景/台面与前景透明层。
   - 通过 `asset-check.js` 验证 PNG 尺寸、alpha 和色板。
-- [ ] **Step 4: 改造 render.js 的大厅和地面层**
+- [x] **Step 4: 改造 render.js 的大厅和地面层**
   - 新投影只由 `WizardVisual.project` 提供。
   - 旧菱形地砖只作为显式 legacy fallback，不在新背景成功时覆盖横向战台。
   - 前景绘制最后执行且只遮挡底部安全区。
-- [ ] **Step 5: 运行测试并提交**
+- [x] **Step 5: 运行测试并提交**
   - Run: `node --test --test-concurrency=1 test/wizard-render.test.js test/wizard-visual-contract.test.js`
   - Expected: 全部 PASS。
   - Commit: `git add tools/wizard-art/horizontal-battle.js tools/wizard-art/asset-check.js games/wizard/public/sprites/hall-horizontal-back.png games/wizard/public/sprites/hall-horizontal-front.png games/wizard/public/render.js test/wizard-render.test.js && git commit -m "feat(wizard): 接入横向像素战场分层"`
@@ -173,6 +179,8 @@ Task 3 的背景资产制作和 Task 4 的角色/特效资产制作可在 Task 2
 ---
 
 ### Task 4: 接入高清巫师与炎弹垂直切片资产
+
+- [x] Task 4 已完成：高清巫师、炎弹图集、锚点、回退与测试完成。
 
 **Files:**
 - Create: `games/wizard/public/sprites/wizard-hd-01.png`
@@ -190,23 +198,23 @@ Task 3 的背景资产制作和 Task 4 的角色/特效资产制作可在 Task 2
   - 角色按站立/施法/受击/倒地选择 4 帧；左右镜像不改变脚底屏幕锚点。
   - 炎弹按 release 到 hit 的逻辑进度选择 8 帧；命中后按 6 帧播放并清理。
   - 资源加载失败自动回退旧精灵和程序特效。
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
   - 2 个 HD 巫师图集必须为 256×96，4 帧切片均为 64×96。
   - 角色脚底在状态切换和左右镜像后仍映射到同一 `WizardVisual.project` 结果。
   - 施法、受击、倒地状态分别取到预期帧；上传外观仍走旧单帧通道。
   - 炎弹飞行帧索引单调、命中特效 6 帧按进度播放，超出寿命后回退程序效果。
   - 资源 URL 不存在时渲染器继续画出可见角色和飞弹。
-- [ ] **Step 2: 运行确认失败**
+- [x] **Step 2: 运行确认失败**
   - Run: `node --test --test-concurrency=1 test/wizard-visual-contract.test.js test/wizard-render.test.js`
   - Expected: 新增图集契约和帧选择测试失败。
-- [ ] **Step 3: 制作并校验资产**
+- [x] **Step 3: 制作并校验资产**
   - 资产来源优先使用授权后的正式像素素材；没有新预算时先用离线工具制作工程占位，不把未授权生图结果当正式交付。
   - 运行 `node tools/wizard-art/asset-check.js`，确认尺寸、帧数、锚点和透明背景。
-- [ ] **Step 4: 改造角色和炎弹绘制**
+- [x] **Step 4: 改造角色和炎弹绘制**
   - 角色图像基准点改为脚底锚点，不再按旧 32×48 图像尺寸硬编码。
   - 炎弹从施法者杖尖生成，飞行位置由引擎视图和逻辑时间决定。
   - 命中特效先绘制亮核，再播放爆发帧、受击闪白和余烬。
-- [ ] **Step 5: 运行测试并提交**
+- [x] **Step 5: 运行测试并提交**
   - Run: `node --test --test-concurrency=1 test/wizard-visual-contract.test.js test/wizard-render.test.js`
   - Expected: 全部 PASS。
   - Commit: `git add games/wizard/public/sprites/wizard-hd-01.png games/wizard/public/sprites/wizard-hd-02.png games/wizard/public/sprites/spell-fireball-hd.png games/wizard/public/sprites/impact-fireball-hd.png games/wizard/public/visual.js games/wizard/public/render.js test/wizard-visual-contract.test.js test/wizard-render.test.js && git commit -m "feat(wizard): 接入高清巫师与炎弹垂直切片"`
@@ -214,6 +222,8 @@ Task 3 的背景资产制作和 Task 4 的角色/特效资产制作可在 Task 2
 ---
 
 ### Task 5: 统一试玩与回放的动画事件映射
+
+- [x] Task 5 已完成：live/replay 共用事件映射、seek 去重、节奏一致性与测试完成。
 
 **Files:**
 - Modify: `games/wizard/public/render.js`
@@ -227,18 +237,18 @@ Task 3 的背景资产制作和 Task 4 的角色/特效资产制作可在 Task 2
   - live/replay 使用相同的 `project`、角色帧、飞弹帧、命中帧和余烬生命周期。
   - 回放智能变速只改变真实播放时间，不改变逻辑 tick、事件顺序或 `endHash`。
   - 重复播放同一回放得到相同的事件快照。
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
   - 构造一个包含炎弹吟唱、放出和命中的最小记录。
   - 在同一逻辑 tick 分别调用 live/replay 的视觉快照函数，断言角色锚点、炎弹位置、帧索引和命中特效阶段相同。
   - 让回放跳转到命中前后，断言不会重复生成同一命中爆发。
   - 让资源加载失败，断言仍能完成回放并显示终局校验一致。
-- [ ] **Step 2: 运行确认失败**
+- [x] **Step 2: 运行确认失败**
   - Run: `node --test --test-concurrency=1 test/wizard-render.test.js test/wizard-director.test.js`
   - Expected: 新增一致性测试失败。
-- [ ] **Step 3: 实现共享事件映射**
+- [x] **Step 3: 实现共享事件映射**
   - 任何视觉阶段都由事件 tick、当前演出时间和固定资产契约计算。
   - 不在 live/replay 分支里复制两套炎弹逻辑。
-- [ ] **Step 4: 运行测试并提交**
+- [x] **Step 4: 运行测试并提交**
   - Run: `node --test --test-concurrency=1 test/wizard-render.test.js test/wizard-director.test.js`
   - Expected: 全部 PASS。
   - Commit: `git add games/wizard/public/render.js games/wizard/public/director.js test/wizard-render.test.js test/wizard-director.test.js && git commit -m "feat(wizard): 统一试玩与回放的视觉事件帧"`
@@ -246,6 +256,8 @@ Task 3 的背景资产制作和 Task 4 的角色/特效资产制作可在 Task 2
 ---
 
 ### Task 6: 浏览器验收与性能边界
+
+- [ ] Task 6 部分完成：临时服务启动与证据记录完成；浏览器无法访问 localhost，截图与目视项保留未完成。
 
 **Files:**
 - Modify: `public/style.css`（只改巫师战斗画布相关 wz 规则）
@@ -256,7 +268,7 @@ Task 3 的背景资产制作和 Task 4 的角色/特效资产制作可在 Task 2
 **Interfaces:**
 - Consumes: Task 5 的稳定播放器和垂直切片。
 - Produces: 桌面宽屏、全屏、窄屏试玩和回放的可观察证据；不引入页面级横向滚动。
-- [ ] **Step 1: 启动本地临时服务器和临时数据库**
+- [x] **Step 1: 启动本地临时服务器和临时数据库**
   - 不使用生产数据，不修改线上环境。
 - [ ] **Step 2: 采集 1366px、1920px、375px 截图**
   - 试玩：角色移动、炎弹施法和命中。
@@ -265,12 +277,14 @@ Task 3 的背景资产制作和 Task 4 的角色/特效资产制作可在 Task 2
   - 开局、命中、终局截图中的战场长边都水平，前景不遮挡角色和中央区域。
 - [ ] **Step 4: 检查 60 秒粒子和资源失败**
   - 粒子数不单调增长；断开高清资源后仍能完成试玩和回放。
-- [ ] **Step 5: 记录证据**
+- [x] **Step 5: 记录证据**
   - 将实际截图、浏览器尺寸、测试账号/对局来源和未覆盖项写入 QA 文档；不能用自动测试代替目视结论。
 
 ---
 
 ### Task 7: 全量回归与文档收尾
+
+- [x] Task 7 已完成：测试、文档状态更新、边界自查与本地提交完成。
 
 **Files:**
 - Modify: `QA/巫师对决回归测试清单_v1.0.md`
@@ -279,21 +293,21 @@ Task 3 的背景资产制作和 Task 4 的角色/特效资产制作可在 Task 2
 - Modify: `AGENTS.md`（只在状态、测试或交接边界确有变化时）
 - Test: 全量 Node 测试、规则测试、巫师专属测试、`git diff --check`
 
-- [ ] **Step 1: 跑巫师专属测试**
+- [x] **Step 1: 跑巫师专属测试**
   - Run: `node --test --test-concurrency=1 test/wizard*.test.js`
   - Expected: 0 failures。
-- [ ] **Step 2: 跑全量测试**
+- [x] **Step 2: 跑全量测试**
   - Run: `node --test --test-concurrency=1`
   - Expected: 0 failures。
-- [ ] **Step 3: 跑规则测试**
+- [x] **Step 3: 跑规则测试**
   - Run: `npm run test:rules`
   - Expected: 12/12。
-- [ ] **Step 4: 检查改动边界**
+- [x] **Step 4: 检查改动边界**
   - Run: `git diff --check`、`git status --short --branch`。
   - Expected: 仅出现本任务文件；不包含 `sixchess.db`、密钥、临时文件或生产配置。
-- [ ] **Step 5: 更新文档状态**
+- [x] **Step 5: 更新文档状态**
   - 记录“本地已实现 / 已验证 / 未推送 / 未部署”三种状态，不把本地视觉通过写成线上生效。
-- [ ] **Step 6: 只做本地提交**
+- [x] **Step 6: 只做本地提交**
   - 按任务小步提交；不推送、不部署。阶段 5 上线仍需主人另行授权。
 
 ## 交付顺序

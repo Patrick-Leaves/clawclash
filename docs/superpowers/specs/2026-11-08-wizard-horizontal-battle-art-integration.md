@@ -2,7 +2,7 @@
 
 > 日期：2026-11-08
 > 状态：规格已冻结；Task 3–5 已在本地接入横向视觉投影、分层、离线工程素材、资源回退和试玩/回放事件映射。正式美术素材仍可按本规格替换；浏览器目视验收未完成，未推送、未部署。
-> 视觉母版：output/imagegen/wizard-art-v2/05-battle-horizontal-high-angle-lookdev.png。
+> 视觉母版：`output/imagegen/wizard-art-v2/05-battle-horizontal-high-angle-lookdev.png`（仅本地参考，非仓库交付资产；`output/` 不纳入提交）。
 > 适用范围：巫师对决的试玩、观战、对战回放中的战斗画面视觉表现层。
 
 ## 一、目标
