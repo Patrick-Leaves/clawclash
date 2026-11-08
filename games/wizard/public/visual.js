@@ -48,14 +48,15 @@
     if (kind === 'impact') return { hd: `${ROOT}impact-fireball-hd.png`, legacy: `${ROOT}impact-fireball.png` };
     throw new Error(`unknown visual asset kind: ${kind}`);
   }
-  function frame(kind, state, timeMs) {
-    const legacy = kind === 'wizard-legacy' || kind === 'legacy';
+  function frame(kind, state, timeMs, channel) {
+    const legacy = channel === 'legacy' || kind === 'wizard-legacy' || kind === 'legacy' || kind === 'wizard-upload';
     const width = legacy ? 32 : 64;
     const height = legacy ? 48 : 96;
     const anchor = legacy ? [16, 46] : [32, 92];
     const normalized = String(state || 'idle').toLowerCase();
     const index = normalized === 'defeated' || normalized === 'down' ? 3
       : normalized === 'hit' || normalized === 'hurt' ? 2
+      : normalized === 'casting' || normalized === 'cast' || normalized === 'spell' ? 1
       : Math.floor(Math.max(0, finite(timeMs, 0)) / 125) % 4;
     return { index, width, height, anchor };
   }

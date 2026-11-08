@@ -8,6 +8,9 @@ function kindOf(file) {
   const name = path.basename(file).toLowerCase();
   if (name.includes('horizontal-back') || name.endsWith('hall-back.png')) return 'back';
   if (name.includes('horizontal-front') || name.endsWith('hall-front.png')) return 'front';
+  if (name === 'wizard-hd-01.png' || name === 'wizard-hd-02.png') return 'wizard-hd';
+  if (name === 'spell-fireball-hd.png') return 'fireball-hd';
+  if (name === 'impact-fireball-hd.png') return 'impact-hd';
   return null;
 }
 
@@ -26,10 +29,13 @@ function report(file) {
 
 if (require.main === module) {
   const files = process.argv.slice(2);
-  if (!files.length) {
-    console.error('用法：node tools/wizard-art/asset-check.js <PNG> [PNG...]');
-    process.exitCode = 2;
-  } else {
+  if (!files.length) files.push(
+    path.join(__dirname, '../../games/wizard/public/sprites/wizard-hd-01.png'),
+    path.join(__dirname, '../../games/wizard/public/sprites/wizard-hd-02.png'),
+    path.join(__dirname, '../../games/wizard/public/sprites/spell-fireball-hd.png'),
+    path.join(__dirname, '../../games/wizard/public/sprites/impact-fireball-hd.png'),
+  );
+  {
     let bad = false;
     for (const file of files) {
       try {

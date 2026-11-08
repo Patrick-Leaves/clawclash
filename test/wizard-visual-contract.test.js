@@ -3,6 +3,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const fs = require('node:fs');
+const { parsePng } = require('../games/wizard/pixel_validate');
 
 function loadVisual() {
   const file = path.join(__dirname, '..', 'games', 'wizard', 'public', 'visual.js');
@@ -93,4 +95,45 @@ test('visual module is deterministic and has no runtime randomness or clock acce
   assert.doesNotMatch(source, /Date\.now|Math\.random|new\s+Date\s*\(/);
   assert.deepEqual(V.frame('wizard', 'casting', 1234), V.frame('wizard', 'casting', 1234));
   assert.deepEqual(V.fireballFrame('flight', 0.25), V.fireballFrame('flight', 0.25));
+});
+
+test('高清垂直切片图集尺寸、帧数与透明脚底契约成立', () => {
+  const root = path.join(__dirname, '..', 'games', 'wizard', 'public', 'sprites');
+  const expected = [
+    ['wizard-hd-01.png', 256, 96, 4, 64, 96, 92],
+    ['wizard-hd-02.png', 256, 96, 4, 64, 96, 92],
+    ['spell-fireball-hd.png', 512, 64, 8, 64, 64, 32],
+    ['impact-fireball-hd.png', 576, 96, 6, 96, 96, 64],
+  ];
+  for (const [name, width, height, frames, frameWidth, frameHeight, anchorY] of expected) {
+    const info = parsePng(fs.readFileSync(path.join(root, name)));
+    assert.equal(info.width, width, name);
+    assert.equal(info.height, height, name);
+    assert.equal(width / frameWidth, frames, name + ' 帧数');
+    assert.ok(info.rgba.some((v, i) => i % 4 === 3 && v === 0), name + ' 应有透明背景');
+    for (let frame = 0; frame < frames; frame++) {
+      if (name.includes('spell-fireball') || name.includes('impact-fireball')) {
+        const pivotY = anchorY;
+        let hasPivot = false;
+        for (let x = 0; x < frameWidth; x++) if (info.rgba[(pivotY * width + frame * frameWidth + x) * 4 + 3] > 0) hasPivot = true;
+        assert.ok(hasPivot, `${name} 第 ${frame} 帧应经过 pivot y=${pivotY}`);
+        continue;
+      }
+      const x0 = frame * frameWidth;
+      let bottom = -1;
+      for (let y = frameHeight - 1; y >= 0 && bottom < 0; y--) {
+        for (let x = 0; x < frameWidth; x++) {
+          if (info.rgba[(y * width + x0 + x) * 4 + 3] > 0) { bottom = y; break; }
+        }
+      }
+      assert.equal(bottom, anchorY, `${name} 第 ${frame} 帧脚底`);
+    }
+  }
+});
+
+test('角色帧明确区分高清与上传旧单帧通道', () => {
+  const V = loadVisual();
+  assert.deepEqual(V.frame('wizard', 'casting', 0, 'hd'), { index: 1, width: 64, height: 96, anchor: [32, 92] });
+  assert.deepEqual(V.frame('wizard', 'casting', 0, 'legacy'), { index: 1, width: 32, height: 48, anchor: [16, 46] });
+  assert.deepEqual(V.frame('wizard-upload', 'idle', 0, 'legacy'), { index: 0, width: 32, height: 48, anchor: [16, 46] });
 });

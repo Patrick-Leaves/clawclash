@@ -69,25 +69,66 @@ function fakeCanvas({ clientWidth = 640, parent = true } = {}) {
 test('精灵渲染按站立/施法/受击/倒地选帧，并把右方镜像', () => {
   const h = harness(); h.draw();
   assert.equal(h.images().length, 2);
-  assert.match(h.images()[0][0].url, /wizard-03\.png$/);
+  assert.match(h.images()[0][0].url, /wizard-hd-03\.png$/);
   assert.equal(h.images()[0][1], 0);
   assert.ok(h.calls.some((c) => c[0] === 'scale' && c[1] === -1));
   h.calls.length = 0; h.draw({ casting: { spell: 'stun', releaseIn: 1 } }, {}, undefined, {});
-  assert.equal(h.images().find((c) => c[0] && c[0].url)[1], 32);
-  h.calls.length = 0; h.draw({}, {}, undefined, { left: 120 });
   assert.equal(h.images().find((c) => c[0] && c[0].url)[1], 64);
+  h.calls.length = 0; h.draw({}, {}, undefined, { left: 120 });
+  assert.equal(h.images().find((c) => c[0] && c[0].url)[1], 128);
   h.calls.length = 0; h.draw({ hp: 0 });
-  assert.equal(h.images().find((c) => c[0] && c[0].url)[1], 96);
+  assert.equal(h.images().find((c) => c[0] && c[0].url)[1], 192);
   assert.equal(h.ctx.imageSmoothingEnabled, false);
 });
 test('上传单帧立绘与六种守护兽走各自图片，失败仍能画完整场景', () => {
   const h = harness();
   h.draw({ casting: { spell: 'stun', releaseIn: 1 }, guardian: { charges: 1 } }, {}, { a: { kind: 'upload', spriteUrl: '/api/games/wizard/players/1/sprite?v=1', guardian: 'fox' }, b: { kind: 'preset', preset: 2 } });
   const imageCalls = h.images();
-  assert.equal(imageCalls[0][1], 0, '上传只有一帧');
+  const uploaded = imageCalls.find((c) => c[0].url.includes('/sprite?'));
+  assert.equal(uploaded[1], 0, '上传只有一帧');
   assert.ok(imageCalls.some((c) => c[0].url.endsWith('guardian-fox.png')));
   const bad = harness({ broken: true }); assert.doesNotThrow(() => bad.draw());
   assert.equal(bad.calls.filter((c) => c[0] && c[0].url).length, 0, '图片失败回到纸片人');
+});
+
+test('预设角色优先高清图集，上传外观仍使用旧单帧，左右镜像保持脚底锚点', () => {
+  const h = harness(); h.draw();
+  const roles = h.images().filter((c) => c[0] && c[0].url && String(c[0].url).includes('/wizard'));
+  assert.equal(roles.length, 2);
+  assert.match(roles[0][0].url, /wizard-hd-03\.png$/);
+  assert.equal(roles[0][1], 0);
+  assert.equal(roles[0][3], 64);
+  assert.equal(roles[0][4], 96);
+  h.calls.length = 0;
+  h.draw({ casting: { spell: 'stun', releaseIn: 1 } });
+  const cast = h.images().find((c) => c[0] && c[0].url && String(c[0].url).includes('/wizard-hd-03'));
+  assert.equal(cast[1], 64);
+  h.calls.length = 0;
+  h.draw({}, {}, { a: { kind: 'upload', spriteUrl: '/api/games/wizard/players/1/sprite?v=1' }, b: { kind: 'preset', preset: 2 } });
+  const upload = h.images().find((c) => c[0] && c[0].url && String(c[0].url).includes('/sprite?'));
+  assert.equal(upload[1], 0);
+  assert.equal(upload[3], 32);
+  assert.equal(upload[4], 48);
+  const translate = h.calls.filter((c) => c[0] === 'translate');
+  assert.ok(translate.length >= 2, '左右角色都应按脚底锚点平移');
+});
+
+test('高清炎弹按飞行进度与命中进度绘制，资源失败回退旧特效', () => {
+  const h = harness();
+  const R = h.context.WizardRender;
+  const view = { me: { pos: [3, 3] }, opponent: { pos: [15, 3] } };
+  const fx = R.makeReleaseEffects({ tick: 1, type: 'release', side: 'left', spell: 'fireball' }, view, { fireball: { type: 'projectile' } });
+  assert.equal(fx[0].type, 'fireball-flight');
+  h.draw({}, {}, undefined, {}, { fx, time: 1000 });
+  assert.ok(h.images().some((c) => c[0] && /spell-fireball-hd\.png$/.test(c[0].url)));
+  h.calls.length = 0;
+  const impact = R.makeHitEffects({ tick: 2, type: 'hit', side: 'left', spell: 'fireball', damage: 4 }, view, { fireball: { type: 'projectile' } });
+  assert.ok(impact.some((e) => e.type === 'fireball-impact'));
+  h.draw({}, {}, undefined, {}, { fx: impact, time: 1000 });
+  assert.ok(h.images().some((c) => c[0] && /impact-fireball-hd\.png$/.test(c[0].url)));
+  const bad = harness({ brokenUrls: ['spell-fireball-hd.png', 'impact-fireball-hd.png'] });
+  assert.doesNotThrow(() => bad.draw({}, {}, undefined, {}, { fx: fx.concat(impact), time: 1000 }));
+  assert.ok(bad.calls.some((c) => c[0] === 'fillRect' || c[0] === 'fill'), '高清资源失败后仍应绘制程序特效');
 });
 
 test('石缚中的精灵变灰，解除后与另一方恢复原配色', () => {
@@ -644,7 +685,7 @@ function spriteDraws(ops, name) {
     const op = ops[i];
     if (op[0] !== 'drawImage') continue;
     const img = op[1];
-    if (!img || !img.url || String(img.url).indexOf(name) < 0) continue;
+    if (!img || !img.url || !(String(img.url).indexOf(name) >= 0 || String(img.url).replace('wizard-hd-', 'wizard-').indexOf(name) >= 0)) continue;
     let x = null;
     for (let j = i - 1; j >= 0; j--) if (ops[j][0] === 'translate') { x = ops[j][1]; break; }
     out.push({ srcX: op[2], x });
@@ -697,8 +738,8 @@ test('命中闪白落在受击者：左方出手只闪右方', () => {
   const right = spriteDraws(frame, 'wizard-12');
   const left = spriteDraws(frame, 'wizard-03');
   assert.ok(right.length > 0 && left.length > 0, '该帧应画出双方精灵');
-  assert.equal(right[0].srcX, 64, '受击的右方应选受击帧（源 x=64）');
-  assert.ok(left.every((s) => s.srcX !== 64), '出手的左方不得闪受击帧');
+  assert.equal(right[0].srcX, 128, '受击的右方应选受击帧（源 x=128）');
+  assert.ok(left.every((s) => s.srcX !== 128), '出手的左方不得闪受击帧');
   player.destroy();
 });
 

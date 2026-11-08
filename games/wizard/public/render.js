@@ -352,6 +352,7 @@
     }
     // 命中爆发：方块粒子由 drawEffects 按 k 算出 10 颗。
     out.push({ type: 'burst', at: pos.slice(), spell: ev.spell, color, life: BURST_LIFE, time: 0 });
+    if (ev.spell === 'fireball') out.push({ type: 'fireball-impact', at: pos.slice(), color, life: 360, time: 0 });
     return out;
   }
   function makeReleaseEffects(ev, view, spellbook) {
@@ -364,7 +365,9 @@
     const color = SPELL_COLOR[ev.spell] || '#ffffff';
     const aim = Array.isArray(ev.aim) && ev.aim.length === 2 ? [ev.aim[0], ev.aim[1]] : target;
     const out = [];
-    if (sp.type === 'beam') {
+    if (ev.spell === 'fireball') {
+      out.push({ type: 'fireball-flight', from: caster, to: aim, color, life: 450, time: 0 });
+    } else if (sp.type === 'beam') {
       out.push({ type: 'beam', from: caster, to: aim, spell: ev.spell, color, life: BEAM_LIFE, time: 0 });
     } else if (sp.type === 'cone') {
       // 锥形也按真实瞄准点定向：落空的一束不能看起来正对着对手。
@@ -395,6 +398,18 @@
     const n = look && Number.isInteger(look.preset) && look.preset >= 1 && look.preset <= 12 ? look.preset : 1;
     return `/games/wizard/sprites/wizard-${String(n).padStart(2, '0')}.png`;
   }
+  function presetSpriteUrls(look) {
+    const n = look && Number.isInteger(look.preset) && look.preset >= 1 && look.preset <= 12 ? look.preset : 1;
+    const id = String(n).padStart(2, '0');
+    if (visual && typeof visual.asset === 'function') return visual.asset('wizard', n);
+    return { hd: `/games/wizard/sprites/wizard-hd-${id}.png`, legacy: spriteUrl(look) };
+  }
+  function roleState(w, opts) {
+    if (w.hp <= 0) return 'defeated';
+    if (opts.flash && opts.flash[opts.side] > 0) return 'hit';
+    if (w.casting) return 'casting';
+    return 'idle';
+  }
   function whiteImage(item) {
     if (item.white) return item.white;
     if (!root.document) return null;
@@ -406,11 +421,19 @@
   }
   function drawSprite(ctx, w, side, opts) {
     const look = opts.appearance || { kind: 'preset', preset: side === 'left' ? 1 : 2 };
-    const item = imageFor(spriteUrl(look));
+    const upload = look.kind === 'upload';
+    const urls = upload ? { legacy: spriteUrl(look) } : presetSpriteUrls(look);
+    const hd = !upload && imageFor(urls.hd);
+    const legacy = imageFor(urls.legacy);
+    const item = hd || legacy;
     if (!item) return false;
     const [x, y] = scenePoint(w.pos[0], w.pos[1]);
     const hurt = opts.flash && opts.flash[side] > 0, dead = w.hp <= 0;
-    const frame = look.kind === 'upload' ? 0 : dead ? 3 : hurt ? 2 : w.casting ? 1 : 0;
+    const channel = hd ? 'hd' : 'legacy';
+    const spec = visual && typeof visual.frame === 'function'
+      ? (upload ? { index: 0, width: 32, height: 48, anchor: [16, 46] }
+        : visual.frame('wizard', roleState(w, { ...opts, side }), opts.time, channel))
+      : { index: upload ? 0 : dead ? 3 : hurt ? 2 : w.casting ? 1 : 0, width: hd ? 64 : 32, height: hd ? 96 : 48, anchor: hd ? [32, 92] : [16, 46] };
     ctx.save(); ctx.translate(Math.round(x), Math.round(y + (dead ? 0 : Math.sin(opts.time / 300) >= 0 ? 1 : 0)));
     if (side === 'right') ctx.scale(-1, 1);
     if (w.status && w.status.hang > 0) { ctx.translate(0, -48); ctx.scale(1, -1); }
@@ -420,10 +443,10 @@
       ctx.rotate(look.kind === 'upload' ? Math.PI / 2 * p : -Math.PI / 2 * (1 - p));
     }
     if (w.status && w.status.petrify > 0) ctx.filter = 'grayscale(1) brightness(0.85)';
-    ctx.drawImage(item.image, frame * 32, 0, 32, 48, -16, -46, 32, 48);
+    ctx.drawImage(item.image, spec.index * spec.width, 0, spec.width, spec.height, -spec.anchor[0], -spec.anchor[1], spec.width, spec.height);
     if (hurt) {
       const white = whiteImage(item);
-      if (white) { ctx.globalAlpha = .85; ctx.drawImage(white, frame * 32, 0, 32, 48, -16, -46, 32, 48); }
+      if (white) { ctx.globalAlpha = .85; ctx.drawImage(white, spec.index * spec.width, 0, spec.width, spec.height, -spec.anchor[0], -spec.anchor[1], spec.width, spec.height); }
     }
     if (w.casting && !dead) { ctx.fillStyle = SPELL_COLOR[w.casting.spell] || '#fff'; ctx.fillRect(9, -34, 2, 2); }
     ctx.restore(); return true;
@@ -694,7 +717,33 @@
       const fade = Math.max(0, 1 - k);
       ctx.globalAlpha = fade;
       const color = e.color || '#ffffff';
-      if (e.type === 'beam') {
+      if (e.type === 'fireball-flight') {
+        const from = Array.isArray(e.from) ? e.from : [0, 0];
+        const to = Array.isArray(e.to) ? e.to : from;
+        const p = Math.max(0, Math.min(1, (e.time || 0) / life));
+        const logical = [lerp(from[0], to[0], p), lerp(from[1], to[1], p)];
+        let [x, y] = scenePoint(logical[0], logical[1]);
+        // 炎弹从施法者杖尖离手：逻辑起点仍保留在事件里，像素偏移只属于绘制层。
+        if (p < 0.999) { const dir = to[0] >= from[0] ? 1 : -1; x += dir * 14; y -= 26; }
+        const frame = visual && typeof visual.fireballFrame === 'function'
+          ? visual.fireballFrame('flight', p) : { atlas: '/games/wizard/sprites/spell-fireball-hd.png', index: Math.min(7, Math.floor(p * 8)), pivot: [32, 32] };
+        const item = imageFor(frame.atlas);
+        if (item) {
+          ctx.drawImage(item.image, frame.index * 64, 0, 64, 64, Math.round(x - frame.pivot[0]), Math.round(y - frame.pivot[1]), 64, 64);
+        } else {
+          paintSpellShape(ctx, 'fireball', x, y, { size: 1.4, time, dir: to[0] >= from[0] ? 1 : -1, color });
+        }
+      } else if (e.type === 'fireball-impact') {
+        const [x, y] = scenePoint(e.at[0], e.at[1]);
+        const frame = visual && typeof visual.fireballFrame === 'function'
+          ? visual.fireballFrame('impact', k) : { atlas: '/games/wizard/sprites/impact-fireball-hd.png', index: Math.min(5, Math.floor(k * 6)), pivot: [48, 64] };
+        const item = imageFor(frame.atlas);
+        if (item) {
+          ctx.drawImage(item.image, frame.index * 96, 0, 96, 96, Math.round(x - frame.pivot[0]), Math.round(y - frame.pivot[1]), 96, 96);
+        } else {
+          paintSpellShape(ctx, 'fireball', x, y, { size: 2.2, time, dir: 1, color });
+        }
+      } else if (e.type === 'beam') {
         const from = Array.isArray(e.from) ? e.from : (Array.isArray(e.at) ? e.at : [0, 0]);
         const to = Array.isArray(e.to) ? e.to : from;
         const [x0, y0] = scenePoint(from[0], from[1]);
@@ -765,6 +814,15 @@
       }
       const size = Math.max(0.7, Math.min(1.8, (p.radius * 26) / 7));
       const vx = p.vel[0] || 0, vy = p.vel[1] || 0;
+      if (p.spell === 'fireball') {
+        const progress = Math.max(0, Math.min(1, ((p.pos[0] - 3) / 12)));
+        const frame = visual && typeof visual.fireballFrame === 'function'
+          ? visual.fireballFrame('flight', progress) : { atlas: '/games/wizard/sprites/spell-fireball-hd.png', index: Math.min(7, Math.floor(progress * 8)), pivot: [32, 32] };
+        const item = imageFor(frame.atlas);
+        if (item) ctx.drawImage(item.image, frame.index * 64, 0, 64, 64, Math.round(x - frame.pivot[0]), Math.round(y - frame.pivot[1]), 64, 64);
+        else paintSpellShape(ctx, p.spell, x, y, { size, time, dir: vx >= 0 ? 1 : -1, ang: Math.atan2(vy * (TILE_H / 2), vx * (TILE_W / 2)) });
+        continue;
+      }
       // 拖尾：3 个渐暗方块（像素风，不再用柔边圆）。
       for (let i = 1; i <= 3; i++) {
         const [tx, ty] = scenePoint(p.pos[0] - vx * 0.02 * i, p.pos[1] - vy * 0.02 * i);

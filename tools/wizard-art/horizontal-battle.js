@@ -117,7 +117,10 @@ function generate(outDir = OUT) {
 function checkAsset(file, kind = null) {
   const info = parsePng(fs.readFileSync(file));
   const frames = kind === 'back' || kind === 'front' ? 1
+    : kind === 'impact-hd' ? 6
+      : kind === 'wizard-hd' ? 4
     : info.height === 96 && info.width % 64 === 0 ? info.width / 64
+      : info.height === 64 && info.width % 64 === 0 ? info.width / 64
       : info.height === 48 && info.width % 32 === 0 ? info.width / 32
         : info.height === 32 && info.width % 48 === 0 ? info.width / 48 : 1;
   const alpha = { opaque: 0, transparent: 0, partial: 0 };
@@ -131,6 +134,31 @@ function checkAsset(file, kind = null) {
   if (kind === 'front') {
     for (let y = SAFE.top; y <= SAFE.bottom; y++) for (let x = SAFE.left; x <= SAFE.right; x++) {
       if (info.rgba[(y * info.width + x) * 4 + 3] !== 0) { errors.push(`前景安全区被遮挡：${x},${y}`); y = SAFE.bottom + 1; break; }
+    }
+  }
+  const expected = {
+    'wizard-hd': [256, 96, 4, 64, 92],
+    'fireball-hd': [512, 64, 8, 64, 32],
+    'impact-hd': [576, 96, 6, 96, 64],
+  }[kind];
+  if (expected) {
+    const [width, height, expectedFrames, frameWidth, anchorY] = expected;
+    if (info.width !== width || info.height !== height) errors.push(`尺寸应为 ${width}×${height}`);
+    if (frames !== expectedFrames) errors.push(`帧数应为 ${expectedFrames}`);
+    for (let frame = 0; frame < expectedFrames; frame++) {
+      if (kind === 'fireball-hd' || kind === 'impact-hd') {
+        let hasPivot = false;
+        for (let x = 0; x < frameWidth; x++) if (info.rgba[(anchorY * info.width + frame * frameWidth + x) * 4 + 3] > 0) hasPivot = true;
+        if (!hasPivot) errors.push(`第 ${frame} 帧 pivot y=${anchorY} 无可见像素`);
+        continue;
+      }
+      let bottom = -1;
+      for (let y = height - 1; y >= 0 && bottom < 0; y--) {
+        for (let x = 0; x < frameWidth; x++) {
+          if (info.rgba[(y * info.width + frame * frameWidth + x) * 4 + 3] > 0) { bottom = y; break; }
+        }
+      }
+      if (bottom !== anchorY) errors.push(`第 ${frame} 帧锚点 y 应为 ${anchorY}，实际 ${bottom}`);
     }
   }
   return { file, width: info.width, height: info.height, frames, colors: info.colors, alpha, anchors: { arena: ARENA, safe: SAFE }, errors };
