@@ -41,6 +41,7 @@ module.exports = {
     // director.js 必须早于 render.js：两个播放器创建时都会读全局 WizardDirector。
     scripts: [
       '/wizard-engine.js',
+      '/games/wizard/visual.js',
       '/games/wizard/director.js',
       '/games/wizard/render.js',
       '/games/wizard/pixelate.js',
