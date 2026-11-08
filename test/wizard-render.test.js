@@ -962,8 +962,29 @@ test('跳到炎弹命中前后不会重复生成同一命中事件', () => {
   };
   assert.equal(run(Math.max(0, hit.tick - 1), hit.tick + 5), 1, '命中后连续多帧只能投递一次');
   assert.equal(run(Math.max(0, hit.tick - 1), hit.tick + 5), 1, '重复从命中前 seek 只能新增一次');
+  const skippedBegin = seen.ticks.length;
   player.seek(hit.tick + 1);
-  assert.equal(run(Math.max(0, hit.tick - 1), hit.tick + 5), 1, '先跳过命中再跳回命中前仍只能投递一次');
+  const skippedEvents = seen.ticks.slice(skippedBegin).flatMap((t) => t.events || []).filter(same);
+  assert.equal(skippedEvents.length, 1, 'seek 到命中后应在重建阶段消费该命中一次');
+  const afterSkipBegin = seen.ticks.length;
+  player.play();
+  let skipFrames = 0;
+  while (player.state().tick < hit.tick + 5 && skipFrames < 4000) {
+    assert.ok(ph.tick(16));
+    skipFrames++;
+  }
+  assert.equal(seen.ticks.slice(afterSkipBegin).flatMap((t) => t.events || []).filter(same).length, 0,
+    '已跳过命中的播放阶段不得再次投递该命中');
+  const backBegin = seen.ticks.length;
+  player.seek(Math.max(0, hit.tick - 1));
+  player.play();
+  let backFrames = 0;
+  while (player.state().tick < hit.tick + 5 && backFrames < 4000) {
+    assert.ok(ph.tick(16));
+    backFrames++;
+  }
+  assert.equal(seen.ticks.slice(backBegin).flatMap((t) => t.events || []).filter(same).length, 1,
+    '从命中前重新播放只允许新增一次该命中');
   player.destroy();
 });
 
