@@ -664,16 +664,41 @@ a.home-game-card, a.gsw-item { text-decoration:none; color:var(--ink); }
 .wz-spell-l3 { border-color: #ffb02e; color: #ffe066; }
 .wz-guide-link { color: #a8ecff; }
 
-/* 巫师对决 · 画布 / HUD / 试玩与回放（阶段 3） */
+/* 巫师对决 · 画布 / HUD / 试玩与回放（阶段 3；阶段 5 改为满宽 16:9 剧场） */
+.panel-page.wz-theater { max-width: 1280px; }
 .wz-controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
-.wz-stage-wrap { position: relative; margin: 8px 0; }
+.wz-stage-wrap { position: relative; margin: 8px 0; min-width: 0; }
 .wz-canvas {
-  width: 100%; max-width: 480px; aspect-ratio: 480 / 300; display: block;
+  width: 100%; aspect-ratio: 16 / 9; max-width: none; display: block;
   background: #0b0e1a; border-radius: 10px; image-rendering: pixelated;
   border: 1px solid rgba(168, 236, 255, .18);
 }
-.wz-hud { display: flex; gap: 16px; max-width: 480px; margin-top: 6px; font-size: 12px; }
-.wz-hp { flex: 1; display: flex; align-items: center; gap: 6px; }
+.wz-hud { display: flex; gap: 16px; min-width: 0; margin-top: 6px; font-size: 12px; }
+.wz-hud-in-canvas .wz-hud { display: none; }
+.wz-hud-in-canvas .wz-caption { display: none; }
+.wz-caption { min-height: 1.4em; margin: 4px 0 2px; font-size: 13px; line-height: 1.45; color: #d8e2f0; overflow-wrap: anywhere; }
+.wz-full-btn {
+  position: absolute; top: 10px; right: 10px; z-index: 3; min-width: 44px; min-height: 32px;
+  padding: 4px 10px; border-radius: 8px; border: 1px solid rgba(168, 236, 255, .35);
+  background: rgba(11, 14, 26, .78); color: #a8ecff; font-size: 12px; cursor: pointer;
+}
+.wz-stage-wrap:fullscreen,
+.wz-stage-wrap.wz-pseudo-full {
+  position: fixed; inset: 0; z-index: 80;
+  display: flex; align-items: center; justify-content: center;
+  width: 100vw; height: 100vh; margin: 0; padding: 0; background: #000;
+}
+.wz-stage-wrap:fullscreen .wz-canvas,
+.wz-stage-wrap.wz-pseudo-full .wz-canvas {
+  width: min(100vw, calc(100vh * 16 / 9)); max-width: none;
+  border: 0; border-radius: 0;
+}
+.wz-stage-wrap:fullscreen .wz-hud,
+.wz-stage-wrap.wz-pseudo-full .wz-hud,
+.wz-stage-wrap:fullscreen .wz-caption,
+.wz-stage-wrap.wz-pseudo-full .wz-caption { display: none; }
+.wz-hp { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; }
+.wz-hp > b { min-width: 0; max-width: 5.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wz-hp-right { flex-direction: row-reverse; }
 .wz-hpbar { flex: 1; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, .12); overflow: hidden; }
 .wz-hpbar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #5cc8ff, #2e7dff); transition: width .1s linear; }
@@ -688,11 +713,26 @@ a.home-game-card, a.gsw-item { text-decoration:none; color:var(--ink); }
 .wz-spellbtn em { position: absolute; left: 6px; top: 6px; font-style: normal; opacity: .7; }
 .wz-spellbtn small { display: block; opacity: .65; }
 .wz-spellbtn.wz-cooling { opacity: .45; }
-.wz-replay-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
-.wz-replay-controls input[type=range] { flex: 1; min-width: 140px; }
+.wz-replay-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; min-width: 0; }
+.wz-replay-controls > * { min-width: 0; }
 .wz-speed.active { border-color: #5cc8ff; color: #a8ecff; }
+.wz-quality { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: #d8e2f0; cursor: pointer; }
+.wz-quality input { accent-color: #5cc8ff; }
+.wz-time { font-variant-numeric: tabular-nums; font-size: 12px; color: #d8e2f0; white-space: nowrap; }
+.wz-timeline { position: relative; flex: 1 1 220px; min-width: 0; display: flex; align-items: center; }
+.wz-timeline input[type=range] { width: 100%; min-width: 0; margin: 0; box-sizing: border-box; }
+.wz-marks { position: absolute; left: 8px; right: 8px; top: 0; bottom: 0; pointer-events: none; }
+.wz-mark { position: absolute; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; padding: 0; border: 0; pointer-events: auto; cursor: pointer; background: #a8ecff; }
+.wz-mark-chant { border-radius: 1px; background: #5cc8ff; }
+.wz-mark-hit { background: transparent; }
+.wz-mark-hit::before { content: ''; display: block; width: 7px; height: 7px; margin: 1px; background: #ffb02e; transform: rotate(45deg); }
+.wz-mark-clash { width: 0; height: 0; margin: -5px 0 0 -5px; border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 9px solid #b46cff; background: transparent; }
+.wz-mark-ko { width: 9px; height: 9px; border-radius: 50%; background: #ff3b3b; box-shadow: 0 0 0 1px #0b0e1a; }
+.wz-mark:focus-visible { outline: 2px solid #ffd84a; outline-offset: 2px; }
 .wz-result { margin: 8px 0; font-size: 14px; }
-.wz-eventlog { max-height: 140px; overflow: auto; font-size: 12px; color: var(--muted, #9aa6c4); margin-top: 6px; }
+.wz-eventlog-wrap { margin-top: 8px; min-width: 0; }
+.wz-eventlog-wrap summary { cursor: pointer; font-size: 13px; color: #d8e2f0; }
+.wz-eventlog { max-height: 140px; overflow: auto; overflow-wrap: anywhere; font-size: 12px; color: var(--muted, #9aa6c4); margin-top: 6px; }
 .wz-match-row { display: flex; justify-content: space-between; }
 
 /* 巫师对决 · 外观选择 / 本地像素化（阶段 4） */
@@ -911,3 +951,16 @@ a.home-game-card, a.gsw-item { text-decoration:none; color:var(--ink); }
   .wz-detail-match button { transition: none; }
   .wz-wizard-profile::after { display: none; }
 }
+
+/* 巫师对决 · 剧场窄屏：控件换行、时间轴独占一行，保证 375px 下无横向滚动。
+   进度条与标记层都必须 min-width:0，否则 flex 子项会按内容撑宽容器。 */
+@media (max-width: 620px) {
+  .panel-page.wz-theater { max-width: none; }
+  .wz-replay-controls { gap: 6px; min-width: 0; }
+  .wz-replay-controls > * { min-width: 0; }
+  .wz-timeline { flex: 1 1 100%; order: 9; }
+  .wz-timeline input[type=range] { min-width: 0; }
+  .wz-marks { left: 6px; right: 6px; }
+  .wz-eventlog, .wz-caption { overflow-wrap: anywhere; }
+}
+

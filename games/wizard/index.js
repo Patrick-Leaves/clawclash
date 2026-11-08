@@ -37,8 +37,15 @@ module.exports = {
   guidePath: '/games/wizard/agent-guide',
   guideMarkdown: buildGuide({ scoredLimit: SCORED_LIMIT }),
   client: {
-    // /wizard-engine.js 须先于 app.js 加载（阶段 3 的动画回放会用到其全局对象）
-    scripts: ['/wizard-engine.js', '/games/wizard/render.js', '/games/wizard/pixelate.js', '/games/wizard/app.js'],
+    // 加载顺序：引擎 → 导播层 → 渲染器 → 像素化编辑器 → 页面插件。
+    // director.js 必须早于 render.js：两个播放器创建时都会读全局 WizardDirector。
+    scripts: [
+      '/wizard-engine.js',
+      '/games/wizard/director.js',
+      '/games/wizard/render.js',
+      '/games/wizard/pixelate.js',
+      '/games/wizard/app.js',
+    ],
     nav: [
       { key: 'wzplay', hash: 'play', label: '试玩' },
       { key: 'wzleaderboard', hash: 'leaderboard', label: '天梯榜' },
