@@ -106,8 +106,10 @@
   // ------------------------------------------------------------
   const HOLD_CHANT = 100, HOLD_HIT_LOW = 150, HOLD_HIT_TOP = 250;
   const HOLD_INTERRUPT = 200, HOLD_CLASH_END = 250, HOLD_KO = 300;
-  const WIN_CHANT = 2, WIN_HIT_BEFORE = 2, WIN_HIT_AFTER = 4, WIN_INTERRUPT = 3;
-  const WIN_CLASH_AFTER = 4, WIN_KO_BEFORE = 9;
+  // 放慢窗口（tick）。原则（spec §5.4）：普通走位、吟唱前摇不拖沓，只在关键瞬间放慢。
+  //   chant 只留顿帧；hit 取 t-1…t+2（4 tick）；interrupt 取 t…t+1；ko 取 t-5…t。
+  const WIN_HIT_BEFORE = 1, WIN_HIT_AFTER = 2, WIN_INTERRUPT_AFTER = 1;
+  const WIN_CLASH_AFTER = 4, WIN_KO_BEFORE = 5;
 
   function buildSchedule(events, endTick, level) {
     const n = Math.max(0, Math.floor(Number(endTick) || 0));
@@ -132,7 +134,7 @@
       const t = Math.round(Number(ev.tick) || 0);
       switch (ev.type) {
         case 'chant':
-          slow(t, t + WIN_CHANT);
+          // 吟唱不给放慢窗口：只顿一下，让字幕可读，但整体不拖时间。
           holdAt(t, HOLD_CHANT);
           break;
         case 'hit': {
@@ -144,7 +146,7 @@
           break;
         }
         case 'interrupt':
-          slow(t, t + WIN_INTERRUPT);
+          slow(t, t + WIN_INTERRUPT_AFTER);
           holdAt(t, HOLD_INTERRUPT);
           break;
         case 'clash': {

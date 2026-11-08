@@ -131,9 +131,9 @@ test('buildSchedule 命中窗口与顿帧', () => {
   const s = D.buildSchedule([{ tick: 10, type: 'hit', side: 'left', spell: 'fireball', damage: 10 }], 30, () => 1);
   assert.equal(s.rate.length, 30);
   assert.equal(s.hold.length, 30);
-  assert.equal(s.rate[7], 1);
-  for (let i = 8; i <= 14; i++) assert.equal(s.rate[i], slow, 'tick ' + i + ' 应放慢');
-  assert.equal(s.rate[15], 1);
+  assert.equal(s.rate[8], 1);
+  for (let i = 9; i <= 12; i++) assert.equal(s.rate[i], slow, 'tick ' + i + ' 应放慢（命中窗口 t-1…t+2）');
+  assert.equal(s.rate[13], 1);
   assert.equal(s.hold[10], 150);
   assert.equal(s.hold[9], 0);
 
@@ -142,7 +142,8 @@ test('buildSchedule 命中窗口与顿帧', () => {
   assert.equal(lv3.rate[10], slow);
 
   const statusOnly = D.buildSchedule([{ tick: 4, type: 'hit', side: 'right', spell: 'petrify', damage: 0, status: true }], 12, () => 2);
-  assert.equal(statusOnly.rate[4], slow, '零伤害但有状态的命中也放慢');
+  for (let i = 3; i <= 6; i++) assert.equal(statusOnly.rate[i], slow, '零伤害但有状态的命中也放慢');
+  assert.equal(statusOnly.rate[7], 1);
   assert.equal(statusOnly.hold[4], 150);
 
   const burn = D.buildSchedule([{ tick: 10, type: 'burn', side: 'left', spell: 'hellfire', damage: 2 }], 30, () => 1);
@@ -153,17 +154,18 @@ test('buildSchedule 命中窗口与顿帧', () => {
   assert.deepEqual(Array.from(edge.rate), [slow, slow, slow], '窗口越界截断');
 
   const chant = D.buildSchedule([{ tick: 6, type: 'chant', side: 'left', spell: 'fireball' }], 20, () => 1);
-  for (let i = 6; i <= 8; i++) assert.equal(chant.rate[i], slow, '吟唱 tick ' + i);
-  assert.equal(chant.rate[9], 1);
+  assert.equal(Array.from(chant.rate).every((r) => r === 1), true, '吟唱不给放慢窗口（普通走位不拖沓）');
   assert.equal(chant.hold[6], 100);
+  assert.equal(chant.hold[5], 0);
 
   const intr = D.buildSchedule([{ tick: 6, type: 'interrupt', side: 'left', spell: 'stun' }], 20, () => 1);
-  for (let i = 6; i <= 9; i++) assert.equal(intr.rate[i], slow, '打断 tick ' + i);
+  for (let i = 6; i <= 7; i++) assert.equal(intr.rate[i], slow, '打断窗口 t…t+1');
+  assert.equal(intr.rate[8], 1);
   assert.equal(intr.hold[6], 200);
 
   const ko = D.buildSchedule([{ tick: 30, type: 'ko', side: 'left' }], 31, () => 1);
-  for (let i = 21; i <= 30; i++) assert.equal(ko.rate[i], slow, '击倒 tick ' + i);
-  assert.equal(ko.rate[20], 1);
+  for (let i = 25; i <= 30; i++) assert.equal(ko.rate[i], slow, '击倒窗口 t-5…t');
+  assert.equal(ko.rate[24], 1);
   assert.equal(ko.hold[30], 300);
 });
 

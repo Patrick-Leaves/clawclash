@@ -333,13 +333,22 @@ const Engine = require('../games/wizard/engine/engine.js');
 const DirectorNode = require('../games/wizard/public/director.js');
 const TrainingBots = require('../games/wizard/engine/training_bots.js');
 
-// 真实对局记录：两个老练决斗者（同一套本命六咒，每场新建实例），带决定日志供回放。
-// TRAINING[1] 的六咒用于「智能档比 1× 慢、比 0.5× 快」——只有该组合的种子 9 满足，
-// 用 director 的时钟模拟得到帧数 2119 < 4076 < 4238（16ms/帧，注释写明种子）。
+// 真实对局记录：决定日志供回放。TRAINING[0] 的六咒用于大部分播放器用例（种子 12）。
 function replayPayload(seed, setIndex = 0) {
   const spells = TrainingBots.TRAINING[setIndex].spells;
   const rec = Engine.playMatch({ a: TrainingBots.makeDuelist(), b: TrainingBots.makeDuelist() }, seed, {
     spells: { a: spells, b: spells }, timing: false, log: true,
+  });
+  rec.appearances = { a: { kind: 'preset', preset: 3 }, b: { kind: 'preset', preset: 12 } };
+  rec.seed = seed;
+  return rec;
+}
+
+// 混合对局：三个 TRAINING 条目（机器人 + 本命六咒成对）按左右循环配对。
+function mixedPayload(seed, leftSet, rightSet) {
+  const a = TrainingBots.TRAINING[leftSet], b = TrainingBots.TRAINING[rightSet];
+  const rec = Engine.playMatch({ a: a.make(), b: b.make() }, seed, {
+    spells: { a: a.spells, b: b.spells }, timing: false, log: true,
   });
   rec.appearances = { a: { kind: 'preset', preset: 3 }, b: { kind: 'preset', preset: 12 } };
   rec.seed = seed;
@@ -368,13 +377,15 @@ function playerHarness(opts = {}) {
       disconnect() { this.disconnected = true; }
     };
   }
-  const transforms = [], segments = [];
+  const transforms = [], segments = [], ops = [];
   let head = null;
   const ctx = new Proxy({
     imageSmoothingEnabled: false,
     filter: 'none',
     measureText: () => ({ width: 10 }),
     setTransform(...v) { transforms.push(v); },
+    translate(...v) { ops.push(['translate', ...v]); },
+    drawImage(...v) { ops.push(['drawImage', ...v]); },
     beginPath() { head = null; },
     moveTo(x, y) { head = [x, y]; },
     lineTo(x, y) {
@@ -391,7 +402,7 @@ function playerHarness(opts = {}) {
     getContext: () => ctx,
   };
   return {
-    context, R: context.WizardRender, D: context.WizardDirector, canvas, ctx, transforms, segments, observers,
+    context, R: context.WizardRender, D: context.WizardDirector, canvas, ctx, transforms, segments, observers, ops,
     tick(dt = 16) {
       const job = queue.shift();
       if (!job) return false;
@@ -494,19 +505,136 @@ test('onTick 上报的事件每个真实事件只出现一次', () => {
   player.destroy();
 });
 
-test('默认智能档比 1× 慢、比 0.5× 快（种子 9 / TRAINING[1]）', () => {
-  const payload = replayPayload(9, 1);
-  const runs = {};
-  for (const label of ['1', 'smart', '0.5']) {
-    const ph = playerHarness();
-    const { player } = startReplay(ph, payload);
-    if (label !== 'smart') player.setSpeed(Number(label));
-    runs[label] = playToEnd(ph, player);
-    assert.ok(player.state().over, label + ' 档应播放到终局');
-    player.destroy();
+// 按 tick 独立重放：返回完成第 tick+1 步之后的双方位置与血量（索引 = tick-1）。
+function replayTicks(payload) {
+  const rng = payload.seatDrawn === false ? payload.rngLog.slice() : payload.rngLog.slice(1);
+  const st = Engine.initMatchState({
+    version: payload.version, spells: payload.spells, leftSeat: payload.leftSeat,
+    rngLog: rng, replay: DirectorNode.mapDecisions(payload.decisionLog), maxTicks: payload.maxTicks || 900,
+  });
+  const out = [];
+  while (!st.over) {
+    Engine.step(st, null);
+    const v = Engine.buildView(st, 'a');
+    out.push({ left: v.me.pos.slice(), right: v.opponent.pos.slice(), leftHp: v.me.hp, rightHp: v.opponent.hp });
   }
-  assert.ok(runs['1'] < runs.smart, `1× 帧数 ${runs['1']} 应小于智能档 ${runs.smart}`);
-  assert.ok(runs.smart < runs['0.5'], `智能档帧数 ${runs.smart} 应小于 0.5× ${runs['0.5']}`);
+  return out;
+}
+
+// 用导播层时钟按 16ms/帧模拟整局（与播放器帧循环等价：走完 endTick 即终局），不渲染。
+function simulatedFrames(payload, speed) {
+  const scan = DirectorNode.scanReplay(payload, Engine);
+  const clock = DirectorNode.createClock(DirectorNode.buildSchedule(scan.events, scan.endTick, scan.level));
+  clock.reset(0);
+  let frames = 0, ticks = 0;
+  while (ticks < scan.endTick && frames < 100000) {
+    ticks += clock.advance(16, speed).steps;
+    frames++;
+  }
+  return frames;
+}
+
+// 本帧画出的某个精灵图：源帧 x 与落点（最近一次 translate 的 x）。
+function spriteDraws(ops, name) {
+  const out = [];
+  for (let i = 0; i < ops.length; i++) {
+    const op = ops[i];
+    if (op[0] !== 'drawImage') continue;
+    const img = op[1];
+    if (!img || !img.url || String(img.url).indexOf(name) < 0) continue;
+    let x = null;
+    for (let j = i - 1; j >= 0; j--) if (ops[j][0] === 'translate') { x = ops[j][1]; break; }
+    out.push({ srcX: op[2], x });
+  }
+  return out;
+}
+
+test('智能档整体快于 0.5×、慢于 1×（30 局混合对局）', () => {
+  const rows = [];
+  for (let seed = 1; seed <= 10; seed++) {
+    for (let k = 0; k < 3; k++) {
+      const payload = mixedPayload(seed, k, (k + 1) % 3);
+      const one = simulatedFrames(payload, 1);
+      const smart = simulatedFrames(payload, 'smart');
+      const half = simulatedFrames(payload, 0.5);
+      rows.push({ seed, pair: k, one, smart, half, ordered: one < smart && smart < half });
+    }
+  }
+  const mean = (key) => rows.reduce((sum, r) => sum + r[key], 0) / rows.length;
+  const m1 = mean('one'), ms = mean('smart'), mh = mean('half');
+  const ordered = rows.filter((r) => r.ordered).length;
+  assert.ok(m1 < ms, `平均帧数：1× ${m1.toFixed(0)} 应小于智能档 ${ms.toFixed(0)}`);
+  assert.ok(ms < mh, `平均帧数：智能档 ${ms.toFixed(0)} 应小于 0.5× ${mh.toFixed(0)}`);
+  assert.ok(ordered >= rows.length * 0.8, `至少 80% 的对局满足 1× < smart < 0.5×，实际 ${ordered}/${rows.length}`);
+});
+
+test('命中闪白落在受击者：左方出手只闪右方', () => {
+  const payload = replayPayload(12);
+  const ph = playerHarness();
+  const scan = ph.D.scanReplay(payload, Engine);
+  const snaps = replayTicks(payload);
+  // 选一次孤立的左方命中：前后 3 tick 内没有 burn/bleed/右方命中（避免别的闪白串场），
+  // 且受击的右方没有被打倒（倒地帧优先于受击帧，会让断言失去意义）。
+  const hit = scan.events.find((e) => e.type === 'hit' && e.side === 'left'
+    && e.tick < snaps.length - 2 && snaps[e.tick].rightHp > 0
+    && !scan.events.some((o) => Math.abs(o.tick - e.tick) <= 3
+      && (o.type === 'burn' || o.type === 'bleed' || (o.type === 'hit' && o.side === 'right'))));
+  assert.ok(hit, '种子 12 应存在一次孤立的左方命中');
+  const { player } = startReplay(ph, payload);
+  player.setSpeed(1);
+  player.play();
+  let frames = 0, frame = null;
+  while (!frame && !player.state().over && frames < 4000) {
+    ph.ops.length = 0;
+    if (!ph.tick(16)) break;
+    frames++;
+    if (player.state().tick === hit.tick + 1) frame = ph.ops.slice();
+  }
+  assert.ok(frame, '应在限定帧数内跑到该命中');
+  const right = spriteDraws(frame, 'wizard-12');
+  const left = spriteDraws(frame, 'wizard-03');
+  assert.ok(right.length > 0 && left.length > 0, '该帧应画出双方精灵');
+  assert.equal(right[0].srcX, 64, '受击的右方应选受击帧（源 x=64）');
+  assert.ok(left.every((s) => s.srcX !== 64), '出手的左方不得闪受击帧');
+  player.destroy();
+});
+
+test('智能档顿帧不把巫师往回拉（画面不倒退一格）', () => {
+  const payload = replayPayload(12);
+  const scan = DirectorNode.scanReplay(payload, Engine);
+  const schedule = DirectorNode.buildSchedule(scan.events, scan.endTick, scan.level);
+  const snaps = replayTicks(payload);
+  const ph = playerHarness();
+  const drawnX = (pos) => Math.round(ph.R.proj(pos[0], pos[1])[0]);
+  const sides = ['left', 'right'];
+  // 找一次「带顿帧且确实有人移动」的 tick：完成 h+1 步后触发 hold[h]，画面此时应停在 pos(h+1)。
+  let chosen = null;
+  for (let h = 10; h < scan.endTick - 2 && !chosen; h++) {
+    if (!schedule.hold[h]) continue;
+    const moved = sides.filter((side) => drawnX(snaps[h - 1][side]) !== drawnX(snaps[h][side]));
+    if (moved.length) chosen = { holdTick: h, moved, expected: { left: drawnX(snaps[h].left), right: drawnX(snaps[h].right) } };
+  }
+  assert.ok(chosen, '种子 12 应存在一次有人移动时的顿帧');
+  const { player } = startReplay(ph, payload);
+  player.play(); // 默认智能档
+  const drawn = { left: [], right: [] };
+  let frames = 0;
+  while (!player.state().over && frames < 40000) {
+    ph.ops.length = 0;
+    if (!ph.tick(16)) break;
+    frames++;
+    if (player.state().tick !== chosen.holdTick + 1) continue;
+    for (const side of chosen.moved) {
+      const list = spriteDraws(ph.ops, side === 'left' ? 'wizard-03' : 'wizard-12');
+      if (list.length) drawn[side].push(list[0].x);
+    }
+  }
+  for (const side of chosen.moved) {
+    assert.ok(drawn[side].length > 0, side + ' 顿帧期间应有画面');
+    assert.ok(drawn[side].every((x) => x === chosen.expected[side]),
+      side + ' 在顿帧期间/结束后必须停在 pos(T)，不得退回 pos(T-1)：' + JSON.stringify(drawn[side]));
+  }
+  player.destroy();
 });
 
 test('跳转清空停顿与特效，并从该 tick 继续', () => {

@@ -312,10 +312,14 @@
   // 事件为导播层规范化后的形态 { tick, type, side:'left'|'right', spell, damage?, reason? }：
   //   hit 的 side 是攻击者（受击者是另一侧）；burn / bleed / blocked / interrupt 的 side 是受击者本人。
   // ------------------------------------------------------------
+  function victimSideOf(ev) {
+    if (!ev) return 'left';
+    const side = ev.side === 'right' ? 'right' : 'left';
+    // hit 的 side 是攻击者，受击者是另一侧；burn / bleed（以及将来会闪白的 blocked）side 是受击者本人。
+    return ev.type === 'hit' ? (side === 'left' ? 'right' : 'left') : side;
+  }
   function victimPosOf(ev, view) {
-    const side = ev && ev.side === 'right' ? 'right' : 'left';
-    const victimSide = ev && ev.type === 'hit' ? (side === 'left' ? 'right' : 'left') : side;
-    const wizard = victimSide === 'left' ? view.me : view.opponent;
+    const wizard = victimSideOf(ev) === 'left' ? view.me : view.opponent;
     return wizard.pos.slice();
   }
   function statusTagsOf(sp) {
@@ -1028,7 +1032,7 @@
           const aim = aims && Array.isArray(aims[ev.side]) ? aims[ev.side] : null;
           add(makeReleaseEffects(aim ? { ...ev, aim } : ev, view, spellbook));
         } else if (ev.type === 'hit' || ev.type === 'burn' || ev.type === 'bleed') {
-          state.flash[ev.side === 'right' ? 'right' : 'left'] = 120;
+          state.flash[victimSideOf(ev)] = 120;
           add(makeHitEffects(ev, view, spellbook));
           if (ev.type === 'hit') state.edge = { color: '#ff3b3b', time: 0, life: EDGE_LIFE };
         } else if (ev.type === 'clashEnd') {
@@ -1136,6 +1140,8 @@
         const step = clock.advance(dt, speed);
         for (let i = 0; i < step.steps && !st.over; i++) stepOnce();
         alpha = step.alpha;
+        // 顿帧期间画面停在 pos(T)；清掉半截插值，否则停顿结束后会从 pos(T-1) 重新插值（倒退一格）。
+        if (clock.holding()) prevPos = null;
         if (st.over) {
           // 停顿/插值只影响演出，不改判定：终局后停表并做一次完整性校验。
           playing = false;
