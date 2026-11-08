@@ -4,6 +4,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
+const path = require('node:path');
+const { parsePng } = require('../games/wizard/pixel_validate');
 
 function harness({ broken = false, forbidTime = false } = {}) {
   const calls = [], filters = [], savedFilters = [], fills = [], fillColors = [];
@@ -21,6 +23,7 @@ function harness({ broken = false, forbidTime = false } = {}) {
   if (forbidTime) DrawMath.random = () => { throw new Error('绘制中使用了 Math.random'); };
   const DrawDate = forbidTime ? { now() { throw new Error('绘制中使用了 Date.now'); } } : Date;
   const context = vm.createContext({ Image, Math: DrawMath, Date: DrawDate, devicePixelRatio: 1 });
+  vm.runInContext(fs.readFileSync(require.resolve('../games/wizard/public/visual.js'), 'utf8'), context);
   // 任务 5 起播放器运行时读 root.WizardDirector，页面脚本顺序也是先导播后渲染。
   vm.runInContext(fs.readFileSync(require.resolve('../games/wizard/public/director.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(require.resolve('../games/wizard/public/render.js'), 'utf8'), context);
@@ -156,7 +159,41 @@ test('大厅背景/前景图分别画在最底与角色之后', () => {
   const h = harness();
   h.draw();
   const hall = h.calls.filter((c) => c[0] && c[0].url && String(c[0].url).includes('/hall-'));
-  assert.deepEqual(hall.map((c) => String(c[0].url).split('/').pop()), ['hall-back.png', 'hall-front.png']);
+  assert.deepEqual(hall.map((c) => String(c[0].url).split('/').pop()), ['hall-horizontal-back.png', 'hall-horizontal-front.png']);
+});
+
+test('横向战场资产为 640×360，背景不透明且前景安全区透明', () => {
+  const dir = path.join(__dirname, '..', 'games/wizard/public/sprites');
+  const back = parsePng(fs.readFileSync(path.join(dir, 'hall-horizontal-back.png')));
+  const front = parsePng(fs.readFileSync(path.join(dir, 'hall-horizontal-front.png')));
+  assert.deepEqual([back.width, back.height], [640, 360]);
+  assert.deepEqual([front.width, front.height], [640, 360]);
+  for (let i = 3; i < back.rgba.length; i += 4) assert.equal(back.rgba[i], 255, '背景必须全不透明');
+  for (const [x, y] of [[48, 120], [320, 120], [592, 120], [80, 180], [320, 200], [560, 260], [320, 276]]) {
+    assert.equal(front.rgba[(y * 640 + x) * 4 + 3], 0, `前景安全区 ${x},${y} 不得遮挡舞台`);
+  }
+});
+
+test('横向战场长边采样保持水平，前后边缘不出现斜向漂移', () => {
+  const { rgba, width } = parsePng(fs.readFileSync(path.join(__dirname, '..', 'games/wizard/public/sprites/hall-horizontal-back.png')));
+  const row = (y) => Array.from({ length: width }, (_, x) => rgba[(y * width + x) * 4 + 3]);
+  assert.equal(new Set(row(120)).size, 1, '舞台后缘 alpha 应保持水平');
+  assert.equal(new Set(row(276)).size, 1, '舞台前缘 alpha 应保持水平');
+  for (const y of [120, 276]) assert.ok(row(y).every((a) => a === 255));
+});
+
+test('绘制层序严格为背景、战台、地面特效、阴影、角色/飞弹、命中特效、前景、HUD', () => {
+  const h = harness();
+  h.draw({}, {}, undefined, {}, {
+    hud: { names: { left: '甲', right: '乙' }, captions: [] },
+    view: { me: { pos: [3, 3], hp: 100, status: {}, casting: null, shield: 0 }, opponent: { pos: [15, 3], hp: 100, status: {}, casting: null, shield: 0 }, game: { zones: [], projectiles: [{ owner: 'me', spell: 'fireball', pos: [5, 3], vel: [1, 0], radius: 0.2 }], clash: null } },
+  });
+  const names = h.calls.map((c) => c[0] && c[0].url ? String(c[0].url).split('/').pop() : String(c[0]));
+  const back = names.indexOf('hall-horizontal-back.png');
+  const front = names.indexOf('hall-horizontal-front.png');
+  const hud = names.lastIndexOf('fillText');
+  assert.ok(back >= 0 && front > back && hud > front, `层序不正确: ${names.slice(0, 30).join(',')}`);
+  assert.ok(h.calls.findIndex((c) => c[0] === 'fill' || c[0] === 'fillRect') > back);
 });
 
 test('背景图加载失败仍画出完整大厅（地面回退到画面底部）', () => {
@@ -651,7 +688,7 @@ test('智能档顿帧不把巫师往回拉（画面不倒退一格）', () => {
   const schedule = DirectorNode.buildSchedule(scan.events, scan.endTick, scan.level);
   const snaps = replayTicks(payload);
   const ph = playerHarness();
-  const drawnX = (pos) => Math.round(ph.R.proj(pos[0], pos[1])[0]);
+  const drawnX = (pos) => Math.round(ph.R.project(pos[0], pos[1])[0]);
   const sides = ['left', 'right'];
   // 找一次「带顿帧且确实有人移动」的 tick：完成 h+1 步后触发 hold[h]，画面此时应停在 pos(h+1)。
   let chosen = null;
@@ -895,9 +932,9 @@ test('放出光束按真实瞄准点绘制（未命中的光束不打向对手�
     if (!ph.tick(16)) break;
     frames++;
   }
-  const pc = Array.from(ph.R.proj(miss.caster[0], miss.caster[1]));
-  const pa = Array.from(ph.R.proj(miss.aim[0], miss.aim[1]));
-  const pv = Array.from(ph.R.proj(miss.target[0], miss.target[1]));
+  const pc = Array.from(ph.R.project(miss.caster[0], miss.caster[1]));
+  const pa = Array.from(ph.R.project(miss.aim[0], miss.aim[1]));
+  const pv = Array.from(ph.R.project(miss.target[0], miss.target[1]));
   const near = (a, b) => Math.abs(a - b) < 1e-6;
   const segment = (to) => ph.segments.some((s) => near(s[0], pc[0]) && near(s[1], pc[1]) && near(s[2], to[0]) && near(s[3], to[1]));
   assert.ok(segment(pa), '光束终点必须是吟唱时记录的瞄准点');

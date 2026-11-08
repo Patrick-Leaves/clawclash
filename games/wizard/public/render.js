@@ -42,7 +42,9 @@
   const BURST_LIFE = 450;   // 命中爆发
 
   const proj = (x, y) => [ORIGIN_X + (x - y) * (TILE_W / 2), ORIGIN_Y + (x + y) * (TILE_H / 2)];
-  const lerp = (a, b, t) => a + (b - a) * t;
+  const lerp = (a, b, t) => a + (b - a) * t;  // 横向战场的投影唯一来自 visual.js；缺少模块时保留旧投影用于离线/旧页面回退。
+  const visual = root.WizardVisual;
+  const projectPoint = (x, y) => visual && typeof visual.project === 'function' ? visual.project([x, y]) : proj(x, y);
 
   // ------------------------------------------------------------
   // 18 咒形状画笔（任务 4）
@@ -404,7 +406,7 @@
     const look = opts.appearance || { kind: 'preset', preset: side === 'left' ? 1 : 2 };
     const item = imageFor(spriteUrl(look));
     if (!item) return false;
-    const [x, y] = proj(w.pos[0], w.pos[1]);
+    const [x, y] = projectPoint(w.pos[0], w.pos[1]);
     const hurt = opts.flash && opts.flash[side] > 0, dead = w.hp <= 0;
     const frame = look.kind === 'upload' ? 0 : dead ? 3 : hurt ? 2 : w.casting ? 1 : 0;
     ctx.save(); ctx.translate(Math.round(x), Math.round(y + (dead ? 0 : Math.sin(opts.time / 300) >= 0 ? 1 : 0)));
@@ -425,12 +427,14 @@
     ctx.restore(); return true;
   }
 
-  // 背景图就绪：直接用 hall-back.png（夜空、高窗、看台、地面、台侧都已画好）。
+  // 背景优先使用横向战场；旧 hall-back.png 与程序大厅只作为明确回退。
   // 加载失败：用 32 色 fillRect 画一份简化大厅——夜空色带、铺到画面四边的地面、
   // 舞台台面与两条前缘 8px 石台侧面，保证「地板不悬在黑里」。
   function drawHallBackdrop(ctx) {
-    const back = imageFor('/games/wizard/sprites/hall-back.png');
-    if (back) { ctx.drawImage(back.image, 0, 0); return; }
+    const horizontal = imageFor('/games/wizard/sprites/hall-horizontal-back.png');
+    if (horizontal) { ctx.drawImage(horizontal.image, 0, 0); return 'horizontal'; }
+    const legacy = imageFor('/games/wizard/sprites/hall-back.png');
+    if (legacy) { ctx.drawImage(legacy.image, 0, 0); return 'legacy-image'; }
     const sky = ['#0b0e1a', '#151a2e', '#232a45'];
     for (let i = 0; i < sky.length; i++) { ctx.fillStyle = sky[i]; ctx.fillRect(0, i * 32, RAW_W, 32); }
     // 远景高窗（调色板内的暗蓝石窗）
@@ -471,6 +475,7 @@
       ctx.fillStyle = '#0b0e1a';
       ctx.fillRect(x, y0, 2, 1); ctx.fillRect(x, y0 + 9, 2, 1);
     }
+    return 'programmatic';
   }
 
   // 环境动效：左蓝右红两面旗（逐列按 time 像素位移）、火盆火苗（4 帧方块）、浮尘。
@@ -518,22 +523,36 @@
     }
   }
   function drawHall(ctx, time, quality) {
-    drawHallBackdrop(ctx);
+    const mode = drawHallBackdrop(ctx);
     drawFlags(ctx, time);
     drawBraziers(ctx, time);
     drawDust(ctx, time, quality);
+    return mode;
   }
-  // 前景图（栏杆、火盆底座、下角半截柱）叠在角色与特效之后；加载失败就不画。
-  function drawHallFront(ctx) {
-    const front = imageFor('/games/wizard/sprites/hall-front.png');
+  // 前景图叠在角色与特效之后；横向资源成功时不再画旧前景。
+  function drawHallFront(ctx, mode) {
+    const url = mode === 'horizontal'
+      ? '/games/wizard/sprites/hall-horizontal-front.png'
+      : '/games/wizard/sprites/hall-front.png';
+    const front = imageFor(url);
     if (front) ctx.drawImage(front.image, 0, 0);
+  }
+
+  // 横向战台的轻量地面层：不再覆盖新背景，也不绘制旧菱形砖。
+  function drawArena(ctx, time) {
+    ctx.strokeStyle = 'rgba(168,236,255,.22)';
+    ctx.lineWidth = 1;
+    for (let y = 136; y < 276; y += 32) { ctx.beginPath(); ctx.moveTo(48, y); ctx.lineTo(592, y); ctx.stroke(); }
+    ctx.fillStyle = 'rgba(255,224,102,.65)';
+    const pulse = Math.floor((time || 0) / 400) % 2;
+    ctx.fillRect(318 + pulse, 192, 4, 2);
   }
 
   // 18×6 菱形地砖 + 中线符文：程序绘制在背景图之上，与引擎坐标精确对齐。
   function drawTiles(ctx, time) {
     for (let x = 0; x < 18; x++) {
       for (let y = 0; y < 6; y++) {
-        const [sx, sy] = proj(x + 0.5, y + 0.5);
+        const [sx, sy] = projectPoint(x + 0.5, y + 0.5);
         ctx.beginPath();
         ctx.moveTo(sx, sy - TILE_H / 2);
         ctx.lineTo(sx + TILE_W / 2, sy);
@@ -556,26 +575,26 @@
       }
     }
     // 中线符文
-    const [mx0, my0] = proj(9, 0), [mx1, my1] = proj(9, 6);
+    const [mx0, my0] = projectPoint(9, 0), [mx1, my1] = projectPoint(9, 6);
     ctx.strokeStyle = 'rgba(168,236,255,.5)';
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(mx0, my0); ctx.lineTo(mx1, my1); ctx.stroke();
     for (const [rx, ry] of [[2, 1], [16, 1], [2, 5], [16, 5]]) {
-      const [sx, sy] = proj(rx, ry);
+      const [sx, sy] = projectPoint(rx, ry);
       ctx.strokeStyle = 'rgba(255,224,102,.55)';
       ctx.beginPath(); ctx.moveTo(sx, sy - 4); ctx.lineTo(sx + 4, sy); ctx.lineTo(sx, sy + 4); ctx.lineTo(sx - 4, sy); ctx.closePath(); ctx.stroke();
     }
   }
 
   function drawShadow(ctx, x, y) {
-    const [sx, sy] = proj(x, y);
+    const [sx, sy] = projectPoint(x, y);
     ctx.fillStyle = 'rgba(0,0,0,.35)';
     ctx.beginPath(); ctx.ellipse(sx, sy + 2, 9, 4, 0, 0, Math.PI * 2); ctx.fill();
   }
 
   // 程序化纸片人（阶段 4 换成精灵图）：长袍 + 尖帽 + 魔杖；面向对手，右方镜像
   function drawWizard(ctx, w, side, opts) {
-    const [sx, sy] = proj(w.pos[0], w.pos[1]);
+    const [sx, sy] = projectPoint(w.pos[0], w.pos[1]);
     const flip = side === 'right';
     const pal = PALETTE[side];
     const bob = Math.sin((opts.time + (side === 'left' ? 0 : 300)) / 300) * 1.2;
@@ -609,7 +628,7 @@
     ctx.restore();
     }
     // 状态图标（不镜像）
-    const top = proj(w.pos[0], w.pos[1]);
+    const top = projectPoint(w.pos[0], w.pos[1]);
     if (st.stun > 0) star(ctx, top[0], top[1] - 40, '#ffe066', opts.time || 0);
     if (st.silence > 0) bubble(ctx, top[0] + 10, top[1] - 38, '…', '#2a2f7a');
     if (st.dance > 0) bubble(ctx, top[0] - 10, top[1] - 38, '♪', '#ff6fc8');
@@ -678,8 +697,8 @@
       if (e.type === 'beam') {
         const from = Array.isArray(e.from) ? e.from : (Array.isArray(e.at) ? e.at : [0, 0]);
         const to = Array.isArray(e.to) ? e.to : from;
-        const [x0, y0] = proj(from[0], from[1]);
-        const [x1, y1] = proj(to[0], to[1]);
+        const [x0, y0] = projectPoint(from[0], from[1]);
+        const [x1, y1] = projectPoint(to[0], to[1]);
         ctx.strokeStyle = 'rgba(255,255,255,.7)';
         ctx.lineWidth = Math.max(2, 4 - k * 2);
         ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
@@ -690,7 +709,7 @@
         ctx.globalAlpha = fade;
       } else if (e.type === 'cone') {
         const from = Array.isArray(e.from) ? e.from : [0, 0];
-        const [x, y] = proj(from[0], from[1]);
+        const [x, y] = projectPoint(from[0], from[1]);
         const ang = e.ang || 0;
         ctx.strokeStyle = color;
         ctx.lineWidth = 2;
@@ -704,7 +723,7 @@
         ctx.globalAlpha = fade;
         if (e.spell) paintSpellShape(ctx, e.spell, x + Math.cos(ang) * 20, y + Math.sin(ang) * 10, { size: 1.2, time, dir: 1, color });
       } else if (e.type === 'self') {
-        const [x, y] = proj(e.at[0], e.at[1]);
+        const [x, y] = projectPoint(e.at[0], e.at[1]);
         ctx.fillStyle = color;
         for (let i = 0; i < 12; i++) {
           const a = i * 0.5236;
@@ -713,7 +732,7 @@
         }
         if (e.spell) paintSpellShape(ctx, e.spell, x, y - 6, { size: 1.3, time, dir: 1, color });
       } else if (e.type === 'burst') {
-        const [x, y] = proj(e.at[0], e.at[1]);
+        const [x, y] = projectPoint(e.at[0], e.at[1]);
         const rr = 5 + k * 14;
         for (let i = 0; i < 10; i++) {
           const a = i * 0.6283 + k * 1.4;
@@ -723,13 +742,13 @@
         }
         if (e.spell) paintSpellShape(ctx, e.spell, x, y - 2, { size: 0.8, time, dir: 1, color });
       } else if (e.type === 'text') {
-        const [x, y] = proj(e.at[0], e.at[1]);
+        const [x, y] = projectPoint(e.at[0], e.at[1]);
         ctx.fillStyle = color;
         ctx.font = 'bold 9px monospace';
         ctx.textAlign = 'center';
         ctx.fillText(e.text, Math.round(x), Math.round(y - 30 - k * 14 + (e.dy || 0)));
       } else if (e.type === 'shape' && e.spell) {
-        const [x, y] = proj(e.at[0], e.at[1]);
+        const [x, y] = projectPoint(e.at[0], e.at[1]);
         paintSpellShape(ctx, e.spell, x, y, { size: e.size || 1, time, dir: 1, color });
       }
     }
@@ -738,7 +757,7 @@
 
   function drawProjectiles(ctx, list, appearances, time) {
     for (const p of list) {
-      const [x, y] = proj(p.pos[0], p.pos[1]);
+      const [x, y] = projectPoint(p.pos[0], p.pos[1]);
       if (p.spell === 'guardian') {
         const a = appearances && appearances[p.owner === 'me' ? 'a' : 'b'];
         guardianBlob(ctx, x, y, p.owner === 'me' ? 'left' : 'right', a && a.guardian, time, true);
@@ -748,7 +767,7 @@
       const vx = p.vel[0] || 0, vy = p.vel[1] || 0;
       // 拖尾：3 个渐暗方块（像素风，不再用柔边圆）。
       for (let i = 1; i <= 3; i++) {
-        const [tx, ty] = proj(p.pos[0] - vx * 0.02 * i, p.pos[1] - vy * 0.02 * i);
+        const [tx, ty] = projectPoint(p.pos[0] - vx * 0.02 * i, p.pos[1] - vy * 0.02 * i);
         ctx.fillStyle = i === 1 ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.28)';
         ctx.fillRect(Math.round(tx) - 1, Math.round(ty) - 1, 2, 2);
       }
@@ -759,7 +778,7 @@
 
   function drawZones(ctx, list, time) {
     for (const z of list) {
-      const [x, y] = proj(z.center[0], z.center[1]);
+      const [x, y] = projectPoint(z.center[0], z.center[1]);
       const r = Math.max(8, z.radius * 30);
       if (z.spell === 'hellfire') {
         // 火海边缘的火星（方块）+ 三簇火舌（形状画笔）。
@@ -788,7 +807,7 @@
 
   function drawClash(ctx, clash, time) {
     if (!clash) return;
-    const [x0, y0] = proj(9, 3);
+    const [x0, y0] = projectPoint(9, 3);
     ctx.strokeStyle = 'rgba(92,200,255,.85)'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(x0 - 60, y0); ctx.lineTo(x0 + 60, y0); ctx.stroke();
     const push = Math.max(-50, Math.min(50, (clash.myTotal - clash.oppTotal) * 12));
@@ -928,8 +947,10 @@
     ctx.setTransform(k, 0, 0, k, 0, 0);
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, RAW_W, RAW_H);
-    drawHall(ctx, time, quality);
-    drawTiles(ctx, time);
+    const hallMode = drawHall(ctx, time, quality);
+    // 新横向资源成功时只画横向战台层；旧菱形地砖仅作为 legacy fallback。
+    if (hallMode === 'horizontal') drawArena(ctx, time);
+    else drawTiles(ctx, time);
     drawZones(ctx, view.game.zones, time);
     // 深度排序：远的先画（x+y 小）
     const actors = [
@@ -938,15 +959,16 @@
     ].sort((a, b) => a.key - b.key);
     const fallen = deaths.get(ctx) || {};
     deaths.set(ctx, fallen);
+    // 八层顺序中的 shadows 与 actors 分离，避免角色覆盖远近阴影。
+    for (const a of actors) drawShadow(ctx, a.data.pos[0], a.data.pos[1]);
     for (const a of actors) {
       if (a.data.hp <= 0) { if (fallen[a.side] == null) fallen[a.side] = time; } else delete fallen[a.side];
-      drawShadow(ctx, a.data.pos[0], a.data.pos[1]);
       drawWizard(ctx, a.data, a.side, { time, flash, chantFull: 12, appearance: opts.appearances && opts.appearances[a.side === 'left' ? 'a' : 'b'], defeatProgress: Math.min(1, (time - fallen[a.side]) / 500) });
     }
     drawProjectiles(ctx, view.game.projectiles, opts.appearances, time);
     drawEffects(ctx, pruneEffects(fx), time);
-    drawHallFront(ctx);
     drawClash(ctx, view.game.clash, time);
+    drawHallFront(ctx, hallMode);
     // 画内 HUD 与命中边缘光永远最后画：叠加在一切之上，且不改变固定镜头。
     if (opts.hud) drawHud(ctx, opts.hud, view, time);
     if (opts.edge) drawEdge(ctx, opts.edge);
@@ -1326,7 +1348,7 @@
   }
 
   root.WizardRender = {
-    RAW_W, RAW_H, LAYOUT, ANCHORS, proj, fitCanvas,
+    RAW_W, RAW_H, LAYOUT, ANCHORS, proj, project: projectPoint, fitCanvas,
     PARTICLE_LIMIT, pruneEffects, drawScene, createReplay, createLive, SPELL_NAME, SPELL_COLOR,
     SPELL_SHAPE, STATUS_TEXT, TEXT_LIFE, EDGE_LIFE, BEAM_LIFE, makeHitEffects, makeReleaseEffects,
   };
