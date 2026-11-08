@@ -13,6 +13,7 @@
     braziers: [{ cx: 216, bowlTop: 324 }, { cx: 424, bowlTop: 324 }],
   };
   const PARTICLE_LIMIT = 96;
+  const LOW_PARTICLE_LIMIT = 48;   // 低画质档：关浮尘、特效上限减半
   const PALETTE = {
     left: { robe: '#2e7dff', robeDark: '#1e4fa8', hat: '#5cc8ff', trim: '#e6fbff' },
     right: { robe: '#ff3b3b', robeDark: '#a82020', hat: '#ffb02e', trim: '#ffe066' },
@@ -298,10 +299,12 @@
   }
   const images = new Map();
   const deaths = new WeakMap();
-  function pruneEffects(list) {
+  // limit 缺省用全局上限 96；低画质档由播放器传 48。
+  function pruneEffects(list, limit) {
     if (!Array.isArray(list)) return [];
+    const max = Number.isFinite(Number(limit)) && Number(limit) > 0 ? Math.floor(Number(limit)) : PARTICLE_LIMIT;
     const live = list.filter((e) => !e || !Number.isFinite(e.time) || !Number.isFinite(e.life) || e.time < e.life);
-    return live.length > PARTICLE_LIMIT ? live.slice(live.length - PARTICLE_LIMIT) : live;
+    return live.length > max ? live.slice(live.length - max) : live;
   }
 
   // ------------------------------------------------------------
@@ -356,9 +359,11 @@
     if (sp.type === 'beam') {
       out.push({ type: 'beam', from: caster, to: aim, spell: ev.spell, color, life: BEAM_LIFE, time: 0 });
     } else if (sp.type === 'cone') {
+      // 锥形也按真实瞄准点定向：落空的一束不能看起来正对着对手。
+      const to = aim && (aim[0] !== caster[0] || aim[1] !== caster[1]) ? aim : target;
       out.push({
         type: 'cone', from: caster, spell: ev.spell, color, life: BEAM_LIFE, time: 0,
-        ang: Math.atan2(target[1] - caster[1], target[0] - caster[0]),
+        ang: Math.atan2(to[1] - caster[1], to[0] - caster[0]),
       });
     } else if (sp.type === 'self' || sp.type === 'summon') {
       out.push({ type: 'self', at: caster, spell: ev.spell, color, life: BEAM_LIFE, time: 0 });
@@ -913,7 +918,7 @@
   // 首行设一次整数倍变换，之后不得再有整体变换（固定镜头）。
   // ------------------------------------------------------------
   function drawScene(ctx, opts) {
-    const { view, fx, time, flash, alpha } = opts;
+    const { view, fx, time, flash } = opts;
     const k = opts.k || 1;
     const quality = opts.quality === 'low' ? 'low' : 'high';
     ctx.setTransform(k, 0, 0, k, 0, 0);
@@ -941,7 +946,6 @@
     // 画内 HUD 与命中边缘光永远最后画：叠加在一切之上，且不改变固定镜头。
     if (opts.hud) drawHud(ctx, opts.hud, view, time);
     if (opts.edge) drawEdge(ctx, opts.edge);
-    if (alpha !== 1) { /* 位置插值在调用方完成 */ }
   }
 
   // ------------------------------------------------------------
@@ -953,8 +957,10 @@
     const dpr = opts.dpr != null ? opts.dpr : (root.devicePixelRatio || 1);
     const cssWidth = canvas.clientWidth || RAW_W;
     const k = Math.max(1, Math.min(4, Math.round((cssWidth * dpr) / RAW_W)));
-    canvas.width = RAW_W * k;
-    canvas.height = RAW_H * k;
+    // k 不变时不重设画布尺寸：重设 width/height 会清空画布，每次尺寸观察都做会闪一帧黑。
+    const nextW = RAW_W * k, nextH = RAW_H * k;
+    if (canvas.width !== nextW) canvas.width = nextW;
+    if (canvas.height !== nextH) canvas.height = nextH;
     const hudInCanvas = cssWidth >= 720;
     const parent = canvas.parentElement;
     if (parent && parent.classList && typeof parent.classList.toggle === 'function') {
@@ -964,8 +970,15 @@
   }
   // 观察画布尺寸变化重算 k：优先 ResizeObserver，否则退回窗口 resize；destroy 时解除。
   function watchCanvas(canvas) {
-    const state = { k: fitCanvas(canvas).k, stop: null };
-    const refit = () => { state.k = fitCanvas(canvas).k; };
+    const state = { k: 1, hudInCanvas: false, stop: null };
+    const apply = () => {
+      const f = fitCanvas(canvas);
+      state.k = f.k;
+      state.hudInCanvas = f.hudInCanvas;
+      return f;
+    };
+    apply();
+    const refit = () => { apply(); };
     if (typeof root.ResizeObserver === 'function') {
       const ro = new root.ResizeObserver(refit);
       ro.observe(canvas);
@@ -978,139 +991,250 @@
   }
 
   // ------------------------------------------------------------
-  // 回放驱动
+  // 播放器共用：事件 → 特效 / 字幕 / 边缘光 / 受击闪白
+  // 两个播放器都把「本 tick 的新鲜事件」交给这里，避免同一套逻辑抄两遍。
   // ------------------------------------------------------------
-  // 决定日志 → 回放表的实现已迁到导播层 director.js（页面按脚本顺序先载入它）；这里只在
-  // createReplay 真正建状态时懒查一次，避免把同一份逻辑抄两遍。
-  function decisionsOf(log) {
-    const D = root.WizardDirector;
-    if (!D || typeof D.mapDecisions !== 'function') throw new Error('回放需要先载入导播层 director.js');
-    return D.mapDecisions(log);
+  const DEFAULT_NAMES = { left: '左方', right: '右方' };
+  const LIVE_NAMES = { left: '我', right: '对手' };
+  function spellNameOf(id) { return SPELL_NAME[id]; }
+  // 画质初值：窄屏默认低画质；Node/老浏览器没有 matchMedia 时用高画质。
+  function defaultQuality() {
+    try {
+      if (root.matchMedia && root.matchMedia('(max-width: 620px)').matches) return 'low';
+    } catch { /* 忽略环境差异 */ }
+    return 'high';
+  }
+  // 引擎视图事件不带 aim：放出光束/锥形必须在 step 前抓双方吟唱瞄准点。
+  function capturedAims(view) {
+    const aimOf = (w) => (w && w.casting && Array.isArray(w.casting.aim) ? [w.casting.aim[0], w.casting.aim[1]] : null);
+    return { left: aimOf(view.me), right: aimOf(view.opponent) };
+  }
+  // 事件时间轴（真实毫秒）→ 特效列表；字幕 until 用真实时间，跳转/暂停都不影响判定。
+  function createEffectFeed(getNames, D) {
+    const state = { fx: [], captions: [], flash: { left: 0, right: 0 }, edge: null, damageTexts: 0 };
+    function add(list) {
+      if (!Array.isArray(list)) return;
+      for (const e of list) {
+        if (e && e.type === 'text' && typeof e.text === 'string' && e.text.charAt(0) === '-') state.damageTexts++;
+        state.fx.push(e);
+      }
+    }
+    // events：本 tick 的新鲜规范化事件；aims：step 前抓到的 left/right 瞄准点
+    function consume(events, view, spellbook, now, aims) {
+      if (!Array.isArray(events)) return;
+      for (const ev of events) {
+        if (!ev || typeof ev.type !== 'string') continue;
+        if (ev.type === 'release') {
+          const aim = aims && Array.isArray(aims[ev.side]) ? aims[ev.side] : null;
+          add(makeReleaseEffects(aim ? { ...ev, aim } : ev, view, spellbook));
+        } else if (ev.type === 'hit' || ev.type === 'burn' || ev.type === 'bleed') {
+          state.flash[ev.side === 'right' ? 'right' : 'left'] = 120;
+          add(makeHitEffects(ev, view, spellbook));
+          if (ev.type === 'hit') state.edge = { color: '#ff3b3b', time: 0, life: EDGE_LIFE };
+        } else if (ev.type === 'clashEnd') {
+          add([{ type: 'burst', at: [9, 3], color: '#ffd84a', life: 600, time: 0 }]);
+        }
+        const cap = D.captionFor(ev, getNames(), spellNameOf);
+        if (cap) state.captions.push({ slot: cap.slot, text: cap.text, until: now + TEXT_LIFE });
+      }
+    }
+    function prune(limit) { state.fx = pruneEffects(state.fx, limit); }
+    function age(dt, now, limit) {
+      for (const e of state.fx) e.time += dt;
+      state.flash.left = Math.max(0, state.flash.left - dt);
+      state.flash.right = Math.max(0, state.flash.right - dt);
+      if (state.edge) {
+        state.edge.time += dt;
+        if (state.edge.time >= state.edge.life) state.edge = null;
+      }
+      state.captions = state.captions.filter((c) => c && now < c.until);
+      prune(limit);
+    }
+    function clear() {
+      state.fx = [];
+      state.captions = [];
+      state.edge = null;
+      state.flash.left = 0;
+      state.flash.right = 0;
+    }
+    return { state, consume, age, prune, clear };
   }
 
+  // ------------------------------------------------------------
+  // 回放驱动：预扫描（导播层）→ 智能变速时钟 → 每 tick 只消费新鲜事件
+  // ------------------------------------------------------------
   function createReplay(canvas, payload, hooks = {}) {
     const E = root.WizardEngine;
+    const D = root.WizardDirector;
+    if (!D || typeof D.createClock !== 'function') throw new Error('回放需要先载入导播层 director.js');
     const ctx = canvas.getContext('2d');
     const fit = watchCanvas(canvas);
-    let st, fx = [], flash = { left: 0, right: 0 }, lastSeq = 0;
-    let playing = false, speed = 1, acc = 0, last = 0, raf = 0, prevPos = null, alpha = 0;
-    const tickMs = 100;
+    const names = { left: DEFAULT_NAMES.left, right: DEFAULT_NAMES.right };
+    const feed = createEffectFeed(() => names, D);
+    let st, playing = false, speed = D.DEFAULT_SPEED, quality = defaultQuality();
+    let last = 0, nowMs = 0, alpha = 0, prevPos = null, raf = 0;
+
+    // 畸形/旧回放预扫描失败时仍然能播放：scan=null 时无标记、智能档等同 1×。
+    let scan = null;
+    try { scan = D.scanReplay(payload, E); } catch { scan = null; }
+    const schedule = scan ? D.buildSchedule(scan.events, scan.endTick, scan.level) : null;
+    const clock = D.createClock(schedule);
+    const markList = scan ? D.marks(scan.events, scan.endTick) : [];
+    const totalTicks = scan ? scan.endTick : (payload.maxTicks || 900);
+
+    const particles = () => (quality === 'low' ? LOW_PARTICLE_LIMIT : PARTICLE_LIMIT);
 
     function build() {
       const rng = payload.seatDrawn === false ? payload.rngLog.slice() : payload.rngLog.slice(1);
       st = E.initMatchState({
         version: payload.version, spells: payload.spells, leftSeat: payload.leftSeat,
-        rngLog: rng, replay: decisionsOf(payload.decisionLog), maxTicks: payload.maxTicks || 900,
+        rngLog: rng, replay: D.mapDecisions(payload.decisionLog), maxTicks: payload.maxTicks || 900,
       });
-      fx = []; flash = { left: 0, right: 0 }; lastSeq = 0;
-      prevPos = null; alpha = 0;
+      feed.clear();
+      prevPos = null;
+      alpha = 0;
     }
     function view() { return E.buildView(st, 'a'); }
-    function pushEffects(v) {
-      const seatOf = (who) => (who === 'me' ? 'left' : 'right');
-      for (const e of v.game.events) {
-        if (e.type === 'release' && e.aim) {
-          const caster = e.who === 'me' ? v.me.pos : v.opponent.pos;
-          const target = e.who === 'me' ? v.opponent.pos : v.me.pos;
-          const book = v.game.spellbook[e.spell] || {};
-          if (book.type === 'beam') {
-            fx.push({ type: 'beam', from: caster, to: [e.aim[0], e.aim[1]], color: SPELL_COLOR[e.spell], jag: e.spell === 'stun', life: 300, time: 0 });
-          } else if (book.type === 'cone') {
-            const dx = target[0] - caster[0], dy = target[1] - caster[1];
-            fx.push({ type: 'cone', from: caster, ang: Math.atan2(dy, dx), color: SPELL_COLOR[e.spell], life: 260, time: 0 });
-          }
-        } else if (e.type === 'release' && !e.aim) {
-          // 自身/召唤：施法者脚下一圈光
-          const p = e.who === 'me' ? v.me.pos : v.opponent.pos;
-          if (e.spell === 'shield' || e.spell === 'dispel' || e.spell === 'guardian') {
-            fx.push({ type: 'burst', at: p, color: SPELL_COLOR[e.spell], life: 420, time: 0 });
-          }
-        } else if (e.type === 'hit' || e.type === 'burn' || e.type === 'bleed') {
-          const p = e.who === 'me' ? v.me.pos : v.opponent.pos;
-          flash[e.who === 'me' ? 'left' : 'right'] = 120;
-          if (e.damage) fx.push({ type: 'text', at: p, text: '-' + e.damage, color: '#ff7a1a', life: 650, time: 0 });
-          fx.push({ type: 'burst', at: p, color: SPELL_COLOR[e.spell] || '#fff', life: 300, time: 0 });
-        } else if (e.type === 'clashEnd') {
-          fx.push({ type: 'burst', at: [9, 3], color: '#ffd84a', life: 600, time: 0 });
-        }
-      }
+    function tickInfo(v, events) {
+      return {
+        tick: st.tick, maxTicks: st.maxTicks, endTick: totalTicks, over: st.over,
+        hp: { left: v.me.hp, right: v.opponent.hp },
+        focus: { left: v.me.focus, right: v.opponent.focus }, clash: v.game.clash,
+        spells: { left: v.me.spells, right: v.opponent.spells }, events,
+      };
     }
     function stepOnce() {
-      prevPos = { a: st.w.a ? [st.w.a.x / 1000, st.w.a.y / 1000] : null, b: st.w.b ? [st.w.b.x / 1000, st.w.b.y / 1000] : null };
+      // 瞄准点必须在 step 前抓：引擎视图事件被 buildView 剥掉了 aim，只有 casting 里还留着。
+      const before = view();
+      const aims = capturedAims(before);
+      prevPos = { a: before.me.pos.slice(), b: before.opponent.pos.slice() };
       E.step(st, null);
       const v = view();
-      pushEffects(v);
-      hooks.onTick && hooks.onTick({
-        tick: st.tick, maxTicks: st.maxTicks, over: st.over, hp: { left: v.me.hp, right: v.opponent.hp },
-        focus: { left: v.me.focus, right: v.opponent.focus }, clash: v.game.clash,
-        spells: { left: v.me.spells, right: v.opponent.spells }, events: v.game.events,
-      });
+      const fresh = D.freshEvents(v, st.tick - 1);
+      feed.consume(fresh, v, v.game.spellbook, nowMs, aims);
+      if (hooks.onTick) hooks.onTick(tickInfo(v, fresh));
     }
     function draw(now) {
       const v = view();
-      // 简单插值：用上一帧位置向当前位置过渡
       if (prevPos && alpha < 1) {
-        const eps = 0.0001;
-        if (prevPos.a) v.me.pos = [lerp(prevPos.a[0], v.me.pos[0], alpha) || v.me.pos[0], lerp(prevPos.a[1], v.me.pos[1], alpha) || v.me.pos[1]];
-        if (prevPos.b) v.opponent.pos = [lerp(prevPos.b[0], v.opponent.pos[0], alpha) || v.opponent.pos[0], lerp(prevPos.b[1], v.opponent.pos[1], alpha) || v.opponent.pos[1]];
-        void eps;
+        v.me.pos = [lerp(prevPos.a[0], v.me.pos[0], alpha), lerp(prevPos.a[1], v.me.pos[1], alpha)];
+        v.opponent.pos = [lerp(prevPos.b[0], v.opponent.pos[0], alpha), lerp(prevPos.b[1], v.opponent.pos[1], alpha)];
       }
-      drawScene(ctx, { view: v, fx, time: now, flash, appearances: payload.appearances, k: fit.k });
+      drawScene(ctx, {
+        view: v, fx: feed.state.fx, time: now, flash: feed.state.flash,
+        appearances: payload.appearances, k: fit.k, quality,
+        hud: fit.hudInCanvas ? { names, captions: feed.state.captions } : null,
+        edge: feed.state.edge,
+      });
     }
     function frame(now) {
       if (!last) last = now;
-      const dt = Math.min(120, now - last); last = now;
-      for (const e of fx) e.time += dt;
-      flash.left = Math.max(0, flash.left - dt); flash.right = Math.max(0, flash.right - dt);
-      fx = pruneEffects(fx);
+      const dt = Math.max(0, Math.min(120, now - last));
+      last = now;
+      nowMs = now;
       if (playing && !st.over) {
-        acc += dt * speed;
-        while (acc >= tickMs && !st.over) { acc -= tickMs; stepOnce(); }
-        alpha = Math.min(1, acc / tickMs);
+        const step = clock.advance(dt, speed);
+        for (let i = 0; i < step.steps && !st.over; i++) stepOnce();
+        alpha = step.alpha;
+        if (st.over) {
+          // 停顿/插值只影响演出，不改判定：终局后停表并做一次完整性校验。
+          playing = false;
+          if (hooks.onEnd) hooks.onEnd(finish());
+        }
       }
+      feed.age(dt, nowMs, particles());
       draw(now);
-      if (st.over && playing) { playing = false; hooks.onEnd && hooks.onEnd(finish()); }
-      raf = requestAnimationFrame(frame);
+      raf = root.requestAnimationFrame(frame);
     }
     function finish() {
       let ok = null;
       try { ok = E.replayFrom(payload).endHash === payload.endHash; } catch { ok = false; }
       return { over: st.over, integrityOk: ok };
     }
+    function summary(v, events) {
+      return tickInfo(v || view(), events || []);
+    }
+
     build();
-    hooks.onTick && hooks.onTick({ tick: 0, maxTicks: st.maxTicks, over: null, hp: { left: 100, right: 100 }, focus: { left: 5, right: 5 } });
-    raf = requestAnimationFrame(frame);
+    clock.reset(0);
+    if (hooks.onTick) hooks.onTick(summary(view(), []));
+    raf = root.requestAnimationFrame(frame);
     return {
-      play() { playing = true; acc = 0; last = 0; },
+      play() { playing = true; last = 0; },
       pause() { playing = false; },
       toggle() { playing ? this.pause() : this.play(); },
-      setSpeed(s) { speed = s; },
+      playing: () => playing,
+      setSpeed(s) {
+        // 切档必须清掉旧时钟的顿帧与累计时间，否则智能档的停顿会拖住数字档。
+        speed = s === 'smart' ? 'smart' : (typeof s === 'number' && Number.isFinite(s) && s > 0 ? s : D.DEFAULT_SPEED);
+        clock.reset(st.tick);
+        // 不保留半截插值：直接显示当前 tick 的位置，下一次 step 再重新开始过渡。
+        prevPos = null;
+        alpha = 1;
+      },
+      stepFrame() {
+        if (st.over) return;
+        playing = false;
+        stepOnce();
+        clock.reset(st.tick);
+        prevPos = null;
+        alpha = 1;
+      },
       seek(tick) {
-        const target = Math.max(0, Math.min((payload.maxTicks || 900) - 1, tick | 0));
+        const target = Math.max(0, Math.min(totalTicks - 1, Math.floor(Number(tick) || 0)));
         build();
         playing = false;
         for (let i = 0; i < target && !st.over; i++) stepOnce();
         alpha = 1;
-        hooks.onTick && hooks.onTick({ tick: st.tick, maxTicks: st.maxTicks, over: st.over });
+        prevPos = null;
+        clock.reset(st.tick);
+        feed.clear();
+        if (hooks.onTick) hooks.onTick(summary(view(), []));
       },
-      destroy() { cancelAnimationFrame(raf); if (fit.stop) fit.stop(); },
+      marks: () => markList.map((m) => ({ tick: m.tick, kind: m.kind, side: m.side })),
+      endTick: () => totalTicks,
+      setQuality(q) {
+        quality = q === 'low' ? 'low' : 'high';
+        feed.prune(particles());
+      },
+      setNames(next) {
+        if (!next) return;
+        for (const k of ['left', 'right']) if (typeof next[k] === 'string' && next[k]) names[k] = next[k];
+      },
+      destroy() { root.cancelAnimationFrame(raf); raf = 0; if (fit.stop) fit.stop(); },
       state: () => ({ tick: st.tick, over: st.over, maxTicks: st.maxTicks }),
       _finish: finish,
+      _debug: () => ({
+        fx: feed.state.fx.length, captions: feed.state.captions.length,
+        damageTexts: feed.state.damageTexts, holding: clock.holding(), quality, speed,
+      }),
     };
   }
 
   // ------------------------------------------------------------
   // 键盘试玩（浏览器本地；人类固定左半场）
+  // 不预扫描、不变速：事件同样按 freshEvents 去重，只加字幕、伤害数字与边缘光。
   // ------------------------------------------------------------
-  function createLive(canvas, { bot, mySpells, myName, botName, appearances }, hooks = {}) {
+  function createLive(canvas, opts, hooks = {}) {
     const E = root.WizardEngine;
+    const D = root.WizardDirector;
+    if (!D || typeof D.freshEvents !== 'function') throw new Error('试玩需要先载入导播层 director.js');
+    const { bot, mySpells, myName, botName, appearances } = opts || {};
     const ctx = canvas.getContext('2d');
     const fit = watchCanvas(canvas);
     const input = { dir: null, cast: null };
     const st = E.initMatchState({ seed: (Math.random() * 1e9) | 0, leftSeat: 'a', spells: { a: mySpells, b: bot.spells }, log: false });
     const botBot = bot.make();
-    let fx = [], flash = { left: 0, right: 0 }, playing = false, acc = 0, last = 0, raf = 0, alpha = 0, prevPos = null;
-    const tickMs = 100;
+    const clock = D.createClock(null);
+    const names = { left: LIVE_NAMES.left, right: LIVE_NAMES.right };
+    if (opts && opts.names) {
+      for (const k of ['left', 'right']) if (typeof opts.names[k] === 'string' && opts.names[k]) names[k] = opts.names[k];
+    }
+    const feed = createEffectFeed(() => names, D);
+    let playing = false, quality = defaultQuality();
+    let last = 0, raf = 0, alpha = 0, prevPos = null;
+    let nowMs = root.performance && typeof root.performance.now === 'function' ? root.performance.now() : 0;
+    const particles = () => (quality === 'low' ? LOW_PARTICLE_LIMIT : PARTICLE_LIMIT);
     const decide = (seat, view) => {
       if (seat === 'b') return botBot.onTurn(view.me, view.opponent, view.game);
       // 人类：方向键 + 数字键；每个决策帧把当前按键状态变成一个决定
@@ -1118,56 +1242,67 @@
       if (input.cast) { out.cast = { spell: input.cast, aim: view.opponent.pos.slice() }; input.cast = null; }
       return out;
     };
-    function pushEffects(v) {
-      for (const e of v.game.events) {
-        if (e.type === 'release' && e.aim) {
-          const caster = e.who === 'me' ? v.me.pos : v.opponent.pos;
-          const book = v.game.spellbook[e.spell] || {};
-          if (book.type === 'beam') fx.push({ type: 'beam', from: caster, to: e.aim.slice(), color: SPELL_COLOR[e.spell], jag: e.spell === 'stun', life: 300, time: 0 });
-          if (book.type === 'cone') fx.push({ type: 'cone', from: caster, ang: Math.atan2(v.opponent.pos[1] - caster[1], v.opponent.pos[0] - caster[0]), color: SPELL_COLOR[e.spell], life: 260, time: 0 });
-        } else if (e.type === 'hit' || e.type === 'burn' || e.type === 'bleed') {
-          const p = e.who === 'me' ? v.me.pos : v.opponent.pos;
-          flash[e.who === 'me' ? 'left' : 'right'] = 120;
-          if (e.damage) fx.push({ type: 'text', at: p, text: '-' + e.damage, color: '#ff7a1a', life: 650, time: 0 });
-          fx.push({ type: 'burst', at: p, color: SPELL_COLOR[e.spell] || '#fff', life: 300, time: 0 });
-        }
-      }
-    }
     function stepOnce() {
-      prevPos = { a: [st.w.a.x / 1000, st.w.a.y / 1000], b: [st.w.b.x / 1000, st.w.b.y / 1000] };
+      const before = E.buildView(st, 'a');
+      const aims = capturedAims(before);
+      prevPos = { a: before.me.pos.slice(), b: before.opponent.pos.slice() };
       E.step(st, decide);
       const v = E.buildView(st, 'a');
-      pushEffects(v);
-      hooks.onTick && hooks.onTick({ tick: st.tick, maxTicks: st.maxTicks, over: st.over, hp: { left: v.me.hp, right: v.opponent.hp }, focus: { left: v.me.focus, right: v.opponent.focus }, spells: { left: v.me.spells, right: v.opponent.spells }, view: v });
+      const fresh = D.freshEvents(v, st.tick - 1);
+      feed.consume(fresh, v, v.game.spellbook, nowMs, aims);
+      if (hooks.onTick) {
+        hooks.onTick({
+          tick: st.tick, maxTicks: st.maxTicks, over: st.over,
+          hp: { left: v.me.hp, right: v.opponent.hp },
+          focus: { left: v.me.focus, right: v.opponent.focus },
+          spells: { left: v.me.spells, right: v.opponent.spells }, view: v, events: fresh,
+        });
+      }
+    }
+    function draw(now, v) {
+      drawScene(ctx, {
+        view: v, fx: feed.state.fx, time: now, flash: feed.state.flash,
+        appearances, k: fit.k, quality,
+        hud: fit.hudInCanvas ? { names, captions: feed.state.captions } : null,
+        edge: feed.state.edge,
+      });
     }
     function frame(now) {
       if (!last) last = now;
-      const dt = Math.min(120, now - last); last = now;
-      for (const e of fx) e.time += dt;
-      flash.left = Math.max(0, flash.left - dt); flash.right = Math.max(0, flash.right - dt);
-      fx = pruneEffects(fx);
+      const dt = Math.max(0, Math.min(120, now - last));
+      last = now;
+      nowMs = now;
       if (playing && !st.over) {
-        acc += dt;
-        while (acc >= tickMs && !st.over) { acc -= tickMs; stepOnce(); }
-        alpha = Math.min(1, acc / tickMs);
-        if (st.over) { playing = false; hooks.onEnd && hooks.onEnd({ over: st.over, view: E.buildView(st, 'a') }); }
+        const step = clock.advance(dt, 1);
+        for (let i = 0; i < step.steps && !st.over; i++) stepOnce();
+        alpha = step.alpha;
+        if (st.over) {
+          playing = false;
+          if (hooks.onEnd) hooks.onEnd({ over: st.over, view: E.buildView(st, 'a') });
+        }
       }
+      feed.age(dt, nowMs, particles());
       const v = E.buildView(st, 'a');
       if (prevPos && alpha < 1) {
         v.me.pos = [lerp(prevPos.a[0], v.me.pos[0], alpha), lerp(prevPos.a[1], v.me.pos[1], alpha)];
         v.opponent.pos = [lerp(prevPos.b[0], v.opponent.pos[0], alpha), lerp(prevPos.b[1], v.opponent.pos[1], alpha)];
       }
-      drawScene(ctx, { view: v, fx, time: now, flash, appearances, k: fit.k });
-      raf = requestAnimationFrame(frame);
+      draw(now, v);
+      raf = root.requestAnimationFrame(frame);
     }
     stepOnce(); // 先出一帧初始画面（tick 0 决策）
-    raf = requestAnimationFrame(frame);
+    clock.reset(st.tick);
+    raf = root.requestAnimationFrame(frame);
     return {
       play() { playing = true; last = 0; },
       pause() { playing = false; },
       setDir(d) { input.dir = d; },
       cast(id) { input.cast = id; },
-      destroy() { cancelAnimationFrame(raf); if (fit.stop) fit.stop(); },
+      setQuality(q) {
+        quality = q === 'low' ? 'low' : 'high';
+        feed.prune(particles());
+      },
+      destroy() { root.cancelAnimationFrame(raf); raf = 0; if (fit.stop) fit.stop(); },
       state: () => ({ tick: st.tick, over: st.over }),
       info: () => ({ myName, botName }),
     };

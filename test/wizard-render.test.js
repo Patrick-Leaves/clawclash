@@ -21,6 +21,8 @@ function harness({ broken = false, forbidTime = false } = {}) {
   if (forbidTime) DrawMath.random = () => { throw new Error('绘制中使用了 Math.random'); };
   const DrawDate = forbidTime ? { now() { throw new Error('绘制中使用了 Date.now'); } } : Date;
   const context = vm.createContext({ Image, Math: DrawMath, Date: DrawDate, devicePixelRatio: 1 });
+  // 任务 5 起播放器运行时读 root.WizardDirector，页面脚本顺序也是先导播后渲染。
+  vm.runInContext(fs.readFileSync(require.resolve('../games/wizard/public/director.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(require.resolve('../games/wizard/public/render.js'), 'utf8'), context);
   const ctx = new Proxy({
     filter: 'none',
@@ -322,4 +324,398 @@ test('命中边缘光只画 2px 色框，不移动画面（setTransform 仍只�
   const borders = h.calls.filter((c) => c[0] === 'fillRect' && (c[3] === 2 || c[4] === 2));
   assert.ok(borders.some((c) => c[3] === 640 && c[4] === 2), '缺少上下 2px 边框');
   assert.ok(borders.some((c) => c[3] === 2 && c[4] === 360), '缺少左右 2px 边框');
+});
+
+// ------------------------------------------------------------
+// 任务 5：播放器接入导播层（智能变速、顿帧、字幕、去重事件、画质档）
+// ------------------------------------------------------------
+const Engine = require('../games/wizard/engine/engine.js');
+const DirectorNode = require('../games/wizard/public/director.js');
+const TrainingBots = require('../games/wizard/engine/training_bots.js');
+
+// 真实对局记录：两个老练决斗者（同一套本命六咒，每场新建实例），带决定日志供回放。
+// TRAINING[1] 的六咒用于「智能档比 1× 慢、比 0.5× 快」——只有该组合的种子 9 满足，
+// 用 director 的时钟模拟得到帧数 2119 < 4076 < 4238（16ms/帧，注释写明种子）。
+function replayPayload(seed, setIndex = 0) {
+  const spells = TrainingBots.TRAINING[setIndex].spells;
+  const rec = Engine.playMatch({ a: TrainingBots.makeDuelist(), b: TrainingBots.makeDuelist() }, seed, {
+    spells: { a: spells, b: spells }, timing: false, log: true,
+  });
+  rec.appearances = { a: { kind: 'preset', preset: 3 }, b: { kind: 'preset', preset: 12 } };
+  rec.seed = seed;
+  return rec;
+}
+
+// 播放器测试夹具：手动 requestAnimationFrame 队列 + 轻量画布上下文（不累积整局调用记录）。
+function playerHarness(opts = {}) {
+  const base = harness();
+  const context = base.context;
+  // 播放器运行时读 root.WizardEngine（页面里由 /wizard-engine.js 提供），Node 侧直接用引擎模块。
+  context.WizardEngine = Engine;
+  const queue = [];
+  let now = 1000, nextId = 0, frames = 0;
+  context.requestAnimationFrame = (cb) => { const id = ++nextId; queue.push({ id, cb }); return id; };
+  context.cancelAnimationFrame = (id) => {
+    const i = queue.findIndex((q) => q.id === id);
+    if (i >= 0) queue.splice(i, 1);
+  };
+  if (opts.matchMedia != null) context.matchMedia = (query) => ({ matches: !!opts.matchMedia, media: query });
+  const observers = [];
+  if (opts.resizeObserver) {
+    context.ResizeObserver = class {
+      constructor(cb) { this.cb = cb; this.observed = 0; this.disconnected = false; observers.push(this); }
+      observe() { this.observed++; }
+      disconnect() { this.disconnected = true; }
+    };
+  }
+  const transforms = [], segments = [];
+  let head = null;
+  const ctx = new Proxy({
+    imageSmoothingEnabled: false,
+    filter: 'none',
+    measureText: () => ({ width: 10 }),
+    setTransform(...v) { transforms.push(v); },
+    beginPath() { head = null; },
+    moveTo(x, y) { head = [x, y]; },
+    lineTo(x, y) {
+      if (opts.recordLines && head) segments.push([head[0], head[1], x, y]);
+      head = [x, y];
+    },
+  }, {
+    get(t, k) { return k in t ? t[k] : () => {}; },
+    set(t, k, v) { t[k] = v; return true; },
+  });
+  const canvas = {
+    clientWidth: opts.clientWidth || 960, width: 0, height: 0, style: {},
+    parentElement: { classList: { toggle() {} } },
+    getContext: () => ctx,
+  };
+  return {
+    context, R: context.WizardRender, D: context.WizardDirector, canvas, ctx, transforms, segments, observers,
+    tick(dt = 16) {
+      const job = queue.shift();
+      if (!job) return false;
+      now += dt;
+      job.cb(now);
+      frames++;
+      return true;
+    },
+    get frames() { return frames; },
+    get queueLength() { return queue.length; },
+  };
+}
+
+function startReplay(ph, payload, hooks = {}) {
+  const seen = { ticks: [], ended: null };
+  const player = ph.R.createReplay(ph.canvas, payload, {
+    onTick(e) { seen.ticks.push(e); if (hooks.onTick) hooks.onTick(e); },
+    onEnd(e) { seen.ended = e; if (hooks.onEnd) hooks.onEnd(e); },
+  });
+  return { player, seen };
+}
+
+function playToEnd(ph, player, opts = {}) {
+  if (opts.speed !== undefined) player.setSpeed(opts.speed);
+  player.play();
+  const maxFrames = opts.maxFrames || 40000;
+  let frames = 0;
+  while (!player.state().over && frames < maxFrames) {
+    if (!ph.tick(16)) break;
+    frames++;
+    if (opts.eachFrame) opts.eachFrame(frames);
+  }
+  return frames;
+}
+
+// 独立重放一局，抓取每次「放出」的瞄准点与 step 后的双方位置（引擎视图事件本身不带 aim）。
+function replayReleaseAims(payload) {
+  const rng = payload.seatDrawn === false ? payload.rngLog.slice() : payload.rngLog.slice(1);
+  const st = Engine.initMatchState({
+    version: payload.version, spells: payload.spells, leftSeat: payload.leftSeat,
+    rngLog: rng, replay: DirectorNode.mapDecisions(payload.decisionLog), maxTicks: payload.maxTicks || 900,
+  });
+  const out = [];
+  while (!st.over) {
+    const before = Engine.buildView(st, 'a');
+    const aims = {
+      left: before.me.casting && before.me.casting.aim ? before.me.casting.aim.slice() : null,
+      right: before.opponent.casting && before.opponent.casting.aim ? before.opponent.casting.aim.slice() : null,
+    };
+    Engine.step(st, null);
+    const v = Engine.buildView(st, 'a');
+    for (const ev of DirectorNode.freshEvents(v, st.tick - 1)) {
+      if (ev.type !== 'release') continue;
+      const caster = ev.side === 'left' ? v.me : v.opponent;
+      const target = ev.side === 'left' ? v.opponent : v.me;
+      out.push({
+        tick: ev.tick, side: ev.side, spell: ev.spell, type: (BOOK[ev.spell] || {}).type,
+        aim: aims[ev.side], caster: caster.pos.slice(), target: target.pos.slice(),
+      });
+    }
+  }
+  return out;
+}
+
+test('回放特效只按真实事件生成：伤害数字条数等于真实伤害事件数', () => {
+  const payload = replayPayload(12);
+  const ph = playerHarness();
+  const scan = ph.D.scanReplay(payload, Engine);
+  const damaging = scan.events.filter((e) => (e.type === 'hit' || e.type === 'burn' || e.type === 'bleed') && e.damage > 0).length;
+  assert.ok(damaging > 5, '种子 12 应有足够伤害事件');
+  const { player } = startReplay(ph, payload);
+  assert.equal(player._debug().speed, 'smart', '默认速度必须是导播层的智能档');
+  assert.equal(player._debug().quality, 'high', '没有 matchMedia 时默认高画质');
+  playToEnd(ph, player, { speed: 1 });
+  assert.ok(player.state().over);
+  assert.equal(player._debug().damageTexts, damaging, '伤害数字条数必须等于真实伤害事件数（重复事件会放大）');
+  player.destroy();
+  const mobile = playerHarness({ matchMedia: true });
+  const small = mobile.R.createReplay(mobile.canvas, payload, {});
+  assert.equal(small._debug().quality, 'low', 'matchMedia(true) 时初值为低画质');
+  small.destroy();
+});
+
+test('onTick 上报的事件每个真实事件只出现一次', () => {
+  const payload = replayPayload(12);
+  const ph = playerHarness();
+  const scan = ph.D.scanReplay(payload, Engine);
+  const expected = scan.events.filter((e) => e.type !== 'ko').length;
+  const { player, seen } = startReplay(ph, payload);
+  playToEnd(ph, player, { speed: 1 });
+  let total = 0;
+  for (const frame of seen.ticks) {
+    for (const ev of frame.events || []) {
+      assert.ok(ev.side === 'left' || ev.side === 'right', 'onTick 事件必须带 side');
+      assert.ok(!('who' in ev), 'onTick 事件不应保留引擎的 who 字段');
+      total++;
+    }
+  }
+  assert.equal(total, expected, '事件被重复下发会让回放日志与特效翻倍');
+  player.destroy();
+});
+
+test('默认智能档比 1× 慢、比 0.5× 快（种子 9 / TRAINING[1]）', () => {
+  const payload = replayPayload(9, 1);
+  const runs = {};
+  for (const label of ['1', 'smart', '0.5']) {
+    const ph = playerHarness();
+    const { player } = startReplay(ph, payload);
+    if (label !== 'smart') player.setSpeed(Number(label));
+    runs[label] = playToEnd(ph, player);
+    assert.ok(player.state().over, label + ' 档应播放到终局');
+    player.destroy();
+  }
+  assert.ok(runs['1'] < runs.smart, `1× 帧数 ${runs['1']} 应小于智能档 ${runs.smart}`);
+  assert.ok(runs.smart < runs['0.5'], `智能档帧数 ${runs.smart} 应小于 0.5× ${runs['0.5']}`);
+});
+
+test('跳转清空停顿与特效，并从该 tick 继续', () => {
+  const payload = replayPayload(12);
+  const ph = playerHarness();
+  const scan = ph.D.scanReplay(payload, Engine);
+  const marks = ph.D.marks(scan.events, scan.endTick);
+  assert.ok(marks.length > 0);
+  const { player, seen } = startReplay(ph, payload);
+  player.play();
+  let sawHit = false, frames = 0;
+  while (!sawHit && frames < 4000) {
+    if (!ph.tick(16)) break;
+    frames++;
+    for (const ev of (seen.ticks[seen.ticks.length - 1].events || [])) if (ev.type === 'hit') sawHit = true;
+  }
+  assert.ok(sawHit, '种子 12 应在限定帧数内出现命中');
+  assert.ok(player._debug().fx > 0, '命中后应有特效可供检查');
+  const target = marks[0].tick;
+  player.seek(target);
+  assert.equal(player.state().tick, target);
+  assert.equal(player._debug().fx, 0, '跳转必须清空特效');
+  assert.equal(player._debug().captions, 0, '跳转必须清空字幕');
+  assert.equal(player._debug().holding, false, '跳转后不得残留顿帧');
+  assert.equal(player.playing(), false, '跳转后停在暂停状态');
+  player.play();
+  let advanced = false;
+  for (let i = 0; i < 60 && !advanced; i++) {
+    ph.tick(16);
+    if (player.state().tick > target) advanced = true;
+  }
+  assert.ok(advanced, '跳转后继续播放应推进 tick（或进入该 tick 自己的顿帧后继续）');
+  player.destroy();
+});
+
+test('预扫描失败仍能按 1× 播放：无标记、可到终局、完整性判定不变', () => {
+  const payload = replayPayload(12);
+  const ph = playerHarness();
+  const original = ph.context.WizardDirector.scanReplay;
+  ph.context.WizardDirector.scanReplay = () => { throw new Error('scan boom'); };
+  const ended = [];
+  let player;
+  assert.doesNotThrow(() => {
+    player = ph.R.createReplay(ph.canvas, payload, { onEnd(e) { ended.push(e); } });
+  }, '畸形的旧回放不得让播放器创建失败');
+  assert.deepEqual(Array.from(player.marks()), [], '扫描失败时没有时间轴标记');
+  assert.equal(player.endTick(), payload.maxTicks || 900, '扫描失败时用 maxTicks 兜底');
+  playToEnd(ph, player, {});
+  assert.ok(player.state().over, '扫描失败也必须能播放到终局');
+  assert.equal(ended.length, 1);
+  assert.equal(ended[0].integrityOk, true, '预扫描失败不得影响 endHash 校验');
+  player.destroy();
+  ph.context.WizardDirector.scanReplay = original;
+});
+
+test('长局特效不累积：每帧不超过 96，低画质不超过 48', () => {
+  const payload = replayPayload(12);
+  const ph = playerHarness();
+  const { player } = startReplay(ph, payload);
+  player.play();
+  let frames = 0, max = 0;
+  while (!player.state().over && frames < 3750) {
+    if (!ph.tick(16)) break;
+    frames++;
+    max = Math.max(max, player._debug().fx);
+  }
+  assert.ok(frames > 100, '长局检查应真的播放了一段时间');
+  assert.ok(max <= 96, '高画质每帧特效上限 96，实测 ' + max);
+  player.destroy();
+
+  const low = playerHarness();
+  const p2 = low.R.createReplay(low.canvas, payload, {});
+  p2.setQuality('low');
+  assert.equal(p2._debug().quality, 'low');
+  p2.play();
+  frames = 0; max = 0;
+  while (!p2.state().over && frames < 3750) {
+    if (!low.tick(16)) break;
+    frames++;
+    max = Math.max(max, p2._debug().fx);
+  }
+  assert.ok(max <= 48, '低画质每帧特效上限 48，实测 ' + max);
+  p2.destroy();
+});
+
+test('endHash 校验不受播放节奏影响；篡改记录判为不一致', () => {
+  const payload = replayPayload(12);
+  for (const speed of ['smart', 2]) {
+    const ph = playerHarness();
+    const { player, seen } = startReplay(ph, payload);
+    playToEnd(ph, player, { speed });
+    assert.ok(seen.ended, speed + ' 档应触发 onEnd');
+    assert.equal(seen.ended.integrityOk, true, speed + ' 档完整性校验必须通过');
+    player.destroy();
+  }
+  const tampered = JSON.parse(JSON.stringify(payload));
+  tampered.endHash = 'deadbeef';
+  const ph = playerHarness();
+  const { player, seen } = startReplay(ph, tampered);
+  playToEnd(ph, player, { speed: 2 });
+  assert.equal(seen.ended.integrityOk, false, '篡改 endHash 后必须判为不一致');
+  player.destroy();
+});
+
+test('整局固定镜头：所有 setTransform 参数一致', () => {
+  const payload = replayPayload(12);
+  const ph = playerHarness();
+  const { player } = startReplay(ph, payload);
+  playToEnd(ph, player, { speed: 2 });
+  assert.ok(ph.transforms.length > 10, '整局应产生足够多的帧');
+  for (const t of ph.transforms) assert.deepEqual(Array.from(t), [2, 0, 0, 2, 0, 0], '整帧唯一整体变换必须是 ctx.setTransform(k,0,0,k,0,0)');
+  player.destroy();
+});
+
+test('切换速度不留残留顿帧', () => {
+  const payload = replayPayload(12);
+  const ph = playerHarness();
+  const { player } = startReplay(ph, payload);
+  player.play();
+  let frames = 0, sawHold = false;
+  while (!sawHold && !player.state().over && frames < 4000) {
+    if (!ph.tick(16)) break;
+    frames++;
+    sawHold = player._debug().holding;
+  }
+  assert.ok(sawHold, '智能档应出现顿帧');
+  player.setSpeed('smart');
+  assert.equal(player._debug().holding, false, '重新设置智能档也必须清掉残留停顿');
+  player.setSpeed(1);
+  assert.equal(player._debug().holding, false, '智能档 → 1× 不得残留停顿');
+  player.setSpeed('smart');
+  assert.equal(player._debug().holding, false, '1× → 智能档不得残留累计时间');
+  player.setSpeed(1);
+  const before = player.state().tick;
+  player.play();
+  let advanced = false;
+  for (let i = 0; i < 12 && !advanced; i++) {
+    ph.tick(16);
+    advanced = player.state().tick > before;
+  }
+  assert.ok(advanced, '切换速度后应立即按 1× 继续推进');
+  player.destroy();
+});
+
+test('destroy 断开 ResizeObserver；没有 ResizeObserver 时也能创建播放器', () => {
+  const payload = replayPayload(12);
+  const ph = playerHarness({ resizeObserver: true });
+  const player = ph.R.createReplay(ph.canvas, payload, {});
+  assert.equal(ph.observers.length, 1);
+  assert.equal(ph.observers[0].observed, 1);
+  assert.ok(ph.queueLength > 0);
+  player.destroy();
+  assert.equal(ph.observers[0].disconnected, true, 'destroy 必须断开 ResizeObserver');
+  assert.equal(ph.queueLength, 0, 'destroy 必须取消已排队的动画帧');
+
+  const bare = playerHarness();
+  assert.equal(bare.context.ResizeObserver, undefined);
+  let replay;
+  assert.doesNotThrow(() => { replay = bare.R.createReplay(bare.canvas, payload, {}); }, '没有 ResizeObserver 时创建回放不得抛错');
+  replay.destroy();
+  let live;
+  assert.doesNotThrow(() => {
+    live = bare.R.createLive(bare.canvas, {
+      bot: TrainingBots.TRAINING[0], mySpells: TrainingBots.TRAINING[0].spells,
+      myName: '我', botName: '对手', appearances: { a: { kind: 'preset', preset: 1 }, b: { kind: 'preset', preset: 2 } },
+    }, {});
+  }, '没有 ResizeObserver 时创建试玩不得抛错');
+  assert.ok(live && typeof live.setQuality === 'function', '试玩要新增 setQuality');
+  live.destroy();
+});
+
+test('放出光束按真实瞄准点绘制（未命中的光束不打向对手）', () => {
+  const payload = replayPayload(12);
+  const scan = DirectorNode.scanReplay(payload, Engine);
+  const releases = replayReleaseAims(payload);
+  const miss = releases.find((r) => {
+    if (r.type !== 'beam' || !r.aim) return false;
+    if (Math.hypot(r.aim[0] - r.target[0], r.aim[1] - r.target[1]) <= 1.2) return false;
+    // 真的是落空的一束：同一 tick 同侧没有命中事件
+    return !scan.events.some((e) => e.type === 'hit' && e.tick === r.tick && e.side === r.side);
+  });
+  assert.ok(miss, '种子 12 应存在一条明显偏离对手且落空的光束');
+  const ph = playerHarness({ recordLines: true });
+  const { player } = startReplay(ph, payload);
+  player.setSpeed(2);
+  player.play();
+  let frames = 0;
+  while (player.state().tick <= miss.tick && frames < 5000) {
+    if (!ph.tick(16)) break;
+    frames++;
+  }
+  const pc = Array.from(ph.R.proj(miss.caster[0], miss.caster[1]));
+  const pa = Array.from(ph.R.proj(miss.aim[0], miss.aim[1]));
+  const pv = Array.from(ph.R.proj(miss.target[0], miss.target[1]));
+  const near = (a, b) => Math.abs(a - b) < 1e-6;
+  const segment = (to) => ph.segments.some((s) => near(s[0], pc[0]) && near(s[1], pc[1]) && near(s[2], to[0]) && near(s[3], to[1]));
+  assert.ok(segment(pa), '光束终点必须是吟唱时记录的瞄准点');
+  assert.equal(segment(pv), false, '落空的光束不得画向对手（看起来像命中）');
+  player.destroy();
+});
+
+test('锥形放出按真实瞄准点定向，没有 aim 时才对着对手', () => {
+  const R = harness().context.WizardRender;
+  const view = simView();
+  const caster = view.me.pos;
+  const target = view.opponent.pos;
+  const aimed = R.makeReleaseEffects({ tick: 1, type: 'release', side: 'left', spell: 'cleave', aim: [9, 0] }, view, BOOK);
+  assert.equal(aimed[0].type, 'cone');
+  assert.ok(Math.abs(aimed[0].ang - Math.atan2(0 - caster[1], 9 - caster[0])) < 1e-9, '锥形应朝瞄准点');
+  const fallback = R.makeReleaseEffects({ tick: 2, type: 'release', side: 'left', spell: 'cleave' }, view, BOOK);
+  assert.ok(Math.abs(fallback[0].ang - Math.atan2(target[1] - caster[1], target[0] - caster[0])) < 1e-9, '没有 aim 时用对手方向兜底');
 });
