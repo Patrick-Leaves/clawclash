@@ -28,15 +28,342 @@
     shield: '护壁咒', petrify: '石缚咒', impede: '阻滞咒', silence: '噤声咒', dispel: '止咒令', dance: '乱舞咒',
     shatter: '碎裂咒', blast: '爆燃咒', shadowblade: '无影刃', guardian: '守护兽召唤', hang: '倒悬咒', hellfire: '魔焰',
   };
+  // 任务 4：18 咒按形状区分（美术规格 v1.0 §5.2），不只靠颜色。值两两不同，每个键对应 SHAPE_PAINTERS 里的一个画笔。
+  const SPELL_SHAPE = {
+    stun: 'zigzag', disarm: 'pillar', tickle: 'bubbles', fireball: 'comet', frost: 'icicle', cleave: 'crescent',
+    shield: 'dome', petrify: 'rubble', impede: 'rings', silence: 'thread', dispel: 'halo', dance: 'notes',
+    shatter: 'shards', blast: 'mortar', shadowblade: 'slashes', guardian: 'beast', hang: 'hook', hellfire: 'flames',
+  };
+  const STATUS_TEXT = { stun: '昏迷', disarm: '缴械', silence: '封咒', petrify: '石化', dance: '乱舞', hang: '倒悬', slow: '减速' };
+  const TEXT_LIFE = 1200;   // 伤害数字与状态名（真实毫秒）
+  const EDGE_LIFE = 300;    // 画面边缘光
+  const BEAM_LIFE = 450;    // 光束 / 锥形 / 自身光环
+  const BURST_LIFE = 450;   // 命中爆发
 
   const proj = (x, y) => [ORIGIN_X + (x - y) * (TILE_W / 2), ORIGIN_Y + (x + y) * (TILE_H / 2)];
   const lerp = (a, b, t) => a + (b - a) * t;
+
+  // ------------------------------------------------------------
+  // 18 咒形状画笔（任务 4）
+  // 每个画笔只画「形状本身」，坐标以 (x,y) 为中心、按 o.size 缩放；全部由方块 / 折线 / 像素圈组成，
+  // 不使用渐变、模糊或柔边圆。18 个画笔各自使用不同的 canvas 方法序列，测试据此断言「形状不只靠颜色」。
+  // o = { size, time, dir, ang, color }
+  // ------------------------------------------------------------
+  function box(ctx, x, y, w, h, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h)));
+  }
+  const SHAPE_PAINTERS = {
+    // 昏雷咒：红色锯齿闪电线，折点随时间抖动。
+    zigzag(ctx, x, y, o) {
+      const s = o.size || 1, dir = o.dir || 1, t = o.time || 0;
+      const flick = Math.sin(t / 40);
+      ctx.strokeStyle = o.color;
+      ctx.lineWidth = Math.max(1, Math.round(2 * s));
+      ctx.beginPath();
+      ctx.moveTo(Math.round(x - 10 * s * dir), Math.round(y));
+      for (let i = 1; i <= 6; i++) {
+        const px = x + (-10 + i * 3.4) * s * dir;
+        const py = y + (i % 2 ? -1 : 1) * (3 + flick) * s;
+        ctx.lineTo(Math.round(px), Math.round(py));
+      }
+      ctx.stroke();
+    },
+    // 缴杖咒：笔直的橙红光柱（3 像素芯）。
+    pillar(ctx, x, y, o) {
+      const s = o.size || 1;
+      box(ctx, x - 2 * s, y - 15 * s, 4 * s, 30 * s, o.color);
+      box(ctx, x - 1, y - 15 * s, 1, 30 * s, '#ffe066');
+      ctx.strokeStyle = o.color;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(Math.round(x - 3 * s), Math.round(y - 16 * s), Math.max(1, Math.round(6 * s)), Math.max(1, Math.round(32 * s)));
+    },
+    // 痒笑咒：一串 3 个方形气泡，前大后小。
+    bubbles(ctx, x, y, o) {
+      const s = o.size || 1, dir = o.dir || 1, t = o.time || 0;
+      ctx.strokeStyle = o.color;
+      ctx.lineWidth = Math.max(1, Math.round(s));
+      ctx.beginPath();
+      for (let i = 0; i < 3; i++) {
+        const r = (5 - i * 1.4) * s;
+        const bx = x + dir * (i * 9 - 6) * s;
+        const by = y + Math.sin(t / 180 + i) * s;
+        ctx.rect(Math.round(bx - r), Math.round(by - r), Math.max(1, Math.round(r * 2)), Math.max(1, Math.round(r * 2)));
+      }
+      ctx.stroke();
+    },
+    // 炎弹咒：6×6 火球 + 身后 4 颗渐暗火星拖尾。
+    comet(ctx, x, y, o) {
+      const s = o.size || 1, t = o.time || 0;
+      ctx.save();
+      ctx.translate(Math.round(x), Math.round(y));
+      ctx.rotate(o.ang || 0);
+      box(ctx, -4 * s, -3 * s, 6 * s, 6 * s, o.color);
+      box(ctx, -2 * s, -2 * s, 2 * s, 2 * s, '#ffe066');
+      for (let i = 0; i < 4; i++) {
+        const q = (i + 1) * 1.6 * s;
+        box(ctx, -4 * s - q, -1.5 * s + Math.sin(t / 90 + i) * s, (2.4 - i * 0.4) * s, (2.4 - i * 0.4) * s, i % 2 ? '#ff3b3b' : '#ffb02e');
+      }
+      ctx.restore();
+    },
+    // 霜冻咒：细长冰锥，带白色高光边。
+    icicle(ctx, x, y, o) {
+      const s = o.size || 1, dir = o.dir || 1;
+      ctx.fillStyle = o.color;
+      ctx.beginPath();
+      ctx.moveTo(Math.round(x + 11 * s * dir), Math.round(y));
+      ctx.lineTo(Math.round(x - 6 * s * dir), Math.round(y - 4 * s));
+      ctx.lineTo(Math.round(x - 6 * s * dir), Math.round(y + 4 * s));
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#e6fbff';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    },
+    // 裂风咒：白色月牙风刃。
+    crescent(ctx, x, y, o) {
+      const s = o.size || 1;
+      ctx.fillStyle = o.color;
+      ctx.beginPath();
+      ctx.moveTo(Math.round(x - 8 * s), Math.round(y - 9 * s));
+      ctx.quadraticCurveTo(Math.round(x + 8 * s), Math.round(y), Math.round(x - 8 * s), Math.round(y + 9 * s));
+      ctx.quadraticCurveTo(Math.round(x - 2 * s), Math.round(y), Math.round(x - 8 * s), Math.round(y - 9 * s));
+      ctx.closePath();
+      ctx.fill();
+    },
+    // 护壁咒：身前半圆形半透明光壁。
+    dome(ctx, x, y, o) {
+      const s = o.size || 1;
+      ctx.fillStyle = o.color;
+      ctx.beginPath();
+      ctx.arc(Math.round(x), Math.round(y + 4 * s), Math.max(1, Math.round(12 * s)), Math.PI, Math.PI * 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#a8ecff';
+      ctx.lineWidth = Math.max(1, Math.round(1.5 * s));
+      ctx.stroke();
+    },
+    // 石缚咒：灰白石块 + 石屑颗粒。
+    rubble(ctx, x, y, o) {
+      const s = o.size || 1, t = o.time || 0;
+      ctx.save();
+      ctx.translate(Math.round(x), Math.round(y));
+      const blocks = [[-7, -3, 5, 4], [-1, -6, 4, 4], [4, -2, 5, 5], [-5, 2, 4, 3], [1, 2, 6, 4], [-1, 4, 3, 2]];
+      for (let i = 0; i < blocks.length; i++) {
+        const b = blocks[i];
+        box(ctx, (b[0] + Math.sin(t / 400 + i) * 1) * s, b[1] * s, b[2] * s, b[3] * s, i % 2 ? o.color : '#9a9fb5');
+      }
+      ctx.restore();
+    },
+    // 阻滞咒：向前推进的紫色同心波纹环。
+    rings(ctx, x, y, o) {
+      const s = o.size || 1, dir = o.dir || 1, t = o.time || 0;
+      ctx.strokeStyle = o.color;
+      ctx.lineWidth = Math.max(1, Math.round(1.5 * s));
+      for (let i = 0; i < 3; i++) {
+        const rx = (8 + i * 4) * s;
+        const ry = (4 + i * 2) * s;
+        const cx = x + dir * ((t / 60 + i * 6) % 14) * s - 5 * s;
+        ctx.beginPath();
+        ctx.ellipse(Math.round(cx), Math.round(y), Math.max(1, Math.round(rx)), Math.max(1, Math.round(ry)), 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    },
+    // 噤声咒：墨蓝细线。
+    thread(ctx, x, y, o) {
+      const s = o.size || 1;
+      box(ctx, x - 9 * s, y - 1, 18 * s, 1, o.color);
+      box(ctx, x - 6 * s, y + 1, 9 * s, 1, '#a8ecff');
+      box(ctx, x - 11 * s, y, 4 * s, 1, '#a8ecff');
+    },
+    // 止咒令：金色光环从脚下扩散。
+    halo(ctx, x, y, o) {
+      const s = o.size || 1, t = o.time || 0;
+      ctx.strokeStyle = o.color;
+      ctx.lineWidth = Math.max(1, Math.round(2 * s));
+      for (let i = 0; i < 2; i++) {
+        const r = (10 + i * 5 + (t / 50) % 4) * s;
+        ctx.beginPath();
+        ctx.arc(Math.round(x), Math.round(y + 4), Math.max(1, Math.round(r)), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    },
+    // 乱舞咒：粉色音符波浪形飘过。
+    notes(ctx, x, y, o) {
+      const s = o.size || 1, dir = o.dir || 1, t = o.time || 0;
+      ctx.font = Math.max(6, Math.round(9 * s)) + 'px monospace';
+      ctx.textAlign = 'center';
+      for (let i = 0; i < 2; i++) {
+        const bx = x + (i * 5 - 2) * s + dir * Math.sin(t / 220 + i) * 2 * s;
+        const by = y + (i ? 2 * s : -2 * s);
+        box(ctx, bx - 2 * s, by, 4 * s, 3 * s, o.color);
+        box(ctx, bx + 1 * s, by - 8 * s, 1, 8 * s, o.color);
+        ctx.fillStyle = '#ff6fc8';
+        ctx.fillText('♪', Math.round(bx + 3 * s), Math.round(by - 6 * s));
+      }
+    },
+    // 碎裂咒：蓝白光球外圈旋转碎片。
+    shards(ctx, x, y, o) {
+      const s = o.size || 1, t = o.time || 0;
+      ctx.save();
+      ctx.translate(Math.round(x), Math.round(y));
+      ctx.rotate(t / 260);
+      for (let i = 0; i < 4; i++) {
+        const a = (i * Math.PI) / 2;
+        const px = Math.cos(a) * 7 * s, py = Math.sin(a) * 7 * s;
+        ctx.fillStyle = i === 0 ? '#ffffff' : o.color;
+        ctx.beginPath();
+        ctx.moveTo(Math.round(px), Math.round(py - 3 * s));
+        ctx.lineTo(Math.round(px + 3 * s), Math.round(py));
+        ctx.lineTo(Math.round(px - 3 * s), Math.round(py));
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    },
+    // 爆燃咒：橙红光点沿抛物线飞向落点（方块火星）。
+    mortar(ctx, x, y, o) {
+      const s = o.size || 1;
+      box(ctx, x - 4 * s, y + 2, 8 * s, 2, '#0b0e1a');
+      box(ctx, x - 2 * s, y - 2 * s, 4 * s, 4 * s, '#ffe066');
+      for (let i = 0; i < 6; i++) {
+        const q = i / 5;
+        const px = x - 10 * s + q * 20 * s;
+        const py = y - 18 * s * Math.sin(q * Math.PI) - 2;
+        box(ctx, px, py, (i === 5 ? 3 : 2) * s, (i === 5 ? 3 : 2) * s, i % 2 ? '#ffb02e' : '#ff3b3b');
+      }
+    },
+    // 无影刃：两道几乎透明的白色刀痕。
+    slashes(ctx, x, y, o) {
+      const s = o.size || 1, t = o.time || 0;
+      ctx.strokeStyle = o.color;
+      ctx.lineWidth = Math.max(1, Math.round(2 * s));
+      for (let i = 0; i < 2; i++) {
+        const off = (i ? 3 : -2) * s;
+        ctx.beginPath();
+        ctx.moveTo(Math.round(x - 8 * s + off + Math.sin(t / 90 + i) * s), Math.round(y - 7 * s));
+        ctx.lineTo(Math.round(x + 8 * s + off), Math.round(y + 7 * s));
+        ctx.stroke();
+      }
+    },
+    // 守护兽召唤：兽爪印（银白方块）。
+    beast(ctx, x, y, o) {
+      const s = o.size || 1;
+      box(ctx, x - 3 * s, y, 6 * s, 5 * s, o.color);
+      box(ctx, x - 7 * s, y - 5 * s, 3 * s, 3 * s, o.color);
+      box(ctx, x - 3 * s, y - 8 * s, 3 * s, 3 * s, '#ffffff');
+      box(ctx, x + 1 * s, y - 7 * s, 3 * s, 3 * s, o.color);
+      box(ctx, x + 5 * s, y - 4 * s, 2 * s, 2 * s, o.color);
+    },
+    // 倒悬咒：淡黄色钩状光线。
+    hook(ctx, x, y, o) {
+      const s = o.size || 1, t = o.time || 0;
+      ctx.strokeStyle = o.color;
+      ctx.lineWidth = Math.max(1, Math.round(2 * s));
+      ctx.beginPath();
+      ctx.moveTo(Math.round(x - 9 * s), Math.round(y - 8 * s));
+      ctx.lineTo(Math.round(x + 4 * s), Math.round(y - 8 * s));
+      ctx.lineTo(Math.round(x + 4 * s), Math.round(y + 3 * s + Math.sin(t / 160) * s));
+      ctx.lineTo(Math.round(x - 2 * s), Math.round(y + 3 * s));
+      ctx.stroke();
+    },
+    // 魔焰：落点腾起的火焰（两道火舌）。
+    flames(ctx, x, y, o) {
+      const s = o.size || 1, t = o.time || 0;
+      for (let i = 0; i < 2; i++) {
+        const sway = Math.sin(t / 140 + i * 1.7) * 1.5 * s;
+        const px = x + (i ? 5 : -4) * s + sway;
+        ctx.fillStyle = i ? '#ff7a1a' : o.color;
+        ctx.beginPath();
+        ctx.moveTo(Math.round(px - 5 * s), Math.round(y + 6 * s));
+        ctx.quadraticCurveTo(Math.round(px + 6 * s), Math.round(y - 4 * s), Math.round(px), Math.round(y - 13 * s));
+        ctx.lineTo(Math.round(px - 6 * s), Math.round(y - 3 * s));
+        ctx.closePath();
+        ctx.fill();
+      }
+    },
+  };
+  function paintSpellShape(ctx, spell, x, y, o) {
+    const shape = SPELL_SHAPE[spell];
+    const paint = shape && SHAPE_PAINTERS[shape];
+    if (!paint) return;
+    const opt = o || {};
+    paint(ctx, x, y, {
+      size: opt.size || 1,
+      time: opt.time || 0,
+      dir: opt.dir === -1 ? -1 : 1,
+      ang: opt.ang || 0,
+      color: opt.color || SPELL_COLOR[spell] || '#ffffff',
+    });
+  }
   const images = new Map();
   const deaths = new WeakMap();
   function pruneEffects(list) {
     if (!Array.isArray(list)) return [];
     const live = list.filter((e) => !e || !Number.isFinite(e.time) || !Number.isFinite(e.life) || e.time < e.life);
     return live.length > PARTICLE_LIMIT ? live.slice(live.length - PARTICLE_LIMIT) : live;
+  }
+
+  // ------------------------------------------------------------
+  // 事件 → 特效（任务 4，供任务 5 两个播放器共用；纯函数，不改动入参）
+  // 事件为导播层规范化后的形态 { tick, type, side:'left'|'right', spell, damage?, reason? }：
+  //   hit 的 side 是攻击者（受击者是另一侧）；burn / bleed / blocked / interrupt 的 side 是受击者本人。
+  // ------------------------------------------------------------
+  function victimPosOf(ev, view) {
+    const side = ev && ev.side === 'right' ? 'right' : 'left';
+    const victimSide = ev && ev.type === 'hit' ? (side === 'left' ? 'right' : 'left') : side;
+    const wizard = victimSide === 'left' ? view.me : view.opponent;
+    return wizard.pos.slice();
+  }
+  function statusTagsOf(sp) {
+    const out = [];
+    if (!sp) return out;
+    if (sp.status) {
+      for (const key of Object.keys(sp.status)) {
+        const text = STATUS_TEXT[key];
+        if (text && out.indexOf(text) < 0) out.push(text);
+      }
+    }
+    if (sp.slow && out.indexOf(STATUS_TEXT.slow) < 0) out.push(STATUS_TEXT.slow);
+    return out;
+  }
+  function makeHitEffects(ev, view, spellbook) {
+    if (!ev || !view || !ev.spell) return [];
+    const pos = victimPosOf(ev, view);
+    const color = SPELL_COLOR[ev.spell] || '#ffffff';
+    const out = [];
+    if (Number.isFinite(ev.damage) && ev.damage > 0) {
+      out.push({ type: 'text', at: pos.slice(), text: '-' + ev.damage, color: '#ff7a1a', life: TEXT_LIFE, time: 0 });
+    }
+    const tags = statusTagsOf(spellbook && spellbook[ev.spell]);
+    for (let i = 0; i < tags.length; i++) {
+      out.push({ type: 'text', at: pos.slice(), text: tags[i], color, life: TEXT_LIFE, time: 0, dy: 10 + i * 10 });
+    }
+    // 命中爆发：方块粒子由 drawEffects 按 k 算出 10 颗。
+    out.push({ type: 'burst', at: pos.slice(), spell: ev.spell, color, life: BURST_LIFE, time: 0 });
+    return out;
+  }
+  function makeReleaseEffects(ev, view, spellbook) {
+    if (!ev || !view || !ev.spell) return [];
+    const sp = spellbook && spellbook[ev.spell];
+    if (!sp) return [];
+    const side = ev.side === 'right' ? 'right' : 'left';
+    const caster = (side === 'left' ? view.me.pos : view.opponent.pos).slice();
+    const target = (side === 'left' ? view.opponent.pos : view.me.pos).slice();
+    const color = SPELL_COLOR[ev.spell] || '#ffffff';
+    const aim = Array.isArray(ev.aim) && ev.aim.length === 2 ? [ev.aim[0], ev.aim[1]] : target;
+    const out = [];
+    if (sp.type === 'beam') {
+      out.push({ type: 'beam', from: caster, to: aim, spell: ev.spell, color, life: BEAM_LIFE, time: 0 });
+    } else if (sp.type === 'cone') {
+      out.push({
+        type: 'cone', from: caster, spell: ev.spell, color, life: BEAM_LIFE, time: 0,
+        ang: Math.atan2(target[1] - caster[1], target[0] - caster[0]),
+      });
+    } else if (sp.type === 'self' || sp.type === 'summon') {
+      out.push({ type: 'self', at: caster, spell: ev.spell, color, life: BEAM_LIFE, time: 0 });
+    }
+    return out;
   }
   function imageFor(url) {
     if (!url || typeof root.Image !== 'function') return null;
@@ -328,60 +655,73 @@
       ctx.drawImage(item.image, frame * 48, 0, 48, 32, -24, -20, 48, 32);
       ctx.restore(); return;
     }
-    ctx.fillStyle = 'rgba(216,226,240,.9)';
-    ctx.beginPath(); ctx.ellipse(x, y, 7, 4, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = 'rgba(168,236,255,.5)';
-    ctx.beginPath(); ctx.ellipse(x, y, 10, 6, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#d8e2f0';
-    ctx.fillRect(x - 2 + (side === 'left' ? 5 : -5), y - 6, 3, 3);
+    // 图片未就绪时用像素兽爪印临时顶替（不再用柔边椭圆）。
+    paintSpellShape(ctx, 'guardian', x, y, { size: 1.1, time, dir: side === 'right' ? -1 : 1, color: '#d8e2f0' });
   }
 
   function drawEffects(ctx, fx, time) {
     for (const e of fx) {
-      const k = e.time / e.life;
-      ctx.globalAlpha = Math.max(0, 1 - k);
+      const life = e.life > 0 ? e.life : 1;
+      const k = Math.max(0, Math.min(1, (e.time || 0) / life));
+      const fade = Math.max(0, 1 - k);
+      ctx.globalAlpha = fade;
+      const color = e.color || '#ffffff';
       if (e.type === 'beam') {
-        ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = e.jag ? 3.2 : 4;
-        const [gx0, gy0] = proj(e.from[0], e.from[1]);
-        const [gx1, gy1] = proj(e.to[0], e.to[1]);
-        ctx.beginPath(); ctx.moveTo(gx0, gy0); ctx.lineTo(gx1, gy1); ctx.stroke();
-        ctx.strokeStyle = e.color; ctx.lineWidth = e.jag ? 1.6 : 2.4;
-        const [x0, y0] = proj(e.from[0], e.from[1]);
-        const [x1, y1] = proj(e.to[0], e.to[1]);
-        if (e.jag) {
-          ctx.beginPath(); ctx.moveTo(x0, y0);
-          const n = 7;
-          for (let i = 1; i < n; i++) {
-            const t = i / n;
-            ctx.lineTo(lerp(x0, x1, t) + (i % 2 ? 3 : -3), lerp(y0, y1, t) + (i % 2 ? -2 : 2));
-          }
-          ctx.lineTo(x1, y1); ctx.stroke();
-        } else {
-          ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+        const from = Array.isArray(e.from) ? e.from : (Array.isArray(e.at) ? e.at : [0, 0]);
+        const to = Array.isArray(e.to) ? e.to : from;
+        const [x0, y0] = proj(from[0], from[1]);
+        const [x1, y1] = proj(to[0], to[1]);
+        ctx.strokeStyle = 'rgba(255,255,255,.7)';
+        ctx.lineWidth = Math.max(2, 4 - k * 2);
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = Math.max(1, 2.4 - k * 1.2);
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+        if (e.spell) paintSpellShape(ctx, e.spell, x1, y1, { size: 1.2, time, dir: x1 >= x0 ? 1 : -1, color });
+        ctx.globalAlpha = fade;
+      } else if (e.type === 'cone') {
+        const from = Array.isArray(e.from) ? e.from : [0, 0];
+        const [x, y] = proj(from[0], from[1]);
+        const ang = e.ang || 0;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(x, y, 26, ang - 0.5, ang + 0.5); ctx.stroke();
+        ctx.globalAlpha = fade * 0.35;
+        ctx.fillStyle = color;
+        ctx.beginPath(); ctx.moveTo(x, y);
+        ctx.lineTo(x + Math.cos(ang - 0.5) * 26, y + Math.sin(ang - 0.5) * 14);
+        ctx.lineTo(x + Math.cos(ang + 0.5) * 26, y + Math.sin(ang + 0.5) * 14);
+        ctx.closePath(); ctx.fill();
+        ctx.globalAlpha = fade;
+        if (e.spell) paintSpellShape(ctx, e.spell, x + Math.cos(ang) * 20, y + Math.sin(ang) * 10, { size: 1.2, time, dir: 1, color });
+      } else if (e.type === 'self') {
+        const [x, y] = proj(e.at[0], e.at[1]);
+        ctx.fillStyle = color;
+        for (let i = 0; i < 12; i++) {
+          const a = i * 0.5236;
+          const rr = 6 + k * 16;
+          ctx.fillRect(Math.round(x + Math.cos(a) * rr) - 1, Math.round(y + 3 + Math.sin(a) * rr * 0.5) - 1, 2, 2);
         }
+        if (e.spell) paintSpellShape(ctx, e.spell, x, y - 6, { size: 1.3, time, dir: 1, color });
       } else if (e.type === 'burst') {
         const [x, y] = proj(e.at[0], e.at[1]);
-        const r = 6 + k * 18;
-        ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(x, y, r * .65, 0, Math.PI * 2); ctx.stroke();
-        ctx.strokeStyle = e.color; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = e.color;
-        for (let i = 0; i < 6; i++) {
-          const a = i * 1.05 + k;
-          ctx.fillRect(x + Math.cos(a) * r - 1, y + Math.sin(a) * r - 1, 2, 2);
+        const rr = 5 + k * 14;
+        for (let i = 0; i < 10; i++) {
+          const a = i * 0.6283 + k * 1.4;
+          const d = rr * (0.45 + (i % 3) * 0.3);
+          ctx.fillStyle = i % 3 === 0 ? '#ffffff' : color;
+          ctx.fillRect(Math.round(x + Math.cos(a) * d) - 1, Math.round(y + Math.sin(a) * d * 0.7) - 1, 2, 2);
         }
+        if (e.spell) paintSpellShape(ctx, e.spell, x, y - 2, { size: 0.8, time, dir: 1, color });
       } else if (e.type === 'text') {
         const [x, y] = proj(e.at[0], e.at[1]);
-        ctx.fillStyle = e.color || '#fff'; ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center';
-        ctx.fillText(e.text, x, y - 30 - k * 14);
-      } else if (e.type === 'cone') {
-        const [x, y] = proj(e.from[0], e.from[1]);
-        ctx.strokeStyle = e.color; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(x, y, 26, e.ang - 0.5, e.ang + 0.5); ctx.stroke();
-        ctx.globalAlpha *= .35;
-        ctx.fillStyle = e.color;
-        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(e.ang - .5) * 26, y + Math.sin(e.ang - .5) * 14); ctx.lineTo(x + Math.cos(e.ang + .5) * 26, y + Math.sin(e.ang + .5) * 14); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = color;
+        ctx.font = 'bold 9px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(e.text, Math.round(x), Math.round(y - 30 - k * 14 + (e.dy || 0)));
+      } else if (e.type === 'shape' && e.spell) {
+        const [x, y] = proj(e.at[0], e.at[1]);
+        paintSpellShape(ctx, e.spell, x, y, { size: e.size || 1, time, dir: 1, color });
       }
     }
     ctx.globalAlpha = 1;
@@ -395,36 +735,44 @@
         guardianBlob(ctx, x, y, p.owner === 'me' ? 'left' : 'right', a && a.guardian, time, true);
         continue;
       }
-      const r = Math.max(2, p.radius * 26);
-      const c = SPELL_COLOR[p.spell] || '#fff';
-      ctx.fillStyle = c;
-      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,.6)';
-      ctx.fillRect(x - 1, y - 1, 2, 2);
-      // 拖尾
-      const [tx, ty] = proj(p.pos[0] - p.vel[0] * 0.08, p.pos[1] - p.vel[1] * 0.08);
-      ctx.strokeStyle = c; ctx.globalAlpha = 0.35; ctx.lineWidth = r;
-      ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(x, y); ctx.stroke();
-      ctx.globalAlpha = 1;
+      const size = Math.max(0.7, Math.min(1.8, (p.radius * 26) / 7));
+      const vx = p.vel[0] || 0, vy = p.vel[1] || 0;
+      // 拖尾：3 个渐暗方块（像素风，不再用柔边圆）。
+      for (let i = 1; i <= 3; i++) {
+        const [tx, ty] = proj(p.pos[0] - vx * 0.02 * i, p.pos[1] - vy * 0.02 * i);
+        ctx.fillStyle = i === 1 ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.28)';
+        ctx.fillRect(Math.round(tx) - 1, Math.round(ty) - 1, 2, 2);
+      }
+      const ang = Math.atan2(vy * (TILE_H / 2), vx * (TILE_W / 2));
+      paintSpellShape(ctx, p.spell, x, y, { size, time, dir: vx >= 0 ? 1 : -1, ang });
     }
   }
 
   function drawZones(ctx, list, time) {
     for (const z of list) {
       const [x, y] = proj(z.center[0], z.center[1]);
-      const r = z.radius * 30;
+      const r = Math.max(8, z.radius * 30);
       if (z.spell === 'hellfire') {
-        for (let i = 0; i < 9; i++) {
-          const a = (i * 2.4 + time / 250) % (Math.PI * 2);
+        // 火海边缘的火星（方块）+ 三簇火舌（形状画笔）。
+        for (let i = 0; i < 10; i++) {
+          const a = i * 0.6283 + time / 500;
           const rr = r * (0.35 + 0.5 * ((i % 3) / 2));
           ctx.fillStyle = i % 2 ? 'rgba(255,122,26,.55)' : 'rgba(255,224,102,.45)';
-          ctx.fillRect(x + Math.cos(a) * rr - 2, y + Math.sin(a) * rr * 0.55 - 3 + Math.sin(time / 120 + i) * 2, 4, 5);
+          ctx.fillRect(Math.round(x + Math.cos(a) * rr) - 2, Math.round(y + Math.sin(a) * rr * 0.55 - 3 + Math.sin(time / 120 + i) * 2), 4, 5);
+        }
+        for (let i = 0; i < 3; i++) {
+          const a = i * 2.09 + time / 900;
+          paintSpellShape(ctx, 'hellfire', x + Math.cos(a) * r * 0.45, y + Math.sin(a) * r * 0.25 - 2, { size: 1.1, time, dir: 1 });
         }
       } else {
-        ctx.strokeStyle = 'rgba(255,59,59,.85)'; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.55, 0, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = 'rgba(255,59,59,.15)';
-        ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+        // 爆燃咒：地面像素影子 + 抛物线上的落点火星。
+        for (let i = -2; i <= 2; i++) {
+          const w = r * (0.9 - Math.abs(i) * 0.18);
+          ctx.fillStyle = i === 0 ? 'rgba(255,59,59,.35)' : 'rgba(11,14,26,.35)';
+          ctx.fillRect(Math.round(x - w), Math.round(y + i * 3), Math.max(2, Math.round(w * 2)), 2);
+        }
+        const hgt = Math.max(0, Math.min(60, (z.landsIn || 0) * 60));
+        paintSpellShape(ctx, z.spell, x, y - hgt - 4, { size: 1.4, time, dir: 1 });
       }
     }
   }
@@ -435,11 +783,14 @@
     ctx.strokeStyle = 'rgba(92,200,255,.85)'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(x0 - 60, y0); ctx.lineTo(x0 + 60, y0); ctx.stroke();
     const push = Math.max(-50, Math.min(50, (clash.myTotal - clash.oppTotal) * 12));
+    // 交点光球用方块叠出，避免柔边圆。
     ctx.fillStyle = '#ffd84a';
-    ctx.beginPath(); ctx.arc(x0 + push, y0, 4 + Math.sin(time / 90) * 1.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillRect(Math.round(x0 + push) - 3, Math.round(y0) - 3, 6, 6);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(Math.round(x0 + push) - 1, Math.round(y0) - 1, 2, 2);
     ctx.strokeStyle = 'rgba(255,59,59,.85)';
     ctx.beginPath(); ctx.moveTo(x0 + push, y0); ctx.lineTo(x0 + 60, y0); ctx.stroke();
-    // 角力条
+    // 角力条（顶部中间，替代倒计时）
     const total = Math.max(1, clash.myTotal + clash.oppTotal);
     const w = 120, left = (RAW_W - w) / 2;
     ctx.fillStyle = 'rgba(11,14,26,.8)'; ctx.fillRect(left, 10, w, 8);
@@ -448,6 +799,113 @@
     ctx.strokeStyle = '#ffe066'; ctx.strokeRect(left, 10, w, 8);
     ctx.fillStyle = '#e6fbff'; ctx.font = '7px monospace'; ctx.textAlign = 'center';
     ctx.fillText(`角力 第 ${clash.round} / 5 回合`, RAW_W / 2, 27);
+  }
+
+  // ------------------------------------------------------------
+  // 画内像素 HUD 与命中边缘光（任务 4）
+  // HUD 全在逻辑像素里画，窄屏时由调用方传 hud:null 改用画外 DOM 信息。
+  // ------------------------------------------------------------
+  function focusDiamond(ctx, x, y, filled) {
+    ctx.beginPath();
+    ctx.moveTo(x, y - 2); ctx.lineTo(x + 2, y); ctx.lineTo(x, y + 2); ctx.lineTo(x - 2, y);
+    ctx.closePath();
+    if (filled) { ctx.fillStyle = '#5cc8ff'; ctx.fill(); } else { ctx.strokeStyle = '#343e63'; ctx.lineWidth = 1; ctx.stroke(); }
+  }
+  function hudBar(ctx, x, y, w, h, ratio, color) {
+    ctx.fillStyle = '#0b0e1a';
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = color;
+    ctx.fillRect(x + 1, y + 1, Math.max(0, Math.round((w - 2) * Math.max(0, Math.min(1, ratio)))), h - 2);
+    ctx.fillStyle = '#343e63';
+    ctx.fillRect(x, y, w, 1); ctx.fillRect(x, y + h - 1, w, 1);
+    ctx.fillRect(x, y, 1, h); ctx.fillRect(x + w - 1, y, 1, h);
+  }
+  function hudIcon(ctx, x, y, spell, time, casting) {
+    ctx.fillStyle = 'rgba(11,14,26,.78)';
+    ctx.fillRect(x, y, 16, 16);
+    paintSpellShape(ctx, spell.id, x + 8, y + 8, { size: 0.5, time, dir: 1, color: SPELL_COLOR[spell.id] });
+    // 1px 像素边框（不用 strokeRect，保证边缘锐利）。
+    ctx.fillStyle = '#343e63';
+    ctx.fillRect(x, y, 16, 1); ctx.fillRect(x, y + 15, 16, 1);
+    ctx.fillRect(x, y, 1, 16); ctx.fillRect(x + 15, y, 1, 16);
+    if (spell.cooldown > 0) {
+      ctx.fillStyle = 'rgba(11,14,26,.72)';
+      ctx.fillRect(x + 1, y + 1, 14, 14);
+      ctx.fillStyle = '#e6fbff';
+      ctx.font = '6px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(Math.ceil(spell.cooldown)), x + 8, y + 13);
+    }
+    if (casting && casting.spell === spell.id) {
+      ctx.globalAlpha = 0.35 + 0.45 * (Math.sin(time / 100) * 0.5 + 0.5);
+      ctx.fillStyle = SPELL_COLOR[spell.id] || '#ffe066';
+      ctx.fillRect(x, y, 16, 2); ctx.fillRect(x, y + 14, 16, 2);
+      ctx.fillRect(x, y, 2, 16); ctx.fillRect(x + 14, y, 2, 16);
+      ctx.globalAlpha = 1;
+    }
+  }
+  function drawHud(ctx, hud, view, time) {
+    const game = view.game || {};
+    const names = hud.names || {};
+    const hpLeft = Math.max(0, Math.min(1, view.me.hp / 100));
+    const hpRight = Math.max(0, Math.min(1, view.opponent.hp / 100));
+    // 顶部左：名字、血条、10 个专注菱形。
+    ctx.font = 'bold 9px monospace';
+    ctx.fillStyle = '#e6fbff'; ctx.textAlign = 'left';
+    ctx.fillText(names.left || '', 10, 13);
+    hudBar(ctx, 10, 17, 180, 6, hpLeft, '#2e7dff');
+    for (let i = 0; i < 10; i++) focusDiamond(ctx, 11 + i * 8, 29, i < (view.me.focus || 0));
+    // 顶部右：镜像。
+    ctx.fillStyle = '#ffe066'; ctx.textAlign = 'right';
+    ctx.fillText(names.right || '', 630, 13);
+    hudBar(ctx, 450, 17, 180, 6, hpRight, '#ff3b3b');
+    for (let i = 0; i < 10; i++) focusDiamond(ctx, 629 - i * 8, 29, i < (view.opponent.focus || 0));
+    // 顶部中：倒计时（角力时画布上已有角力条，不再叠倒计时）。
+    if (!game.clash) {
+      const left = Math.max(0, Math.ceil((game.timeLimit || 90) - (game.time || 0)));
+      ctx.fillStyle = 'rgba(11,14,26,.78)';
+      ctx.fillRect(RAW_W / 2 - 16, 4, 32, 15);
+      ctx.fillStyle = '#ffe066';
+      ctx.font = 'bold 11px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(left), RAW_W / 2, 16);
+    }
+    // 底部两角：各 6 个 16×16 咒语图标，按级别两两分组留缝。
+    const leftSpells = view.me.spells || [];
+    const rightSpells = view.opponent.spells || [];
+    for (let i = 0; i < leftSpells.length; i++) {
+      hudIcon(ctx, 8 + i * 18 + Math.floor(i / 2) * 4, RAW_H - 20, leftSpells[i], time, view.me.casting);
+    }
+    for (let i = 0; i < rightSpells.length; i++) {
+      hudIcon(ctx, RAW_W - 24 - i * 18 - Math.floor(i / 2) * 4, RAW_H - 20, rightSpells[i], time, view.opponent.casting);
+    }
+    // 字幕：left/right 在各自血条下方，center 在画面上方 1/3 处；time < until 时显示。
+    for (const c of hud.captions || []) {
+      if (!c || !(time < c.until)) continue;
+      const slot = c.slot === 'center' ? 'center' : c.slot === 'right' ? 'right' : 'left';
+      let x = 10, y = 44, align = 'left', color = '#5cc8ff';
+      if (slot === 'right') { x = 630; align = 'right'; color = '#ffb02e'; }
+      else if (slot === 'center') { x = RAW_W / 2; y = Math.round(RAW_H / 3); align = 'center'; color = '#ffe066'; }
+      ctx.font = '8px monospace'; ctx.textAlign = align;
+      const w = ctx.measureText(c.text).width + 8;
+      const bx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+      ctx.fillStyle = 'rgba(11,14,26,.78)';
+      ctx.fillRect(Math.round(bx), y - 9, Math.round(w), 12);
+      ctx.fillStyle = color;
+      ctx.fillText(c.text, Math.round(x), y);
+    }
+  }
+  function drawEdge(ctx, edge) {
+    const life = edge.life > 0 ? edge.life : EDGE_LIFE;
+    const a = Math.max(0, Math.min(1, 1 - (edge.time || 0) / life));
+    if (a <= 0) return;
+    ctx.globalAlpha = a;
+    ctx.fillStyle = edge.color || '#ff3b3b';
+    ctx.fillRect(0, 0, RAW_W, 2);
+    ctx.fillRect(0, RAW_H - 2, RAW_W, 2);
+    ctx.fillRect(0, 0, 2, RAW_H);
+    ctx.fillRect(RAW_W - 2, 0, 2, RAW_H);
+    ctx.globalAlpha = 1;
   }
 
   // ------------------------------------------------------------
@@ -480,6 +938,9 @@
     drawEffects(ctx, pruneEffects(fx), time);
     drawHallFront(ctx);
     drawClash(ctx, view.game.clash, time);
+    // 画内 HUD 与命中边缘光永远最后画：叠加在一切之上，且不改变固定镜头。
+    if (opts.hud) drawHud(ctx, opts.hud, view, time);
+    if (opts.edge) drawEdge(ctx, opts.edge);
     if (alpha !== 1) { /* 位置插值在调用方完成 */ }
   }
 
@@ -715,5 +1176,6 @@
   root.WizardRender = {
     RAW_W, RAW_H, LAYOUT, ANCHORS, proj, fitCanvas,
     PARTICLE_LIMIT, pruneEffects, drawScene, createReplay, createLive, SPELL_NAME, SPELL_COLOR,
+    SPELL_SHAPE, STATUS_TEXT, TEXT_LIFE, EDGE_LIFE, BEAM_LIFE, makeHitEffects, makeReleaseEffects,
   };
 })(typeof self !== 'undefined' ? self : this);
