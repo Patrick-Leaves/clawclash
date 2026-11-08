@@ -48,6 +48,10 @@ test('returns stable asset URLs for HD and legacy channels', () => {
     hd: '/games/wizard/sprites/spell-fireball-hd.png',
     legacy: '/games/wizard/sprites/spell-fireball.png',
   });
+  for (const id of [0, 13, 'abc', NaN]) {
+    assert.throws(() => V.asset('wizard', id), /invalid wizard asset id.*1\.\.12/i);
+  }
+  assert.throws(() => V.asset('unknown', 'x'), /unknown visual asset kind/i);
 });
 
 test('selects wizard and legacy frame dimensions with fixed anchors', () => {

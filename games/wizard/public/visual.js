@@ -28,7 +28,12 @@
       ARENA.front - y / 6 * (ARENA.front - ARENA.back),
     ];
   }
-  function pad2(value) { return String(Math.max(1, Math.min(12, Math.trunc(finite(value, 1))))).padStart(2, '0'); }
+  function pad2(value) {
+    if (!Number.isInteger(value) || value < 1 || value > 12) {
+      throw new Error(`invalid wizard asset id: expected integer 1..12, got ${String(value)}`);
+    }
+    return String(value).padStart(2, '0');
+  }
   function asset(kind, id) {
     if (kind === 'wizard') {
       const file = `wizard-${pad2(id)}.png`;
