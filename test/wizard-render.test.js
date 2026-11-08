@@ -363,6 +363,16 @@ test('横向背景失败时 legacy 回退使用旧投影，不混用 WizardVisua
   assert.ok(translate, '旧大厅回退时角色应使用 legacy proj 的 x=224，而不是横向投影的 x=138');
 });
 
+test('缺少 WizardVisual 时即使横向背景可用也整体回退 legacy 大厅', () => {
+  const h = harness({ withoutVisual: true });
+  h.draw();
+  const halls = h.calls
+    .filter((c) => c[0] && c[0].url && String(c[0].url).includes('/sprites/hall-'))
+    .map((c) => String(c[0].url));
+  assert.ok(halls.some((url) => url.endsWith('/hall-back.png')), '缺少 WizardVisual 时应加载旧 hall-back');
+  assert.ok(!halls.some((url) => url.endsWith('/hall-horizontal-back.png')), '缺少 WizardVisual 时不得加载横向背景');
+});
+
 test('横向背景成功但新前景失败时回退到旧前景图', () => {
   const h = harness({ brokenUrls: ['hall-horizontal-front.png'] });
   assert.doesNotThrow(() => h.draw());
@@ -585,7 +595,7 @@ function playerHarness(opts = {}) {
   // 播放器运行时读 root.WizardEngine（页面里由 /wizard-engine.js 提供），Node 侧直接用引擎模块。
   context.WizardEngine = Engine;
   const queue = [];
-  let now = 1000, nextId = 0, frames = 0;
+  let now = opts.rafStart == null ? 1000 : opts.rafStart, nextId = 0, frames = 0;
   context.requestAnimationFrame = (cb) => { const id = ++nextId; queue.push({ id, cb }); return id; };
   context.cancelAnimationFrame = (id) => {
     const i = queue.findIndex((q) => q.id === id);
@@ -837,6 +847,31 @@ test('智能变速只改变演出时间，不改变逻辑 tick 与事件序列',
   const smart = run('smart');
   assert.deepEqual(smart.ticks, one.ticks, '智能档不得改变逻辑 tick 推进序列');
   assert.deepEqual(smart.events, one.events, '智能档不得改变事件顺序或事件字段');
+});
+
+test('回放视觉时间相对 RAF 起点稳定，seek/build 会重置视觉时间', () => {
+  const payload = replayPayload(12);
+  const first = playerHarness({ rafStart: 1000 });
+  const second = playerHarness({ rafStart: 900000 });
+  const a = first.R.createReplay(first.canvas, payload, {});
+  const b = second.R.createReplay(second.canvas, payload, {});
+  const snapshot = (ph) => ph.ops.map((op) => {
+    if (op[0] !== 'drawImage') return op.slice();
+    const image = op[1];
+    return ['drawImage', image && image.url, ...op.slice(2)];
+  });
+  a.play(); b.play();
+  for (const dt of [16, 16, 32]) {
+    first.ops.length = 0;
+    second.ops.length = 0;
+    assert.equal(first.tick(dt), true);
+    assert.equal(second.tick(dt), true);
+    assert.deepEqual(snapshot(first), snapshot(second), `相同 dt 下不应受 RAF 绝对起点影响（dt=${dt}）`);
+  }
+  assert.equal(a._debug().visualTimeMs, b._debug().visualTimeMs);
+  a.seek(0);
+  assert.equal(a._debug().visualTimeMs, 0, 'seek 必须把相对视觉时间重置为 0');
+  a.destroy(); b.destroy();
 });
 
 test('命中闪白落在受击者：左方出手只闪右方', () => {

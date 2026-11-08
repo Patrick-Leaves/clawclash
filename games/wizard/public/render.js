@@ -457,7 +457,9 @@
   // 加载失败：用 32 色 fillRect 画一份简化大厅——夜空色带、铺到画面四边的地面、
   // 舞台台面与两条前缘 8px 石台侧面，保证「地板不悬在黑里」。
   function drawHallBackdrop(ctx) {
-    const horizontal = imageFor('/games/wizard/sprites/hall-horizontal-back.png');
+    const horizontal = visual && typeof visual.project === 'function'
+      ? imageFor('/games/wizard/sprites/hall-horizontal-back.png')
+      : null;
     if (horizontal) { ctx.drawImage(horizontal.image, 0, 0); return 'horizontal'; }
     const legacy = imageFor('/games/wizard/sprites/hall-back.png');
     if (legacy) { ctx.drawImage(legacy.image, 0, 0); return 'legacy-image'; }
@@ -1174,7 +1176,7 @@
     const names = { left: DEFAULT_NAMES.left, right: DEFAULT_NAMES.right };
     const feed = createEffectFeed(() => names, D);
     let st, playing = false, speed = D.DEFAULT_SPEED, quality = defaultQuality();
-    let last = 0, nowMs = 0, alpha = 0, prevPos = null, raf = 0, ended = false;
+    let last = 0, visualTimeMs = 0, nowMs = 0, alpha = 0, prevPos = null, raf = 0, ended = false;
 
     // 畸形/旧回放预扫描失败时仍然能播放：scan=null 时无标记、智能档等同 1×。
     let scan = null;
@@ -1195,6 +1197,9 @@
       feed.clear();
       prevPos = null;
       alpha = 0;
+      last = 0;
+      visualTimeMs = 0;
+      nowMs = 0;
       ended = false;
     }
     function view() { return E.buildView(st, 'a'); }
@@ -1234,7 +1239,8 @@
       if (!last) last = now;
       const dt = Math.max(0, Math.min(120, now - last));
       last = now;
-      nowMs = now;
+      visualTimeMs += dt;
+      nowMs = visualTimeMs;
       if (playing && !st.over) {
         const step = clock.advance(dt, speed);
         for (let i = 0; i < step.steps && !st.over; i++) stepOnce();
@@ -1247,8 +1253,8 @@
           fireEnd();
         }
       }
-      feed.age(dt, nowMs, particles());
-      draw(now);
+      feed.age(dt, visualTimeMs, particles());
+      draw(visualTimeMs);
       raf = root.requestAnimationFrame(frame);
     }
     function finish() {
@@ -1320,7 +1326,7 @@
       _finish: finish,
       _debug: () => ({
         fx: feed.state.fx.length, captions: feed.state.captions.length,
-        damageTexts: feed.state.damageTexts, holding: clock.holding(), quality, speed,
+        damageTexts: feed.state.damageTexts, holding: clock.holding(), quality, speed, visualTimeMs,
       }),
     };
   }

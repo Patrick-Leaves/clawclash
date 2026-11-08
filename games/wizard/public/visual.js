@@ -73,4 +73,3 @@
   }
   return Object.freeze({ ARENA, clampLogical, project, asset, frame, layerOrder: () => LAYERS.slice(), fireballFrame });
 }));
-
