@@ -43,6 +43,7 @@ function extractRule(css, selector) {
 test('manifest 先载入导播再载入渲染，其它三款游戏不受影响', () => {
   assert.deepEqual(require('../games/wizard').client.scripts, [
     '/wizard-engine.js',
+    '/games/wizard/visual.js',
     '/games/wizard/director.js',
     '/games/wizard/render.js',
     '/games/wizard/pixelate.js',

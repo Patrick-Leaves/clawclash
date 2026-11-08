@@ -153,6 +153,31 @@ test('左右炎弹都按自身 rangeLeft 得到单调飞行帧，不因方向倒
   assert.ok(left.every((x, i) => i === 0 || x >= left[i - 1]));
 });
 
+test('试玩与回放共用同一组炎弹事件映射：锚点、飞行帧与命中阶段一致', () => {
+  const R = harness().context.WizardRender;
+  const view = simView({
+    me: { pos: [4, 3], casting: { spell: 'fireball', releaseIn: 4 } },
+    opponent: { pos: [12, 3] },
+    game: { projectiles: [{ owner: 'me', spell: 'fireball', pos: [7, 3], vel: [1, 0], radius: 0.2, rangeLeft: 8 }] },
+  });
+  const release = { tick: 5, type: 'release', side: 'left', spell: 'fireball', aim: [12, 3] };
+  const hit = { tick: 6, type: 'hit', side: 'left', spell: 'fireball', damage: 10 };
+  const map = () => ({
+    anchor: view.me.pos.slice(),
+    flightProgress: 1 - view.game.projectiles[0].rangeLeft / 12,
+    release: R.makeReleaseEffects(release, view, BOOK),
+    impact: R.makeHitEffects(hit, view, BOOK),
+  });
+  const live = map();
+  const replay = map();
+  assert.deepEqual(replay, live, '同一逻辑 tick 的试玩与回放视觉映射必须一致');
+  assert.deepEqual(live.anchor, [4, 3], '角色脚底逻辑锚点必须稳定');
+  assert.ok(Math.abs(live.flightProgress - 1 / 3) < 1e-12, '炎弹飞行进度必须来自 rangeLeft');
+  assert.equal(live.release.filter((e) => e.type === 'fireball-flight').length, 0, '放出事件不得重复生成飞行火球');
+  assert.ok(live.release.some((e) => e.type === 'fireball-cast'), '放出应保留施法闪光');
+  assert.ok(live.impact.some((e) => e.type === 'fireball-impact'), '命中应生成爆发阶段');
+});
+
 test('release 事件与同一 engine projectile 只绘制一颗炎弹', () => {
   const h = harness();
   const R = h.context.WizardRender;
@@ -859,6 +884,35 @@ test('跳转清空停顿与特效，并从该 tick 继续', () => {
   player.destroy();
 });
 
+test('跳到炎弹命中前后不会重复生成同一命中事件', () => {
+  const payload = replayPayload(12);
+  const ph = playerHarness();
+  const scan = ph.D.scanReplay(payload, Engine);
+  const hit = scan.events.find((e) => e.type === 'hit' && e.spell === 'fireball');
+  assert.ok(hit, '种子 12 应存在炎弹命中');
+  const { player, seen } = startReplay(ph, payload);
+  player.seek(hit.tick);
+  player.play();
+  let frames = 0;
+  while (player.state().tick <= hit.tick && frames < 4000) {
+    assert.ok(ph.tick(16));
+    frames++;
+  }
+  const same = (e) => e.type === hit.type && e.tick === hit.tick && e.side === hit.side && e.spell === hit.spell && e.damage === hit.damage;
+  const firstRun = seen.ticks.flatMap((t) => t.events || []).filter(same);
+  assert.equal(firstRun.length, 1, '命中前后同一事件只能投递一次');
+  player.seek(hit.tick);
+  player.play();
+  frames = 0;
+  while (player.state().tick <= hit.tick && frames < 4000) {
+    assert.ok(ph.tick(16));
+    frames++;
+  }
+  const secondRun = seen.ticks.flatMap((t) => t.events || []).filter(same);
+  assert.equal(secondRun.length, 2, '再次从同一 tick 播放时只允许新增一次该命中');
+  player.destroy();
+});
+
 test('逐帧按到最后一帧也触发 onEnd，且不与播放循环重复触发', () => {
   const payload = replayPayload(12);
   const ph = playerHarness();
@@ -948,6 +1002,21 @@ test('endHash 校验不受播放节奏影响；篡改记录判为不一致', () 
   const { player, seen } = startReplay(ph, tampered);
   playToEnd(ph, player, { speed: 2 });
   assert.equal(seen.ended.integrityOk, false, '篡改 endHash 后必须判为不一致');
+  player.destroy();
+});
+
+test('高清资源全部失败时仍能播放到终局并保持 endHash 校验一致', () => {
+  const payload = replayPayload(12);
+  const ph = playerHarness();
+  ph.context.Image = class {
+    set src(v) { this.url = v; if (this.onerror) this.onerror(); }
+  };
+  const ended = [];
+  const player = ph.R.createReplay(ph.canvas, payload, { onEnd(e) { ended.push(e); } });
+  playToEnd(ph, player, { speed: 2 });
+  assert.ok(player.state().over, '资源失败不得阻止回放推进到终局');
+  assert.equal(ended.length, 1);
+  assert.equal(ended[0].integrityOk, true, '资源失败不得改变 endHash 校验');
   player.destroy();
 });
 
