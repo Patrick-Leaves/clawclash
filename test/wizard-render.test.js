@@ -7,7 +7,7 @@ const vm = require('node:vm');
 const path = require('node:path');
 const { parsePng } = require('../games/wizard/pixel_validate');
 
-function harness({ broken = false, forbidTime = false } = {}) {
+function harness({ broken = false, brokenUrls = [], forbidTime = false, withoutVisual = false } = {}) {
   const calls = [], filters = [], savedFilters = [], fills = [], fillColors = [];
   class Image {
     set src(v) {
@@ -15,7 +15,7 @@ function harness({ broken = false, forbidTime = false } = {}) {
       const hall = String(v).includes('/sprites/hall-');
       this.width = hall ? 640 : v.includes('guardian-') ? 144 : v.startsWith('data:') || v.includes('/sprite?') ? 32 : 128;
       this.height = hall ? 360 : this.width === 144 ? 32 : 48;
-      if (broken) { this.onerror && this.onerror(); } else { this.onload && this.onload(); }
+      if (broken || brokenUrls.some((name) => String(v).endsWith(name))) { this.onerror && this.onerror(); } else { this.onload && this.onload(); }
     }
   }
   // 绘制路径不得读系统时间/随机数：只给一个会抛错的 Date.now / Math.random。
@@ -23,7 +23,7 @@ function harness({ broken = false, forbidTime = false } = {}) {
   if (forbidTime) DrawMath.random = () => { throw new Error('绘制中使用了 Math.random'); };
   const DrawDate = forbidTime ? { now() { throw new Error('绘制中使用了 Date.now'); } } : Date;
   const context = vm.createContext({ Image, Math: DrawMath, Date: DrawDate, devicePixelRatio: 1 });
-  vm.runInContext(fs.readFileSync(require.resolve('../games/wizard/public/visual.js'), 'utf8'), context);
+  if (!withoutVisual) vm.runInContext(fs.readFileSync(require.resolve('../games/wizard/public/visual.js'), 'utf8'), context);
   // 任务 5 起播放器运行时读 root.WizardDirector，页面脚本顺序也是先导播后渲染。
   vm.runInContext(fs.readFileSync(require.resolve('../games/wizard/public/director.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(require.resolve('../games/wizard/public/render.js'), 'utf8'), context);
@@ -204,6 +204,26 @@ test('背景图加载失败仍画出完整大厅（地面回退到画面底部�
   for (const color of ['#4a4f63', '#62677d', '#343e63', '#232a45', '#151a2e', '#0b0e1a']) {
     assert.ok(h.fills.includes(color), `程序回退缺少调色板颜色 ${color}`);
   }
+});
+
+test('横向背景失败时 legacy 回退使用旧投影，不混用 WizardVisual.project', () => {
+  const h = harness({ brokenUrls: ['hall-horizontal-back.png', 'hall-horizontal-front.png'] });
+  assert.doesNotThrow(() => h.draw());
+  const translate = h.calls.find((c) => c[0] === 'translate' && c[1] === 224);
+  assert.ok(translate, '旧大厅回退时角色应使用 legacy proj 的 x=224，而不是横向投影的 x=138');
+});
+
+test('横向背景成功但新前景失败时回退到旧前景图', () => {
+  const h = harness({ brokenUrls: ['hall-horizontal-front.png'] });
+  assert.doesNotThrow(() => h.draw());
+  const hall = h.calls.filter((c) => c[0] && c[0].url && String(c[0].url).includes('/hall-'));
+  assert.deepEqual(hall.map((c) => String(c[0].url).split('/').pop()), ['hall-horizontal-back.png', 'hall-front.png']);
+});
+
+test('asset-check 输出单帧信息', () => {
+  const checker = require('../tools/wizard-art/asset-check');
+  const report = checker.report(path.join(__dirname, '..', 'games/wizard/public/sprites/hall-horizontal-back.png'));
+  assert.match(report.text, /frames:1/);
 });
 
 test('绘制不读系统时间与随机数（含昏迷星标）', () => {

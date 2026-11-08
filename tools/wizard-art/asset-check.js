@@ -16,7 +16,7 @@ function report(file) {
   const a = result.alpha;
   const lines = [
     `文件：${result.file}`,
-    `尺寸：${result.width}×${result.height}；色板：${result.colors} 色`,
+    `尺寸：${result.width}×${result.height}；帧数：${result.frames} (frames:${result.frames})；色板：${result.colors} 色`,
     `Alpha：不透明 ${a.opaque}，透明 ${a.transparent}，半透明 ${a.partial}`,
     `锚点：舞台 ${result.anchors.arena.left},${result.anchors.arena.back} → ${result.anchors.arena.right},${result.anchors.arena.front}`,
     result.errors.length ? `错误：${result.errors.join('；')}` : '错误：无',

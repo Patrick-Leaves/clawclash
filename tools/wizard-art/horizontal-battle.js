@@ -116,6 +116,10 @@ function generate(outDir = OUT) {
 
 function checkAsset(file, kind = null) {
   const info = parsePng(fs.readFileSync(file));
+  const frames = kind === 'back' || kind === 'front' ? 1
+    : info.height === 96 && info.width % 64 === 0 ? info.width / 64
+      : info.height === 48 && info.width % 32 === 0 ? info.width / 32
+        : info.height === 32 && info.width % 48 === 0 ? info.width / 48 : 1;
   const alpha = { opaque: 0, transparent: 0, partial: 0 };
   for (let i = 3; i < info.rgba.length; i += 4) {
     const a = info.rgba[i];
@@ -129,7 +133,7 @@ function checkAsset(file, kind = null) {
       if (info.rgba[(y * info.width + x) * 4 + 3] !== 0) { errors.push(`前景安全区被遮挡：${x},${y}`); y = SAFE.bottom + 1; break; }
     }
   }
-  return { file, width: info.width, height: info.height, colors: info.colors, alpha, anchors: { arena: ARENA, safe: SAFE }, errors };
+  return { file, width: info.width, height: info.height, frames, colors: info.colors, alpha, anchors: { arena: ARENA, safe: SAFE }, errors };
 }
 
 if (require.main === module) {
