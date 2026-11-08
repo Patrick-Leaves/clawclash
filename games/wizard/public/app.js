@@ -137,7 +137,18 @@ function currentDir() {
   for (const k of held) { const d = KEY_DIRS[k]; if (d) { dx += d[0]; dy += d[1]; } }
   return dx || dy ? [dx, dy] : null;
 }
+// 伪全屏（浏览器不支持/拒绝原生 Fullscreen 时的兜底）没有原生 Esc 退出口。
+// 只在伪全屏确实生效时接管 Escape；其余按键完全走原有试玩键盘控制。
+function exitPseudoFullOnEscape(e) {
+  if (!e || e.key !== 'Escape') return false;
+  const wraps = document.querySelectorAll('.wz-stage-wrap.wz-pseudo-full');
+  if (!wraps.length) return false;
+  wraps.forEach((wrap) => wrap.classList.remove('wz-pseudo-full'));
+  e.preventDefault();
+  return true;
+}
 document.addEventListener('keydown', (e) => {
+  if (exitPseudoFullOnEscape(e)) return;
   if (!live) return;
   if (document.getElementById('wzAppearanceModal') && !document.getElementById('wzAppearanceModal').classList.contains('hidden')) return;
   if (e.target && /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName)) return;
@@ -262,9 +273,10 @@ async function startPlaying() {
       held.clear();
     },
   });
-  if (live && typeof live.setQuality === 'function') {
-    live.setQuality($('wzPlayLow') && $('wzPlayLow').checked ? 'low' : 'high');
-  }
+  // 画质初值由播放器决定（窄屏自动低画质）；勾选框只同步显示当前档位，
+  // 只有用户主动改动时才调用 setQuality，避免覆盖移动端的自动低画质。
+  const liveQuality = live && typeof live.quality === 'function' ? live.quality() : null;
+  if (liveQuality && $('wzPlayLow')) $('wzPlayLow').checked = liveQuality === 'low';
   live.play();
   // 点击开始后焦点原本留在按钮上，会被输入保护拦住；把焦点交给舞台接收试玩按键。
   const playCanvas = $('wzPlayCanvas');
@@ -331,7 +343,8 @@ function showReplay(payload, names) {
             : e.type === 'blocked' ? `${who} 挡下了${name}`
               : e.type === 'clashEnd' ? (e.reason === 'tie' ? '光束对撞：两败俱伤' : `${who} 在对撞角力中取胜`)
                 : null;
-        if (text) log.insertAdjacentHTML('afterbegin', `<div>${((e.time != null ? e.time : tick / 10)).toFixed(1)}s · ${esc(text)}</div>`);
+        // 规范化事件只带 tick（导播层按 e.tick/10 还原秒数），没有 time 字段。
+        if (text) log.insertAdjacentHTML('afterbegin', `<div>${(e.tick / 10).toFixed(1)}s · ${esc(text)}</div>`);
       }
       while (log.children.length > 40) log.lastChild.remove();
       // 窄屏：画布下方只保留最新一条字幕（画内 HUD 在宽屏时已显示同样内容）。
@@ -350,7 +363,7 @@ function showReplay(payload, names) {
   replayPlayer.setNames(names);
   prog.max = String(replayPlayer.endTick());
   renderReplayMarks(replayPlayer.marks(), replayPlayer.endTick());
-  if ($('wzRpLow') && replayPlayer._debug) $('wzRpLow').checked = replayPlayer._debug().quality === 'low';
+  if ($('wzRpLow') && typeof replayPlayer.quality === 'function') $('wzRpLow').checked = replayPlayer.quality() === 'low';
   setReplayPlayLabel(true);
   replayPlayer.play();
 }

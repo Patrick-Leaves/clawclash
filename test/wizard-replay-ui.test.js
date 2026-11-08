@@ -92,6 +92,22 @@ test('样式去掉 480 限制、16:9 像素画布、全屏与四种标记形状'
   assert.doesNotMatch(wz, /blur\(/, '像素风禁用模糊');
 });
 
+test('全屏小画布仍显示 DOM HUD 叠加条，只有启用画内 HUD 时才隐藏', () => {
+  const css = read('public/style.css');
+  // 全屏/伪全屏下 DOM HUD 必须是底部叠加条（小画布画内 HUD 关闭，否则两边都看不到血量）。
+  const overlay = /\.wz-stage-wrap:fullscreen \.wz-hud,\s*\.wz-stage-wrap\.wz-pseudo-full \.wz-hud\s*\{([^}]*)\}/.exec(css);
+  assert.ok(overlay, '缺少全屏 DOM HUD 叠加规则');
+  assert.match(overlay[1], /display:\s*flex/, '全屏 HUD 必须显示');
+  assert.match(overlay[1], /position:\s*absolute/, '全屏 HUD 叠在画布上');
+  assert.match(overlay[1], /bottom:/, '全屏 HUD 压底显示');
+  // 宽画布已有画内 HUD 时，DOM HUD 仍应隐藏，避免重复显示。
+  assert.match(
+    css,
+    /\.wz-stage-wrap:fullscreen\.wz-hud-in-canvas \.wz-hud,\s*\.wz-stage-wrap\.wz-pseudo-full\.wz-hud-in-canvas \.wz-hud\s*\{\s*display:\s*none\s*;?\s*\}/,
+    '启用画内 HUD 时必须隐藏 DOM HUD'
+  );
+});
+
 test('窄屏媒体块保证控件换行且不横向滚动', () => {
   const css = read('public/style.css');
   const marker = '/* 巫师对决 · 剧场窄屏';
@@ -113,6 +129,12 @@ test('回放用去重事件、时间轴标记与智能/逐帧/全屏控件', () 
   assert.doesNotMatch(show, /e\.who/, '引擎的 who 字段必须换成 side');
   assert.match(show, /setNames\(names\)/, '回放必须把双方名字交给播放器');
   assert.match(show, /integrityOk/, '保留「与记录一致」的完整性判定');
+  // 事件时间：规范化事件只有 tick，没有 time；秒数必须由 e.tick/10 还原。
+  assert.match(show, /e\.tick \/ 10/, '日志时间必须用事件自己的 tick 换秒数');
+  assert.doesNotMatch(show, /e\.time/, '规范化事件没有 time 字段，不能读 e.time');
+  // 画质勾选框镜像播放器初值，走公开 quality() 而不是调试用的 _debug()。
+  assert.match(show, /\.quality\(\)/, '回放画质勾选框要读公开 quality()');
+  assert.doesNotMatch(show, /_debug\(\)/, '生产代码不应依赖调试用的 _debug()');
   const bind = extractBlock(app, 'function bindReplayControls');
   assert.match(bind, /'smart'/, '变速按钮要单独处理智能档');
   assert.match(bind, /stepFrame/, '逐帧按钮');
@@ -120,4 +142,22 @@ test('回放用去重事件、时间轴标记与智能/逐帧/全屏控件', () 
   assert.doesNotMatch(bind, /setSpeed\(\+/, '不能把 smart 用 + 转成 NaN');
   const start = extractBlock(app, 'async function startPlaying');
   assert.match(start, /names\s*:\s*\{\s*left:\s*myName\s*,\s*right:\s*def\.name\s*\}/, '试玩要把双方名字交给播放器');
+  // 试玩画质：勾选框从播放器当前档位初始化，开始对局时不强制 setQuality。
+  assert.match(start, /\.quality\(\)/, '试玩画质勾选框要从播放器当前档位初始化');
+  assert.match(start, /wzPlayLow/, '试玩画质勾选框');
+  assert.doesNotMatch(start, /setQuality\(/, '开始对局时不得强制 setQuality（会覆盖移动端自动低画质）');
+});
+
+test('伪全屏可用 Esc 退出，且只在伪全屏生效', () => {
+  const app = read('games/wizard/public/app.js');
+  const block = extractBlock(app, 'function exitPseudoFullOnEscape');
+  assert.match(block, /'Escape'/, '必须识别 Escape');
+  assert.match(block, /wz-pseudo-full/, '只处理伪全屏');
+  assert.match(block, /classList\.remove\('wz-pseudo-full'\)/, 'Esc 要移除伪全屏 class');
+  assert.match(block, /if \(!wraps\.length\) return false;/, '没有伪全屏时必须直接放行，不影响试玩键盘控制');
+  assert.ok(block.indexOf('wraps.length') < block.indexOf('classList.remove'), '先确认伪全屏激活，再退出');
+  // 复用已有的 document keydown 监听（harness 只保留一个监听器），Escape 在试玩输入判断之前短路。
+  const keydown = extractBlock(app, "document.addEventListener('keydown'");
+  assert.match(keydown, /exitPseudoFullOnEscape\(e\)\) return;/, 'keydown 必须先尝试处理伪全屏 Esc');
+  assert.ok(keydown.indexOf('exitPseudoFullOnEscape') < keydown.indexOf('if (!live) return;'), 'Esc 处理要先于试玩输入逻辑');
 });

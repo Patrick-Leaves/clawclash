@@ -486,6 +486,36 @@ test('回放特效只按真实事件生成：伤害数字条数等于真实伤�
   small.destroy();
 });
 
+test('播放器公开 quality() 读数：初值跟随窄屏默认，setQuality 后同步更新', () => {
+  const payload = replayPayload(12);
+  const ph = playerHarness();
+  const replay = ph.R.createReplay(ph.canvas, payload, {});
+  assert.equal(replay.quality(), 'high', '宽屏默认高画质');
+  replay.setQuality('low');
+  assert.equal(replay.quality(), 'low', 'setQuality(low) 后 quality() 必须更新');
+  replay.setQuality('high');
+  assert.equal(replay.quality(), 'high');
+  replay.destroy();
+
+  const mobile = playerHarness({ matchMedia: true });
+  const smallReplay = mobile.R.createReplay(mobile.canvas, payload, {});
+  assert.equal(smallReplay.quality(), 'low', '窄屏默认低画质要能通过 quality() 读到');
+  smallReplay.destroy();
+
+  const liveOpts = {
+    bot: TrainingBots.TRAINING[0], mySpells: TrainingBots.TRAINING[0].spells,
+    myName: '我', botName: '对手', appearances: { a: { kind: 'preset', preset: 1 }, b: { kind: 'preset', preset: 2 } },
+  };
+  const live = ph.R.createLive(ph.canvas, liveOpts, {});
+  assert.equal(live.quality(), 'high', '试玩宽屏默认高画质');
+  live.setQuality('low');
+  assert.equal(live.quality(), 'low', '试玩 setQuality(low) 后 quality() 必须更新');
+  live.destroy();
+  const smallLive = mobile.R.createLive(mobile.canvas, liveOpts, {});
+  assert.equal(smallLive.quality(), 'low', '试玩窄屏默认低画质要能通过 quality() 读到');
+  smallLive.destroy();
+});
+
 test('onTick 上报的事件每个真实事件只出现一次', () => {
   const payload = replayPayload(12);
   const ph = playerHarness();

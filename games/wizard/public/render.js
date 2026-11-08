@@ -1203,6 +1203,7 @@
         quality = q === 'low' ? 'low' : 'high';
         feed.prune(particles());
       },
+      quality: () => quality,
       setNames(next) {
         if (!next) return;
         for (const k of ['left', 'right']) if (typeof next[k] === 'string' && next[k]) names[k] = next[k];
@@ -1308,6 +1309,7 @@
         quality = q === 'low' ? 'low' : 'high';
         feed.prune(particles());
       },
+      quality: () => quality,
       destroy() { root.cancelAnimationFrame(raf); raf = 0; if (fit.stop) fit.stop(); },
       state: () => ({ tick: st.tick, over: st.over }),
       info: () => ({ myName, botName }),

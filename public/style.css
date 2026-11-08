@@ -693,8 +693,16 @@ a.home-game-card, a.gsw-item { text-decoration:none; color:var(--ink); }
   width: min(100vw, calc(100vh * 16 / 9)); max-width: none;
   border: 0; border-radius: 0;
 }
+/* 全屏：小画布（未启用画内 HUD 的窄屏）把 DOM HUD 压成底部叠加条。
+   否则全屏后画内 HUD 与 DOM HUD 会同时消失，血量完全不可见。 */
 .wz-stage-wrap:fullscreen .wz-hud,
-.wz-stage-wrap.wz-pseudo-full .wz-hud,
+.wz-stage-wrap.wz-pseudo-full .wz-hud {
+  position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 2;
+  display: flex; margin: 0; padding: 6px 10px; border-radius: 8px;
+  background: rgba(11, 14, 26, .78); pointer-events: none;
+}
+.wz-stage-wrap:fullscreen.wz-hud-in-canvas .wz-hud,
+.wz-stage-wrap.wz-pseudo-full.wz-hud-in-canvas .wz-hud { display: none; }
 .wz-stage-wrap:fullscreen .wz-caption,
 .wz-stage-wrap.wz-pseudo-full .wz-caption { display: none; }
 .wz-hp { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; }
