@@ -153,29 +153,68 @@ test('左右炎弹都按自身 rangeLeft 得到单调飞行帧，不因方向倒
   assert.ok(left.every((x, i) => i === 0 || x >= left[i - 1]));
 });
 
-test('试玩与回放共用同一组炎弹事件映射：锚点、飞行帧与命中阶段一致', () => {
-  const R = harness().context.WizardRender;
-  const view = simView({
-    me: { pos: [4, 3], casting: { spell: 'fireball', releaseIn: 4 } },
-    opponent: { pos: [12, 3] },
-    game: { projectiles: [{ owner: 'me', spell: 'fireball', pos: [7, 3], vel: [1, 0], radius: 0.2, rangeLeft: 8 }] },
+test('试玩与回放真实播放器路径共享炎弹锚点、飞行帧与命中阶段', () => {
+  const makeEngine = () => ({
+    initMatchState() { return { tick: 0, maxTicks: 4, over: null }; },
+    buildView(st) {
+      const event = st.tick === 2
+        ? { time: 0.1, type: 'release', who: 'me', spell: 'fireball' }
+        : st.tick === 3
+          ? { time: 0.2, type: 'hit', who: 'me', spell: 'fireball', damage: 10 }
+          : null;
+      return {
+        me: { pos: [4, 3], hp: 100, focus: 5, status: {}, casting: { spell: 'fireball', aim: [12, 3], releaseIn: 1 }, shield: 0, guardian: null, spells: [{ id: 'fireball', level: 1, cooldown: 0 }] },
+        opponent: { pos: [12, 3], hp: 100, focus: 5, status: {}, casting: null, shield: 0, guardian: null, spells: [{ id: 'fireball', level: 1, cooldown: 0 }] },
+        game: {
+          tick: st.tick, time: st.tick / 10, timeLimit: 90, spellbook: { fireball: { type: 'projectile' } },
+          zones: [], projectiles: st.tick === 2 ? [{ owner: 'me', spell: 'fireball', pos: [7, 3], vel: [1, 0], radius: 0.2, rangeLeft: 8 }] : [],
+          clash: null, events: event ? [event] : [],
+        },
+      };
+    },
+    step(st) { st.tick += 1; if (st.tick >= 4) st.over = { winner: 'a', reason: 'ko' }; },
+    replayFrom() { return { endHash: 'ok' }; },
   });
-  const release = { tick: 5, type: 'release', side: 'left', spell: 'fireball', aim: [12, 3] };
-  const hit = { tick: 6, type: 'hit', side: 'left', spell: 'fireball', damage: 10 };
-  const map = () => ({
-    anchor: view.me.pos.slice(),
-    flightProgress: 1 - view.game.projectiles[0].rangeLeft / 12,
-    release: R.makeReleaseEffects(release, view, BOOK),
-    impact: R.makeHitEffects(hit, view, BOOK),
-  });
-  const live = map();
-  const replay = map();
-  assert.deepEqual(replay, live, '同一逻辑 tick 的试玩与回放视觉映射必须一致');
-  assert.deepEqual(live.anchor, [4, 3], '角色脚底逻辑锚点必须稳定');
-  assert.ok(Math.abs(live.flightProgress - 1 / 3) < 1e-12, '炎弹飞行进度必须来自 rangeLeft');
-  assert.equal(live.release.filter((e) => e.type === 'fireball-flight').length, 0, '放出事件不得重复生成飞行火球');
-  assert.ok(live.release.some((e) => e.type === 'fireball-cast'), '放出应保留施法闪光');
-  assert.ok(live.impact.some((e) => e.type === 'fireball-impact'), '命中应生成爆发阶段');
+  const makeBot = () => ({ onTurn() { return { move: null }; } });
+  const livePh = playerHarness();
+  const replayPh = playerHarness();
+  const liveEngine = makeEngine();
+  const replayEngine = makeEngine();
+  livePh.context.WizardEngine = liveEngine;
+  replayPh.context.WizardEngine = replayEngine;
+  const scan = replayPh.context.WizardDirector.scanReplay;
+  replayPh.context.WizardDirector.scanReplay = () => ({ events: [], endTick: 4, level: () => 1 });
+  const liveTicks = [], replayTicksSeen = [];
+  const appearances = { a: { kind: 'preset', preset: 3 }, b: { kind: 'preset', preset: 12 } };
+  const live = livePh.R.createLive(livePh.canvas, {
+    bot: { spells: ['fireball'], make: makeBot }, mySpells: ['fireball'], myName: '我', botName: '对手', appearances,
+  }, { onTick(e) { liveTicks.push(e); } });
+  const payload = { rngLog: [], spells: { a: ['fireball'], b: ['fireball'] }, leftSeat: 'a', maxTicks: 4, endHash: 'ok', appearances };
+  const replay = replayPh.R.createReplay(replayPh.canvas, payload, { onTick(e) { replayTicksSeen.push(e); } });
+  const driveTo = (ph, player, target) => {
+    player.play();
+    let guard = 0, ops = [];
+    while (player.state().tick < target && guard < 100) {
+      ph.ops.length = 0;
+      assert.ok(ph.tick(16), '播放器应持续产生 RAF 帧');
+      ops = ph.ops.slice();
+      guard++;
+    }
+    assert.equal(player.state().tick, target, '播放器应到达目标逻辑 tick');
+    return ops;
+  };
+  const liveRelease = driveTo(livePh, live, 2);
+  const replayRelease = driveTo(replayPh, replay, 2);
+  const liveImpact = driveTo(livePh, live, 3);
+  const replayImpact = driveTo(replayPh, replay, 3);
+  const imageSig = (ops, suffix) => ops.filter((op) => op[0] && op[0].url && String(op[0].url).endsWith(suffix)).map((op) => [op[1], op[5], op[6]]);
+  assert.deepEqual(imageSig(liveRelease, 'spell-fireball-hd.png'), imageSig(replayRelease, 'spell-fireball-hd.png'), 'live/replay 飞行帧和落点必须一致');
+  assert.deepEqual(spriteDraws(liveRelease, 'wizard-03'), spriteDraws(replayRelease, 'wizard-03'), 'live/replay 左方脚底锚点必须一致');
+  assert.deepEqual(imageSig(liveImpact, 'impact-fireball-hd.png'), imageSig(replayImpact, 'impact-fireball-hd.png'), 'live/replay 命中帧必须一致');
+  assert.equal(JSON.stringify(liveTicks.find((e) => e.tick === 2).events), JSON.stringify(replayTicksSeen.find((e) => e.tick === 2).events), '放出事件序列必须一致');
+  assert.equal(JSON.stringify(liveTicks.find((e) => e.tick === 3).events), JSON.stringify(replayTicksSeen.find((e) => e.tick === 3).events), '命中事件序列必须一致');
+  live.destroy(); replay.destroy();
+  replayPh.context.WizardDirector.scanReplay = scan;
 });
 
 test('release 事件与同一 engine projectile 只绘制一颗炎弹', () => {
@@ -782,6 +821,24 @@ test('智能档整体快于 0.5×、慢于 1×（30 局混合对局）', () => {
   assert.ok(ordered >= rows.length * 0.8, `至少 80% 的对局满足 1× < smart < 0.5×，实际 ${ordered}/${rows.length}`);
 });
 
+test('智能变速只改变演出时间，不改变逻辑 tick 与事件序列', () => {
+  const payload = replayPayload(12);
+  const run = (speed) => {
+    const ph = playerHarness();
+    const seen = [];
+    const player = ph.R.createReplay(ph.canvas, payload, { onTick(e) { seen.push(e); } });
+    playToEnd(ph, player, { speed });
+    const ticks = seen.map((e) => e.tick);
+    const events = seen.flatMap((e) => e.events || []).map((e) => [e.tick, e.type, e.side, e.spell, e.damage, e.reason]);
+    player.destroy();
+    return { ticks, events };
+  };
+  const one = run(1);
+  const smart = run('smart');
+  assert.deepEqual(smart.ticks, one.ticks, '智能档不得改变逻辑 tick 推进序列');
+  assert.deepEqual(smart.events, one.events, '智能档不得改变事件顺序或事件字段');
+});
+
 test('命中闪白落在受击者：左方出手只闪右方', () => {
   const payload = replayPayload(12);
   const ph = playerHarness();
@@ -888,28 +945,25 @@ test('跳到炎弹命中前后不会重复生成同一命中事件', () => {
   const payload = replayPayload(12);
   const ph = playerHarness();
   const scan = ph.D.scanReplay(payload, Engine);
-  const hit = scan.events.find((e) => e.type === 'hit' && e.spell === 'fireball');
+  const hit = scan.events.find((e) => e.type === 'hit' && e.spell === 'fireball' && e.tick < scan.endTick - 8);
   assert.ok(hit, '种子 12 应存在炎弹命中');
   const { player, seen } = startReplay(ph, payload);
-  player.seek(hit.tick);
-  player.play();
-  let frames = 0;
-  while (player.state().tick <= hit.tick && frames < 4000) {
-    assert.ok(ph.tick(16));
-    frames++;
-  }
   const same = (e) => e.type === hit.type && e.tick === hit.tick && e.side === hit.side && e.spell === hit.spell && e.damage === hit.damage;
-  const firstRun = seen.ticks.flatMap((t) => t.events || []).filter(same);
-  assert.equal(firstRun.length, 1, '命中前后同一事件只能投递一次');
-  player.seek(hit.tick);
-  player.play();
-  frames = 0;
-  while (player.state().tick <= hit.tick && frames < 4000) {
-    assert.ok(ph.tick(16));
-    frames++;
-  }
-  const secondRun = seen.ticks.flatMap((t) => t.events || []).filter(same);
-  assert.equal(secondRun.length, 2, '再次从同一 tick 播放时只允许新增一次该命中');
+  const run = (start, end) => {
+    player.seek(start);
+    const begin = seen.ticks.length;
+    player.play();
+    let frames = 0;
+    while (player.state().tick < end && frames < 4000) {
+      assert.ok(ph.tick(16));
+      frames++;
+    }
+    return seen.ticks.slice(begin).flatMap((t) => t.events || []).filter(same).length;
+  };
+  assert.equal(run(Math.max(0, hit.tick - 1), hit.tick + 5), 1, '命中后连续多帧只能投递一次');
+  assert.equal(run(Math.max(0, hit.tick - 1), hit.tick + 5), 1, '重复从命中前 seek 只能新增一次');
+  player.seek(hit.tick + 1);
+  assert.equal(run(Math.max(0, hit.tick - 1), hit.tick + 5), 1, '先跳过命中再跳回命中前仍只能投递一次');
   player.destroy();
 });
 
