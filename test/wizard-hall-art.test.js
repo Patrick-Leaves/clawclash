@@ -118,3 +118,32 @@ test('地面延伸到画面底部且不是纯夜空', () => {
   const ratio = ground / (60 * 640);
   assert.ok(ratio > 0.3, `第 300–359 行非夜空色占比 ${(ratio * 100).toFixed(1)}% ≤ 30%`);
 });
+
+test('舞台外圈地面比台面暗（舞台不融进地面）', () => {
+  const back = readPng('hall-back.png');
+  const [cx, cy] = proj(9, 3);                    // 菱形中心，取台面底色
+  const ci = (cy * 640 + cx) * 4;
+  const stageHex = hexOf(back.rgba[ci], back.rgba[ci + 1], back.rgba[ci + 2]);
+  assert.equal(stageHex, '#4a4f63', '菱形中心应是台面底色');
+  const lum = (r, g, b) => 0.299 * r + 0.587 * g + 0.114 * b;
+  const stageLum = lum(back.rgba[ci], back.rgba[ci + 1], back.rgba[ci + 2]);
+  const pts = [[224, 100], [512, 244], [416, 292], [128, 148]];
+  let sum = 0, count = 0;
+  for (let y = 98; y < 360; y++) for (let x = 0; x < 640; x++) {
+    const u = ((x - 224) + 2 * (y - 100)) / 32, v = (2 * (y - 100) - (x - 224)) / 32;
+    if (u >= 0 && u <= 18 && v >= 0 && v <= 6) continue;
+    let d = Infinity;
+    for (let k = 0; k < 4; k++) {
+      const a = pts[k], b = pts[(k + 1) % 4];
+      d = Math.min(d, distToSegment(x, y, a[0], a[1], b[0], b[1]));
+    }
+    if (d < 8 || d > 24) continue;                // 只取菱形外 8–24px 的一圈地面
+    const o = (y * 640 + x) * 4;
+    sum += lum(back.rgba[o], back.rgba[o + 1], back.rgba[o + 2]);
+    count++;
+  }
+  assert.ok(count > 2000, `外圈地面样本太少：${count}`);
+  const ringLum = sum / count;
+  assert.ok(ringLum < stageLum,
+    `外圈地面平均亮度 ${ringLum.toFixed(1)} 不低于台面 ${stageLum.toFixed(1)}（舞台会融进地面）`);
+});

@@ -24,7 +24,18 @@ const RGB = new Map(PALETTE.map((hex) => [hex, [
 const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
   .map((row) => row.map((v) => (v + 0.5) / 16));
 // 地砖由程序绘制；背景只给台面铺底色，并画 8px 石台侧面。
-const FLOOR_RAMP = ['#7d8299', '#62677d', '#4a4f63', '#343e63', '#232a45', '#151a2e'];
+// 台面底色 #4a4f63 只属于舞台；地面从紧贴舞台的 #343e63 向外逐级压暗，舞台因此是最亮的“地面”。
+const STAGE_TOP = '#4a4f63';
+const FLOOR_RAMP = ['#343e63', '#232a45', '#151a2e', '#0b0e1a'];
+const FLOOR_STEPS = [6.5, 10, 14];          // 距舞台菱形的距离阈值（单位：一格）
+const POLE_BASE_Y = 166;
+const BRAZIER_BOTTOM = 359;
+const BRAZIER_BOWL_TOP = BRAZIER_BOTTOM - 35;
+// 任务 3 画旗/火苗要对齐的锚点；渲染时直接复用这些值，避免两处坐标漂移。
+const ANCHORS = {
+  poles: [{ x: 56, yTop: 54 }, { x: 584, yTop: 54 }],
+  braziers: [{ cx: 216, bowlTop: BRAZIER_BOWL_TOP }, { cx: 424, bowlTop: BRAZIER_BOWL_TOP }],
+};
 
 function hash(x, y, seed = 0) {
   let n = Math.imul(x + 1013, 374761393) ^ Math.imul(y + 2027, 668265263) ^ Math.imul(seed + 1, 2246822519);
@@ -216,7 +227,11 @@ function drawPole(c, x, topY, baseY) {
   c.rect(x - 3, topY + 34, 7, 1, '#c99a2e');
 }
 
-// —— 地面：与舞台同一套等距网格，2 格一块石板，石板整块取色、向外按色阶变暗 ——
+// —— 地面：与舞台同一套等距网格，2 格一块石板，整块取色；离舞台菱形越远越暗 ——
+function floorDistance(u, v) {
+  const du = Math.max(0, -u, u - 18), dv = Math.max(0, -v, v - 6);
+  return Math.hypot(du, dv);                // 单位：一格（tile）
+}
 function drawFloor(c) {
   for (let y = 98; y < c.h; y++) for (let x = 0; x < c.w; x++) {
     const u = ((x - 224) + 2 * (y - 100)) / 32, v = (2 * (y - 100) - (x - 224)) / 32;
@@ -225,41 +240,41 @@ function drawFloor(c) {
     const seam = fu < 0.04 || fv < 0.04;
     const n = (hash(iu, iv, 53) % 1000) / 1000;
     const uc = iu * 2 + 1, vc = iv * 2 + 1;
-    const sx = 224 + 16 * (uc - vc), sy = 100 + 8 * (uc + vc);
-    const dx = (sx - 320) / 300, dy = (sy - 196) / 165;
-    let val = 0.4 + Math.sqrt(dx * dx + dy * dy) * 2.3
-      + ((sx - 320) / 640) * 0.3 + ((sy - 196) / 360) * 0.5 + (n - 0.5) * 0.6;
+    const sy = 100 + 8 * (uc + vc);
+    const dist = floorDistance(uc, vc);
+    let val = dist < FLOOR_STEPS[0] ? 0 : dist < FLOOR_STEPS[1] ? 1 : dist < FLOOR_STEPS[2] ? 2 : 3;
+    val += (n - 0.5) * 0.3;                 // 每块石板最多 ±0.15 档，避免地面像拼布
     if (sy < 106) val += 0.7;               // 靠墙一圈接触阴影
-    if (seam) val += 0.8;                    // 石板缝降一档
+    if (seam) val += 0.7;                    // 石板缝降一档
     const idx = Math.max(0, Math.min(FLOOR_RAMP.length - 1, Math.round(val)));
-    let col = FLOOR_RAMP[idx];
-    if (!seam && hash(x, y, 97) % 211 === 0) col = '#9a9fb5';   // 石屑高光
-    c.dot(x, y, col);
+    c.dot(x, y, FLOOR_RAMP[idx]);
   }
 }
 
-// —— 舞台：菱形纯底色 + 两条前缘的 8px 石台侧面 —————————————————
+// —— 舞台：菱形纯底色 + 后缘 1px 描边 + 两条前缘的 8px 石台侧面 + 落地接触阴影 ——
 function drawStage(c) {
   for (let y = 100; y <= 292; y++) for (let x = 128; x <= 512; x++) {
     const u = ((x - 224) + 2 * (y - 100)) / 32, v = (2 * (y - 100) - (x - 224)) / 32;
-    if (u >= 0 && u <= 18 && v >= 0 && v <= 6) c.dot(x, y, '#4a4f63');
+    if (u >= 0 && u <= 18 && v >= 0 && v <= 6) c.dot(x, y, STAGE_TOP);
   }
+  // 后面两条边压 1px #0b0e1a，让台面轮廓从地面里“切”出来。
+  for (let x = 224; x <= 512; x++) c.dot(x, 100 + Math.round((x - 224) / 2), '#0b0e1a');
+  for (let x = 128; x < 224; x++) c.dot(x, 100 + Math.round((224 - x) / 2), '#0b0e1a');
+  // 前面两条边的石台侧面：左面受光（#62677d），右面背光（#343e63）；每 24px 一道石缝。
+  const LEFT_FACE = ['#0b0e1a', '#9a9fb5', '#62677d', '#62677d', '#62677d', '#62677d', '#62677d', '#62677d', '#4a4f63', '#0b0e1a'];
+  const RIGHT_FACE = ['#0b0e1a', '#4a4f63', '#343e63', '#343e63', '#343e63', '#343e63', '#343e63', '#343e63', '#232a45', '#0b0e1a'];
+  const LEFT_SEAM = ['#0b0e1a', '#62677d', '#4a4f63', '#4a4f63', '#4a4f63', '#4a4f63', '#4a4f63', '#4a4f63', '#343e63', '#0b0e1a'];
+  const RIGHT_SEAM = ['#0b0e1a', '#343e63', '#232a45', '#232a45', '#232a45', '#232a45', '#232a45', '#232a45', '#151a2e', '#0b0e1a'];
   for (let x = 128; x <= 512; x++) {
     const edge = x <= 416 ? 84 + x / 2 : 500 - x / 2;
-    const y0 = Math.floor(edge), seam = x % 24 === 0;
-    for (let d = 1; d <= 9; d++) {
-      let col;
-      if (d === 1 || d === 9) col = '#0b0e1a';
-      else if (d === 2) col = seam ? '#62677d' : '#9a9fb5';
-      else if (d === 3) col = seam ? '#4a4f63' : '#62677d';
-      else if (d <= 7) col = seam ? '#343e63' : '#4a4f63';
-      else col = '#343e63';
-      c.dot(x, y0 + d, col);
-    }
-    c.dot(x, y0 + 10, '#343e63');
-    c.dot(x, y0 + 11, dither('#343e63', '#4a4f63', 0.5, x, y0));
+    const y0 = Math.floor(edge), left = x <= 416, seam = x % 24 === 0;
+    const face = left ? (seam ? LEFT_SEAM : LEFT_FACE) : (seam ? RIGHT_SEAM : RIGHT_FACE);
+    for (let i = 0; i < face.length; i++) c.dot(x, y0 + 1 + i, face[i]);
+    c.dot(x, y0 + 11, '#0b0e1a');                                 // 2~3px 落地接触阴影
+    c.dot(x, y0 + 12, dither('#0b0e1a', '#151a2e', 0.5, x, y0));
+    c.dot(x, y0 + 13, '#151a2e');
   }
-  for (let d = 1; d <= 9; d++) { c.dot(127, 148 + d, '#0b0e1a'); c.dot(513, 244 + d, '#0b0e1a'); }
+  for (let d = 1; d <= 13; d++) { c.dot(127, 148 + d, '#0b0e1a'); c.dot(513, 244 + d, '#0b0e1a'); }
 }
 
 function renderBack() {
@@ -273,15 +288,14 @@ function renderBack() {
   for (const cx of COLUMNS) drawColumn(c, cx);
   drawStand(c, STANDS.left);
   drawStand(c, STANDS.right);
-  drawPole(c, 56, 54, 166);
-  drawPole(c, 584, 54, 166);
+  for (const p of ANCHORS.poles) drawPole(c, p.x, p.yTop, POLE_BASE_Y);
   drawStage(c);
   return c.rgba;
 }
 
 // —— 前景：底部栏杆、两只火盆底座、左右下角半截柱；舞台与巫师区保持透明 ——
 function drawBrazier(c, cx) {
-  const bottom = 359;
+  const bottom = BRAZIER_BOTTOM;
   c.rect(cx - 11, bottom - 7, 22, 8, '#4a4f63');
   c.rect(cx - 11, bottom - 7, 22, 1, '#62677d');
   c.rect(cx - 11, bottom, 22, 1, '#0b0e1a');
@@ -344,8 +358,7 @@ function renderFront() {
   drawHalfColumn(c, false);
   drawRail(c, 54, 170);
   drawRail(c, 470, 586);
-  drawBrazier(c, 216);
-  drawBrazier(c, 424);
+  for (const b of ANCHORS.braziers) drawBrazier(c, b.cx);
   return c.rgba;
 }
 
@@ -361,4 +374,4 @@ if (require.main === module) {
   console.log(`已生成 ${files.length} 张决斗厅背景：${OUT}（${files.join('、')}）`);
 }
 
-module.exports = { PALETTE, LAYOUT, renderBack, renderFront, generate };
+module.exports = { PALETTE, LAYOUT, ANCHORS, renderBack, renderFront, generate };
