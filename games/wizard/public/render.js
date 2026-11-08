@@ -1,11 +1,18 @@
 'use strict';
-// 巫师对决 · 45 度等距画布渲染器 + 回放/试玩驱动器（阶段 3）。
+// 巫师对决 · 45 度等距画布渲染器 + 回放/试玩驱动器。
 // 只依赖浏览器原生 canvas 与 /wizard-engine.js 暴露的 WizardEngine 全局，不引入第三方库。
-// 世界坐标单位：格（0–18 × 0–6）；绘制时投影到 32×16 的菱形地砖上。
+// 逻辑分辨率 640×360；世界坐标单位：格（0–18 × 0–6），绘制时投影到 32×16 的菱形地砖上；
+// 整帧唯一的整体变换是 ctx.setTransform(k,0,0,k,0,0)（k 为整数像素倍数）。
 (function (root) {
-  const TILE_W = 32, TILE_H = 16, RAW_W = 480, RAW_H = 300;
+  const LAYOUT = { RAW_W: 640, RAW_H: 360, TILE_W: 32, TILE_H: 16, ORIGIN_X: 224, ORIGIN_Y: 100 };
+  const { RAW_W, RAW_H, TILE_W, TILE_H, ORIGIN_X, ORIGIN_Y } = LAYOUT;
+  // 与 tools/wizard-art/hall.js 的 ANCHORS 保持逐值一致：旗面挂在旗杆顶端，火苗坐在火盆盆口。
+  // render.js 在浏览器里运行、不能 require 生成器，所以数值在这里复制一份；测试断言两边相等。
+  const ANCHORS = {
+    poles: [{ x: 56, yTop: 54 }, { x: 584, yTop: 54 }],
+    braziers: [{ cx: 216, bowlTop: 324 }, { cx: 424, bowlTop: 324 }],
+  };
   const PARTICLE_LIMIT = 96;
-  const ORIGIN_X = 140, ORIGIN_Y = 42;
   const PALETTE = {
     left: { robe: '#2e7dff', robeDark: '#1e4fa8', hat: '#5cc8ff', trim: '#e6fbff' },
     right: { robe: '#ff3b3b', robeDark: '#a82020', hat: '#ffb02e', trim: '#ffe066' },
@@ -82,25 +89,112 @@
     ctx.restore(); return true;
   }
 
-  function drawStage(ctx, time) {
-    ctx.fillStyle = '#080b18';
-    ctx.fillRect(0, 0, RAW_W, RAW_H);
-    // 远景窗与柱：固定图案，不依赖随机数，回放逐帧稳定。
-    ctx.fillStyle = '#111a35';
-    ctx.fillRect(18, 22, 92, 74); ctx.fillRect(RAW_W - 110, 22, 92, 74);
-    ctx.fillStyle = '#1e2c52';
-    ctx.fillRect(28, 32, 72, 54); ctx.fillRect(RAW_W - 100, 32, 72, 54);
-    ctx.fillStyle = '#2d4b73';
-    ctx.fillRect(58, 32, 2, 54); ctx.fillRect(RAW_W - 60, 32, 2, 54);
-    ctx.fillRect(28, 58, 72, 2); ctx.fillRect(RAW_W - 100, 58, 72, 2);
-    ctx.fillStyle = '#182342';
-    ctx.fillRect(6, 12, 8, 188); ctx.fillRect(RAW_W - 14, 12, 8, 188);
-    // 背景高窗星光
-    for (let i = 0; i < 24; i++) {
-      const x = (i * 97) % RAW_W, y = (i * 53) % 80;
-      ctx.fillStyle = i % 3 ? 'rgba(168,236,255,.25)' : 'rgba(255,224,102,.25)';
+  // 背景图就绪：直接用 hall-back.png（夜空、高窗、看台、地面、台侧都已画好）。
+  // 加载失败：用 32 色 fillRect 画一份简化大厅——夜空色带、铺到画面四边的地面、
+  // 舞台台面与两条前缘 8px 石台侧面，保证「地板不悬在黑里」。
+  function drawHallBackdrop(ctx) {
+    const back = imageFor('/games/wizard/sprites/hall-back.png');
+    if (back) { ctx.drawImage(back.image, 0, 0); return; }
+    const sky = ['#0b0e1a', '#151a2e', '#232a45'];
+    for (let i = 0; i < sky.length; i++) { ctx.fillStyle = sky[i]; ctx.fillRect(0, i * 32, RAW_W, 32); }
+    // 远景高窗（调色板内的暗蓝石窗）
+    for (const wx of [56, 584]) {
+      ctx.fillStyle = '#151a2e'; ctx.fillRect(wx - 22, 14, 44, 44);
+      ctx.fillStyle = '#232a45'; ctx.fillRect(wx - 18, 18, 36, 36);
+      ctx.fillStyle = '#343e63';
+      ctx.fillRect(wx - 1, 18, 2, 36); ctx.fillRect(wx - 18, 34, 36, 2);
+    }
+    // 墙基 + 地面：紧贴舞台最亮，向外逐级压暗并铺满四边
+    ctx.fillStyle = '#232a45'; ctx.fillRect(0, 92, RAW_W, 8);
+    ctx.fillStyle = '#343e63'; ctx.fillRect(0, 100, RAW_W, 68);
+    ctx.fillStyle = '#232a45'; ctx.fillRect(0, 168, RAW_W, 72);
+    ctx.fillStyle = '#151a2e'; ctx.fillRect(0, 240, RAW_W, 60);
+    ctx.fillStyle = '#0b0e1a'; ctx.fillRect(0, 300, RAW_W, 60);
+    // 旗杆（旗面在 drawFlags 里挂到杆顶）
+    for (const p of ANCHORS.poles) {
+      ctx.fillStyle = '#8a5a36'; ctx.fillRect(p.x - 2, p.yTop + 4, 4, 108);
+      ctx.fillStyle = '#b88555'; ctx.fillRect(p.x - 2, p.yTop + 4, 1, 108);
+      ctx.fillStyle = '#c99a2e'; ctx.fillRect(p.x - 2, p.yTop, 5, 4);
+      ctx.fillStyle = '#0b0e1a'; ctx.fillRect(p.x - 3, p.yTop + 3, 7, 1);
+      ctx.fillStyle = '#4a4f63'; ctx.fillRect(p.x - 9, 160, 18, 6);
+    }
+    // 舞台台面（地砖会盖在上面，先铺底色避免格子接缝漏黑）
+    ctx.fillStyle = '#4a4f63';
+    for (let y = 100; y <= 292; y++) {
+      const dy = y - 100;
+      const left = dy <= 48 ? 224 - dy * 2 : 128 + (dy - 48) * 2;
+      const right = dy <= 144 ? 224 + dy * 2 : 512 - (dy - 144) * 2;
+      ctx.fillRect(left, y, right - left + 1, 1);
+    }
+    // 两条前缘的 8px 石台侧面：左受光（#62677d）、右背光（#343e63），各带 1px 描边
+    for (let x = 128; x <= 512; x += 2) {
+      const edge = x <= 416 ? 84 + x / 2 : 500 - x / 2;
+      const y0 = Math.floor(edge);
+      ctx.fillStyle = x <= 416 ? '#62677d' : '#343e63';
+      ctx.fillRect(x, y0 + 1, 2, 8);
+      ctx.fillStyle = '#0b0e1a';
+      ctx.fillRect(x, y0, 2, 1); ctx.fillRect(x, y0 + 9, 2, 1);
+    }
+  }
+
+  // 环境动效：左蓝右红两面旗（逐列按 time 像素位移）、火盆火苗（4 帧方块）、浮尘。
+  // 全部由 time 确定，同一回放同一帧画面稳定；不使用 Date.now / Math.random。
+  const FLAG = {
+    left: { cloth: '#2e7dff', trim: '#5cc8ff' },
+    right: { cloth: '#ff3b3b', trim: '#ffb02e' },
+  };
+  function drawFlags(ctx, time) {
+    const flags = [['left', ANCHORS.poles[0], 1], ['right', ANCHORS.poles[1], -1]];
+    for (const [side, pole, dir] of flags) {
+      const c = FLAG[side];
+      for (let i = 0; i < 20; i++) {
+        const sway = Math.round(Math.sin(time / 170 + i * 0.55) * 2);
+        const tail = i >= 14 ? i - 13 : 0;            // 尾端收窄成燕尾
+        const h = 14 - tail;
+        if (h <= 0) continue;
+        ctx.fillStyle = i % 5 === 0 ? c.trim : c.cloth;
+        ctx.fillRect(dir > 0 ? pole.x + 3 + i : pole.x - 3 - i, pole.yTop + 4 + sway, 1, h);
+      }
+    }
+  }
+  const FLAME_HEIGHTS = [[5, 8, 6, 4], [4, 9, 7, 5], [6, 7, 9, 4], [5, 6, 8, 6]];
+  function drawBraziers(ctx, time) {
+    const frame = Math.floor(time / 120) % 4;
+    const heights = FLAME_HEIGHTS[frame];
+    for (const b of ANCHORS.braziers) {
+      for (let i = 0; i < 4; i++) {
+        const h = heights[i];
+        const wobble = Math.round(Math.sin(time / 140 + i * 1.3 + frame) * 1);
+        ctx.fillStyle = i === 1 ? '#ffe066' : i === 2 ? '#ffb02e' : '#ff7a1a';
+        ctx.fillRect(b.cx - 5 + i * 3 + wobble, b.bowlTop - h, 2, h);
+      }
+      ctx.fillStyle = '#ff3b3b';
+      ctx.fillRect(b.cx - 3, b.bowlTop - 2, 6, 2);
+    }
+  }
+  function drawDust(ctx, time, quality) {
+    if (quality === 'low') return;
+    for (let i = 0; i < 12; i++) {
+      const x = Math.round(32 + ((i * 97 + time / 130) % (RAW_W - 64)));
+      const y = Math.round(96 + ((i * 61 + time / 210) % (RAW_H - 120)));
+      ctx.fillStyle = i % 3 ? 'rgba(168,236,255,.25)' : 'rgba(255,224,102,.22)';
       ctx.fillRect(x, y, 1, 1);
     }
+  }
+  function drawHall(ctx, time, quality) {
+    drawHallBackdrop(ctx);
+    drawFlags(ctx, time);
+    drawBraziers(ctx, time);
+    drawDust(ctx, time, quality);
+  }
+  // 前景图（栏杆、火盆底座、下角半截柱）叠在角色与特效之后；加载失败就不画。
+  function drawHallFront(ctx) {
+    const front = imageFor('/games/wizard/sprites/hall-front.png');
+    if (front) ctx.drawImage(front.image, 0, 0);
+  }
+
+  // 18×6 菱形地砖 + 中线符文：程序绘制在背景图之上，与引擎坐标精确对齐。
+  function drawTiles(ctx, time) {
     for (let x = 0; x < 18; x++) {
       for (let y = 0; y < 6; y++) {
         const [sx, sy] = proj(x + 0.5, y + 0.5);
@@ -180,7 +274,7 @@
     }
     // 状态图标（不镜像）
     const top = proj(w.pos[0], w.pos[1]);
-    if (st.stun > 0) star(ctx, top[0], top[1] - 40, '#ffe066');
+    if (st.stun > 0) star(ctx, top[0], top[1] - 40, '#ffe066', opts.time || 0);
     if (st.silence > 0) bubble(ctx, top[0] + 10, top[1] - 38, '…', '#2a2f7a');
     if (st.dance > 0) bubble(ctx, top[0] - 10, top[1] - 38, '♪', '#ff6fc8');
     if (w.shield > 0) shieldBubble(ctx, top[0], top[1] - 16);
@@ -205,10 +299,10 @@
     }
   }
 
-  function star(ctx, x, y, color) {
+  function star(ctx, x, y, color, time) {
     ctx.fillStyle = color;
     for (let i = 0; i < 3; i++) {
-      const a = (Date.now() / 200 + i * 2.1) % (Math.PI * 2);
+      const a = ((time || 0) / 200 + i * 2.1) % (Math.PI * 2);
       ctx.fillRect(x + Math.cos(a) * 9 - 1, y + Math.sin(a) * 3 - 1, 2, 2);
     }
   }
@@ -358,12 +452,17 @@
 
   // ------------------------------------------------------------
   // 场景绘制：view 来自 WizardEngine.buildView(st, 'a')
+  // 首行设一次整数倍变换，之后不得再有整体变换（固定镜头）。
   // ------------------------------------------------------------
   function drawScene(ctx, opts) {
     const { view, fx, time, flash, alpha } = opts;
+    const k = opts.k || 1;
+    const quality = opts.quality === 'low' ? 'low' : 'high';
+    ctx.setTransform(k, 0, 0, k, 0, 0);
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, RAW_W, RAW_H);
-    drawStage(ctx, time);
+    drawHall(ctx, time, quality);
+    drawTiles(ctx, time);
     drawZones(ctx, view.game.zones, time);
     // 深度排序：远的先画（x+y 小）
     const actors = [
@@ -379,8 +478,42 @@
     }
     drawProjectiles(ctx, view.game.projectiles, opts.appearances, time);
     drawEffects(ctx, pruneEffects(fx), time);
+    drawHallFront(ctx);
     drawClash(ctx, view.game.clash, time);
     if (alpha !== 1) { /* 位置插值在调用方完成 */ }
+  }
+
+  // ------------------------------------------------------------
+  // 画布尺寸：按显示宽度与设备像素比取 640×360 的整数倍，保持像素锐利。
+  // cssWidth 取实际显示宽度；k = clamp(round(cssWidth*dpr/RAW_W), 1, 4)。
+  // 宽屏（>=720 CSS px）把 HUD 叠进画面，窄屏用画外 DOM 信息。
+  // ------------------------------------------------------------
+  function fitCanvas(canvas, opts = {}) {
+    const dpr = opts.dpr != null ? opts.dpr : (root.devicePixelRatio || 1);
+    const cssWidth = canvas.clientWidth || RAW_W;
+    const k = Math.max(1, Math.min(4, Math.round((cssWidth * dpr) / RAW_W)));
+    canvas.width = RAW_W * k;
+    canvas.height = RAW_H * k;
+    const hudInCanvas = cssWidth >= 720;
+    const parent = canvas.parentElement;
+    if (parent && parent.classList && typeof parent.classList.toggle === 'function') {
+      parent.classList.toggle('wz-hud-in-canvas', hudInCanvas);
+    }
+    return { k, cssWidth, hudInCanvas };
+  }
+  // 观察画布尺寸变化重算 k：优先 ResizeObserver，否则退回窗口 resize；destroy 时解除。
+  function watchCanvas(canvas) {
+    const state = { k: fitCanvas(canvas).k, stop: null };
+    const refit = () => { state.k = fitCanvas(canvas).k; };
+    if (typeof root.ResizeObserver === 'function') {
+      const ro = new root.ResizeObserver(refit);
+      ro.observe(canvas);
+      state.stop = () => ro.disconnect();
+    } else if (typeof root.addEventListener === 'function') {
+      root.addEventListener('resize', refit);
+      state.stop = () => root.removeEventListener('resize', refit);
+    }
+    return state;
   }
 
   // ------------------------------------------------------------
@@ -397,9 +530,7 @@
   function createReplay(canvas, payload, hooks = {}) {
     const E = root.WizardEngine;
     const ctx = canvas.getContext('2d');
-    canvas.width = RAW_W; canvas.height = RAW_H;
-    const cw = canvas.clientWidth || RAW_W;
-    canvas.style.width = '';
+    const fit = watchCanvas(canvas);
     let st, fx = [], flash = { left: 0, right: 0 }, lastSeq = 0;
     let playing = false, speed = 1, acc = 0, last = 0, raf = 0, prevPos = null, alpha = 0;
     const tickMs = 100;
@@ -463,7 +594,7 @@
         if (prevPos.b) v.opponent.pos = [lerp(prevPos.b[0], v.opponent.pos[0], alpha) || v.opponent.pos[0], lerp(prevPos.b[1], v.opponent.pos[1], alpha) || v.opponent.pos[1]];
         void eps;
       }
-      drawScene(ctx, { view: v, fx, time: now, flash, appearances: payload.appearances });
+      drawScene(ctx, { view: v, fx, time: now, flash, appearances: payload.appearances, k: fit.k });
     }
     function frame(now) {
       if (!last) last = now;
@@ -501,7 +632,7 @@
         alpha = 1;
         hooks.onTick && hooks.onTick({ tick: st.tick, maxTicks: st.maxTicks, over: st.over });
       },
-      destroy() { cancelAnimationFrame(raf); },
+      destroy() { cancelAnimationFrame(raf); if (fit.stop) fit.stop(); },
       state: () => ({ tick: st.tick, over: st.over, maxTicks: st.maxTicks }),
       _finish: finish,
     };
@@ -513,7 +644,7 @@
   function createLive(canvas, { bot, mySpells, myName, botName, appearances }, hooks = {}) {
     const E = root.WizardEngine;
     const ctx = canvas.getContext('2d');
-    canvas.width = RAW_W; canvas.height = RAW_H;
+    const fit = watchCanvas(canvas);
     const input = { dir: null, cast: null };
     const st = E.initMatchState({ seed: (Math.random() * 1e9) | 0, leftSeat: 'a', spells: { a: mySpells, b: bot.spells }, log: false });
     const botBot = bot.make();
@@ -565,7 +696,7 @@
         v.me.pos = [lerp(prevPos.a[0], v.me.pos[0], alpha), lerp(prevPos.a[1], v.me.pos[1], alpha)];
         v.opponent.pos = [lerp(prevPos.b[0], v.opponent.pos[0], alpha), lerp(prevPos.b[1], v.opponent.pos[1], alpha)];
       }
-      drawScene(ctx, { view: v, fx, time: now, flash, appearances });
+      drawScene(ctx, { view: v, fx, time: now, flash, appearances, k: fit.k });
       raf = requestAnimationFrame(frame);
     }
     stepOnce(); // 先出一帧初始画面（tick 0 决策）
@@ -575,11 +706,14 @@
       pause() { playing = false; },
       setDir(d) { input.dir = d; },
       cast(id) { input.cast = id; },
-      destroy() { cancelAnimationFrame(raf); },
+      destroy() { cancelAnimationFrame(raf); if (fit.stop) fit.stop(); },
       state: () => ({ tick: st.tick, over: st.over }),
       info: () => ({ myName, botName }),
     };
   }
 
-  root.WizardRender = { RAW_W, RAW_H, PARTICLE_LIMIT, pruneEffects, drawScene, createReplay, createLive, SPELL_NAME, SPELL_COLOR };
+  root.WizardRender = {
+    RAW_W, RAW_H, LAYOUT, ANCHORS, proj, fitCanvas,
+    PARTICLE_LIMIT, pruneEffects, drawScene, createReplay, createLive, SPELL_NAME, SPELL_COLOR,
+  };
 })(typeof self !== 'undefined' ? self : this);
