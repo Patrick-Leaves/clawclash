@@ -118,17 +118,62 @@ test('高清炎弹按飞行进度与命中进度绘制，资源失败回退旧�
   const R = h.context.WizardRender;
   const view = { me: { pos: [3, 3] }, opponent: { pos: [15, 3] } };
   const fx = R.makeReleaseEffects({ tick: 1, type: 'release', side: 'left', spell: 'fireball' }, view, { fireball: { type: 'projectile' } });
-  assert.equal(fx[0].type, 'fireball-flight');
-  h.draw({}, {}, undefined, {}, { fx, time: 1000 });
-  assert.ok(h.images().some((c) => c[0] && /spell-fireball-hd\.png$/.test(c[0].url)));
+  assert.equal(fx[0].type, 'fireball-cast', 'release 事件只保留施法闪光，避免与 engine projectile 重复画火球');
   h.calls.length = 0;
   const impact = R.makeHitEffects({ tick: 2, type: 'hit', side: 'left', spell: 'fireball', damage: 4 }, view, { fireball: { type: 'projectile' } });
   assert.ok(impact.some((e) => e.type === 'fireball-impact'));
   h.draw({}, {}, undefined, {}, { fx: impact, time: 1000 });
   assert.ok(h.images().some((c) => c[0] && /impact-fireball-hd\.png$/.test(c[0].url)));
   const bad = harness({ brokenUrls: ['spell-fireball-hd.png', 'impact-fireball-hd.png'] });
-  assert.doesNotThrow(() => bad.draw({}, {}, undefined, {}, { fx: fx.concat(impact), time: 1000 }));
+  assert.doesNotThrow(() => bad.draw({}, {}, undefined, {}, { fx: fx.concat(impact), time: 1000, view: { me: { pos: [3, 3], hp: 100, status: {}, casting: null, shield: 0 }, opponent: { pos: [15, 3], hp: 100, status: {}, casting: null, shield: 0 }, game: { zones: [], projectiles: [{ owner: 'me', spell: 'fireball', pos: [6, 3], vel: [1, 0], radius: 0.2, rangeLeft: 9 }], clash: null } } }));
   assert.ok(bad.calls.some((c) => c[0] === 'fillRect' || c[0] === 'fill'), '高清资源失败后仍应绘制程序特效');
+});
+
+test('左右炎弹都按自身 rangeLeft 得到单调飞行帧，不因方向倒放', () => {
+  const positions = [3, 5, 7, 9, 11, 13, 15];
+  const collect = (owner, velocity, reverse) => {
+    const h = harness();
+    const frames = [];
+    for (let i = 0; i < positions.length; i++) {
+      h.calls.length = 0;
+      const x = reverse ? positions[positions.length - 1 - i] : positions[i];
+      h.draw({}, {}, undefined, {}, {
+        view: { me: { pos: [3, 3], hp: 100, status: {}, casting: null, shield: 0 }, opponent: { pos: [15, 3], hp: 100, status: {}, casting: null, shield: 0 }, game: { zones: [], projectiles: [{ owner, spell: 'fireball', pos: [x, 3], vel: velocity, radius: 0.2, rangeLeft: 12 - i * 2 }], clash: null } },
+        fx: [], time: 1000,
+      });
+      const fire = h.images().find((c) => c[0] && /spell-fireball-hd\.png$/.test(c[0].url));
+      frames.push(fire && fire[1]);
+    }
+    return frames;
+  };
+  const left = collect('me', [1, 0], false);
+  const right = collect('opponent', [-1, 0], true);
+  assert.deepEqual(left, [0, 64, 128, 256, 320, 384, 448]);
+  assert.deepEqual(right, left, '右侧只改变空间方向，帧序仍应从 0 到 7 单调前进');
+  assert.ok(left.every((x, i) => i === 0 || x >= left[i - 1]));
+});
+
+test('release 事件与同一 engine projectile 只绘制一颗炎弹', () => {
+  const h = harness();
+  const R = h.context.WizardRender;
+  const view = { me: { pos: [3, 3], hp: 100, status: {}, casting: null, shield: 0 }, opponent: { pos: [15, 3], hp: 100, status: {}, casting: null, shield: 0 }, game: { zones: [], projectiles: [{ owner: 'me', spell: 'fireball', pos: [6, 3], vel: [1, 0], radius: 0.2, rangeLeft: 9 }], clash: null } };
+  const fx = R.makeReleaseEffects({ tick: 1, type: 'release', side: 'left', spell: 'fireball' }, view, { fireball: { type: 'projectile' } });
+  h.draw({}, {}, undefined, {}, { view, fx, time: 1000 });
+  assert.equal(h.images().filter((c) => c[0] && /spell-fireball-hd\.png$/.test(c[0].url)).length, 1);
+});
+
+test('preset 01/02 优先加载 HD，HD 失败回退 legacy；impact 超寿命不再绘制', () => {
+  const h = harness();
+  h.draw({}, {}, { a: { kind: 'preset', preset: 1 }, b: { kind: 'preset', preset: 2 } });
+  assert.ok(h.images().some((c) => /wizard-hd-01\.png$/.test(c[0].url)));
+  assert.ok(h.images().some((c) => /wizard-hd-02\.png$/.test(c[0].url)));
+  const bad = harness({ brokenUrls: ['wizard-hd-01.png', 'wizard-hd-02.png'] });
+  bad.draw({}, {}, { a: { kind: 'preset', preset: 1 }, b: { kind: 'preset', preset: 2 } });
+  assert.ok(bad.images().some((c) => /wizard-01\.png$/.test(c[0].url)));
+  assert.ok(bad.images().some((c) => /wizard-02\.png$/.test(c[0].url)));
+  const expired = harness();
+  expired.draw({}, {}, undefined, {}, { fx: [{ type: 'fireball-impact', at: [15, 3], color: '#ff7a1a', life: 360, time: 360 }] });
+  assert.equal(expired.images().filter((c) => /impact-fireball-hd\.png$/.test(c[0].url)).length, 0);
 });
 
 test('石缚中的精灵变灰，解除后与另一方恢复原配色', () => {

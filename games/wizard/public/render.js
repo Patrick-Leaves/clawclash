@@ -366,7 +366,8 @@
     const aim = Array.isArray(ev.aim) && ev.aim.length === 2 ? [ev.aim[0], ev.aim[1]] : target;
     const out = [];
     if (ev.spell === 'fireball') {
-      out.push({ type: 'fireball-flight', from: caster, to: aim, color, life: 450, time: 0 });
+      // 飞行中的可见火球由 engine view.game.projectiles 唯一负责；事件层只画杖尖施法闪光。
+      out.push({ type: 'fireball-cast', at: caster, side, color, life: 180, time: 0 });
     } else if (sp.type === 'beam') {
       out.push({ type: 'beam', from: caster, to: aim, spell: ev.spell, color, life: BEAM_LIFE, time: 0 });
     } else if (sp.type === 'cone') {
@@ -714,10 +715,14 @@
     for (const e of fx) {
       const life = e.life > 0 ? e.life : 1;
       const k = Math.max(0, Math.min(1, (e.time || 0) / life));
+      if (k >= 1) continue;
       const fade = Math.max(0, 1 - k);
       ctx.globalAlpha = fade;
       const color = e.color || '#ffffff';
-      if (e.type === 'fireball-flight') {
+      if (e.type === 'fireball-cast') {
+        const [x, y] = scenePoint(e.at[0], e.at[1]);
+        paintSpellShape(ctx, 'fireball', x + (e.side === 'right' ? -14 : 14), y - 26, { size: 0.7, time, dir: e.side === 'right' ? -1 : 1, color });
+      } else if (e.type === 'fireball-flight') {
         const from = Array.isArray(e.from) ? e.from : [0, 0];
         const to = Array.isArray(e.to) ? e.to : from;
         const p = Math.max(0, Math.min(1, (e.time || 0) / life));
@@ -805,6 +810,17 @@
   }
 
   function drawProjectiles(ctx, list, appearances, time) {
+    const fireballProgress = (p) => {
+      if (Number.isFinite(p.progress)) return Math.max(0, Math.min(1, p.progress));
+      // engine view 已提供 rangeLeft；炎弹的配置射程是 12 格，按剩余寿命得到方向无关的 0→1 进度。
+      if (Number.isFinite(p.rangeLeft)) return Math.max(0, Math.min(1, 1 - p.rangeLeft / 12));
+      const ownerStart = p.owner === 'opponent' ? [15, 3] : [3, 3];
+      const target = p.owner === 'opponent' ? [3, 3] : [15, 3];
+      const dx = target[0] - ownerStart[0], dy = target[1] - ownerStart[1];
+      const len2 = dx * dx + dy * dy || 1;
+      const t = ((p.pos[0] - ownerStart[0]) * dx + (p.pos[1] - ownerStart[1]) * dy) / len2;
+      return Math.max(0, Math.min(1, t));
+    };
     for (const p of list) {
       const [x, y] = scenePoint(p.pos[0], p.pos[1]);
       if (p.spell === 'guardian') {
@@ -815,7 +831,7 @@
       const size = Math.max(0.7, Math.min(1.8, (p.radius * 26) / 7));
       const vx = p.vel[0] || 0, vy = p.vel[1] || 0;
       if (p.spell === 'fireball') {
-        const progress = Math.max(0, Math.min(1, ((p.pos[0] - 3) / 12)));
+        const progress = fireballProgress(p);
         const frame = visual && typeof visual.fireballFrame === 'function'
           ? visual.fireballFrame('flight', progress) : { atlas: '/games/wizard/sprites/spell-fireball-hd.png', index: Math.min(7, Math.floor(progress * 8)), pivot: [32, 32] };
         const item = imageFor(frame.atlas);
