@@ -676,7 +676,13 @@ a.home-game-card, a.gsw-item { text-decoration:none; color:var(--ink); }
 .wz-hud { display: flex; gap: 16px; min-width: 0; margin-top: 6px; font-size: 12px; }
 .wz-hud-in-canvas .wz-hud { display: none; }
 .wz-hud-in-canvas .wz-caption { display: none; }
-.wz-caption { min-height: 1.4em; margin: 4px 0 2px; font-size: 13px; line-height: 1.45; color: #d8e2f0; overflow-wrap: anywhere; }
+/* 窄屏字幕行是 375px 下唯一的字幕通道：深色药丸底 + 浅色字，放在浅色页面上也看得清。 */
+.wz-caption {
+  min-height: 1.4em; margin: 4px 0 2px; padding: 4px 10px; border-radius: 8px;
+  background: #151a2e; color: #e6fbff; font-size: 13px; line-height: 1.45;
+  text-align: center; overflow-wrap: anywhere;
+}
+.wz-caption:empty { padding: 0; background: transparent; }
 .wz-full-btn {
   position: absolute; top: 10px; right: 10px; z-index: 3; min-width: 44px; min-height: 32px;
   padding: 4px 10px; border-radius: 8px; border: 1px solid rgba(168, 236, 255, .35);
@@ -699,7 +705,7 @@ a.home-game-card, a.gsw-item { text-decoration:none; color:var(--ink); }
 .wz-stage-wrap.wz-pseudo-full .wz-hud {
   position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 2;
   display: flex; margin: 0; padding: 6px 10px; border-radius: 8px;
-  background: rgba(11, 14, 26, .78); pointer-events: none;
+  background: rgba(11, 14, 26, .78); color: #e6fbff; pointer-events: none;
 }
 .wz-stage-wrap:fullscreen.wz-hud-in-canvas .wz-hud,
 .wz-stage-wrap.wz-pseudo-full.wz-hud-in-canvas .wz-hud { display: none; }
@@ -723,10 +729,12 @@ a.home-game-card, a.gsw-item { text-decoration:none; color:var(--ink); }
 .wz-spellbtn.wz-cooling { opacity: .45; }
 .wz-replay-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; min-width: 0; }
 .wz-replay-controls > * { min-width: 0; }
-.wz-speed.active { border-color: #5cc8ff; color: #a8ecff; }
-.wz-quality { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: #d8e2f0; cursor: pointer; }
+.wz-speed.active { background: #2e7dff; color: #fff; border-color: #2e7dff; }
+/* 通用 button:hover 会改写文字色，选中项悬停时仍保持蓝底白字。 */
+.wz-speed.active:hover { color: #fff; border-color: #2e7dff; }
+.wz-quality { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--ink, #1f2a44); cursor: pointer; }
 .wz-quality input { accent-color: #5cc8ff; }
-.wz-time { font-variant-numeric: tabular-nums; font-size: 12px; color: #d8e2f0; white-space: nowrap; }
+.wz-time { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--ink, #1f2a44); white-space: nowrap; }
 .wz-timeline { position: relative; flex: 1 1 220px; min-width: 0; display: flex; align-items: center; }
 .wz-timeline input[type=range] { width: 100%; min-width: 0; margin: 0; box-sizing: border-box; }
 .wz-marks { position: absolute; left: 8px; right: 8px; top: 0; bottom: 0; pointer-events: none; }
@@ -739,8 +747,8 @@ a.home-game-card, a.gsw-item { text-decoration:none; color:var(--ink); }
 .wz-mark:focus-visible { outline: 2px solid #ffd84a; outline-offset: 2px; }
 .wz-result { margin: 8px 0; font-size: 14px; }
 .wz-eventlog-wrap { margin-top: 8px; min-width: 0; }
-.wz-eventlog-wrap summary { cursor: pointer; font-size: 13px; color: #d8e2f0; }
-.wz-eventlog { max-height: 140px; overflow: auto; overflow-wrap: anywhere; font-size: 12px; color: var(--muted, #9aa6c4); margin-top: 6px; }
+.wz-eventlog-wrap summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--ink, #1f2a44); }
+.wz-eventlog { max-height: 140px; overflow: auto; overflow-wrap: anywhere; font-size: 12px; color: var(--ink, #1f2a44); margin-top: 6px; }
 .wz-match-row { display: flex; justify-content: space-between; }
 
 /* 巫师对决 · 外观选择 / 本地像素化（阶段 4） */

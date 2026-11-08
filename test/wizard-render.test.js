@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 function harness({ broken = false, forbidTime = false } = {}) {
-  const calls = [], filters = [], savedFilters = [], fills = [];
+  const calls = [], filters = [], savedFilters = [], fills = [], fillColors = [];
   class Image {
     set src(v) {
       this.url = v;
@@ -36,6 +36,7 @@ function harness({ broken = false, forbidTime = false } = {}) {
       if (!(v[0] && v[0].url && String(v[0].url).includes('/hall-'))) filters.push(ctx.filter);
     },
     scale: (...v) => calls.push(['scale', ...v]),
+    fill() { calls.push(['fill']); fillColors.push(this.fillStyle); },
   }, {
     // 未显式实现的绘制方法也记录下来：任务 4 用「方法名序列」判断 18 咒形状是否互不相同。
     get(t, k) { return k in t ? t[k] : (...v) => { calls.push([k, ...v]); }; },
@@ -48,7 +49,7 @@ function harness({ broken = false, forbidTime = false } = {}) {
   });
   // 精灵图调用：排除大厅背景/前景图（它们不属于「角色选帧」）。
   const images = () => calls.filter((c) => c[0] && c[0].url && !String(c[0].url).includes('/hall-'));
-  return { calls, fills, filters, ctx, draw, images, context };
+  return { calls, fills, fillColors, filters, ctx, draw, images, context };
 }
 
 function fakeCanvas({ clientWidth = 640, parent = true } = {}) {
@@ -313,6 +314,21 @@ test('HUD 只在提供 hud 时绘制，字幕到期后消失', () => {
   h.calls.length = 0;
   R.drawScene(h.ctx, { ...opts, hud: { names: { left: '甲', right: '乙' }, captions: [{ slot: 'center', text: '已过期字幕', until: 500 }] } });
   assert.ok(!h.calls.some((c) => c[0] === 'fillText' && c[1] === '已过期字幕'), '到期字幕不应再画');
+});
+
+test('画内 HUD 专注菱形分阵营色：左方蓝、右方红', () => {
+  const view = simView({ me: { focus: 10 }, opponent: { focus: 10 } });
+  const opts = { view, fx: [], time: 1000, flash: {}, appearances: { a: { kind: 'preset', preset: 3 }, b: { kind: 'preset', preset: 12 } }, k: 1 };
+  const count = (list, color) => list.filter((c) => c === color).length;
+  // 差分：同一个场景加不加 HUD，只有 HUD 的菱形会带来新的填充色。
+  const bare = harness();
+  bare.context.WizardRender.drawScene(bare.ctx, { ...opts, hud: null });
+  const plainBlue = count(bare.fillColors, '#5cc8ff');
+  const plainRed = count(bare.fillColors, '#ff3b3b');
+  const withHud = harness();
+  withHud.context.WizardRender.drawScene(withHud.ctx, { ...opts, hud: { names: { left: '甲', right: '乙' }, captions: [] } });
+  assert.equal(count(withHud.fillColors, '#5cc8ff') - plainBlue, 10, '左方 10 个专注菱形用蓝色');
+  assert.equal(count(withHud.fillColors, '#ff3b3b') - plainRed, 10, '右方 10 个专注菱形要用红/橙阵营色，不得再借用蓝色');
 });
 
 test('命中边缘光只画 2px 色框，不移动画面（setTransform 仍只有一次）', () => {
@@ -697,6 +713,29 @@ test('跳转清空停顿与特效，并从该 tick 继续', () => {
     if (player.state().tick > target) advanced = true;
   }
   assert.ok(advanced, '跳转后继续播放应推进 tick（或进入该 tick 自己的顿帧后继续）');
+  player.destroy();
+});
+
+test('逐帧按到最后一帧也触发 onEnd，且不与播放循环重复触发', () => {
+  const payload = replayPayload(12);
+  const ph = playerHarness();
+  const ends = [];
+  const player = ph.R.createReplay(ph.canvas, payload, { onEnd(e) { ends.push(e); } });
+  const limit = player.endTick() + 50;
+  let guard = 0;
+  while (!player.state().over && guard < limit) {
+    player.stepFrame();
+    guard++;
+  }
+  assert.ok(player.state().over, '逐帧应能在限定步数内到达终局');
+  assert.equal(ends.length, 1, '逐帧到最后一帧必须触发一次 onEnd（否则完整性校验结果永远不显示）');
+  assert.ok(ends[0].over, '逐帧到终局时 over 必须为真');
+  assert.equal(ends[0].integrityOk, true, '逐帧到终局的完整性校验结果必须有效');
+  // 终局后再逐帧/点播放不得重复回调。
+  player.stepFrame();
+  player.play();
+  for (let i = 0; i < 8; i += 1) ph.tick(16);
+  assert.equal(ends.length, 1, '终局后的逐帧与播放不得重复触发 onEnd');
   player.destroy();
 });
 

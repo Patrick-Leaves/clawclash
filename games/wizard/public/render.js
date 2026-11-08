@@ -814,11 +814,11 @@
   // 画内像素 HUD 与命中边缘光（任务 4）
   // HUD 全在逻辑像素里画，窄屏时由调用方传 hud:null 改用画外 DOM 信息。
   // ------------------------------------------------------------
-  function focusDiamond(ctx, x, y, filled) {
+  function focusDiamond(ctx, x, y, filled, color) {
     ctx.beginPath();
     ctx.moveTo(x, y - 2); ctx.lineTo(x + 2, y); ctx.lineTo(x, y + 2); ctx.lineTo(x - 2, y);
     ctx.closePath();
-    if (filled) { ctx.fillStyle = '#5cc8ff'; ctx.fill(); } else { ctx.strokeStyle = '#343e63'; ctx.lineWidth = 1; ctx.stroke(); }
+    if (filled) { ctx.fillStyle = color || '#5cc8ff'; ctx.fill(); } else { ctx.strokeStyle = '#343e63'; ctx.lineWidth = 1; ctx.stroke(); }
   }
   function hudBar(ctx, x, y, w, h, ratio, color) {
     ctx.fillStyle = '#0b0e1a';
@@ -863,12 +863,12 @@
     ctx.fillStyle = '#e6fbff'; ctx.textAlign = 'left';
     ctx.fillText(names.left || '', 10, 13);
     hudBar(ctx, 10, 17, 180, 6, hpLeft, '#2e7dff');
-    for (let i = 0; i < 10; i++) focusDiamond(ctx, 11 + i * 8, 29, i < (view.me.focus || 0));
-    // 顶部右：镜像。
+    for (let i = 0; i < 10; i++) focusDiamond(ctx, 11 + i * 8, 29, i < (view.me.focus || 0), '#5cc8ff');
+    // 顶部右：镜像。右方沿用红/橙阵营色，专注菱形不再借用左方的蓝色。
     ctx.fillStyle = '#ffe066'; ctx.textAlign = 'right';
     ctx.fillText(names.right || '', 630, 13);
     hudBar(ctx, 450, 17, 180, 6, hpRight, '#ff3b3b');
-    for (let i = 0; i < 10; i++) focusDiamond(ctx, 629 - i * 8, 29, i < (view.opponent.focus || 0));
+    for (let i = 0; i < 10; i++) focusDiamond(ctx, 629 - i * 8, 29, i < (view.opponent.focus || 0), '#ff3b3b');
     // 顶部中：倒计时（角力时画布上已有角力条，不再叠倒计时）。
     if (!game.clash) {
       const left = Math.max(0, Math.ceil((game.timeLimit || 90) - (game.time || 0)));
@@ -1076,7 +1076,7 @@
     const names = { left: DEFAULT_NAMES.left, right: DEFAULT_NAMES.right };
     const feed = createEffectFeed(() => names, D);
     let st, playing = false, speed = D.DEFAULT_SPEED, quality = defaultQuality();
-    let last = 0, nowMs = 0, alpha = 0, prevPos = null, raf = 0;
+    let last = 0, nowMs = 0, alpha = 0, prevPos = null, raf = 0, ended = false;
 
     // 畸形/旧回放预扫描失败时仍然能播放：scan=null 时无标记、智能档等同 1×。
     let scan = null;
@@ -1097,6 +1097,7 @@
       feed.clear();
       prevPos = null;
       alpha = 0;
+      ended = false;
     }
     function view() { return E.buildView(st, 'a'); }
     function tickInfo(v, events) {
@@ -1145,7 +1146,7 @@
         if (st.over) {
           // 停顿/插值只影响演出，不改判定：终局后停表并做一次完整性校验。
           playing = false;
-          if (hooks.onEnd) hooks.onEnd(finish());
+          fireEnd();
         }
       }
       feed.age(dt, nowMs, particles());
@@ -1156,6 +1157,12 @@
       let ok = null;
       try { ok = E.replayFrom(payload).endHash === payload.endHash; } catch { ok = false; }
       return { over: st.over, integrityOk: ok };
+    }
+    // 终局回调只发一次：正常播放与逐帧到最后一帧共用同一个守卫，跳转后会重新武装。
+    function fireEnd() {
+      if (ended) return;
+      ended = true;
+      if (hooks.onEnd) hooks.onEnd(finish());
     }
     function summary(v, events) {
       return tickInfo(v || view(), events || []);
@@ -1185,6 +1192,8 @@
         clock.reset(st.tick);
         prevPos = null;
         alpha = 1;
+        // 逐帧按到最后一帧时同样要出终局结果，否则完整性校验永远不显示。
+        if (st.over) fireEnd();
       },
       seek(tick) {
         const target = Math.max(0, Math.min(totalTicks - 1, Math.floor(Number(tick) || 0)));

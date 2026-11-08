@@ -92,6 +92,34 @@ test('样式去掉 480 限制、16:9 像素画布、全屏与四种标记形状'
   assert.doesNotMatch(wz, /blur\(/, '像素风禁用模糊');
 });
 
+test('剧场文字在浅色页面用深色，选中速度与窄屏字幕保持可读', () => {
+  const css = read('public/style.css');
+  const darkText = /color:\s*var\(--(?:ink|muted)\b/;
+  // 浅色页面背景上的文字：不能再用深色底的浅色文字。
+  for (const selector of ['.wz-quality', '.wz-time', '.wz-eventlog-wrap summary', '.wz-eventlog']) {
+    const rule = extractRule(css, selector);
+    assert.doesNotMatch(rule, /#d8e2f0|#a8ecff/i, `${selector} 不得再用深色底上的浅色文字`);
+    assert.match(rule, darkText, `${selector} 要用平台的深色文字变量`);
+  }
+  // 窄屏唯一的字幕通道：深色药丸 + 浅色字。
+  const caption = extractRule(css, '.wz-caption');
+  assert.doesNotMatch(caption, /#d8e2f0|#a8ecff/i, '.wz-caption 不得再用浅色文字');
+  assert.match(caption, /background:\s*#151a2e/i, '字幕行要有深色底');
+  assert.match(caption, /color:\s*#e6fbff/i, '深色底上要用浅色字');
+  assert.match(caption, /padding:/, '字幕行要有内边距');
+  assert.match(caption, /border-radius:/, '字幕行要做成药丸');
+  // 默认选中项「智能」必须在浅色页面上看得清。
+  const active = extractRule(css, '.wz-speed.active');
+  assert.doesNotMatch(active, /#d8e2f0|#a8ecff/i, '.wz-speed.active 不得再用浅色高亮');
+  assert.match(active, /background:\s*#2e7dff/i);
+  assert.match(active, /color:\s*#fff\b/i);
+  assert.match(active, /border-color:\s*#2e7dff/i);
+  // 全屏叠加层是深色底，DOM HUD 文字要保持浅色。
+  const overlay = /\.wz-stage-wrap:fullscreen \.wz-hud,\s*\.wz-stage-wrap\.wz-pseudo-full \.wz-hud\s*\{([^}]*)\}/.exec(css);
+  assert.ok(overlay, '缺少全屏 DOM HUD 叠加规则');
+  assert.match(overlay[1], /color:\s*#e6fbff/i, '全屏深色底上的 HUD 文字要保持浅色');
+});
+
 test('全屏小画布仍显示 DOM HUD 叠加条，只有启用画内 HUD 时才隐藏', () => {
   const css = read('public/style.css');
   // 全屏/伪全屏下 DOM HUD 必须是底部叠加条（小画布画内 HUD 关闭，否则两边都看不到血量）。
