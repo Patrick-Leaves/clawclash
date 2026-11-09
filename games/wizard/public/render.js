@@ -302,6 +302,8 @@
     });
   }
   const images = new Map();
+  const assetModes = new WeakMap();
+  let lastPreloadMode = null;
   const deaths = new WeakMap();
   // limit 缺省用全局上限 96；低画质档由播放器传 48。
   function pruneEffects(list, limit) {
@@ -394,6 +396,87 @@
     const item = images.get(url);
     return item.ready && !item.failed ? item : null;
   }
+  function imageRecord(url, ImageCtor) {
+    if (!url || typeof ImageCtor !== 'function') return null;
+    if (!images.has(url)) {
+      const Ctor = ImageCtor || root.Image;
+      const item = { image: new Ctor(), ready: false, failed: false };
+      images.set(url, item);
+      item.image.onload = () => { item.ready = true; item.failed = false; };
+      item.image.onerror = () => { item.failed = true; item.ready = false; };
+      item.image.src = url;
+    }
+    return images.get(url);
+  }
+  function loadAsset(url, ImageCtor, timeoutMs) {
+    const item = imageRecord(url, ImageCtor || root.Image);
+    if (!item) return Promise.resolve(false);
+    if (item.ready && !item.failed) return Promise.resolve(true);
+    if (item.failed) return Promise.resolve(false);
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = (ok) => { if (done) return; done = true; resolve(!!ok); };
+      const setTimer = typeof root.setTimeout === 'function' ? root.setTimeout.bind(root) : (typeof setTimeout === 'function' ? setTimeout : null);
+      const timer = setTimer ? setTimer(() => finish(false), Math.max(0, timeoutMs)) : null;
+      const oldLoad = item.image.onload, oldError = item.image.onerror;
+      item.image.onload = () => { if (oldLoad) oldLoad(); if (timer != null) clearTimeout(timer); finish(true); };
+      item.image.onerror = () => { if (oldError) oldError(); if (timer != null) clearTimeout(timer); finish(false); };
+    });
+  }
+  function formalManifest() {
+    return visual && typeof visual.formalManifest === 'function' ? visual.formalManifest() : null;
+  }
+  async function preloadVisualAssets({ ImageCtor, timeoutMs = 2500 } = {}) {
+    const manifest = formalManifest();
+    if (!manifest) {
+      const fallback = { scene: 'horizontal', wizard: { left: 'hd', right: 'hd' }, fireball: 'hd' };
+      lastPreloadMode = fallback; return fallback;
+    }
+    const sceneItems = Object.values(manifest.scene);
+    const scenePromise = Promise.all(sceneItems.map((item) => loadAsset(item.url, ImageCtor || root.Image, timeoutMs)));
+    // 首批正式角色只承诺左右默认的 01/02；其它 preset 在 drawSprite 中按自身资源独立回退。
+    const wizardPromise = Promise.all([
+      loadAsset(manifest.wizard[0].url, ImageCtor || root.Image, timeoutMs),
+      loadAsset(manifest.wizard[1].url, ImageCtor || root.Image, timeoutMs),
+    ]);
+    const fireballPromise = Promise.all([
+      loadAsset(manifest.fireball.flight.url, ImageCtor || root.Image, timeoutMs),
+      loadAsset(manifest.fireball.impact.url, ImageCtor || root.Image, timeoutMs),
+    ]);
+    const [sceneOk, wizardOk, fireballOk] = await Promise.all([scenePromise, wizardPromise, fireballPromise]);
+    const scene = sceneOk.every(Boolean) ? 'formal' : 'horizontal';
+    const wizardModes = [];
+    for (let i = 0; i < wizardOk.length; i++) {
+      if (wizardOk[i]) wizardModes.push('formal');
+      else wizardModes.push(await loadAsset(manifest.wizard[i].fallback, ImageCtor || root.Image, timeoutMs) ? 'hd' : 'legacy');
+    }
+    let fireball = 'formal';
+    if (!fireballOk.every(Boolean)) {
+      const hdOk = await Promise.all([
+        loadAsset(manifest.fireball.flight.fallback, ImageCtor || root.Image, timeoutMs),
+        loadAsset(manifest.fireball.impact.fallback, ImageCtor || root.Image, timeoutMs),
+      ]);
+      fireball = hdOk.every(Boolean) ? 'hd' : 'legacy';
+    }
+    const result = { scene, wizard: { left: wizardModes[0], right: wizardModes[1] }, fireball };
+    lastPreloadMode = result;
+    return result;
+  }
+  function modeFor(opts) {
+    const supplied = opts && opts.assetMode;
+    if (supplied && typeof supplied === 'object') return supplied;
+    if (lastPreloadMode) return lastPreloadMode;
+    return { scene: 'horizontal', wizard: { left: 'hd', right: 'hd' }, fireball: 'hd' };
+  }
+  function lockMode(ctx, opts) {
+    let mode = assetModes.get(ctx);
+    if (!mode) { mode = modeFor(opts); assetModes.set(ctx, mode); }
+    return mode;
+  }
+  function optsAssetMode(ctx) {
+    const mode = assetModes.get(ctx) || {};
+    return mode.fireball === 'formal' ? 'formal' : mode.fireball;
+  }
   function spriteUrl(look) {
     if (look && look.kind === 'upload') return look.spriteUrl;
     const n = look && Number.isInteger(look.preset) && look.preset >= 1 && look.preset <= 12 ? look.preset : 1;
@@ -424,13 +507,16 @@
     const look = opts.appearance || { kind: 'preset', preset: side === 'left' ? 1 : 2 };
     const upload = look.kind === 'upload';
     const urls = upload ? { legacy: spriteUrl(look) } : presetSpriteUrls(look);
+    const formal = !upload && opts.assetMode === 'formal' && visual && typeof visual.formalManifest === 'function'
+      ? visual.formalManifest().wizard[(look && Number.isInteger(look.preset) ? look.preset : 1) - 1] : null;
+    const formalItem = formal && imageFor(formal.url);
     const hd = !upload && imageFor(urls.hd);
     const legacy = imageFor(urls.legacy);
-    const item = hd || legacy;
+    const item = formalItem || hd || legacy;
     if (!item) return false;
     const [x, y] = scenePoint(w.pos[0], w.pos[1]);
     const hurt = opts.flash && opts.flash[side] > 0, dead = w.hp <= 0;
-    const channel = hd ? 'hd' : 'legacy';
+    const channel = formalItem ? 'formal' : (hd ? 'hd' : 'legacy');
     const spec = visual && typeof visual.frame === 'function'
       ? (upload ? { index: 0, width: 32, height: 48, anchor: [16, 46] }
         : visual.frame('wizard', roleState(w, { ...opts, side }), opts.time, channel))
@@ -456,7 +542,12 @@
   // 背景优先使用横向战场；旧 hall-back.png 与程序大厅只作为明确回退。
   // 加载失败：用 32 色 fillRect 画一份简化大厅——夜空色带、铺到画面四边的地面、
   // 舞台台面与两条前缘 8px 石台侧面，保证「地板不悬在黑里」。
-  function drawHallBackdrop(ctx) {
+  function drawHallBackdrop(ctx, assetMode) {
+    if (assetMode === 'formal' && visual && typeof visual.formalManifest === 'function') {
+      const scene = visual.formalManifest().scene;
+      const layers = Object.values(scene).map((item) => imageFor(item.url));
+      if (layers.every(Boolean)) { ctx.drawImage(layers[0].image, 0, 0); return 'formal'; }
+    }
     const horizontal = visual && typeof visual.project === 'function'
       ? imageFor('/games/wizard/sprites/hall-horizontal-back.png')
       : null;
@@ -550,8 +641,9 @@
       ctx.fillRect(x, y, 1, 1);
     }
   }
-  function drawHall(ctx, time, quality) {
-    const mode = drawHallBackdrop(ctx);
+  function drawHall(ctx, time, quality, assetMode) {
+    const mode = drawHallBackdrop(ctx, assetMode);
+    if (mode === 'formal') return mode;
     drawFlags(ctx, time);
     drawBraziers(ctx, time);
     drawDust(ctx, time, quality);
@@ -559,13 +651,26 @@
   }
   // 前景图叠在角色与特效之后；横向资源成功时不再画旧前景。
   function drawHallFront(ctx, mode) {
+    if (mode === 'formal' && visual && typeof visual.formalManifest === 'function') {
+      const front = imageFor(visual.formalManifest().scene.front.url);
+      if (front) ctx.drawImage(front.image, 0, 0);
+      return;
+    }
     let front = mode === 'horizontal' ? imageFor('/games/wizard/sprites/hall-horizontal-front.png') : null;
     if (!front) front = imageFor('/games/wizard/sprites/hall-front.png');
     if (front) ctx.drawImage(front.image, 0, 0);
   }
 
   // 横向战台的轻量地面层：不再覆盖新背景，也不绘制旧菱形砖。
-  function drawArena(ctx, time) {
+  function drawArena(ctx, time, mode) {
+    if (mode === 'formal' && visual && typeof visual.formalManifest === 'function') {
+      const scene = visual.formalManifest().scene;
+      const arena = imageFor(scene.arena.url);
+      const environment = imageFor(scene.environment.url);
+      if (arena) ctx.drawImage(arena.image, 0, 0);
+      if (environment) ctx.drawImage(environment.image, 0, 0);
+      return;
+    }
     ctx.strokeStyle = 'rgba(168,236,255,.22)';
     ctx.lineWidth = 1;
     for (let y = 136; y < 276; y += 32) { ctx.beginPath(); ctx.moveTo(48, y); ctx.lineTo(592, y); ctx.stroke(); }
@@ -733,7 +838,7 @@
         // 炎弹从施法者杖尖离手：逻辑起点仍保留在事件里，像素偏移只属于绘制层。
         if (p < 0.999) { const dir = to[0] >= from[0] ? 1 : -1; x += dir * 14; y -= 26; }
         const frame = visual && typeof visual.fireballFrame === 'function'
-          ? visual.fireballFrame('flight', p) : { atlas: '/games/wizard/sprites/spell-fireball-hd.png', index: Math.min(7, Math.floor(p * 8)), pivot: [32, 32] };
+          ? (optsAssetMode(ctx) === 'formal' ? visual.formalFireballFrame('flight', p) : visual.fireballFrame('flight', p)) : { atlas: '/games/wizard/sprites/spell-fireball-hd.png', index: Math.min(7, Math.floor(p * 8)), pivot: [32, 32] };
         const item = imageFor(frame.atlas);
         if (item) {
           ctx.drawImage(item.image, frame.index * 64, 0, 64, 64, Math.round(x - frame.pivot[0]), Math.round(y - frame.pivot[1]), 64, 64);
@@ -743,7 +848,7 @@
       } else if (e.type === 'fireball-impact') {
         const [x, y] = scenePoint(e.at[0], e.at[1]);
         const frame = visual && typeof visual.fireballFrame === 'function'
-          ? visual.fireballFrame('impact', k) : { atlas: '/games/wizard/sprites/impact-fireball-hd.png', index: Math.min(5, Math.floor(k * 6)), pivot: [48, 64] };
+          ? (optsAssetMode(ctx) === 'formal' ? visual.formalFireballFrame('impact', k) : visual.fireballFrame('impact', k)) : { atlas: '/games/wizard/sprites/impact-fireball-hd.png', index: Math.min(5, Math.floor(k * 6)), pivot: [48, 64] };
         const item = imageFor(frame.atlas);
         if (item) {
           ctx.drawImage(item.image, frame.index * 96, 0, 96, 96, Math.round(x - frame.pivot[0]), Math.round(y - frame.pivot[1]), 96, 96);
@@ -835,7 +940,7 @@
       if (p.spell === 'fireball') {
         const progress = fireballProgress(p);
         const frame = visual && typeof visual.fireballFrame === 'function'
-          ? visual.fireballFrame('flight', progress) : { atlas: '/games/wizard/sprites/spell-fireball-hd.png', index: Math.min(7, Math.floor(progress * 8)), pivot: [32, 32] };
+          ? (optsAssetMode(ctx) === 'formal' ? visual.formalFireballFrame('flight', progress) : visual.fireballFrame('flight', progress)) : { atlas: '/games/wizard/sprites/spell-fireball-hd.png', index: Math.min(7, Math.floor(progress * 8)), pivot: [32, 32] };
         const item = imageFor(frame.atlas);
         if (item) ctx.drawImage(item.image, frame.index * 64, 0, 64, 64, Math.round(x - frame.pivot[0]), Math.round(y - frame.pivot[1]), 64, 64);
         else paintSpellShape(ctx, p.spell, x, y, { size, time, dir: vx >= 0 ? 1 : -1, ang: Math.atan2(vy * (TILE_H / 2), vx * (TILE_W / 2)) });
@@ -1018,16 +1123,18 @@
   // ------------------------------------------------------------
   function drawScene(ctx, opts) {
     const { view, fx, time, flash } = opts;
+    const assetMode = lockMode(ctx, opts);
     const k = opts.k || 1;
     const quality = opts.quality === 'low' ? 'low' : 'high';
     ctx.setTransform(k, 0, 0, k, 0, 0);
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, RAW_W, RAW_H);
-    const hallMode = drawHall(ctx, time, quality);
+    const hallMode = drawHall(ctx, time, quality, assetMode.scene === 'formal' ? 'formal' : undefined);
     // 旧背景和程序大厅的几何都以旧菱形原点绘制；只有横向资源成功时才切换到 WizardVisual.project。
-    activeProject = hallMode === 'horizontal' ? projectPoint : proj;
+    activeProject = hallMode === 'horizontal' || hallMode === 'formal' ? projectPoint : proj;
     // 新横向资源成功时只画横向战台层；旧菱形地砖仅作为 legacy fallback。
-    if (hallMode === 'horizontal') drawArena(ctx, time);
+    if (hallMode === 'formal') drawArena(ctx, time, hallMode);
+    else if (hallMode === 'horizontal') drawArena(ctx, time, hallMode);
     else drawTiles(ctx, time, proj);
     drawZones(ctx, view.game.zones, time);
     // 深度排序：远的先画（x+y 小）
@@ -1041,7 +1148,8 @@
     for (const a of actors) drawShadow(ctx, a.data.pos[0], a.data.pos[1]);
     for (const a of actors) {
       if (a.data.hp <= 0) { if (fallen[a.side] == null) fallen[a.side] = time; } else delete fallen[a.side];
-      drawWizard(ctx, a.data, a.side, { time, flash, chantFull: 12, appearance: opts.appearances && opts.appearances[a.side === 'left' ? 'a' : 'b'], defeatProgress: Math.min(1, (time - fallen[a.side]) / 500) });
+      const sideMode = assetMode.wizard && assetMode.wizard[a.side] === 'formal' ? 'formal' : assetMode.wizard && assetMode.wizard[a.side];
+      drawWizard(ctx, a.data, a.side, { time, flash, chantFull: 12, assetMode: sideMode, appearance: opts.appearances && opts.appearances[a.side === 'left' ? 'a' : 'b'], defeatProgress: Math.min(1, (time - fallen[a.side]) / 500) });
     }
     drawProjectiles(ctx, view.game.projectiles, opts.appearances, time);
     drawEffects(ctx, pruneEffects(fx), time);
@@ -1433,5 +1541,6 @@
     RAW_W, RAW_H, LAYOUT, ANCHORS, proj, project: projectPoint, fitCanvas,
     PARTICLE_LIMIT, pruneEffects, drawScene, createReplay, createLive, SPELL_NAME, SPELL_COLOR,
     SPELL_SHAPE, STATUS_TEXT, TEXT_LIFE, EDGE_LIFE, BEAM_LIFE, makeHitEffects, makeReleaseEffects,
+    preloadVisualAssets,
   };
 })(typeof self !== 'undefined' ? self : this);

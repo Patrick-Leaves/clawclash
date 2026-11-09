@@ -380,6 +380,39 @@ test('横向背景成功但新前景失败时回退到旧前景图', () => {
   assert.deepEqual(hall.map((c) => String(c[0].url).split('/').pop()), ['hall-horizontal-back.png', 'hall-front.png']);
 });
 
+test('正式场景四层成功时只绘制正式 PNG，且同一画布锁定 assetMode', () => {
+  const h = harness();
+  const formal = { scene: 'formal', wizard: { left: 'formal', right: 'formal' }, fireball: 'formal' };
+  h.draw({}, {}, undefined, {}, { assetMode: formal });
+  const first = h.calls.filter((c) => c[0] && c[0].url).map((c) => String(c[0].url));
+  assert.ok(first.includes('/games/wizard/sprites/hall-formal-back.png'));
+  assert.ok(first.includes('/games/wizard/sprites/hall-formal-arena.png'));
+  assert.ok(first.includes('/games/wizard/sprites/hall-formal-environment.png'));
+  assert.ok(first.includes('/games/wizard/sprites/hall-formal-front.png'));
+  h.calls.length = 0;
+  h.draw({}, {}, undefined, {}, { assetMode: { scene: 'horizontal', wizard: { left: 'legacy', right: 'legacy' }, fireball: 'legacy' } });
+  const second = h.calls.filter((c) => c[0] && c[0].url).map((c) => String(c[0].url));
+  assert.ok(second.some((url) => url.includes('hall-formal-')), '播放过程中不得切换到横向场景');
+});
+
+test('正式资源预加载按场景组原子决定，并暴露回退状态', async () => {
+  const h = harness();
+  const mode = await h.context.WizardRender.preloadVisualAssets({ ImageCtor: h.context.Image, timeoutMs: 20 });
+  assert.deepEqual(mode.scene, 'formal');
+  assert.equal(mode.wizard.left, 'formal');
+  assert.equal(mode.wizard.right, 'formal');
+  assert.equal(mode.fireball, 'formal');
+  const broken = harness({ brokenUrls: ['hall-formal-arena.png'] });
+  const fallback = await broken.context.WizardRender.preloadVisualAssets({ ImageCtor: broken.context.Image, timeoutMs: 20 });
+  assert.equal(fallback.scene, 'horizontal', '正式场景任一层失败必须整组回退');
+  assert.equal(fallback.wizard.left, 'formal', '角色组不应受场景失败影响');
+
+  const missingExtra = harness({ brokenUrls: ['wizard-formal-03.png'] });
+  const firstPair = await missingExtra.context.WizardRender.preloadVisualAssets({ ImageCtor: missingExtra.context.Image, timeoutMs: 20 });
+  assert.equal(firstPair.wizard.left, 'formal', '缺少 formal-03 不得阻塞首批左侧 formal-01');
+  assert.equal(firstPair.wizard.right, 'formal', '缺少 formal-03 不得阻塞首批右侧 formal-02');
+});
+
 test('asset-check 输出单帧信息', () => {
   const checker = require('../tools/wizard-art/asset-check');
   const report = checker.report(path.join(__dirname, '..', 'games/wizard/public/sprites/hall-horizontal-back.png'));
