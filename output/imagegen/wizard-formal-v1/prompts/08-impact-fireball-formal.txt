@@ -1,0 +1,1 @@
+Transparent pixel art animation source for a fireball impact, six sequential frames arranged left to right in one strip: contact flash, expanding burst, flame shards, smoke sparks, ember fade, final glow. Grounded center pivot, no background, no text, no watermark, crisp intentional pixel clusters, no blur.

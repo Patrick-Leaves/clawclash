@@ -1,0 +1,99 @@
+{
+  "endpoint": "https://api.wokey.ai/v1/images/generations",
+  "model": "gpt-image-2.6",
+  "records": [
+    {
+      "time": "2026-11-09T15:57:15.496Z",
+      "asset": "hall-formal-back",
+      "model": "gpt-image-2.6",
+      "size": "1024x1024",
+      "success": false,
+      "unitEstimate": 0.01,
+      "cumulativeEstimate": 0.01
+    },
+    {
+      "time": "2026-11-09T16:14:59.939Z",
+      "asset": "hall-formal-back",
+      "model": "gpt-image-2.6",
+      "size": "1672x941",
+      "success": true,
+      "bytes": 2713665,
+      "unitEstimate": 0.01,
+      "cumulativeEstimate": 0.01,
+      "retryOf": "2026-11-09 failed sandbox request"
+    },
+    {
+      "time": "2026-11-09T16:17:17.183Z",
+      "asset": "hall-formal-arena",
+      "model": "gpt-image-2.6",
+      "size": "1774x887",
+      "success": true,
+      "bytes": 2578970,
+      "unitEstimate": 0.01,
+      "cumulativeEstimate": 0.02
+    },
+    {
+      "time": "2026-11-09T16:18:02.751Z",
+      "asset": "hall-formal-environment",
+      "model": "gpt-image-2.6",
+      "size": "1774x887",
+      "success": true,
+      "bytes": 1930915,
+      "unitEstimate": 0.01,
+      "cumulativeEstimate": 0.03
+    },
+    {
+      "time": "2026-11-09T16:19:03.370Z",
+      "asset": "hall-formal-front",
+      "model": "gpt-image-2.6",
+      "size": "1774x887",
+      "success": true,
+      "bytes": 713039,
+      "unitEstimate": 0.01,
+      "cumulativeEstimate": 0.04
+    },
+    {
+      "time": "2026-11-09T16:19:51.481Z",
+      "asset": "wizard-formal-01",
+      "model": "gpt-image-2.6",
+      "size": "2183x720",
+      "success": true,
+      "bytes": 1711034,
+      "unitEstimate": 0.01,
+      "cumulativeEstimate": 0.05
+    },
+    {
+      "time": "2026-11-09T16:20:38.341Z",
+      "asset": "wizard-formal-02",
+      "model": "gpt-image-2.6",
+      "size": "2172x724",
+      "success": true,
+      "bytes": 1451623,
+      "unitEstimate": 0.01,
+      "cumulativeEstimate": 0.06
+    },
+    {
+      "time": "2026-11-09T16:21:20.390Z",
+      "asset": "spell-fireball-formal",
+      "model": "gpt-image-2.6",
+      "size": "2172x724",
+      "success": true,
+      "bytes": 378843,
+      "unitEstimate": 0.01,
+      "cumulativeEstimate": 0.07
+    },
+    {
+      "time": "2026-11-09T16:22:02.945Z",
+      "asset": "impact-fireball-formal",
+      "model": "gpt-image-2.6",
+      "size": "2172x724",
+      "success": true,
+      "bytes": 622603,
+      "unitEstimate": 0.01,
+      "cumulativeEstimate": 0.08
+    }
+  ],
+  "successfulCount": 8,
+  "successfulEstimate": 0.08,
+  "hardLimit": 0.12
+}

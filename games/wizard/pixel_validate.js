@@ -4,6 +4,7 @@
 const zlib = require('zlib');
 
 const PNG_SIG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const MAX_PARSE_PIXELS = 1024 * 1024;
 const MAX_SPRITE_BYTES = 100 * 1024;
 const MAX_COLORS = 16;
 const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
@@ -43,7 +44,9 @@ function countColors(rgba) {
   }
   return colors.size;
 }
-function parsePng(buf) {
+function parsePng(buf, options = {}) {
+  const maxPixels = options.maxPixels === undefined ? MAX_PARSE_PIXELS : options.maxPixels;
+  if (!Number.isInteger(maxPixels) || maxPixels <= 0) throw new Error('PNG 像素上限不正确');
   if (!Buffer.isBuffer(buf) || buf.length < 45 || !buf.subarray(0, 8).equals(PNG_SIG)) throw new Error('PNG 签名不正确');
   let offset = 8, header = null, palette = null, transparency = null, ended = false, idatEnded = false;
   const idat = [];
@@ -60,7 +63,7 @@ function parsePng(buf) {
     if (type === 'IHDR') {
       if (header || offset !== 8 || len !== 13) throw new Error('PNG IHDR 不正确');
       header = { width: data.readUInt32BE(0), height: data.readUInt32BE(4), depth: data[8], type: data[9] };
-      if (!header.width || !header.height || header.width * header.height > 1024 * 1024) throw new Error('PNG 图片尺寸过大');
+      if (!header.width || !header.height || header.width * header.height > maxPixels) throw new Error('PNG 图片尺寸过大');
       if (data[10] !== 0 || data[11] !== 0 || data[12] !== 0) throw new Error('暂不支持此 PNG 编码，请重新像素化');
       const supported = (header.type === 0 || header.type === 3) ? [1, 2, 4, 8].includes(header.depth) : [2, 4, 6].includes(header.type) && header.depth === 8;
       if (!supported) throw new Error('暂不支持此 PNG 颜色格式，请重新像素化');
@@ -163,4 +166,4 @@ function makeSquareAvatarBuffer(spriteBuffer) {
   return encodePng(48, 48, rgba);
 }
 
-module.exports = { PNG_SIG, MAX_SPRITE_BYTES, MAX_COLORS, crc32, encodePng, parsePng, validateWizardSpriteBuffer, validateWizardSpriteDataUrl, makeSquareAvatarBuffer };
+module.exports = { PNG_SIG, MAX_SPRITE_BYTES, MAX_COLORS, MAX_PARSE_PIXELS, crc32, encodePng, parsePng, validateWizardSpriteBuffer, validateWizardSpriteDataUrl, makeSquareAvatarBuffer };

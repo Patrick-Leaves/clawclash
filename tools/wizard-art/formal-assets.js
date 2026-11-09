@@ -6,6 +6,7 @@ const path = require('node:path');
 const { parsePng } = require('../../games/wizard/pixel_validate');
 
 const ROOT = path.join(__dirname, '../../games/wizard/public/sprites');
+const FORMAL_SOURCE_MAX_PIXELS = 4 * 1024 * 1024;
 const ARENA = Object.freeze({ left: 48, right: 592, top: 120, bottom: 276 });
 const MAX_FORMAL_COLORS = 4096;
 const EXPECTED = Object.freeze({
@@ -26,10 +27,16 @@ function sourcePixel(info, x, y) {
   return [info.rgba[i], info.rgba[i + 1], info.rgba[i + 2], info.rgba[i + 3]];
 }
 
+function quantizedChannel(value) { return Math.max(0, Math.min(255, Math.round(value / 32) * 32)); }
+
 function quantize(r, g, b, a) {
   if (a === 0) return [0, 0, 0, 0];
   // 固定 5-bit 通道量化，保证正式 PNG 颜色数可控且跨机器确定。
-  return [Math.round(r / 32) * 32, Math.round(g / 32) * 32, Math.round(b / 32) * 32, a];
+  return [quantizedChannel(r), quantizedChannel(g), quantizedChannel(b), a];
+}
+
+function readFormalPng(file) {
+  return parsePng(fs.readFileSync(file), { maxPixels: FORMAL_SOURCE_MAX_PIXELS });
 }
 
 function resizeNearest(info, width, height) {
@@ -51,13 +58,13 @@ function maskArena(rgba, width, height, mode) {
 }
 
 function normalizeSceneLayer(input, output, kind) {
-  const info = parsePng(fs.readFileSync(input));
+  const info = readFormalPng(input);
   const scaled = resizeNearest(info, 640, 360);
   if (kind === 'scene-arena') maskArena(scaled.rgba, 640, 360, 'inside');
   if (kind === 'scene-environment' || kind === 'scene-front') maskArena(scaled.rgba, 640, 360, 'outside');
   if (kind === 'scene-back') {
     for (let i = 3; i < scaled.rgba.length; i += 4) {
-      if (scaled.rgba[i] === 0) scaled.rgba[i] = 255;
+      scaled.rgba[i] = 255;
     }
   }
   fs.mkdirSync(path.dirname(output), { recursive: true });
@@ -129,7 +136,7 @@ function fitTransparent(info, width, height, anchorY, mode) {
 }
 
 function normalizeAtlas(input, output, kind) {
-  const decoded = parsePng(fs.readFileSync(input));
+  const decoded = readFormalPng(input);
   const isWizard = kind === 'wizard';
   const isImpact = kind === 'impact';
   const frameWidth = isImpact ? 96 : 64;
@@ -184,7 +191,7 @@ function checkAsset(file, kind) {
   if (info.width !== width || info.height !== height) result.errors.push(`尺寸应为 ${width}×${height}`);
   if (result.frames !== frames) result.errors.push(`帧数应为 ${frames}`);
   if (result.colors > MAX_FORMAL_COLORS) result.errors.push(`颜色数不得超过 ${MAX_FORMAL_COLORS} 色`);
-  if (kind === 'scene-back' && result.alpha.transparent) result.errors.push('远景层必须全幅不透明');
+  if (kind === 'scene-back' && (result.alpha.transparent || result.alpha.partial)) result.errors.push('远景层必须全幅不透明');
   if (kind === 'scene-arena') {
     for (let y = 0; y < info.height; y++) for (let x = 0; x < info.width; x++) {
       const inside = x >= ARENA.left && x <= ARENA.right && y >= ARENA.top && y <= ARENA.bottom;
@@ -251,4 +258,4 @@ function runtimeFiles() {
 
 function checkBatch(files = runtimeFiles()) { return files.map((file) => checkAsset(file, kindOf(file))); }
 
-module.exports = { ROOT, ARENA, MAX_FORMAL_COLORS, EXPECTED, kindOf, runtimeFiles, checkAsset, checkBatch, normalizeSceneLayer, normalizeAtlas };
+module.exports = { ROOT, ARENA, FORMAL_SOURCE_MAX_PIXELS, MAX_FORMAL_COLORS, EXPECTED, kindOf, runtimeFiles, checkAsset, checkBatch, normalizeSceneLayer, normalizeAtlas, quantize };

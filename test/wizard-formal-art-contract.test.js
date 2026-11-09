@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
 const os = require('node:os');
-const { encodePng } = require('../games/wizard/pixel_validate');
+const { encodePng, parsePng } = require('../games/wizard/pixel_validate');
 
 function loadVisual() {
   const file = path.join(__dirname, '..', 'games', 'wizard', 'public', 'visual.js');
@@ -131,6 +131,37 @@ test('正式资产规范化入口固定输出场景和图集尺寸', () => {
   A.normalizeAtlas(source, atlas, 'wizard');
   assert.deepEqual([A.checkAsset(scene, 'scene-arena').width, A.checkAsset(scene, 'scene-arena').height], [640, 360]);
   assert.deepEqual([A.checkAsset(atlas, 'wizard').width, A.checkAsset(atlas, 'wizard').height], [512, 96]);
+});
+
+test('正式量化将 255 安全钳制，不会通道溢出为 0', () => {
+  const A = require('../tools/wizard-art/formal-assets');
+  assert.deepEqual(A.quantize(255, 96, 32, 255), [255, 96, 32, 255]);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wizard-formal-quantize-'));
+  const source = path.join(dir, 'source.png');
+  const output = path.join(dir, 'hall-formal-back.png');
+  fs.writeFileSync(source, encodePng(1, 1, Buffer.from([255, 96, 32, 255])));
+  A.normalizeSceneLayer(source, output, 'scene-back');
+  const info = parsePng(fs.readFileSync(output));
+  assert.deepEqual(Array.from(info.rgba.subarray(0, 4)), [255, 96, 32, 255]);
+});
+
+test('远景层拒绝透明或半透明像素', () => {
+  const A = require('../tools/wizard-art/formal-assets');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wizard-formal-back-alpha-'));
+  const file = path.join(dir, 'hall-formal-back.png');
+  const rgba = Buffer.alloc(640 * 360 * 4, 0);
+  for (let i = 0; i < rgba.length; i += 4) { rgba[i] = 255; rgba[i + 1] = 96; rgba[i + 2] = 32; rgba[i + 3] = 128; }
+  fs.writeFileSync(file, encodePng(640, 360, rgba));
+  assert.match(A.checkAsset(file, 'scene-back').errors.join('；'), /全幅不透明/);
+});
+
+test('正式 raw 母图使用显式受控像素上限读取，默认上传上限仍保持不变', () => {
+  const A = require('../tools/wizard-art/formal-assets');
+  const raw = path.join(__dirname, '..', 'output', 'imagegen', 'wizard-formal-v1', 'raw', 'hall-formal-back.png');
+  const buffer = fs.readFileSync(raw);
+  assert.throws(() => parsePng(buffer), /尺寸过大/);
+  const info = parsePng(buffer, { maxPixels: A.FORMAL_SOURCE_MAX_PIXELS });
+  assert.deepEqual([info.width, info.height], [1672, 941]);
 });
 
 test('运行时正式 PNG 全部存在并通过透明、锚点和颜色上限检查', () => {
