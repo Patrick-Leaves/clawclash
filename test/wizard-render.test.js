@@ -408,18 +408,69 @@ test('正式角色使用 formalWizardFrame 的施法/受击/倒地帧', () => {
   assert.ok(roles.some((c) => c[1] === 7 * 64), '正式倒地应锁定第 7 帧');
 });
 
+test('正式炎弹飞行与命中实际绘制正式 atlas、源帧和 pivot', () => {
+  const h = harness();
+  const mode = { scene: 'formal', wizard: { left: 'formal', right: 'formal' }, fireball: 'formal' };
+  const view = {
+    me: { pos: [3, 3], hp: 100, status: {}, casting: null, shield: 0 },
+    opponent: { pos: [15, 3], hp: 100, status: {}, casting: null, shield: 0 },
+    game: { zones: [], projectiles: [{ owner: 'me', spell: 'fireball', pos: [9, 3], vel: [1, 0], radius: 0.2, rangeLeft: 6 }], clash: null },
+  };
+  h.draw({}, {}, undefined, {}, {
+    assetMode: mode,
+    view,
+    fx: [{ type: 'fireball-impact', at: [15, 3], color: '#ff7a1a', life: 360, time: 180 }],
+    time: 1000,
+  });
+  const flight = h.calls.find((c) => c[0] && /spell-fireball-formal\.png$/.test(c[0].url));
+  assert.ok(flight, '正式模式应绘制正式飞行 atlas');
+  assert.equal(flight[1], 4 * 64, '飞行 0.5 进度应取第 4 帧');
+  assert.deepEqual([flight[2], flight[3], flight[4]], [0, 64, 64], '飞行源帧边界应为 64×64');
+  const impact = h.calls.find((c) => c[0] && /impact-fireball-formal\.png$/.test(c[0].url));
+  assert.ok(impact, '正式模式应绘制正式命中 atlas');
+  assert.equal(impact[1], 3 * 96, '命中 0.5 进度应取第 3 帧');
+  assert.deepEqual([impact[2], impact[3], impact[4]], [0, 96, 96], '命中源帧边界应为 96×96');
+  const impactPoint = h.context.WizardVisual.project([15, 3]);
+  assert.equal(impact[5], Math.round(impactPoint[0] - 48), '命中 pivot x 应以 48px 为中心');
+  assert.equal(impact[6], Math.round(impactPoint[1] - 64), '命中 pivot y 应以 64px 为脚底基准');
+});
+
+test('正式左右角色镜像保持相同脚底锚点和屏幕基准坐标', () => {
+  const h = harness();
+  const mode = { scene: 'formal', wizard: { left: 'formal', right: 'formal' }, fireball: 'formal' };
+  h.draw({}, {}, { a: { kind: 'preset', preset: 1 }, b: { kind: 'preset', preset: 2 } }, {}, { assetMode: mode });
+  const roles = h.calls.filter((c) => c[0] && /wizard-formal-/.test(c[0].url));
+  assert.equal(roles.length, 2);
+  assert.deepEqual(roles.map((c) => c.slice(5, 7)), [[-32, -92], [-32, -92]], '左右角色都以 [32,92] 脚底锚点绘制');
+  assert.ok(h.calls.some((c) => c[0] === 'scale' && c[1] === -1), '右方角色必须水平镜像');
+});
+
 test('formalWizardFrame 覆盖正式施法 4/5、受击 6、倒地 7 帧', () => {
   const V = harness().context.WizardVisual;
-  assert.equal(V.formalWizardFrame('idle', 0).index, 0);
+  const stand = V.formalWizardFrame('idle', 0);
+  assert.equal(stand.index, 0);
+  assert.equal(stand.width, 64);
+  assert.equal(stand.height, 96);
+  assert.equal(stand.holdMs, 125);
+  assert.deepEqual(Array.from(stand.anchor), [32, 92]);
   assert.equal(V.formalWizardFrame('idle', 125).index, 1);
   assert.equal(V.formalWizardFrame('idle', 250).index, 2);
   assert.equal(V.formalWizardFrame('idle', 500).index, 0, '站立四帧循环应在 500ms 回到首帧');
-  assert.equal(V.formalWizardFrame('casting', 0).index, 4);
+  const cast0 = V.formalWizardFrame('casting', 0);
+  assert.equal(cast0.index, 4);
+  assert.equal(cast0.holdMs, 125);
   assert.equal(V.formalWizardFrame('casting', 124).index, 4);
-  assert.equal(V.formalWizardFrame('casting', 125).index, 5);
+  const cast1 = V.formalWizardFrame('casting', 125);
+  assert.equal(cast1.index, 5);
+  assert.equal(cast1.holdMs, 250);
   assert.equal(V.formalWizardFrame('casting', 249).index, 5);
   assert.equal(V.formalWizardFrame('casting', 250).index, 5, '施法完成后应停留第 5 帧');
-  assert.equal(V.formalWizardFrame('hit', 0).index, 6);
+  const hit = V.formalWizardFrame('hit', 0);
+  assert.equal(hit.index, 6);
+  assert.equal(hit.holdMs, 120);
+  assert.equal(hit.width, 64);
+  assert.equal(hit.height, 96);
+  assert.deepEqual(Array.from(hit.anchor), [32, 92]);
   assert.equal(V.formalWizardFrame('hit', 119).index, 6);
   assert.equal(V.formalWizardFrame('hit', 120).index, 6);
   assert.equal(V.formalWizardFrame('defeated', 0).index, 7);
