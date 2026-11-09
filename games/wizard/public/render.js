@@ -304,6 +304,98 @@
   const images = new Map();
   const assetModes = new WeakMap();
   let lastPreloadMode = null;
+  const DEFAULT_ASSET_MODE = Object.freeze({
+    scene: 'horizontal',
+    wizard: Object.freeze({ left: 'hd', right: 'hd' }),
+    fireball: 'hd',
+  });
+  const WIZARD_ASSET_CHANNELS = new Set(['formal', 'hd', 'legacy']);
+  const FIREBALL_ASSET_CHANNELS = new Set(['formal', 'hd', 'legacy']);
+
+  // 预加载结果的唯一归一化入口。试玩、回放、drawScene 和纯视觉签名都只消费这个
+  // 形状，避免某一路把缺省值或未知值解释成另一种资源模式。
+  function resolveAssetMode(preloadResult) {
+    const raw = preloadResult && typeof preloadResult === 'object' ? preloadResult : {};
+    const rawWizard = raw.wizard && typeof raw.wizard === 'object' ? raw.wizard : {};
+    const wizardChannel = (value) => WIZARD_ASSET_CHANNELS.has(value) ? value : 'hd';
+    const fireballChannel = (value) => FIREBALL_ASSET_CHANNELS.has(value) ? value : 'hd';
+    return Object.freeze({
+      scene: raw.scene === 'formal' ? 'formal' : 'horizontal',
+      wizard: Object.freeze({
+        left: wizardChannel(rawWizard.left),
+        right: wizardChannel(rawWizard.right),
+      }),
+      fireball: fireballChannel(raw.fireball),
+    });
+  }
+
+  function logicalPoint(value) {
+    if (!Array.isArray(value) || value.length < 2) return null;
+    const x = Number(value[0]), y = Number(value[1]);
+    return Number.isFinite(x) && Number.isFinite(y) ? [x, y] : null;
+  }
+  function projectedPoint(value) {
+    const point = logicalPoint(value);
+    return point ? projectPoint(point[0], point[1]).slice() : null;
+  }
+  function clampUnit(value) {
+    const n = Number(value);
+    return Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : 0;
+  }
+
+  // 纯视觉旁路：只把事件中的逻辑点映射到画面，并选择对应资源帧。
+  // 不读取引擎状态、不写入事件，也不参与结算或回放完整性校验。
+  function visualEventSignature(event, timeMs, assetMode) {
+    const ev = event && typeof event === 'object' ? event : {};
+    const mode = resolveAssetMode(assetMode);
+    const caster = logicalPoint(ev.caster || ev.actor || ev.foot || ev.from);
+    const fireballStart = logicalPoint(ev.fireballStart || ev.from || ev.caster || ev.actor);
+    const impact = logicalPoint(ev.impact || ev.at || ev.target || ev.to);
+    const side = ev.side === 'right' ? 'right' : 'left';
+    const spell = ev.spell === 'fireball' ? 'fireball' : null;
+    const duration = Number(ev.durationMs) > 0 ? Number(ev.durationMs) : 360;
+    const progress = clampUnit(ev.progress == null ? Number(timeMs) / duration : ev.progress);
+    const isFlight = ev.type === 'fireball-flight' || ev.stage === 'flight';
+    const isImpact = ev.type === 'fireball-impact' || ev.stage === 'impact';
+    let fireballFrame = null;
+    if (spell && (isFlight || isImpact) && mode.fireball !== 'legacy') {
+      const stage = isImpact ? 'impact' : 'flight';
+      fireballFrame = mode.fireball === 'formal' && visual && typeof visual.formalFireballFrame === 'function'
+        ? visual.formalFireballFrame(stage, progress)
+        : visual && typeof visual.fireballFrame === 'function'
+          ? visual.fireballFrame(stage, progress)
+          : null;
+    }
+    let wizardFrame = null, wizardAtlas = null;
+    const wizardState = ev.wizardState || ev.state || (ev.type === 'hit' ? 'hit' : ev.type === 'release' ? 'casting' : 'idle');
+    const wizardMode = mode.wizard[side];
+    if (wizardMode !== 'legacy' && visual) {
+      const preset = Number.isInteger(ev.preset) && ev.preset >= 1 && ev.preset <= 12
+        ? ev.preset : side === 'right' ? 2 : 1;
+      const id = String(preset).padStart(2, '0');
+      const manifest = typeof visual.formalManifest === 'function' ? visual.formalManifest() : null;
+      wizardAtlas = wizardMode === 'formal' && manifest
+        ? manifest.wizard[preset - 1].url
+        : `/games/wizard/sprites/wizard-hd-${id}.png`;
+      wizardFrame = wizardMode === 'formal' && typeof visual.formalWizardFrame === 'function'
+        ? visual.formalWizardFrame(wizardState, timeMs, 'formal')
+        : typeof visual.frame === 'function'
+          ? visual.frame('wizard', wizardState, timeMs, 'hd')
+          : null;
+    }
+    return {
+      foot: projectedPoint(caster),
+      fireballStart: projectedPoint(fireballStart),
+      impactPoint: projectedPoint(impact),
+      atlas: fireballFrame ? fireballFrame.atlas : null,
+      frame: fireballFrame ? fireballFrame.index : null,
+      pivot: fireballFrame && Array.isArray(fireballFrame.pivot) ? fireballFrame.pivot.slice() : null,
+      wizardAtlas,
+      wizardFrame,
+      assetMode: mode,
+    };
+  }
+
   const deaths = new WeakMap();
   // limit 缺省用全局上限 96；低画质档由播放器传 48。
   function pruneEffects(list, limit) {
@@ -434,7 +526,7 @@
   async function preloadVisualAssets({ ImageCtor, timeoutMs = 2500 } = {}) {
     const manifest = formalManifest();
     if (!manifest) {
-      const fallback = { scene: 'horizontal', wizard: { left: 'hd', right: 'hd' }, fireball: 'hd' };
+      const fallback = resolveAssetMode(DEFAULT_ASSET_MODE);
       lastPreloadMode = fallback; return fallback;
     }
     const sceneItems = Object.values(manifest.scene);
@@ -463,15 +555,15 @@
       ]);
       fireball = hdOk.every(Boolean) ? 'hd' : 'legacy';
     }
-    const result = { scene, wizard: { left: wizardModes[0], right: wizardModes[1] }, fireball };
+    const result = resolveAssetMode({ scene, wizard: { left: wizardModes[0], right: wizardModes[1] }, fireball });
     lastPreloadMode = result;
     return result;
   }
   function modeFor(opts) {
     const supplied = opts && opts.assetMode;
-    if (supplied && typeof supplied === 'object') return supplied;
-    if (lastPreloadMode) return lastPreloadMode;
-    return { scene: 'horizontal', wizard: { left: 'hd', right: 'hd' }, fireball: 'hd' };
+    if (supplied && typeof supplied === 'object') return resolveAssetMode(supplied);
+    if (lastPreloadMode) return resolveAssetMode(lastPreloadMode);
+    return resolveAssetMode(DEFAULT_ASSET_MODE);
   }
   function lockMode(ctx, opts) {
     let mode = assetModes.get(ctx);
@@ -1393,13 +1485,13 @@
     build();
     const requestedMode = hooks.assetMode || payload.assetMode;
     const assetPromise = requestedMode ? Promise.resolve(requestedMode) : preloadVisualAssets();
-    assetPromise.then((mode) => { assetMode = mode; assetsReady = true; }).catch(() => {
-      assetMode = { scene: 'horizontal', wizard: { left: 'hd', right: 'hd' }, fireball: 'hd' };
+    assetPromise.then((mode) => { assetMode = resolveAssetMode(mode); assetsReady = true; }).catch(() => {
+      assetMode = resolveAssetMode(DEFAULT_ASSET_MODE);
       assetsReady = true;
     });
     // 离线/单元测试上下文没有浏览器定时器，保持原有同步播放器行为；真实浏览器会等待预加载完成。
     if (!requestedMode && typeof root.setTimeout !== 'function') {
-      assetMode = { scene: 'horizontal', wizard: { left: 'hd', right: 'hd' }, fireball: 'hd' };
+      assetMode = resolveAssetMode(DEFAULT_ASSET_MODE);
       assetsReady = true;
     }
     clock.reset(0);
@@ -1544,12 +1636,12 @@
     }
     const requestedMode = (hooks && hooks.assetMode) || (opts && opts.assetMode);
     const assetPromise = requestedMode ? Promise.resolve(requestedMode) : preloadVisualAssets();
-    assetPromise.then((mode) => { assetMode = mode; assetsReady = true; }).catch(() => {
-      assetMode = { scene: 'horizontal', wizard: { left: 'hd', right: 'hd' }, fireball: 'hd' };
+    assetPromise.then((mode) => { assetMode = resolveAssetMode(mode); assetsReady = true; }).catch(() => {
+      assetMode = resolveAssetMode(DEFAULT_ASSET_MODE);
       assetsReady = true;
     });
     if (!requestedMode && typeof root.setTimeout !== 'function') {
-      assetMode = { scene: 'horizontal', wizard: { left: 'hd', right: 'hd' }, fireball: 'hd' };
+      assetMode = resolveAssetMode(DEFAULT_ASSET_MODE);
       assetsReady = true;
     }
     stepOnce(); // 先出一帧初始画面（tick 0 决策）
@@ -1575,6 +1667,6 @@
     RAW_W, RAW_H, LAYOUT, ANCHORS, proj, project: projectPoint, fitCanvas,
     PARTICLE_LIMIT, pruneEffects, drawScene, createReplay, createLive, SPELL_NAME, SPELL_COLOR,
     SPELL_SHAPE, STATUS_TEXT, TEXT_LIFE, EDGE_LIFE, BEAM_LIFE, makeHitEffects, makeReleaseEffects,
-    preloadVisualAssets,
+    preloadVisualAssets, resolveAssetMode, visualEventSignature,
   };
 })(typeof self !== 'undefined' ? self : this);
