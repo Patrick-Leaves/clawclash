@@ -401,7 +401,7 @@ test('正式角色使用 formalWizardFrame 的施法/受击/倒地帧', () => {
   const appearance = { a: { kind: 'preset', preset: 1 }, b: { kind: 'preset', preset: 2 } };
   h.draw({ casting: { spell: 'stun', releaseIn: 1 } }, {}, appearance, {}, { assetMode: mode });
   let roles = h.images().filter((c) => String(c[0].url).includes('wizard-formal-'));
-  assert.equal(roles[0][1], 5 * 64, '正式施法在当前时间应使用第 5 帧');
+  assert.equal(roles[0][1], 5 * 64, '正式施法在 250ms 后停留第 5 帧');
   h.calls.length = 0;
   h.draw({ hp: 0 }, {}, appearance, { right: 120 }, { assetMode: mode });
   roles = h.images().filter((c) => String(c[0].url).includes('wizard-formal-'));
@@ -410,10 +410,20 @@ test('正式角色使用 formalWizardFrame 的施法/受击/倒地帧', () => {
 
 test('formalWizardFrame 覆盖正式施法 4/5、受击 6、倒地 7 帧', () => {
   const V = harness().context.WizardVisual;
+  assert.equal(V.formalWizardFrame('idle', 0).index, 0);
+  assert.equal(V.formalWizardFrame('idle', 125).index, 1);
+  assert.equal(V.formalWizardFrame('idle', 250).index, 2);
+  assert.equal(V.formalWizardFrame('idle', 500).index, 0, '站立四帧循环应在 500ms 回到首帧');
   assert.equal(V.formalWizardFrame('casting', 0).index, 4);
+  assert.equal(V.formalWizardFrame('casting', 124).index, 4);
   assert.equal(V.formalWizardFrame('casting', 125).index, 5);
+  assert.equal(V.formalWizardFrame('casting', 249).index, 5);
+  assert.equal(V.formalWizardFrame('casting', 250).index, 5, '施法完成后应停留第 5 帧');
   assert.equal(V.formalWizardFrame('hit', 0).index, 6);
+  assert.equal(V.formalWizardFrame('hit', 119).index, 6);
+  assert.equal(V.formalWizardFrame('hit', 120).index, 6);
   assert.equal(V.formalWizardFrame('defeated', 0).index, 7);
+  assert.equal(V.formalWizardFrame('defeated', 9999).index, 7, '倒地帧必须锁定');
 });
 
 test('正式前景实际绘制 hall-formal-front 且交战安全区保持透明', () => {

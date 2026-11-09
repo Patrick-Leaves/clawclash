@@ -135,6 +135,7 @@
     if (normalized === 'defeated' || normalized === 'down') { index = legacy ? 3 : 7; holdMs = 0; }
     else if (normalized === 'hit' || normalized === 'hurt') { index = legacy ? 2 : 6; holdMs = 120; }
     else if (normalized === 'casting' || normalized === 'cast' || normalized === 'spell') {
+      // 正式施法在 250ms 内完成 4→5，之后停留在第 5 帧；旧单帧通道保持原有帧号。
       index = legacy ? 1 : (t < 125 ? 4 : 5); holdMs = legacy ? 125 : (index === 4 ? 125 : 250);
     } else {
       index = legacy ? Math.floor(t / 125) % 4 : Math.floor(t / 125) % 4;

@@ -81,6 +81,21 @@ test('returns eight fireball and six impact frames and rejects invalid stages', 
   assert.throws(() => V.fireballFrame('bogus', 0.5), /stage/i);
 });
 
+test('formal fireball frames use the formal atlases and clamp atlas boundaries', () => {
+  const V = loadVisual();
+  assert.deepEqual(V.formalFireballFrame('flight', 0), {
+    atlas: '/games/wizard/sprites/spell-fireball-formal.png', index: 0, pivot: [32, 32],
+  });
+  assert.equal(V.formalFireballFrame('flight', 0.999).index, 7);
+  assert.equal(V.formalFireballFrame('flight', 1).index, 7);
+  assert.deepEqual(V.formalFireballFrame('impact', 0), {
+    atlas: '/games/wizard/sprites/impact-fireball-formal.png', index: 0, pivot: [48, 64],
+  });
+  assert.equal(V.formalFireballFrame('impact', 0.999).index, 5);
+  assert.equal(V.formalFireballFrame('impact', 1).index, 5);
+  assert.throws(() => V.formalFireballFrame('bogus', 0.5), /stage/i);
+});
+
 test('returns the fixed eight-layer render order', () => {
   const V = loadVisual();
   assert.deepEqual(V.layerOrder(), [
