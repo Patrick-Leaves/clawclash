@@ -20,6 +20,11 @@ test('冻结正式四层场景、12 套巫师和两套炎弹清单', () => {
   assert.equal(Object.isFrozen(manifest.scene), true);
   assert.equal(Object.isFrozen(manifest.fireball), true);
   assert.equal(Object.isFrozen(manifest.wizard), true);
+  assert.equal(Object.isFrozen(manifest.scene.back), true);
+  assert.equal(Object.isFrozen(manifest.fireball.flight), true);
+  assert.equal(Object.isFrozen(manifest.fireball.flight.pivot), true);
+  assert.equal(Object.isFrozen(manifest.wizard[0]), true);
+  assert.equal(Object.isFrozen(manifest.wizard[0].anchor), true);
   assert.deepEqual(Object.keys(manifest.scene), ['back', 'arena', 'environment', 'front']);
   for (const [key, item] of Object.entries(manifest.scene)) {
     assert.equal(item.url, `/games/wizard/sprites/hall-formal-${key}.png`);

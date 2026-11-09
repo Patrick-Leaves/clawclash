@@ -39,9 +39,9 @@
   }
   const FORMAL_WIZARDS = Object.freeze(Array.from({ length: 12 }, (_, i) => formalWizardManifestItem(i + 1)));
   function deepFreeze(value) {
-    if (!value || typeof value !== 'object' || Object.isFrozen(value)) return value;
-    Object.freeze(value);
+    if (!value || typeof value !== 'object') return value;
     for (const child of Object.values(value)) deepFreeze(child);
+    Object.freeze(value);
     return value;
   }
   const FORMAL_MANIFEST = deepFreeze({ scene: FORMAL_SCENE, wizard: FORMAL_WIZARDS, fireball: FORMAL_FIREBALL });

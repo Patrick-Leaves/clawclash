@@ -43,3 +43,9 @@ Task 1 只冻结接口和离线检查，不发起任何付费生图请求。Task
 - `formalManifest()` 现返回递归深冻结对象，顶层、场景/炎弹包装对象、巫师数组及其嵌套项均不可变；测试增加 `Object.isFrozen` 断言。
 - 离线检查器补齐 `scene-arena` 战台外透明检查，以及 `scene-environment` 交战安全区透明检查；测试使用确定性 PNG 覆盖两种失败情形。
 - 颜色数量目前只统计并返回 `colors`，本轮不把颜色上限判错；正式颜色上限和母图规范化属于 Task 2，避免提前改变 brief 约定的分批边界。
+
+## Fix loop round 2（深冻结修复）
+
+- 修正递归深冻结顺序：即使场景、炎弹和巫师外层对象此前已冻结，也会继续递归冻结条目及其 `anchor`/`pivot` 数组。
+- 新增场景条目、炎弹条目与 pivot、巫师条目与 anchor 的 `Object.isFrozen` 断言。
+- 覆盖命令：`node --test --test-concurrency=1 test/wizard-formal-art-contract.test.js`、`node --test --test-concurrency=1 test/wizard*.test.js`、两条 `node --check`、`git diff --check`；结果均通过。
