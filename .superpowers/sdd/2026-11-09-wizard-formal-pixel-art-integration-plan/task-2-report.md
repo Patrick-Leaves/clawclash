@@ -53,7 +53,7 @@
 
 ## 本次验证输出
 
-- `node --test --test-concurrency=1 test/wizard-formal-art-contract.test.js`：8/8 通过。
+- `node --test --test-concurrency=1 test/wizard-formal-art-contract.test.js`：11/11 通过。
 - `node --check games/wizard/public/visual.js`：通过。
 - `node --check tools/wizard-art/formal-assets.js`：通过。
 - `git diff --check`：通过（仅有 Git 的换行格式提示）。
@@ -76,3 +76,9 @@
 - `node --check tools/wizard-art/normalize-formal-assets.js`：通过。
 - `node --check games/wizard/pixel_validate.js`：通过。
 - `git diff --check`：通过（仅有换行格式提示）。
+
+## 修复轮次 2/5（报告数字校正）
+
+- 将本节早期验证记录中的正式资产测试总数从过时的 `8/8` 校正为当前实际的 `11/11`；其他 `8/8` 仍表示资产数量和 raw→runtime 重跑数量，保持不变。
+- 复跑命令：`node --test --test-concurrency=1 test/wizard-formal-art-contract.test.js`。
+- 实际输出：11 个测试全部通过，`pass 11`、`fail 0`，退出码 0。
