@@ -416,6 +416,22 @@ test('formalWizardFrame 覆盖正式施法 4/5、受击 6、倒地 7 帧', () =>
   assert.equal(V.formalWizardFrame('defeated', 0).index, 7);
 });
 
+test('正式前景实际绘制 hall-formal-front 且交战安全区保持透明', () => {
+  const h = harness();
+  h.draw({}, {}, { a: { kind: 'preset', preset: 1 }, b: { kind: 'preset', preset: 2 } }, {}, {
+    assetMode: { scene: 'formal', wizard: { left: 'formal', right: 'formal' }, fireball: 'formal' },
+  });
+  const frontCalls = h.calls.filter((c) => c[0] && c[0].url && String(c[0].url).endsWith('/hall-formal-front.png'));
+  assert.equal(frontCalls.length, 1, 'formal 模式必须实际绘制正式前景层');
+  const file = path.join(__dirname, '..', 'games', 'wizard', 'public', 'sprites', 'hall-formal-front.png');
+  const png = parsePng(fs.readFileSync(file));
+  let covered = 0;
+  for (let y = 120; y <= 276; y++) for (let x = 48; x <= 592; x++) {
+    if (png.rgba[(y * png.width + x) * 4 + 3] !== 0) covered++;
+  }
+  assert.equal(covered, 0, '正式前景不得遮挡 x=48..592、y=120..276 交战安全区');
+});
+
 test('正式资源预加载按场景组原子决定，并暴露回退状态', async () => {
   const h = harness();
   const mode = await h.context.WizardRender.preloadVisualAssets({ ImageCtor: h.context.Image, timeoutMs: 20 });
