@@ -311,6 +311,7 @@
   });
   const WIZARD_ASSET_CHANNELS = new Set(['formal', 'hd', 'legacy']);
   const FIREBALL_ASSET_CHANNELS = new Set(['formal', 'hd', 'legacy']);
+  let sharedPreloadPromise = null;
 
   // 预加载结果的唯一归一化入口。试玩、回放、drawScene 和纯视觉签名都只消费这个
   // 形状，避免某一路把缺省值或未知值解释成另一种资源模式。
@@ -348,10 +349,12 @@
   function visualEventSignature(event, timeMs, assetMode) {
     const ev = event && typeof event === 'object' ? event : {};
     const mode = resolveAssetMode(assetMode);
-    const caster = logicalPoint(ev.caster || ev.actor || ev.foot || ev.from);
-    const fireballStart = logicalPoint(ev.fireballStart || ev.from || ev.caster || ev.actor);
-    const impact = logicalPoint(ev.impact || ev.at || ev.target || ev.to);
     const side = ev.side === 'right' ? 'right' : 'left';
+    const defaultCaster = side === 'right' ? [15, 3] : [3, 3];
+    const defaultImpact = side === 'right' ? [3, 3] : [15, 3];
+    const caster = logicalPoint(ev.caster || ev.actor || ev.foot || ev.from) || defaultCaster;
+    const fireballStart = logicalPoint(ev.fireballStart || ev.from || ev.caster || ev.actor) || caster;
+    const impact = logicalPoint(ev.impact || ev.at || ev.target || ev.to) || defaultImpact;
     const spell = ev.spell === 'fireball' ? 'fireball' : null;
     const duration = Number(ev.durationMs) > 0 ? Number(ev.durationMs) : 360;
     const progress = clampUnit(ev.progress == null ? Number(timeMs) / duration : ev.progress);
@@ -374,13 +377,16 @@
         ? ev.preset : side === 'right' ? 2 : 1;
       const id = String(preset).padStart(2, '0');
       const manifest = typeof visual.formalManifest === 'function' ? visual.formalManifest() : null;
-      wizardAtlas = wizardMode === 'formal' && manifest
+      const formalPreset = preset === 1 || preset === 2;
+      wizardAtlas = wizardMode === 'formal' && formalPreset && manifest
         ? manifest.wizard[preset - 1].url
-        : `/games/wizard/sprites/wizard-hd-${id}.png`;
-      wizardFrame = wizardMode === 'formal' && typeof visual.formalWizardFrame === 'function'
+        : wizardMode === 'legacy'
+          ? `/games/wizard/sprites/wizard-${id}.png`
+          : `/games/wizard/sprites/wizard-hd-${id}.png`;
+      wizardFrame = wizardMode === 'formal' && formalPreset && typeof visual.formalWizardFrame === 'function'
         ? visual.formalWizardFrame(wizardState, timeMs, 'formal')
         : typeof visual.frame === 'function'
-          ? visual.frame('wizard', wizardState, timeMs, 'hd')
+          ? visual.frame('wizard', wizardState, timeMs, wizardMode === 'legacy' ? 'legacy' : 'hd')
           : null;
     }
     return {
@@ -523,7 +529,7 @@
   function formalManifest() {
     return visual && typeof visual.formalManifest === 'function' ? visual.formalManifest() : null;
   }
-  async function preloadVisualAssets({ ImageCtor, timeoutMs = 2500 } = {}) {
+  async function preloadVisualAssetsOnce({ ImageCtor, timeoutMs = 2500 } = {}) {
     const manifest = formalManifest();
     if (!manifest) {
       const fallback = resolveAssetMode(DEFAULT_ASSET_MODE);
@@ -558,6 +564,15 @@
     const result = resolveAssetMode({ scene, wizard: { left: wizardModes[0], right: wizardModes[1] }, fireball });
     lastPreloadMode = result;
     return result;
+  }
+  function preloadVisualAssets(options = {}) {
+    if (!sharedPreloadPromise) {
+      sharedPreloadPromise = preloadVisualAssetsOnce(options).catch((error) => {
+        sharedPreloadPromise = null;
+        throw error;
+      });
+    }
+    return sharedPreloadPromise;
   }
   function modeFor(opts) {
     const supplied = opts && opts.assetMode;
@@ -604,8 +619,9 @@
     const look = opts.appearance || { kind: 'preset', preset: side === 'left' ? 1 : 2 };
     const upload = look.kind === 'upload';
     const urls = upload ? { legacy: spriteUrl(look) } : presetSpriteUrls(look);
-    const formal = !upload && opts.assetMode === 'formal' && visual && typeof visual.formalManifest === 'function'
-      ? visual.formalManifest().wizard[(look && Number.isInteger(look.preset) ? look.preset : 1) - 1] : null;
+    const preset = look && Number.isInteger(look.preset) ? look.preset : 1;
+    const formal = !upload && (preset === 1 || preset === 2) && opts.assetMode === 'formal' && visual && typeof visual.formalManifest === 'function'
+      ? visual.formalManifest().wizard[preset - 1] : null;
     const formalItem = formal && imageFor(formal.url);
     const hd = !upload && imageFor(urls.hd);
     const legacy = imageFor(urls.legacy);

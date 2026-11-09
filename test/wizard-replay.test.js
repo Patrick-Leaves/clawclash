@@ -105,3 +105,20 @@ test('回放校验拒绝超出 0..3 的角力出价', () => {
   target[3] = 4;
   assert.throws(() => E.replayFrom(bad), /出价|bid|范围/);
 });
+
+test('视觉资源模式旁路不参与回放裁定', () => {
+  const rec = record(12);
+  const expected = E.replayFrom(rec);
+  for (const assetMode of [
+    { scene: 'formal', wizard: { left: 'formal', right: 'formal' }, fireball: 'formal' },
+    { scene: 'horizontal', wizard: { left: 'hd', right: 'legacy' }, fireball: 'hd' },
+    { scene: 'horizontal', wizard: { left: 'legacy', right: 'legacy' }, fireball: 'legacy' },
+  ]) {
+    const replayed = E.replayFrom({ ...rec, assetMode });
+    assert.deepEqual(
+      { endHash: replayed.endHash, winner: replayed.winner, ticks: replayed.ticks, hp: replayed.hp },
+      { endHash: expected.endHash, winner: expected.winner, ticks: expected.ticks, hp: expected.hp },
+      'assetMode 不得改变裁定结果',
+    );
+  }
+});
