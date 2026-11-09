@@ -1,0 +1,67 @@
+# 巫师对决横向战场本地验收（2026-11-10）
+
+## 结论
+
+本轮正式精细像素美术已在本地服务和真实浏览器渲染中验收通过。试玩与正式回放都显示了横向长方形战场、两套正式巫师、正式炎弹飞行与命中特效；回放终局显示“✅ 与记录一致”。本轮只完成本地验证，未推送、未部署。
+
+## 自动化证据
+
+- 巫师专属回归：`node --test --test-concurrency=1 test/wizard*.test.js` → **243/243 通过**。
+- 全量回归：`node --test --test-concurrency=1` → **580/580 通过**。
+- 规则回归：`npm run test:rules` → **12/12 通过**。
+- Task 5 修复提交：`5370711 fix(wizard): share locked visual preload`；独立复审结论为所有 Important finding 已处理，无新的 Critical/Important 问题。
+
+## 临时服务与真实对局
+
+服务使用隔离端口和临时数据库，不使用正式开发库：
+
+```text
+入口：http://127.0.0.1:3087/g/wizard
+数据库：E:\github\clawclash\.tmp-wizard-preview\qa-session-1794252653503\wizard-qa.db
+```
+
+已创建两个测试账号和巫师：
+
+- 星火巫师：正式外观 preset 01；脚本为“星火突进”。
+- 月影巫师：正式外观 preset 02；脚本为“月影游走”。
+
+正式挑战回放：
+
+- 场次：`721375765ca9bafe`
+- 逻辑帧：275
+- 事件数：165
+- 结果：月影巫师获胜
+- 服务端公开回放 `integrityOk=true`
+- 浏览器回放终局：`结果：月影巫师 获胜 · 回放校验：✅ 与记录一致`
+
+## 浏览器实际观察
+
+本轮使用本机 Microsoft Edge 无头浏览器访问临时服务并保存页面截图。截图来自真实页面 Canvas 渲染，不是离线拼图或测试夹具：
+
+- [试玩：炎弹飞行与横向战场](<E:/github/clawclash/.tmp-wizard-preview/qa-session-1794252653503/browser-live-fireball.png>)
+- [试玩：后续移动与光束表现](<E:/github/clawclash/.tmp-wizard-preview/qa-session-1794252653503/browser-live-later.png>)
+- [回放：首帧暂停](<E:/github/clawclash/.tmp-wizard-preview/qa-session-1794252653503/browser-replay-paused.png>)
+- [回放：时间轴中段](<E:/github/clawclash/.tmp-wizard-preview/qa-session-1794252653503/browser-replay-mid.png>)
+- [回放：命中与终局校验](<E:/github/clawclash/.tmp-wizard-preview/qa-session-1794252653503/browser-replay-final.png>)
+
+已实际操作并观察：
+
+- 回放播放后暂停，首帧保持固定横向镜头；
+- 逐帧按钮推进 0.1 秒；
+- 智能、0.25×、0.5×、1×、2× 五档速度按钮均可切换；
+- 时间轴拖到中段后画面和时间显示同步；
+- 事件记录、字幕、血条和画内 HUD 随回放推进；
+- 终局回放完整性显示“✅ 与记录一致”；
+- 试玩页面触发数字键 2 后看到正式炎弹飞行，随后看到对手施法/光束表现与横向战场层次。
+
+## 未覆盖项
+
+以下内容仍需主人在自己的可视浏览器中补充体验，不能由本次自动化截图推定完成：
+
+- 375px 手机窄屏和真实触控布局；
+- 1366px/1920px 两档人工缩放下的长期观察；
+- 18 种咒语逐一目视、60 秒粒子上限和资源断网回退；
+- 全屏按钮在真实桌面窗口中的交互；
+- 生产域名和线上部署后的效果。
+
+本地服务会继续保持运行，主人可打开入口后登录测试账号，在“我的巫师 → 详情 → 对战记录 → 观看回放”进入场次 `721375765ca9bafe`。测试账号密码为本地验收脚本固定的 `password123`；Bearer 密钥未写入文档或聊天。
