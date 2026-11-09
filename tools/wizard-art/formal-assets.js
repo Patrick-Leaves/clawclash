@@ -7,6 +7,7 @@ const { parsePng } = require('../../games/wizard/pixel_validate');
 
 const ROOT = path.join(__dirname, '../../games/wizard/public/sprites');
 const ARENA = Object.freeze({ left: 48, right: 592, top: 120, bottom: 276 });
+const MAX_FORMAL_COLORS = 4096;
 const EXPECTED = Object.freeze({
   'scene-back': [640, 360, 1, 640, 360],
   'scene-arena': [640, 360, 1, 640, 360],
@@ -16,6 +17,142 @@ const EXPECTED = Object.freeze({
   fireball: [512, 64, 8, 64, 64],
   impact: [576, 96, 6, 96, 96],
 });
+
+function nearest(value, max) { return Math.max(0, Math.min(max - 1, Math.round(value))); }
+
+function sourcePixel(info, x, y) {
+  const xx = nearest(x, info.width), yy = nearest(y, info.height);
+  const i = (yy * info.width + xx) * 4;
+  return [info.rgba[i], info.rgba[i + 1], info.rgba[i + 2], info.rgba[i + 3]];
+}
+
+function quantize(r, g, b, a) {
+  if (a === 0) return [0, 0, 0, 0];
+  // 固定 5-bit 通道量化，保证正式 PNG 颜色数可控且跨机器确定。
+  return [Math.round(r / 32) * 32, Math.round(g / 32) * 32, Math.round(b / 32) * 32, a];
+}
+
+function resizeNearest(info, width, height) {
+  const rgba = Buffer.alloc(width * height * 4);
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const p = sourcePixel(info, x * info.width / width, y * info.height / height);
+    const q = quantize(...p);
+    rgba.set(q, (y * width + x) * 4);
+  }
+  return { width, height, rgba };
+}
+
+function maskArena(rgba, width, height, mode) {
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const inside = x >= ARENA.left && x <= ARENA.right && y >= ARENA.top && y <= ARENA.bottom;
+    const keep = mode === 'inside' ? inside : !inside;
+    if (!keep) rgba[(y * width + x) * 4 + 3] = 0;
+  }
+}
+
+function normalizeSceneLayer(input, output, kind) {
+  const info = parsePng(fs.readFileSync(input));
+  const scaled = resizeNearest(info, 640, 360);
+  if (kind === 'scene-arena') maskArena(scaled.rgba, 640, 360, 'inside');
+  if (kind === 'scene-environment' || kind === 'scene-front') maskArena(scaled.rgba, 640, 360, 'outside');
+  if (kind === 'scene-back') {
+    for (let i = 3; i < scaled.rgba.length; i += 4) {
+      if (scaled.rgba[i] === 0) scaled.rgba[i] = 255;
+    }
+  }
+  fs.mkdirSync(path.dirname(output), { recursive: true });
+  fs.writeFileSync(output, require('../../games/wizard/pixel_validate').encodePng(640, 360, scaled.rgba));
+  return output;
+}
+
+function removeBackground(info) {
+  const corners = [sourcePixel(info, 0, 0), sourcePixel(info, info.width - 1, 0), sourcePixel(info, 0, info.height - 1), sourcePixel(info, info.width - 1, info.height - 1)];
+  const bg = corners.reduce((acc, p) => acc.map((v, i) => v + p[i]), [0, 0, 0]).map((v) => v / corners.length);
+  const rgba = Buffer.from(info.rgba);
+  for (let i = 0; i < rgba.length; i += 4) {
+    const d = Math.abs(rgba[i] - bg[0]) + Math.abs(rgba[i + 1] - bg[1]) + Math.abs(rgba[i + 2] - bg[2]);
+    if (d < 48) rgba[i + 3] = 0;
+    if (rgba[i + 3] === 0) rgba[i] = rgba[i + 1] = rgba[i + 2] = 0;
+  }
+  return { width: info.width, height: info.height, rgba };
+}
+
+function sliceHorizontal(info, startX, width) {
+  const rgba = Buffer.alloc(width * info.height * 4);
+  for (let y = 0; y < info.height; y++) {
+    info.rgba.copy(rgba, y * width * 4, (y * info.width + startX) * 4, (y * info.width + startX + width) * 4);
+  }
+  return { width, height: info.height, rgba };
+}
+
+function cropOpaque(info) {
+  let minX = info.width, minY = info.height, maxX = -1, maxY = -1;
+  for (let y = 0; y < info.height; y++) for (let x = 0; x < info.width; x++) {
+    if (info.rgba[(y * info.width + x) * 4 + 3] > 0) { minX = Math.min(minX, x); minY = Math.min(minY, y); maxX = Math.max(maxX, x); maxY = Math.max(maxY, y); }
+  }
+  if (maxX < 0) return { width: 1, height: 1, rgba: Buffer.from([255, 255, 255, 255]) };
+  const width = maxX - minX + 1, height = maxY - minY + 1, rgba = Buffer.alloc(width * height * 4);
+  for (let y = 0; y < height; y++) info.rgba.copy(rgba, y * width * 4, ((minY + y) * info.width + minX) * 4, ((minY + y) * info.width + minX + width) * 4);
+  return { width, height, rgba };
+}
+
+function fitTransparent(info, width, height, anchorY, mode) {
+  const cropped = cropOpaque(info);
+  const scale = Math.min((width - 8) / cropped.width, (height - 8) / cropped.height);
+  const sw = Math.max(1, Math.round(cropped.width * scale)), sh = Math.max(1, Math.round(cropped.height * scale));
+  const scaled = resizeNearest(cropped, sw, sh);
+  const rgba = Buffer.alloc(width * height * 4);
+  const left = Math.floor((width - sw) / 2);
+  // 角色和命中特效的锚点落在最后一个可见像素；飞弹 pivot 在画布中心。
+  const top = mode === 'center'
+    ? Math.floor((height - sh) / 2)
+    : Math.max(0, anchorY - sh + 1);
+  for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
+    const sx = (y * sw + x) * 4, dx = ((top + y) * width + left + x) * 4;
+    if (top + y >= 0 && top + y < height && left + x >= 0 && left + x < width) scaled.rgba.copy(rgba, dx, sx, sx + 4);
+  }
+  if (mode === 'bottom') {
+    let last = -1;
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) if (rgba[(y * width + x) * 4 + 3] > 0) last = Math.max(last, y);
+    const delta = anchorY - last;
+    if (last >= 0 && delta !== 0) {
+      const shifted = Buffer.alloc(rgba.length);
+      for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+        const ny = y + delta;
+        if (ny < 0 || ny >= height) continue;
+        rgba.copy(shifted, (ny * width + x) * 4, (y * width + x) * 4, (y * width + x + 1) * 4);
+      }
+      shifted.copy(rgba);
+    }
+  }
+  return rgba;
+}
+
+function normalizeAtlas(input, output, kind) {
+  const decoded = parsePng(fs.readFileSync(input));
+  const isWizard = kind === 'wizard';
+  const isImpact = kind === 'impact';
+  const frameWidth = isImpact ? 96 : 64;
+  const frameHeight = isWizard || isImpact ? 96 : 64;
+  const frames = isImpact ? 6 : 8;
+  const anchorY = isWizard ? 92 : isImpact ? 64 : 32;
+  const strip = decoded.width / decoded.height > 1.5 && decoded.width >= frames * 2;
+  const sourceFrames = strip
+    ? Array.from({ length: frames }, (_, i) => {
+      const start = Math.floor(i * decoded.width / frames);
+      const end = Math.floor((i + 1) * decoded.width / frames);
+      return removeBackground(sliceHorizontal(decoded, start, Math.max(1, end - start)));
+    })
+    : Array.from({ length: frames }, () => removeBackground(decoded));
+  const rgba = Buffer.alloc(frameWidth * frames * frameHeight * 4);
+  for (let i = 0; i < frames; i++) {
+    const frame = fitTransparent(sourceFrames[i], frameWidth, frameHeight, anchorY, isWizard || isImpact ? 'bottom' : 'center');
+    for (let y = 0; y < frameHeight; y++) frame.copy(rgba, (y * frameWidth * frames + i * frameWidth) * 4, y * frameWidth * 4, (y + 1) * frameWidth * 4);
+  }
+  fs.mkdirSync(path.dirname(output), { recursive: true });
+  fs.writeFileSync(output, require('../../games/wizard/pixel_validate').encodePng(frameWidth * frames, frameHeight, rgba));
+  return output;
+}
 
 function alphaStats(rgba) {
   const alpha = { opaque: 0, transparent: 0, partial: 0 };
@@ -46,6 +183,7 @@ function checkAsset(file, kind) {
   result.frames = kind.startsWith('scene-') ? 1 : Math.floor(info.width / frameWidth);
   if (info.width !== width || info.height !== height) result.errors.push(`尺寸应为 ${width}×${height}`);
   if (result.frames !== frames) result.errors.push(`帧数应为 ${frames}`);
+  if (result.colors > MAX_FORMAL_COLORS) result.errors.push(`颜色数不得超过 ${MAX_FORMAL_COLORS} 色`);
   if (kind === 'scene-back' && result.alpha.transparent) result.errors.push('远景层必须全幅不透明');
   if (kind === 'scene-arena') {
     for (let y = 0; y < info.height; y++) for (let x = 0; x < info.width; x++) {
@@ -113,4 +251,4 @@ function runtimeFiles() {
 
 function checkBatch(files = runtimeFiles()) { return files.map((file) => checkAsset(file, kindOf(file))); }
 
-module.exports = { ROOT, ARENA, EXPECTED, kindOf, runtimeFiles, checkAsset, checkBatch };
+module.exports = { ROOT, ARENA, MAX_FORMAL_COLORS, EXPECTED, kindOf, runtimeFiles, checkAsset, checkBatch, normalizeSceneLayer, normalizeAtlas };

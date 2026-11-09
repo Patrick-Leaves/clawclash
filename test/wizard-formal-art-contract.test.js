@@ -115,3 +115,40 @@ test('离线检查器在无文件时仍返回可读的契约错误', () => {
   assert.equal(typeof result.alpha, 'object');
   assert.equal(typeof result.colors, 'number');
 });
+
+test('正式资产规范化入口固定输出场景和图集尺寸', () => {
+  const A = require('../tools/wizard-art/formal-assets');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wizard-formal-normalize-'));
+  const source = path.join(dir, 'source.png');
+  const rgba = Buffer.alloc(64 * 64 * 4, 0);
+  for (let y = 8; y < 56; y++) for (let x = 8; x < 56; x++) {
+    const i = (y * 64 + x) * 4; rgba[i] = 255; rgba[i + 1] = 96; rgba[i + 2] = 32; rgba[i + 3] = 255;
+  }
+  fs.writeFileSync(source, encodePng(64, 64, rgba));
+  const scene = path.join(dir, 'hall-formal-arena.png');
+  const atlas = path.join(dir, 'wizard-formal-01.png');
+  A.normalizeSceneLayer(source, scene, 'scene-arena');
+  A.normalizeAtlas(source, atlas, 'wizard');
+  assert.deepEqual([A.checkAsset(scene, 'scene-arena').width, A.checkAsset(scene, 'scene-arena').height], [640, 360]);
+  assert.deepEqual([A.checkAsset(atlas, 'wizard').width, A.checkAsset(atlas, 'wizard').height], [512, 96]);
+});
+
+test('运行时正式 PNG 全部存在并通过透明、锚点和颜色上限检查', () => {
+  const A = require('../tools/wizard-art/formal-assets');
+  const files = A.runtimeFiles();
+  for (const file of files) assert.equal(fs.existsSync(file), true, `缺少正式资产：${path.basename(file)}`);
+  const results = A.checkBatch(files);
+  assert.equal(results.length, 8);
+  for (const result of results) {
+    assert.deepEqual(result.errors, [], `${path.basename(result.file)}: ${result.errors.join('；')}`);
+    assert.ok(result.colors <= A.MAX_FORMAL_COLORS, `${path.basename(result.file)} 颜色数超限`);
+  }
+  const byKind = Object.fromEntries(results.map((result) => [A.kindOf(result.file), result]));
+  assert.equal(byKind['scene-back'].alpha.transparent, 0);
+  assert.ok(byKind['scene-arena'].alpha.transparent > 0);
+  assert.ok(byKind['scene-environment'].alpha.transparent > 0);
+  assert.ok(byKind['scene-front'].alpha.transparent > 0);
+  assert.ok(byKind.wizard.alpha.transparent > 0);
+  assert.ok(byKind.fireball.alpha.transparent > 0);
+  assert.ok(byKind.impact.alpha.transparent > 0);
+});
