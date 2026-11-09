@@ -200,3 +200,7 @@
 8. 更新后的 QA 和阶段交接文档，明确“本地已实现、自查结果、未推送、未部署”。
 
 本 Spec 通过后，下一步只进入 `superpowers:writing-plans`，计划会按首批垂直切片拆成可逐项验收的任务，并在执行前单独提交新增生图预算估算。
+
+## 14. 执行记录
+
+- Task 1（正式资产清单、8 帧角色契约、炎弹帧契约与离线检查器）已在本地完成；报告见 [`task-1-report.md`](../../../.superpowers/sdd/2026-11-09-wizard-formal-pixel-art-integration-plan/task-1-report.md)。本次未生成图片、未调用 Wokey、未修改规则引擎、未推送、未部署。

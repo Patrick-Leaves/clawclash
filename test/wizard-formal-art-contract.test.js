@@ -1,0 +1,112 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const fs = require('node:fs');
+const os = require('node:os');
+const { encodePng } = require('../games/wizard/pixel_validate');
+
+function loadVisual() {
+  const file = path.join(__dirname, '..', 'games', 'wizard', 'public', 'visual.js');
+  delete require.cache[require.resolve(file)];
+  return require(file);
+}
+
+test('冻结正式四层场景、12 套巫师和两套炎弹清单', () => {
+  const V = loadVisual();
+  const manifest = V.formalManifest();
+  assert.equal(Object.isFrozen(manifest), true);
+  assert.equal(Object.isFrozen(manifest.scene), true);
+  assert.equal(Object.isFrozen(manifest.fireball), true);
+  assert.equal(Object.isFrozen(manifest.wizard), true);
+  assert.deepEqual(Object.keys(manifest.scene), ['back', 'arena', 'environment', 'front']);
+  for (const [key, item] of Object.entries(manifest.scene)) {
+    assert.equal(item.url, `/games/wizard/sprites/hall-formal-${key}.png`);
+    assert.deepEqual([item.width, item.height, item.frames], [640, 360, 1]);
+    assert.equal(typeof item.fallback, 'string');
+  }
+  assert.equal(manifest.wizard.length, 12);
+  for (const item of manifest.wizard) {
+    assert.match(item.url, /wizard-formal-(0[1-9]|1[0-2])\.png$/);
+    assert.deepEqual([item.width, item.height, item.frames, item.frameWidth, item.frameHeight], [512, 96, 8, 64, 96]);
+    assert.deepEqual(item.anchor, [32, 92]);
+    assert.match(item.fallback, /wizard-hd-(0[1-9]|1[0-2])\.png$/);
+  }
+  assert.deepEqual(manifest.fireball.flight, {
+    url: '/games/wizard/sprites/spell-fireball-formal.png',
+    width: 512, height: 64, frames: 8, frameWidth: 64, frameHeight: 64,
+    pivot: [32, 32], fallback: '/games/wizard/sprites/spell-fireball-hd.png',
+  });
+  assert.deepEqual(manifest.fireball.impact, {
+    url: '/games/wizard/sprites/impact-fireball-formal.png',
+    width: 576, height: 96, frames: 6, frameWidth: 96, frameHeight: 96,
+    pivot: [48, 64], fallback: '/games/wizard/sprites/impact-fireball-hd.png',
+  });
+});
+
+test('场景战台外和环境交战区透明规则由离线检查器执行', () => {
+  const A = require('../tools/wizard-art/formal-assets');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wizard-formal-contract-'));
+  const opaque = Buffer.alloc(640 * 360 * 4, 255);
+  const arenaFile = path.join(dir, 'hall-formal-arena.png');
+  const environmentFile = path.join(dir, 'hall-formal-environment.png');
+  fs.writeFileSync(arenaFile, encodePng(640, 360, opaque));
+  fs.writeFileSync(environmentFile, encodePng(640, 360, opaque));
+  assert.match(A.checkAsset(arenaFile, 'scene-arena').errors.join('；'), /战台外必须透明/);
+  assert.match(A.checkAsset(environmentFile, 'scene-environment').errors.join('；'), /交战安全区被遮挡/);
+});
+
+test('正式资源组键名和回退 URL 稳定', () => {
+  const V = loadVisual();
+  assert.deepEqual(V.sceneAssetGroup(), {
+    back: '/games/wizard/sprites/hall-formal-back.png',
+    arena: '/games/wizard/sprites/hall-formal-arena.png',
+    environment: '/games/wizard/sprites/hall-formal-environment.png',
+    front: '/games/wizard/sprites/hall-formal-front.png',
+    fallback: {
+      back: '/games/wizard/sprites/hall-horizontal-back.png',
+      arena: '/games/wizard/sprites/hall-horizontal-back.png',
+      environment: '/games/wizard/sprites/hall-horizontal-back.png',
+      front: '/games/wizard/sprites/hall-horizontal-front.png',
+    },
+  });
+});
+
+test('正式巫师时间映射覆盖循环、施法、受击和倒地锁定', () => {
+  const V = loadVisual();
+  assert.deepEqual(V.formalWizardFrame('idle', 0), { index: 0, width: 64, height: 96, anchor: [32, 92], holdMs: 125 });
+  assert.deepEqual(V.formalWizardFrame('idle', 124), { index: 0, width: 64, height: 96, anchor: [32, 92], holdMs: 125 });
+  assert.equal(V.formalWizardFrame('idle', 125).index, 1);
+  assert.equal(V.formalWizardFrame('idle', 249).index, 1);
+  assert.equal(V.formalWizardFrame('idle', 250).index, 2);
+  assert.deepEqual(V.formalWizardFrame('casting', 0).index, 4);
+  assert.deepEqual(V.formalWizardFrame('casting', 124).index, 4);
+  assert.deepEqual(V.formalWizardFrame('casting', 125).index, 5);
+  assert.deepEqual(V.formalWizardFrame('casting', 250).index, 5);
+  assert.deepEqual(V.formalWizardFrame('hit', 120), { index: 6, width: 64, height: 96, anchor: [32, 92], holdMs: 120 });
+  assert.deepEqual(V.formalWizardFrame('defeated', 999999), { index: 7, width: 64, height: 96, anchor: [32, 92], holdMs: 0 });
+  assert.deepEqual(V.formalWizardFrame('idle', 125, 'legacy'), { index: 1, width: 32, height: 48, anchor: [16, 46], holdMs: 125 });
+});
+
+test('正式炎弹帧返回图集 URL、帧号和 pivot', () => {
+  const V = loadVisual();
+  assert.deepEqual(V.formalFireballFrame('flight', 0), {
+    atlas: '/games/wizard/sprites/spell-fireball-formal.png', index: 0, pivot: [32, 32],
+  });
+  assert.equal(V.formalFireballFrame('flight', 1).index, 7);
+  assert.deepEqual(V.formalFireballFrame('impact', 0), {
+    atlas: '/games/wizard/sprites/impact-fireball-formal.png', index: 0, pivot: [48, 64],
+  });
+  assert.equal(V.formalFireballFrame('impact', 1).index, 5);
+  assert.throws(() => V.formalFireballFrame('bogus', 0.5), /stage/i);
+});
+
+test('离线检查器在无文件时仍返回可读的契约错误', () => {
+  const A = require('../tools/wizard-art/formal-assets');
+  const result = A.checkAsset(path.join(__dirname, 'fixtures', 'missing-formal.png'), 'scene-back');
+  assert.deepEqual(result.errors.length > 0, true);
+  assert.match(result.errors[0], /不存在|读取|ENOENT/i);
+  assert.equal(typeof result.alpha, 'object');
+  assert.equal(typeof result.colors, 'number');
+});
