@@ -395,6 +395,27 @@ test('正式场景四层成功时只绘制正式 PNG，且同一画布锁定 ass
   assert.ok(second.some((url) => url.includes('hall-formal-')), '播放过程中不得切换到横向场景');
 });
 
+test('正式角色使用 formalWizardFrame 的施法/受击/倒地帧', () => {
+  const h = harness();
+  const mode = { scene: 'formal', wizard: { left: 'formal', right: 'formal' }, fireball: 'formal' };
+  const appearance = { a: { kind: 'preset', preset: 1 }, b: { kind: 'preset', preset: 2 } };
+  h.draw({ casting: { spell: 'stun', releaseIn: 1 } }, {}, appearance, {}, { assetMode: mode });
+  let roles = h.images().filter((c) => String(c[0].url).includes('wizard-formal-'));
+  assert.equal(roles[0][1], 5 * 64, '正式施法在当前时间应使用第 5 帧');
+  h.calls.length = 0;
+  h.draw({ hp: 0 }, {}, appearance, { right: 120 }, { assetMode: mode });
+  roles = h.images().filter((c) => String(c[0].url).includes('wizard-formal-'));
+  assert.ok(roles.some((c) => c[1] === 7 * 64), '正式倒地应锁定第 7 帧');
+});
+
+test('formalWizardFrame 覆盖正式施法 4/5、受击 6、倒地 7 帧', () => {
+  const V = harness().context.WizardVisual;
+  assert.equal(V.formalWizardFrame('casting', 0).index, 4);
+  assert.equal(V.formalWizardFrame('casting', 125).index, 5);
+  assert.equal(V.formalWizardFrame('hit', 0).index, 6);
+  assert.equal(V.formalWizardFrame('defeated', 0).index, 7);
+});
+
 test('正式资源预加载按场景组原子决定，并暴露回退状态', async () => {
   const h = harness();
   const mode = await h.context.WizardRender.preloadVisualAssets({ ImageCtor: h.context.Image, timeoutMs: 20 });
@@ -411,6 +432,19 @@ test('正式资源预加载按场景组原子决定，并暴露回退状态', as
   const firstPair = await missingExtra.context.WizardRender.preloadVisualAssets({ ImageCtor: missingExtra.context.Image, timeoutMs: 20 });
   assert.equal(firstPair.wizard.left, 'formal', '缺少 formal-03 不得阻塞首批左侧 formal-01');
   assert.equal(firstPair.wizard.right, 'formal', '缺少 formal-03 不得阻塞首批右侧 formal-02');
+
+  const independent = harness({ brokenUrls: ['wizard-formal-01.png', 'spell-fireball-formal.png'] });
+  const independentMode = await independent.context.WizardRender.preloadVisualAssets({ ImageCtor: independent.context.Image, timeoutMs: 20 });
+  assert.equal(independentMode.scene, 'formal', '角色/炎弹失败不得拖垮正式场景');
+  assert.equal(independentMode.wizard.left, 'hd', '左角色失败应独立回退 HD');
+  assert.equal(independentMode.wizard.right, 'formal');
+  assert.equal(independentMode.fireball, 'hd', '炎弹失败应独立回退 HD');
+
+  const timed = harness();
+  timed.context.setTimeout = setTimeout;
+  class NeverImage {}
+  const timeoutMode = await timed.context.WizardRender.preloadVisualAssets({ ImageCtor: NeverImage, timeoutMs: 5 });
+  assert.equal(timeoutMode.scene, 'horizontal', '正式场景超时必须整组回退');
 });
 
 test('asset-check 输出单帧信息', () => {

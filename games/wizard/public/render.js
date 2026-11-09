@@ -415,12 +415,17 @@
     if (item.failed) return Promise.resolve(false);
     return new Promise((resolve) => {
       let done = false;
-      const finish = (ok) => { if (done) return; done = true; resolve(!!ok); };
+      const finish = (ok) => {
+        if (done) return;
+        done = true;
+        if (!ok) { item.failed = true; item.ready = false; item.image.onload = null; item.image.onerror = null; }
+        resolve(!!ok);
+      };
       const setTimer = typeof root.setTimeout === 'function' ? root.setTimeout.bind(root) : (typeof setTimeout === 'function' ? setTimeout : null);
       const timer = setTimer ? setTimer(() => finish(false), Math.max(0, timeoutMs)) : null;
       const oldLoad = item.image.onload, oldError = item.image.onerror;
-      item.image.onload = () => { if (oldLoad) oldLoad(); if (timer != null) clearTimeout(timer); finish(true); };
-      item.image.onerror = () => { if (oldError) oldError(); if (timer != null) clearTimeout(timer); finish(false); };
+      item.image.onload = () => { if (done) return; if (oldLoad) oldLoad(); if (timer != null) clearTimeout(timer); finish(true); };
+      item.image.onerror = () => { if (done) return; if (oldError) oldError(); if (timer != null) clearTimeout(timer); finish(false); };
     });
   }
   function formalManifest() {
@@ -519,7 +524,9 @@
     const channel = formalItem ? 'formal' : (hd ? 'hd' : 'legacy');
     const spec = visual && typeof visual.frame === 'function'
       ? (upload ? { index: 0, width: 32, height: 48, anchor: [16, 46] }
-        : visual.frame('wizard', roleState(w, { ...opts, side }), opts.time, channel))
+        : channel === 'formal' && typeof visual.formalWizardFrame === 'function'
+          ? visual.formalWizardFrame(roleState(w, { ...opts, side }), opts.time, 'formal')
+          : visual.frame('wizard', roleState(w, { ...opts, side }), opts.time, channel))
       : { index: upload ? 0 : dead ? 3 : hurt ? 2 : w.casting ? 1 : 0, width: hd ? 64 : 32, height: hd ? 96 : 48, anchor: hd ? [32, 92] : [16, 46] };
     ctx.save(); ctx.translate(Math.round(x), Math.round(y + (dead ? 0 : Math.sin(opts.time / 300) >= 0 ? 1 : 0)));
     if (side === 'right') ctx.scale(-1, 1);
@@ -1284,6 +1291,7 @@
     const names = { left: DEFAULT_NAMES.left, right: DEFAULT_NAMES.right };
     const feed = createEffectFeed(() => names, D);
     let st, playing = false, speed = D.DEFAULT_SPEED, quality = defaultQuality();
+    let assetMode = null, assetsReady = false;
     let last = 0, visualTimeMs = 0, nowMs = 0, alpha = 0, prevPos = null, raf = 0, ended = false;
 
     // 畸形/旧回放预扫描失败时仍然能播放：scan=null 时无标记、智能档等同 1×。
@@ -1331,6 +1339,7 @@
       if (hooks.onTick) hooks.onTick(tickInfo(v, fresh));
     }
     function draw(now) {
+      if (!assetsReady) return;
       const v = view();
       if (prevPos && alpha < 1) {
         v.me.pos = [lerp(prevPos.a[0], v.me.pos[0], alpha), lerp(prevPos.a[1], v.me.pos[1], alpha)];
@@ -1339,6 +1348,7 @@
       drawScene(ctx, {
         view: v, fx: feed.state.fx, time: now, flash: feed.state.flash,
         appearances: payload.appearances, k: fit.k, quality,
+        assetMode,
         hud: fit.hudInCanvas ? { names, captions: feed.state.captions } : null,
         edge: feed.state.edge,
       });
@@ -1381,6 +1391,17 @@
     }
 
     build();
+    const requestedMode = hooks.assetMode || payload.assetMode;
+    const assetPromise = requestedMode ? Promise.resolve(requestedMode) : preloadVisualAssets();
+    assetPromise.then((mode) => { assetMode = mode; assetsReady = true; }).catch(() => {
+      assetMode = { scene: 'horizontal', wizard: { left: 'hd', right: 'hd' }, fireball: 'hd' };
+      assetsReady = true;
+    });
+    // 离线/单元测试上下文没有浏览器定时器，保持原有同步播放器行为；真实浏览器会等待预加载完成。
+    if (!requestedMode && typeof root.setTimeout !== 'function') {
+      assetMode = { scene: 'horizontal', wizard: { left: 'hd', right: 'hd' }, fireball: 'hd' };
+      assetsReady = true;
+    }
     clock.reset(0);
     if (hooks.onTick) hooks.onTick(summary(view(), []));
     raf = root.requestAnimationFrame(frame);
@@ -1460,6 +1481,7 @@
     }
     const feed = createEffectFeed(() => names, D);
     let playing = false, quality = defaultQuality();
+    let assetMode = null, assetsReady = false;
     let last = 0, raf = 0, alpha = 0, prevPos = null;
     let nowMs = root.performance && typeof root.performance.now === 'function' ? root.performance.now() : 0;
     const particles = () => (quality === 'low' ? LOW_PARTICLE_LIMIT : PARTICLE_LIMIT);
@@ -1488,9 +1510,11 @@
       }
     }
     function draw(now, v) {
+      if (!assetsReady) return;
       drawScene(ctx, {
         view: v, fx: feed.state.fx, time: now, flash: feed.state.flash,
         appearances, k: fit.k, quality,
+        assetMode,
         hud: fit.hudInCanvas ? { names, captions: feed.state.captions } : null,
         edge: feed.state.edge,
       });
@@ -1517,6 +1541,16 @@
       }
       draw(now, v);
       raf = root.requestAnimationFrame(frame);
+    }
+    const requestedMode = (hooks && hooks.assetMode) || (opts && opts.assetMode);
+    const assetPromise = requestedMode ? Promise.resolve(requestedMode) : preloadVisualAssets();
+    assetPromise.then((mode) => { assetMode = mode; assetsReady = true; }).catch(() => {
+      assetMode = { scene: 'horizontal', wizard: { left: 'hd', right: 'hd' }, fireball: 'hd' };
+      assetsReady = true;
+    });
+    if (!requestedMode && typeof root.setTimeout !== 'function') {
+      assetMode = { scene: 'horizontal', wizard: { left: 'hd', right: 'hd' }, fireball: 'hd' };
+      assetsReady = true;
     }
     stepOnce(); // 先出一帧初始画面（tick 0 决策）
     clock.reset(st.tick);
