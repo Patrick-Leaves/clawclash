@@ -1,10 +1,10 @@
 # Task 2 报告：正式像素美术资产生成与规范化
 
-日期：2026-11-09
+日期：2026-11-10（含 2026-11-09 首次请求历史）
 
 ## 结论
 
-本任务在第 1 次 Wokey 请求失败后按停止条件中止，未生成运行时正式 PNG，也未改动规则引擎、平台层或其他游戏。已完成本地提示词、确定性规范化入口、规范化尺寸测试和不含密钥的失败账单。
+本任务已完成：8 张正式母图已按恢复裁定串行生成，8 张运行时正式 PNG 已规范化并通过资产检查；已改动范围仅限正式资产、离线检查器、契约测试和本报告。累计成功估算 `$0.08`，未推送、未部署。
 
 ## 已完成
 
@@ -13,34 +13,23 @@
 - `test/wizard-formal-art-contract.test.js` 增加规范化入口尺寸测试。
 - 定向测试：`node --test --test-concurrency=1 test/wizard-formal-art-contract.test.js`，7/7 通过。
 
-## Wokey 调用记录
+## Wokey 调用记录（含首次失败历史）
 
 - 端点：`https://api.wokey.ai/v1/images/generations`
 - 模型：`gpt-image-2.6`
 - 请求策略：串行、单次失败即停止。
 - 初始计划：8 张，预计每张 `$0.01`；硬上限 `$0.12`。
 - 实际第 1 项：`hall-formal-back`，请求发出后返回 `fetch failed`，未收到可保存的图片母图。
-- 失败后立即停止，未重试、未切换端点、未切换模型；因此没有成功图片和可确认扣费，账单只保留失败记录与 `$0.01` 估算值。
-- 账单文件：`output/imagegen/wizard-formal-v1/billing.json`。不含密钥、Authorization 或完整 API 响应。
+- 首次失败后按当时停止条件暂停；依据后续恢复裁定，只对同一 `hall-formal-back` 发起 1 次恢复请求，再继续原定 8 张批次。没有切换端点或模型，也没有自动重试。
+- 账单文件：`output/imagegen/wizard-formal-v1/billing.json`，现在包含 1 条首次失败记录和 8 条成功记录（恢复的 `hall-formal-back` + 其余 7 张）。不含密钥、Authorization 或完整 API 响应。
 
 ## 未完成
 
-以下 8 张运行时资产因停止条件未生成：
-
-- `hall-formal-back.png`
-- `hall-formal-arena.png`
-- `hall-formal-environment.png`
-- `hall-formal-front.png`
-- `wizard-formal-01.png`
-- `wizard-formal-02.png`
-- `spell-fireball-formal.png`
-- `impact-fireball-formal.png`
-
-本地规范化入口已准备好，但没有母图可供处理；因此没有绕过检查器生成替代图，也没有修改真实资产尺寸契约。
+本任务范围内没有未完成项：8 张母图、8 张运行时 PNG、检查器、测试和本地 commit 均已完成。浏览器试玩/回放的人工目视验收属于后续接入验收，不由本任务的静态资产检查代替。
 
 ## 停止原因
 
-单次收费请求失败，符合任务要求的立即停止条件。继续请求会违反“失败不重试”的约束；改用其他端点或模型也被明确禁止。
+本批 8 张成功后按 `$0.12` 硬上限和“最多 4 张定向重做”规则停止生图；未发生定向重做，也未继续发出请求。首次 `fetch failed` 已作为历史记录保留，恢复请求只执行过一次。
 
 ## 2026-11-10 恢复执行记录
 
