@@ -442,6 +442,19 @@ test('正式左右角色镜像保持相同脚底锚点和屏幕基准坐标', ()
   const roles = h.calls.filter((c) => c[0] && /wizard-formal-/.test(c[0].url));
   assert.equal(roles.length, 2);
   assert.deepEqual(roles.map((c) => c.slice(5, 7)), [[-32, -92], [-32, -92]], '左右角色都以 [32,92] 脚底锚点绘制');
+  const roleTranslations = roles.map((role) => {
+    const index = h.calls.indexOf(role);
+    for (let i = index - 1; i >= 0; i -= 1) {
+      if (h.calls[i][0] === 'translate') return h.calls[i].slice(1);
+    }
+    return null;
+  });
+  const expectedLeft = h.context.WizardVisual.project([3, 3]);
+  const expectedRight = h.context.WizardVisual.project([15, 3]);
+  assert.deepEqual(roleTranslations.map((p) => p && p.map(Math.round)), [
+    Array.from(expectedLeft, Math.round), Array.from(expectedRight, Math.round),
+  ], '左右角色屏幕基准应分别对应各自投影坐标');
+  assert.equal(roleTranslations[0][1], roleTranslations[1][1], '左右角色脚底 y 必须使用同一投影基准');
   assert.ok(h.calls.some((c) => c[0] === 'scale' && c[1] === -1), '右方角色必须水平镜像');
 });
 
