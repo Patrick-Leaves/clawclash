@@ -68,6 +68,21 @@
 - 正式巫师 URL 增加 `?v=pixel-repack-1`，避免浏览器继续使用同名旧 PNG 缓存。
 - 回放和试玩共用原有裁帧/预加载路径，没有改动规则、回放数据或 `endHash`。
 
+## GPU 全屏石化矩形修复
+
+后续录屏与截图确认：石化巫师在 Edge 全屏、GPU 加速 Canvas 下会出现覆盖整个 `64×96` 立绘格的半透明深色矩形。根因是主画布实时使用 `ctx.filter = 'grayscale(1) brightness(0.85)'`，透明精灵在 GPU 缩放合成时会错误地把整块透明区域染暗。
+
+修复内容：
+
+- 不再对主画布设置 `ctx.filter`；
+- 首次石化时把完整巫师图集离屏转换为灰度图并缓存，之后仍按原帧号和透明通道正常绘制；
+- 左右镜像、移动、施法、受击和脚底锚点路径不变。
+
+浏览器复现与修复截图：
+
+- [修复前：GPU 全屏石化出现深色矩形](<E:/github/clawclash/.tmp-wizard-preview/replay-gpu-fullscreen-240.png>)
+- [修复后：石化仍保留，但矩形消失](<E:/github/clawclash/.tmp-wizard-preview/replay-gpu-fullscreen-240-fixed.png>)
+
 ## 未覆盖项
 
 以下内容仍需主人在自己的可视浏览器中补充体验，不能由本次自动化截图推定完成：

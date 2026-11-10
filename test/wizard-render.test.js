@@ -241,14 +241,13 @@ test('preset 01/02 优先加载 HD，HD 失败回退 legacy；impact 超寿命�
   assert.equal(expired.images().filter((c) => /impact-fireball-hd\.png$/.test(c[0].url)).length, 0);
 });
 
-test('石缚中的精灵变灰，解除后与另一方恢复原配色', () => {
+test('石缚中的精灵通过离屏灰度图变灰，不在主画布使用 GPU 滤镜', () => {
   const h = harness();
   h.draw({ status: { petrify: 2 } });
-  assert.match(h.filters[0], /grayscale\(1\)/);
-  assert.equal(h.filters[1], 'none', '石化滤镜不能漏到另一方');
+  assert.ok(h.filters.every((filter) => filter === 'none'), '主画布滤镜会在 GPU 全屏下产生深色精灵矩形');
   h.filters.length = 0;
   h.draw({ status: { petrify: 0 } });
-  assert.equal(h.filters[0], 'none');
+  assert.ok(h.filters.every((filter) => filter === 'none'));
 });
 
 test('战斗特效有 96 个上限，过期特效会立即回收', () => {

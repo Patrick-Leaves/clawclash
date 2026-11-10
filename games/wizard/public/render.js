@@ -615,6 +615,28 @@
     p.globalCompositeOperation = 'source-in'; p.fillStyle = '#ffffff'; p.fillRect(0, 0, c.width, c.height);
     item.white = c; return c;
   }
+  function grayscaleImage(item) {
+    if (item.gray) return item.gray;
+    if (!root.document) return null;
+    try {
+      const c = root.document.createElement('canvas');
+      c.width = item.image.width; c.height = item.image.height;
+      const p = c.getContext('2d');
+      p.drawImage(item.image, 0, 0);
+      const pixels = p.getImageData(0, 0, c.width, c.height);
+      for (let i = 0; i < pixels.data.length; i += 4) {
+        const gray = Math.round((pixels.data[i] * .299 + pixels.data[i + 1] * .587 + pixels.data[i + 2] * .114) * .85);
+        pixels.data[i] = gray;
+        pixels.data[i + 1] = gray;
+        pixels.data[i + 2] = gray;
+      }
+      p.putImageData(pixels, 0, 0);
+      item.gray = c;
+      return c;
+    } catch {
+      return null;
+    }
+  }
   function drawSprite(ctx, w, side, opts) {
     const look = opts.appearance || { kind: 'preset', preset: side === 'left' ? 1 : 2 };
     const upload = look.kind === 'upload';
@@ -644,8 +666,8 @@
       ctx.globalAlpha = 1 - 0.6 * p;
       ctx.rotate(look.kind === 'upload' ? Math.PI / 2 * p : -Math.PI / 2 * (1 - p));
     }
-    if (w.status && w.status.petrify > 0) ctx.filter = 'grayscale(1) brightness(0.85)';
-    ctx.drawImage(item.image, spec.index * spec.width, 0, spec.width, spec.height, -spec.anchor[0], -spec.anchor[1], spec.width, spec.height);
+    const spriteImage = w.status && w.status.petrify > 0 ? (grayscaleImage(item) || item.image) : item.image;
+    ctx.drawImage(spriteImage, spec.index * spec.width, 0, spec.width, spec.height, -spec.anchor[0], -spec.anchor[1], spec.width, spec.height);
     if (hurt) {
       const white = whiteImage(item);
       if (white) { ctx.globalAlpha = .85; ctx.drawImage(white, spec.index * spec.width, 0, spec.width, spec.height, -spec.anchor[0], -spec.anchor[1], spec.width, spec.height); }
