@@ -223,6 +223,17 @@ function checkAsset(file, kind) {
         if (info.rgba[(y * info.width + frame * frameWidth + x) * 4 + 3] > 0) { bottom = y; break; }
       }
       if (bottom !== 92) result.errors.push(`第 ${frame} 帧脚底应为 y=92，实际 ${bottom}`);
+      let visibleRun = false;
+      let visibleRuns = 0;
+      for (let x = 0; x < frameWidth; x++) {
+        let occupied = false;
+        for (let y = 0; y < 96; y++) {
+          if (info.rgba[(y * info.width + frame * frameWidth + x) * 4 + 3] > 0) { occupied = true; break; }
+        }
+        if (occupied && !visibleRun) visibleRuns++;
+        visibleRun = occupied;
+      }
+      if (visibleRuns > 1) result.errors.push(`第 ${frame} 帧夹带相邻帧碎片`);
     }
   }
   if (kind === 'fireball' || kind === 'impact') {

@@ -15,7 +15,8 @@ function harness({ broken = false, brokenUrls = [], forbidTime = false, withoutV
       const hall = String(v).includes('/sprites/hall-');
       this.width = hall ? 640 : v.includes('guardian-') ? 144 : v.startsWith('data:') || v.includes('/sprite?') ? 32 : 128;
       this.height = hall ? 360 : this.width === 144 ? 32 : 48;
-      if (broken || brokenUrls.some((name) => String(v).endsWith(name))) { this.onerror && this.onerror(); } else { this.onload && this.onload(); }
+      const pathname = String(v).split('?')[0];
+      if (broken || brokenUrls.some((name) => pathname.endsWith(name))) { this.onerror && this.onerror(); } else { this.onload && this.onload(); }
     }
   }
   // 绘制路径不得读系统时间/随机数：只给一个会抛错的 Date.now / Math.random。

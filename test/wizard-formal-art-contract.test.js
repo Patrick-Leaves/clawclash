@@ -33,7 +33,7 @@ test('冻结正式四层场景、12 套巫师和两套炎弹清单', () => {
   }
   assert.equal(manifest.wizard.length, 12);
   for (const item of manifest.wizard) {
-    assert.match(item.url, /wizard-formal-(0[1-9]|1[0-2])\.png$/);
+    assert.match(item.url, /wizard-formal-(0[1-9]|1[0-2])\.png\?v=pixel-repack-1$/);
     assert.deepEqual([item.width, item.height, item.frames, item.frameWidth, item.frameHeight], [512, 96, 8, 64, 96]);
     assert.deepEqual(item.anchor, [32, 92]);
     assert.match(item.fallback, /wizard-hd-(0[1-9]|1[0-2])\.png$/);
@@ -76,6 +76,13 @@ test('正式资源组键名和回退 URL 稳定', () => {
       front: '/games/wizard/sprites/hall-horizontal-front.png',
     },
   });
+});
+
+test('正式巫师图集 URL 带修复版本，避免同名 PNG 命中旧缓存', () => {
+  const V = loadVisual();
+  for (const id of [1, 2]) {
+    assert.match(V.formalManifest().wizard[id - 1].url, /wizard-formal-0[12]\.png\?v=pixel-repack-1$/);
+  }
 });
 
 test('正式巫师时间映射覆盖循环、施法、受击和倒地锁定', () => {
@@ -182,4 +189,51 @@ test('运行时正式 PNG 全部存在并通过透明、锚点和颜色上限检
   assert.ok(byKind.wizard.alpha.transparent > 0);
   assert.ok(byKind.fireball.alpha.transparent > 0);
   assert.ok(byKind.impact.alpha.transparent > 0);
+});
+
+test('正式巫师每个 64×96 宫格只包含一套连续剪影，不夹带相邻帧碎片', () => {
+  for (const name of ['wizard-formal-01.png', 'wizard-formal-02.png']) {
+    const file = path.join(__dirname, '..', 'games', 'wizard', 'public', 'sprites', name);
+    const info = parsePng(fs.readFileSync(file));
+    assert.deepEqual([info.width, info.height], [512, 96], name);
+    for (let frame = 0; frame < 8; frame++) {
+      const runs = [];
+      let start = null;
+      for (let x = 0; x < 64; x++) {
+        let occupied = false;
+        for (let y = 0; y < 96; y++) {
+          if (info.rgba[(y * info.width + frame * 64 + x) * 4 + 3] > 0) {
+            occupied = true;
+            break;
+          }
+        }
+        if (occupied && start === null) start = x;
+        if (!occupied && start !== null) {
+          runs.push([start, x - 1]);
+          start = null;
+        }
+      }
+      if (start !== null) runs.push([start, 63]);
+      assert.deepEqual(runs.length, 1, `${name} 第 ${frame} 帧夹带了相邻帧碎片：${JSON.stringify(runs)}`);
+    }
+  }
+});
+
+test('离线检查器拒绝夹带相邻帧碎片的巫师宫格', () => {
+  const A = require('../tools/wizard-art/formal-assets');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wizard-formal-bleed-'));
+  const file = path.join(dir, 'wizard-formal-01.png');
+  const rgba = Buffer.alloc(512 * 96 * 4, 0);
+  for (let frame = 0; frame < 8; frame++) {
+    for (let y = 40; y <= 92; y++) for (let x = 8; x <= 40; x++) {
+      const i = (y * 512 + frame * 64 + x) * 4;
+      rgba.set([255, 96, 32, 255], i);
+    }
+    for (let y = 10; y <= 20; y++) for (let x = 54; x <= 56; x++) {
+      const i = (y * 512 + frame * 64 + x) * 4;
+      rgba.set([255, 96, 32, 255], i);
+    }
+  }
+  fs.writeFileSync(file, encodePng(512, 96, rgba));
+  assert.match(A.checkAsset(file, 'wizard').errors.join('；'), /相邻帧碎片/);
 });

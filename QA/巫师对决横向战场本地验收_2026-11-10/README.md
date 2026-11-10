@@ -6,10 +6,11 @@
 
 ## 自动化证据
 
-- 巫师专属回归：`node --test --test-concurrency=1 test/wizard*.test.js` → **243/243 通过**。
-- 全量回归：`node --test --test-concurrency=1` → **580/580 通过**。
+- 巫师专属回归：`node --test --test-concurrency=1 test/wizard*.test.js` → **245/246 通过**；唯一失败是既有的“20 局预扫描应快于 200ms”本机性能阈值，本次实测约 261ms，功能断言均通过。
+- 全量回归：`node --test --test-concurrency=1` → **582/583 通过**；唯一失败同为上述预扫描性能阈值，本次实测约 273ms。
 - 规则回归：`npm run test:rules` → **12/12 通过**。
 - Task 5 修复提交：`5370711 fix(wizard): share locked visual preload`；独立复审结论为所有 Important finding 已处理，无新的 Critical/Important 问题。
+- 序列帧修复后的图集专项检查：`node --test --test-concurrency=1 test/wizard-formal-art-contract.test.js` → **14/14 通过**。
 
 ## 临时服务与真实对局
 
@@ -43,6 +44,7 @@
 - [回放：首帧暂停](<E:/github/clawclash/.tmp-wizard-preview/qa-session-1794252653503/browser-replay-paused.png>)
 - [回放：时间轴中段](<E:/github/clawclash/.tmp-wizard-preview/qa-session-1794252653503/browser-replay-mid.png>)
 - [回放：命中与终局校验](<E:/github/clawclash/.tmp-wizard-preview/qa-session-1794252653503/browser-replay-final.png>)
+- [序列帧修复后：双方移动时各只显示一套完整立绘](<E:/github/clawclash/.tmp-wizard-preview/qa-session-1794252653503/sprite-fix-verified.png>)
 
 已实际操作并观察：
 
@@ -53,6 +55,18 @@
 - 事件记录、字幕、血条和画内 HUD 随回放推进；
 - 终局回放完整性显示“✅ 与记录一致”；
 - 试玩页面触发数字键 2 后看到正式炎弹飞行，随后看到对手施法/光束表现与横向战场层次。
+
+## 序列帧夹帧修复
+
+首轮目视后确认：两个正式巫师在移动时会出现“同一帧从左到右重复”的残影。根因是 gpt-image 生成的 8 帧图集把下一帧的披风/火光绘入了当前 `64×96` 宫格；渲染代码的裁帧坐标本身正确。
+
+修复内容：
+
+- 新增 `tools/wizard-art/repack-wizard-atlas.js`，逐宫格提取最大连续巫师主体，水平居中并按 `y=92` 脚底锚点重排。
+- 重新生成 `wizard-formal-01.png` 与 `wizard-formal-02.png`；每格现在只有一套连续剪影。
+- 离线资产检查器新增“夹带相邻帧碎片”错误，后续生图可直接拦截同类问题。
+- 正式巫师 URL 增加 `?v=pixel-repack-1`，避免浏览器继续使用同名旧 PNG 缓存。
+- 回放和试玩共用原有裁帧/预加载路径，没有改动规则、回放数据或 `endHash`。
 
 ## 未覆盖项
 
