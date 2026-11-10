@@ -26,7 +26,7 @@
     const code = pad2(id);
     return Object.freeze({
       id,
-      url: `${FORMAL_ROOT}wizard-formal-${code}.png?v=pixel-repack-1`,
+      url: `${FORMAL_ROOT}wizard-formal-${code}.png?v=pixel-repack-2`,
       width: 512,
       height: 96,
       frames: 8,

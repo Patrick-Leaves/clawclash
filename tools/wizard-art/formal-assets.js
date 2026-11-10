@@ -103,6 +103,82 @@ function cropOpaque(info) {
   return { width, height, rgba };
 }
 
+function connectedComponents(info) {
+  const width = info.width, height = info.height;
+  const labels = new Int32Array(width * height);
+  labels.fill(-1);
+  const components = [];
+  for (let start = 0; start < labels.length; start++) {
+    if (labels[start] !== -1 || info.rgba[start * 4 + 3] <= 8) continue;
+    const id = components.length;
+    const queue = [start];
+    let count = 0, minX = width, minY = height, maxX = -1, maxY = -1;
+    labels[start] = id;
+    for (let cursor = 0; cursor < queue.length; cursor++) {
+      const index = queue[cursor];
+      const x = index % width, y = Math.floor(index / width);
+      count++;
+      minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+      minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        if (dx === 0 && dy === 0) continue;
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+        const next = ny * width + nx;
+        if (labels[next] !== -1 || info.rgba[next * 4 + 3] <= 8) continue;
+        labels[next] = id;
+        queue.push(next);
+      }
+    }
+    components.push({ id, count, minX, maxX, minY, maxY });
+  }
+  return { labels, components };
+}
+
+function segmentWizardSheet(info) {
+  const { labels, components } = connectedComponents(info);
+  const largest = components.reduce((max, component) => Math.max(max, component.count), 0);
+  const mains = components.filter((component) => component.count >= Math.max(10000, largest * .15)).sort((a, b) => a.minX - b.minX);
+  if (mains.length !== 8) throw new Error(`高清巫师母图应识别 8 个主体，实际 ${mains.length} 个`);
+  const assignments = new Map();
+  for (const component of components) {
+    const center = (component.minX + component.maxX) / 2;
+    let best = 0, bestDistance = Infinity;
+    for (let i = 0; i < mains.length; i++) {
+      const main = mains[i];
+      const mainCenter = (main.minX + main.maxX) / 2;
+      const gap = Math.max(0, main.minX - component.maxX, component.minX - main.maxX);
+      const distance = gap * 2 + Math.abs(center - mainCenter);
+      if (distance < bestDistance) { best = i; bestDistance = distance; }
+    }
+    assignments.set(component.id, best);
+  }
+
+  const boxes = mains.map((main) => ({ minX: main.minX, maxX: main.maxX, minY: main.minY, maxY: main.maxY }));
+  for (const component of components) {
+    const box = boxes[assignments.get(component.id)];
+    box.minX = Math.min(box.minX, component.minX); box.maxX = Math.max(box.maxX, component.maxX);
+    box.minY = Math.min(box.minY, component.minY); box.maxY = Math.max(box.maxY, component.maxY);
+  }
+  const frames = boxes.map((box) => ({
+    width: box.maxX - box.minX + 1,
+    height: box.maxY - box.minY + 1,
+    rgba: Buffer.alloc((box.maxX - box.minX + 1) * (box.maxY - box.minY + 1) * 4),
+  }));
+
+  for (let index = 0; index < labels.length; index++) {
+    const component = components[labels[index]];
+    if (!component) continue;
+    const frameIndex = assignments.get(component.id);
+    const box = boxes[frameIndex], frame = frames[frameIndex];
+    const x = index % info.width, y = Math.floor(index / info.width);
+    const source = index * 4;
+    const target = ((y - box.minY) * frame.width + x - box.minX) * 4;
+    info.rgba.copy(frame.rgba, target, source, source + 4);
+  }
+  return frames;
+}
+
 function fitTransparent(info, width, height, anchorY, mode) {
   const cropped = cropOpaque(info);
   const scale = Math.min((width - 8) / cropped.width, (height - 8) / cropped.height);
@@ -144,7 +220,9 @@ function normalizeAtlas(input, output, kind) {
   const frames = isImpact ? 6 : 8;
   const anchorY = isWizard ? 92 : isImpact ? 64 : 32;
   const strip = decoded.width / decoded.height > 1.5 && decoded.width >= frames * 2;
-  const sourceFrames = strip
+  const sourceFrames = isWizard && decoded.width >= 1000
+    ? segmentWizardSheet(decoded)
+    : strip
     ? Array.from({ length: frames }, (_, i) => {
       const start = Math.floor(i * decoded.width / frames);
       const end = Math.floor((i + 1) * decoded.width / frames);
@@ -269,4 +347,4 @@ function runtimeFiles() {
 
 function checkBatch(files = runtimeFiles()) { return files.map((file) => checkAsset(file, kindOf(file))); }
 
-module.exports = { ROOT, ARENA, FORMAL_SOURCE_MAX_PIXELS, MAX_FORMAL_COLORS, EXPECTED, kindOf, runtimeFiles, checkAsset, checkBatch, normalizeSceneLayer, normalizeAtlas, quantize };
+module.exports = { ROOT, ARENA, FORMAL_SOURCE_MAX_PIXELS, MAX_FORMAL_COLORS, EXPECTED, kindOf, runtimeFiles, checkAsset, checkBatch, normalizeSceneLayer, normalizeAtlas, readFormalPng, segmentWizardSheet, quantize };

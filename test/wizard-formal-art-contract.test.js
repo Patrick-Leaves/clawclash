@@ -33,7 +33,7 @@ test('冻结正式四层场景、12 套巫师和两套炎弹清单', () => {
   }
   assert.equal(manifest.wizard.length, 12);
   for (const item of manifest.wizard) {
-    assert.match(item.url, /wizard-formal-(0[1-9]|1[0-2])\.png\?v=pixel-repack-1$/);
+    assert.match(item.url, /wizard-formal-(0[1-9]|1[0-2])\.png\?v=pixel-repack-2$/);
     assert.deepEqual([item.width, item.height, item.frames, item.frameWidth, item.frameHeight], [512, 96, 8, 64, 96]);
     assert.deepEqual(item.anchor, [32, 92]);
     assert.match(item.fallback, /wizard-hd-(0[1-9]|1[0-2])\.png$/);
@@ -78,10 +78,10 @@ test('正式资源组键名和回退 URL 稳定', () => {
   });
 });
 
-test('正式巫师图集 URL 带修复版本，避免同名 PNG 命中旧缓存', () => {
+test('正式巫师图集 URL 带完整组件修复版本，避免同名 PNG 命中旧缓存', () => {
   const V = loadVisual();
   for (const id of [1, 2]) {
-    assert.match(V.formalManifest().wizard[id - 1].url, /wizard-formal-0[12]\.png\?v=pixel-repack-1$/);
+    assert.match(V.formalManifest().wizard[id - 1].url, /wizard-formal-0[12]\.png\?v=pixel-repack-2$/);
   }
 });
 
@@ -138,6 +138,20 @@ test('正式资产规范化入口固定输出场景和图集尺寸', () => {
   A.normalizeAtlas(source, atlas, 'wizard');
   assert.deepEqual([A.checkAsset(scene, 'scene-arena').width, A.checkAsset(scene, 'scene-arena').height], [640, 360]);
   assert.deepEqual([A.checkAsset(atlas, 'wizard').width, A.checkAsset(atlas, 'wizard').height], [512, 96]);
+});
+
+test('高清巫师母图按八个主体分组，分离的手杖和披风碎片不会被丢弃', () => {
+  const A = require('../tools/wizard-art/formal-assets');
+  const raw = path.join(__dirname, '..', 'output', 'imagegen', 'wizard-formal-v1', 'raw', 'wizard-formal-01.png');
+  const info = A.readFormalPng(raw);
+  const frames = A.segmentWizardSheet(info);
+  assert.equal(frames.length, 8);
+  const visible = (source) => {
+    let count = 0;
+    for (let i = 3; i < source.rgba.length; i += 4) if (source.rgba[i] > 8) count++;
+    return count;
+  };
+  assert.equal(frames.reduce((sum, frame) => sum + visible(frame), 0), visible(info));
 });
 
 test('正式量化将 255 安全钳制，不会通道溢出为 0', () => {

@@ -62,11 +62,13 @@
 
 修复内容：
 
-- 新增 `tools/wizard-art/repack-wizard-atlas.js`，逐宫格提取最大连续巫师主体，水平居中并按 `y=92` 脚底锚点重排。
-- 重新生成 `wizard-formal-01.png` 与 `wizard-formal-02.png`；每格现在只有一套连续剪影。
+- 从高清母图识别 8 个主要人物连通体，再把同帧中分离的手杖、手臂、披风和法术碎片按最近主体归档。
+- 每个完整人物组统一缩放进 `64×96` 宫格，水平居中并按 `y=92` 脚底锚点重排。
+- 重新生成 `wizard-formal-01.png` 与 `wizard-formal-02.png`；不会夹入相邻帧，也不会丢失同帧的独立部件。
 - 离线资产检查器新增“夹带相邻帧碎片”错误，后续生图可直接拦截同类问题。
-- 正式巫师 URL 增加 `?v=pixel-repack-1`，避免浏览器继续使用同名旧 PNG 缓存。
+- 正式巫师 URL 增加 `?v=pixel-repack-2`，避免浏览器继续使用同名旧 PNG 缓存。
 - 回放和试玩共用原有裁帧/预加载路径，没有改动规则、回放数据或 `endHash`。
+- [完整部件修复后的 GPU 全屏画面](<E:/github/clawclash/.tmp-wizard-preview/complete-gpu-full-80.png>)
 
 ## GPU 全屏石化矩形修复
 
