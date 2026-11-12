@@ -1,0 +1,210 @@
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(root, require('./visual'));
+  else root.WizardAssets = factory(root, root.WizardVisual);
+}(typeof globalThis !== 'undefined' ? globalThis : this, function (root, visual) {
+  'use strict';
+  const caches = new WeakMap();
+  const ROOT = '/games/wizard/sprites/';
+  const DEFAULT_TIMEOUT = 2500;
+  let revision = 0;
+
+  function abortError() {
+    const error = new Error('Asset preparation aborted');
+    error.name = 'AbortError';
+    return error;
+  }
+  function checkAbort(signal) {
+    if (signal && signal.aborted) throw abortError();
+  }
+  function imageSize(image) {
+    return [image.naturalWidth || image.width, image.naturalHeight || image.height];
+  }
+  function acquire(ImageCtor, url) {
+    let cache = caches.get(ImageCtor);
+    if (!cache) { cache = new Map(); caches.set(ImageCtor, cache); }
+    let entry = cache.get(url);
+    if (!entry) {
+      const image = new ImageCtor();
+      entry = { image, refs: 0, promise: null };
+      entry.promise = new Promise((resolve, reject) => {
+        image.onload = async function () {
+          try {
+            if (typeof image.decode === 'function') await image.decode();
+            const size = imageSize(image);
+            if (!size.every(value => Number.isInteger(value) && value > 0)) throw new Error('Invalid decoded image size');
+            resolve(image);
+          } catch (error) { reject(error); }
+        };
+        image.onerror = () => reject(new Error(`Image unavailable: ${url}`));
+        image.src = url;
+      });
+      // All consumers can time out while an image remains in flight.
+      entry.promise.catch(() => {});
+      cache.set(url, entry);
+    }
+    entry.refs++;
+    let released = false;
+    return {
+      entry,
+      release() {
+        if (released) return;
+        released = true;
+        entry.refs--;
+        if (entry.refs === 0) {
+          if (cache.get(url) === entry) cache.delete(url);
+          entry.image.onload = null;
+          entry.image.onerror = null;
+        }
+      },
+    };
+  }
+  function waitFor(promise, timeoutMs, signal) {
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      let timer;
+      const finish = (callback, value) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (signal) signal.removeEventListener('abort', onAbort);
+        callback(value);
+      };
+      const onAbort = () => finish(reject, abortError());
+      if (signal) signal.addEventListener('abort', onAbort, { once: true });
+      timer = setTimeout(() => finish(reject, new Error('Image preparation timed out')), timeoutMs);
+      if (signal && signal.aborted) onAbort();
+      promise.then(value => finish(resolve, value), error => finish(reject, error));
+    });
+  }
+  function defaultProbe(image, spec) {
+    if (!root.document || typeof root.document.createElement !== 'function') return;
+    const canvas = root.document.createElement('canvas');
+    canvas.width = 1; canvas.height = 1;
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Canvas unavailable for image probe');
+    const rect = spec.probeRect || [0, 0, 1, 1];
+    context.drawImage(image, rect[0], rect[1], rect[2], rect[3], 0, 0, 1, 1);
+  }
+  function spec(url, width, height, extra) {
+    return Object.assign({ url, width, height }, extra);
+  }
+  function findMotion(collection, preset) {
+    if (!collection) return null;
+    if (typeof collection.manifestForPreset === 'function') return collection.manifestForPreset(preset);
+    if (collection.presets) return collection.presets[preset] || collection.presets[String(preset).padStart(2, '0')];
+    if (collection.schemaVersion) return collection.preset === preset ? collection : null;
+    return collection[preset] || collection[String(preset).padStart(2, '0')];
+  }
+  async function prepare(request = {}, options = {}) {
+    const signal = options.signal;
+    checkAbort(signal);
+    const ImageCtor = options.ImageCtor || root.Image;
+    const timeoutMs = Number.isFinite(options.timeoutMs) && options.timeoutMs > 0 ? options.timeoutMs : DEFAULT_TIMEOUT;
+    const drawProbe = options.drawProbe || defaultProbe;
+    const limit = (request.quality === 'compact' || request.quality === 'low' ? 64 : 96) * 1024 * 1024;
+    const images = new Map();
+    const retained = [];
+    let memoryBytes = 0;
+    let released = false;
+    const selection = {
+      revision: ++revision, assetMode: { scene: 'legacy', wizard: ['legacy', 'legacy'], fireball: 'legacy' },
+      images, actors: {}, motionManifest: { a: null, b: null }, memoryBytes: 0,
+      release() {
+        if (released) return;
+        released = true;
+        retained.splice(0).forEach(handle => handle.release());
+        images.clear();
+      },
+    };
+    async function loadGroup(specs) {
+      checkAbort(signal);
+      if (typeof ImageCtor !== 'function') throw new Error('Image constructor unavailable');
+      const handles = [];
+      try {
+        const loaded = await Promise.all(specs.map(async item => {
+          const handle = acquire(ImageCtor, item.url);
+          handles.push(handle);
+          const image = await waitFor(handle.entry.promise, timeoutMs, signal);
+          const [width, height] = imageSize(image);
+          if ((item.width != null && width !== item.width) || (item.height != null && height !== item.height)) throw new Error(`Image dimensions differ: ${item.url}`);
+          if (width > 8192 || height > 8192) throw new Error('Image exceeds safe decoded dimensions');
+          await waitFor(Promise.resolve().then(() => drawProbe(image, item)), timeoutMs, signal);
+          return [item.url, image];
+        }));
+        checkAbort(signal);
+        const unique = new Map(loaded);
+        let addedBytes = 0;
+        for (const [url, image] of unique) {
+          if (!images.has(url)) { const [width, height] = imageSize(image); addedBytes += width * height * 4; }
+        }
+        if (memoryBytes + addedBytes > limit) throw new Error('Decoded image budget exceeded');
+        for (const [url, image] of unique) images.set(url, image);
+        memoryBytes += addedBytes;
+        retained.push(...handles);
+        return unique;
+      } catch (error) {
+        handles.forEach(handle => handle.release());
+        throw error;
+      }
+    }
+    async function tryGroup(specs) {
+      try { return await loadGroup(specs); }
+      catch (error) { if (error.name === 'AbortError') throw error; return null; }
+    }
+    async function scene() {
+      const formal = Object.values(visual.formalManifest().scene);
+      if (await tryGroup(formal)) return 'formal';
+      const horizontal = [spec(`${ROOT}hall-horizontal-back.png`, 640, 360), spec(`${ROOT}hall-horizontal-front.png`, 640, 360)];
+      return await tryGroup(horizontal) ? 'horizontal' : 'legacy';
+    }
+    async function actor(seat) {
+      const appearance = request.appearances && request.appearances[seat] || { kind: 'preset', preset: seat === 'a' ? 1 : 2 };
+      if (appearance.kind === 'upload') {
+        const loaded = typeof appearance.spriteUrl === 'string' && appearance.spriteUrl ? await tryGroup([spec(appearance.spriteUrl)]) : null;
+        if (!loaded) return { kind: 'procedural', mode: 'legacy', appearance, sourceSize: [32, 48], rootAnchor: [16, 46] };
+        const size = imageSize(loaded.get(appearance.spriteUrl));
+        // Existing uploads are 128×48 four-cell sheets. Keep the identity's first cell for single-frame compatibility.
+        const sourceSize = size[0] === 128 && size[1] === 48 ? [32, 48] : size;
+        return { kind: 'single', mode: 'legacy', url: appearance.spriteUrl, appearance, sourceSize, rootAnchor: [sourceSize[0] / 2, sourceSize[1] - 2], frameWidth: sourceSize[0], frameHeight: sourceSize[1], frames: 1 };
+      }
+      const preset = Number.isInteger(appearance.preset) && appearance.preset >= 1 && appearance.preset <= 12 ? appearance.preset : seat === 'a' ? 1 : 2;
+      const motion = findMotion(request.motionManifest || root.WizardMotion, preset);
+      if (motion) {
+        try {
+          visual.validateMotionManifest(motion);
+          const firstFrames = new Map();
+          for (const frame of Object.values(motion.frames)) if (!firstFrames.has(frame.page)) firstFrames.set(frame.page, frame.rect);
+          const loaded = await tryGroup(motion.pages.map(page => spec(page.url, page.size[0], page.size[1], { probeRect: firstFrames.get(page.id) })));
+          if (loaded) {
+            selection.motionManifest[seat] = motion;
+            return { kind: 'motion', mode: 'motion', preset, manifest: motion, sourceSize: motion.sourceSize.slice(), rootAnchor: motion.rootAnchor.slice() };
+          }
+        } catch (error) { if (error.name === 'AbortError') throw error; }
+      }
+      const formal = visual.formalManifest().wizard[preset - 1];
+      if (preset <= 2 && await tryGroup([formal])) return { kind: 'atlas', mode: 'formal', preset, url: formal.url, sourceSize: [96, 96], rootAnchor: formal.anchor.slice(), frameWidth: 96, frameHeight: 96, frames: 8 };
+      const urls = visual.asset('wizard', preset);
+      if (await tryGroup([spec(urls.hd, 256, 96)])) return { kind: 'atlas', mode: 'hd', preset, url: urls.hd, sourceSize: [64, 96], rootAnchor: [32, 92], frameWidth: 64, frameHeight: 96, frames: 4 };
+      if (await tryGroup([spec(urls.legacy, 128, 48)])) return { kind: 'atlas', mode: 'legacy', preset, url: urls.legacy, sourceSize: [32, 48], rootAnchor: [16, 46], frameWidth: 32, frameHeight: 48, frames: 4 };
+      return { kind: 'procedural', mode: 'legacy', preset, appearance, sourceSize: [32, 48], rootAnchor: [16, 46] };
+    }
+    async function fireball() {
+      const equipped = request.spells;
+      if (equipped && !['a', 'b'].some(seat => Array.isArray(equipped[seat]) && equipped[seat].some(spell => spell === 'fireball' || spell && spell.id === 'fireball'))) return 'legacy';
+      const formal = Object.values(visual.formalManifest().fireball);
+      if (await tryGroup(formal)) return 'formal';
+      return await tryGroup(formal.map(item => spec(item.fallback, item.width, item.height))) ? 'hd' : 'legacy';
+    }
+    try {
+      // Priority is deterministic when a large motion set approaches the decoded-pixel budget.
+      selection.assetMode.scene = await scene();
+      for (const seat of ['a', 'b']) selection.actors[seat] = await actor(seat);
+      selection.assetMode.wizard = [selection.actors.a.mode, selection.actors.b.mode];
+      selection.assetMode.fireball = await fireball();
+      selection.memoryBytes = memoryBytes;
+      checkAbort(signal);
+      return selection;
+    } catch (error) { selection.release(); throw error; }
+  }
+  return Object.freeze({ prepare });
+}));

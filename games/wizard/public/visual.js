@@ -63,6 +63,121 @@
       ARENA.front - y / 6 * (ARENA.front - ARENA.back),
     ];
   }
+  function coordinate(point) {
+    if (!Array.isArray(point) || point.length !== 2 || !point.every(Number.isFinite)) {
+      throw new TypeError('coordinate must contain two finite numbers');
+    }
+    return point;
+  }
+  function projectVector(vector) {
+    const [x, y] = coordinate(vector);
+    return [x * (ARENA.right - ARENA.left) / 18, -y * (ARENA.front - ARENA.back) / 6];
+  }
+  function projectWorld(point) {
+    const [x, y] = projectVector(point);
+    return [ARENA.left + x, ARENA.front + y];
+  }
+  function positivePair(pair, name) {
+    coordinate(pair);
+    if (!pair.every(v => Number.isInteger(v) && v > 0)) throw new Error(`invalid ${name}`);
+  }
+  function pointInSource(point, size) {
+    coordinate(point);
+    if (point.some((value, axis) => value < 0 || value > size[axis])) throw new Error('point outside source');
+  }
+  function validateMotionManifest(manifest) {
+    const m = manifest;
+    if (!m || m.schemaVersion !== 1 || typeof m.assetRevision !== 'string' || !m.assetRevision) {
+      throw new Error('invalid motion manifest version');
+    }
+    positivePair(m.sourceSize, 'sourceSize');
+    pointInSource(m.rootAnchor, m.sourceSize);
+    if (!Array.isArray(m.pages) || !m.pages.length) throw new Error('missing motion pages');
+    const pages = new Map();
+    for (const page of m.pages) {
+      if (!page || typeof page.id !== 'string' || !page.id || pages.has(page.id)
+        || typeof page.url !== 'string' || !page.url) {
+        throw new Error('invalid or duplicate motion page');
+      }
+      positivePair(page.size, 'page size');
+      pages.set(page.id, page);
+    }
+    if (!m.frames || !Object.keys(m.frames).length || !m.clips || !Object.keys(m.clips).length) throw new Error('missing motion frames or clips');
+    for (const frame of Object.values(m.frames)) {
+      if (!frame || frame.rotated) throw new Error('rotated atlas frames are unsupported');
+      const page = pages.get(frame.page);
+      if (!page) throw new Error('missing frame page');
+      for (const [rect, size] of [[frame.rect, page.size], [frame.trim, m.sourceSize]]) {
+        if (!Array.isArray(rect) || rect.length !== 4 || !rect.every(Number.isInteger)) {
+          throw new Error('invalid frame rectangle');
+        }
+        const [x, y, width, height] = rect;
+        if (x < 0 || y < 0 || width <= 0 || height <= 0 || x + width > size[0] || y + height > size[1]) {
+          throw new Error('frame rectangle outside image');
+        }
+      }
+      if (frame.rect[2] !== frame.trim[2] || frame.rect[3] !== frame.trim[3]) throw new Error('trim and atlas dimensions differ');
+      for (const point of Object.values(frame.sockets || {})) pointInSource(point, m.sourceSize);
+    }
+    for (const clip of Object.values(m.clips)) {
+      if (!clip || !Array.isArray(clip.frames) || !clip.frames.length || typeof clip.loop !== 'boolean') throw new Error('invalid motion clip');
+      let duration = 0;
+      for (const ref of clip.frames) {
+        if (!ref || typeof ref.id !== 'string' || !Object.hasOwn(m.frames, ref.id)
+          || !Number.isFinite(ref.durationMs) || ref.durationMs <= 0) {
+          throw new Error('invalid clip frame or durationMs');
+        }
+        duration += ref.durationMs;
+      }
+      if (clip.cycleDistance != null && (!Number.isFinite(clip.cycleDistance) || clip.cycleDistance <= 0)) throw new Error('invalid cycleDistance');
+      for (const marker of Object.values(clip.markers || {})) {
+        if (!Number.isFinite(marker) || marker < 0 || marker > duration) throw new Error('invalid clip marker');
+      }
+      if (clip.loopRange) {
+        const range = clip.loopRange;
+        if (!Array.isArray(range) || range.length !== 2 || !range.every(Number.isInteger)
+          || range[0] < 0 || range[1] < range[0] || range[1] >= clip.frames.length) {
+          throw new Error('invalid loopRange');
+        }
+      }
+    }
+    return m;
+  }
+  function sampleMotionFrame(manifest, clipName, timeMs, options = {}) {
+    const clip = manifest.clips[clipName];
+    if (!clip) throw new Error(`unknown motion clip: ${clipName}`);
+    const total = clip.frames.reduce((sum, frame) => sum + frame.durationMs, 0);
+    let t = Math.max(0, finite(timeMs, 0));
+    if (clip.loop) {
+      const range = clip.loopRange || [0, clip.frames.length - 1];
+      const start = clip.frames.slice(0, range[0]).reduce((sum, frame) => sum + frame.durationMs, 0);
+      const duration = clip.frames.slice(range[0], range[1] + 1).reduce((sum, frame) => sum + frame.durationMs, 0);
+      if (t >= start) t = start + (t - start) % duration;
+    } else t = Math.min(t, total);
+    let index = 0;
+    let elapsed = 0;
+    while (index < clip.frames.length - 1 && t >= elapsed + clip.frames[index].durationMs) {
+      elapsed += clip.frames[index].durationMs;
+      index++;
+    }
+    const ref = clip.frames[index];
+    const frame = manifest.frames[ref.id];
+    const page = manifest.pages.find(item => item.id === frame.page);
+    const scale = options.scale == null ? 1 : options.scale;
+    if (!Number.isFinite(scale) || scale <= 0) throw new Error('invalid motion scale');
+    const sign = options.mirror ? -1 : 1;
+    const [rootX, rootY] = manifest.rootAnchor;
+    const [x, y, width, height] = frame.trim;
+    const sockets = {};
+    for (const [name, point] of Object.entries(frame.sockets || {})) {
+      sockets[name] = [(point[0] - rootX) * scale * sign, (point[1] - rootY) * scale];
+    }
+    return {
+      id: ref.id, index, page: frame.page, url: page.url, rect: frame.rect.slice(), trim: frame.trim.slice(),
+      durationMs: ref.durationMs, elapsedMs: t - elapsed, sourceSize: manifest.sourceSize.slice(), rootAnchor: manifest.rootAnchor.slice(),
+      draw: [(options.mirror ? rootX - x - width : x - rootX) * scale, (y - rootY) * scale, width * scale, height * scale], sockets, mirror: !!options.mirror,
+    };
+  }
   function pad2(value) {
     if (!Number.isInteger(value) || value < 1 || value > 12) {
       throw new Error(`invalid wizard asset id: expected integer 1..12, got ${String(value)}`);
@@ -157,5 +272,6 @@
   return Object.freeze({
     ARENA, clampLogical, project, asset, frame, layerOrder: () => LAYERS.slice(), fireballFrame,
     formalManifest, formalWizardFrame, formalFireballFrame, sceneAssetGroup,
+    projectWorld, projectVector, validateMotionManifest, sampleMotionFrame,
   });
 }));
