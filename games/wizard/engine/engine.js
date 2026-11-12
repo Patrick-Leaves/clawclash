@@ -20,6 +20,105 @@
   const INTERRUPTING = ['stun', 'hang', 'dance', 'disarm', 'silence', 'petrify'];
   const DIRS8 = [[1000, 0], [707, 707], [0, 1000], [-707, 707], [-1000, 0], [-707, -707], [0, -1000], [707, -707]];
   const FAIL = typeof Symbol === 'function' ? Symbol('wizardFail') : '__wizardFail';
+  // 表现采集完全置于规则状态之外，避免改变原编号、随机流与脚本可见事件。
+  const PRESENTATION = new WeakMap();
+
+  function presentationCopy(value) {
+    if (Array.isArray(value)) return value.map(presentationCopy);
+    if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, presentationCopy(item)]));
+    return value;
+  }
+
+  function presentationEvent(st, detail) {
+    const capture = PRESENTATION.get(st);
+    if (!capture || !capture.current) return;
+    capture.current.events.push(presentationCopy({
+      ...detail, eventId: ++capture.nextEvent, stepTick: st.tick,
+      phase: capture.phase, order: capture.current.events.length,
+    }));
+  }
+
+  function presentationCast(st, w, create) {
+    const capture = PRESENTATION.get(st);
+    if (!capture) return null;
+    if (create) capture.cast[w.seat] = ++capture.nextCast;
+    return capture.cast[w.seat] || null;
+  }
+
+  function presentationZone(st, zone) {
+    const capture = PRESENTATION.get(st);
+    if (!capture) return null;
+    if (!capture.entities.has(zone)) capture.entities.set(zone, { entityId: 'z' + ++capture.nextZone, castId: presentationCast(st, st.w[zone.owner]) });
+    return capture.entities.get(zone);
+  }
+
+  function presentationSnapshot(st) {
+    const capture = PRESENTATION.get(st);
+    const actors = {};
+    for (const seat of ['a', 'b']) {
+      const w = st.w[seat];
+      actors[seat] = {
+        seat, side: w.side, pos: [w.x, w.y], hp: w.hp, focus: w.focus,
+        spells: w.spells.slice(), cooldowns: { ...w.cd }, status: { ...w.st },
+        casting: w.chant ? { spell: w.chant.spell, castId: presentationCast(st, w),
+          startTick: w.chant.start, releaseTick: w.chant.release, aim: presentationCopy(w.chant.aim) } : null,
+        shield: w.shield, guardian: presentationCopy(w.guardian),
+      };
+    }
+    return {
+      actors,
+      projectiles: st.projectiles.map((p) => ({
+        id: p.id, owner: p.owner, spell: p.spell, pos: [p.x, p.y], from: [p.sx, p.sy], aim: [p.ax, p.ay],
+        born: p.born, speed: p.speed, radius: p.radius, range: p.range, dist: p.dist,
+        castId: capture.entities.get(p)?.castId || null,
+      })),
+      zones: st.zones.map((z) => ({ id: presentationZone(st, z).entityId, owner: z.owner, spell: z.spell,
+        center: [z.x, z.y], start: z.start ?? null, end: z.end ?? null, land: z.land ?? null, radius: z.radius,
+        castId: presentationZone(st, z).castId })),
+      clash: st.clash ? { round: st.clash.round, total: { ...st.clash.total }, beam: presentationCopy(capture.clashBeam) } : null,
+      over: presentationCopy(st.over),
+    };
+  }
+
+  function presentationPhase(st, phase) {
+    const capture = PRESENTATION.get(st);
+    if (!capture) return;
+    capture.current.phases.push({ phase, ...presentationSnapshot(st) });
+  }
+
+  function presentationStatus(st, w) {
+    if (!PRESENTATION.has(st)) return null;
+    return { ...w.st, shield: w.shield, guardian: presentationCopy(w.guardian), bleed: presentationCopy(w.bleed) };
+  }
+
+  function presentationStatusDelta(before, after) {
+    if (!before) return {};
+    const delta = {};
+    for (const key of Object.keys(before)) {
+      if (JSON.stringify(before[key]) !== JSON.stringify(after[key])) delta[key] = { before: before[key], after: after[key] };
+    }
+    return delta;
+  }
+
+  function presentationStatusChanged(st, w, before, detail = {}) {
+    if (!before) return;
+    const statusDelta = presentationStatusDelta(before, presentationStatus(st, w));
+    if (Object.keys(statusDelta).length) presentationEvent(st, { type: 'statusChanged', targetSeat: w.seat, statusDelta, ...detail });
+  }
+
+  function presentationEntityEnd(st, entity, kind, endReason, detail = {}) {
+    const capture = PRESENTATION.get(st);
+    if (!capture) return;
+    const metadata = kind === 'zone' ? presentationZone(st, entity) : capture.entities.get(entity);
+    presentationEvent(st, { type: 'entityEnd', entityKind: kind, entityId: kind === 'zone' ? metadata.entityId : entity.id,
+      castId: metadata?.castId || null, actorSeat: entity.owner, spell: entity.spell,
+      contact: [entity.x, entity.y], endReason, ...detail });
+  }
+
+  function takePresentationStep(st) {
+    const capture = PRESENTATION.get(st);
+    return capture && capture.queue.length ? capture.queue.shift() : null;
+  }
 
   const otherSeat = (s) => (s === 'a' ? 'b' : 'a');
   const isFiniteNum = (v) => typeof v === 'number' && Number.isFinite(v);
@@ -93,13 +192,20 @@
       const pos = (o.pos && o.pos[seat]) || (side === 'left' ? [3000, 3000] : [15000, 3000]);
       st.w[seat] = newWizard(seat, side, pos.slice(), spells[seat]);
     }
+    if (o.capturePresentation) {
+      const capture = { queue: [], current: null, phase: null, nextEvent: 0, nextCast: 0, nextZone: 0,
+        cast: {}, entities: new WeakMap(), guardianCast: {}, clashBeam: null };
+      PRESENTATION.set(st, capture);
+      capture.queue.push({ kind: 'initial', schemaVersion: 1, version, leftSeat, completedSteps: 0, finalSnapshot: presentationSnapshot(st) });
+    }
     return st;
   }
 
-  function event(st, e) {
+  function event(st, e, detail = {}) {
     e.seq = ++st.seq;
     e.tick = st.tick;
     st.events.push(e);
+    presentationEvent(st, { ...e, actorSeat: e.seat, ...detail });
   }
 
   function clampWizard(w) {
@@ -308,16 +414,21 @@
     }
     st.stats.chants[sp.level]++;
     st.stats.spell[sp.id].cast++;
+    const castId = presentationCast(st, w, true);
     if (sp.chant === 0) {
       w.cd[sp.id] = sp.cd;
       st.stats.spell[sp.id].release++;
-      event(st, { type: 'release', seat: w.seat, spell: sp.id });
+      event(st, { type: 'release', seat: w.seat, spell: sp.id }, {
+        castId, from: [w.x, w.y], aim: null, startTick: st.tick, releaseTick: st.tick,
+      });
       applySelf(st, w, sp);
       return;
     }
     const needsAim = sp.type !== 'self' && sp.type !== 'summon';
     w.chant = { spell: sp.id, aim: needsAim ? cast.aim.slice() : null, start: st.tick, release: st.tick + sp.chant };
-    event(st, { type: 'chant', seat: w.seat, spell: sp.id });
+    event(st, { type: 'chant', seat: w.seat, spell: sp.id }, {
+      castId, from: [w.x, w.y], aim: w.chant.aim, startTick: w.chant.start, releaseTick: w.chant.release,
+    });
   }
 
   // 回放：按记录好的决定推进，绝不询问脚本；其余结算路径与正式对局完全相同
@@ -414,11 +525,15 @@
       if (w.shield > 0) { num *= SHIELD_FACTOR; den *= 1000; }
       if (w.st.slowT > 0) { num *= w.st.slowF; den *= 1000; }
       const stepLen = Math.floor(num / den);
+      const beforePos = [w.x, w.y];
       const [dx, dy] = w.move;
       const len = F.isqrt(dx * dx + dy * dy);
       w.x += Math.trunc((dx * stepLen) / len);
       w.y += Math.trunc((dy * stepLen) / len);
       clampWizard(w);
+      if (w.x !== beforePos[0] || w.y !== beforePos[1]) presentationEvent(st, {
+        type: 'move', actorSeat: s, beforePos, afterPos: [w.x, w.y],
+      });
     }
   }
 
@@ -428,7 +543,9 @@
     w.cd[sp.id] = Math.ceil(sp.cd / 2);
     st.stats.interrupts[sp.level]++;
     st.stats.spell[sp.id].intr++;
-    event(st, { type: 'interrupt', seat: w.seat, spell: sp.id });
+    event(st, { type: 'interrupt', seat: w.seat, spell: sp.id }, {
+      castId: presentationCast(st, w), from: [w.x, w.y], aim: w.chant.aim,
+    });
     w.chant = null;
   }
 
@@ -439,14 +556,23 @@
 
   // opt: { unblockable, bonus, reflected }
   function applyHit(st, att, tgt, sp, opt = {}) {
+    const beforePos = [tgt.x, tgt.y];
+    const beforeStatus = presentationStatus(st, tgt);
+    const detail = { actorSeat: att.seat, targetSeat: tgt.seat, castId: opt.castId ?? presentationCast(st, att),
+      entityId: opt.entityId ?? null, from: opt.from || [att.x, att.y], aim: opt.aim || beforePos,
+      segment: opt.segment || null, contact: beforePos, beforePos };
     if (!opt.unblockable && tgt.shield > 0) {
       st.stats.spell[sp.id].blocked++;
-      event(st, { type: 'blocked', seat: tgt.seat, spell: sp.id, reason: 'shield' });
+      event(st, { type: 'blocked', seat: tgt.seat, spell: sp.id, reason: 'shield' }, {
+        ...detail, afterPos: beforePos, endReason: 'shield',
+      });
       if (sp.type === 'beam' && sp.level === 1 && !opt.reflected) {
         const end = F.beamEnd(tgt.x, tgt.y, att.x, att.y, Infinity);
         if (F.pointSegWithin(att.x, att.y, tgt.x, tgt.y, end[0], end[1], BEAM_HALF + R)) {
-          event(st, { type: 'reflect', seat: tgt.seat, spell: sp.id });
-          applyHit(st, tgt, att, sp, { reflected: true });
+          const reflection = { castId: detail.castId, actorSeat: tgt.seat, targetSeat: att.seat,
+            from: [tgt.x, tgt.y], aim: [att.x, att.y], segment: [[tgt.x, tgt.y], end], contact: [att.x, att.y] };
+          event(st, { type: 'reflect', seat: tgt.seat, spell: sp.id }, reflection);
+          applyHit(st, tgt, att, sp, { reflected: true, ...reflection });
         }
       }
       return false;
@@ -454,8 +580,11 @@
     if (!opt.unblockable && tgt.guardian && tgt.guardian.charges > 0) {
       tgt.guardian.charges--;
       st.stats.spell[sp.id].blocked++;
-      event(st, { type: 'blocked', seat: tgt.seat, spell: sp.id, reason: 'guardian' });
+      event(st, { type: 'blocked', seat: tgt.seat, spell: sp.id, reason: 'guardian' }, {
+        ...detail, afterPos: beforePos, endReason: 'guardian',
+      });
       if (tgt.guardian.charges === 0) tgt.guardian = null;
+      presentationStatusChanged(st, tgt, beforeStatus, detail);
       return false;
     }
     let dmg = (sp.dmg || 0) + (opt.bonus || 0);
@@ -481,57 +610,83 @@
       tgt.st.slowF = tgt.st.slowT > 0 ? Math.min(tgt.st.slowF, sp.slow.factor) : sp.slow.factor;
       tgt.st.slowT = Math.max(tgt.st.slowT, sp.slow.ticks);
     }
-    if (sp.bleed) tgt.bleed = { owner: att.seat, dmg: sp.bleed.dmg, every: sp.bleed.every, left: sp.bleed.times, next: st.tick + sp.bleed.every };
-    event(st, { type: 'hit', seat: att.seat, spell: sp.id, damage: dmg });
+    if (sp.bleed) {
+      tgt.bleed = { owner: att.seat, dmg: sp.bleed.dmg, every: sp.bleed.every, left: sp.bleed.times, next: st.tick + sp.bleed.every };
+      const capture = PRESENTATION.get(st);
+      if (capture) capture.entities.set(tgt.bleed, { castId: detail.castId });
+    }
+    const statusDelta = presentationStatusDelta(beforeStatus, presentationStatus(st, tgt));
+    event(st, { type: 'hit', seat: att.seat, spell: sp.id, damage: dmg }, { ...detail, afterPos: [tgt.x, tgt.y], statusDelta });
+    presentationStatusChanged(st, tgt, beforeStatus, detail);
     if (interrupts && tgt.chant) interrupt(st, tgt);
     return true;
   }
 
   function applySelf(st, w, sp) {
+    const beforeStatus = presentationStatus(st, w);
     if (sp.id === 'shield') {
       w.shield = sp.duration;
     } else if (sp.id === 'dispel') {
       for (const k of TIMED) w.st[k] = 0;
       w.st.slowT = 0; w.st.slowF = 1000;
       w.bleed = null;
-      st.projectiles = st.projectiles.filter((p) => p.owner === w.seat || !F.within(p.x, p.y, w.x, w.y, sp.radius));
+      st.projectiles = st.projectiles.filter((p) => {
+        const keep = p.owner === w.seat || !F.within(p.x, p.y, w.x, w.y, sp.radius);
+        if (!keep) presentationEntityEnd(st, p, 'projectile', 'cleared', { targetSeat: w.seat });
+        return keep;
+      });
     } else if (sp.id === 'guardian') {
       w.guardian = { expire: st.tick + sp.duration, charges: sp.charges };
+      const capture = PRESENTATION.get(st);
+      if (capture) capture.guardianCast[w.seat] = presentationCast(st, w);
     }
+    presentationStatusChanged(st, w, beforeStatus, { actorSeat: w.seat, spell: sp.id, castId: presentationCast(st, w) });
   }
 
-  function spawnProjectile(st, owner, spec, spellId, from, aim) {
+  function spawnProjectile(st, owner, spec, spellId, from, aim, castId = presentationCast(st, st.w[owner])) {
     if (from[0] === aim[0] && from[1] === aim[1]) return;
-    st.projectiles.push({
+    const projectile = {
       id: st.nextId++, owner, spell: spellId, spec,
       sx: from[0], sy: from[1], ax: aim[0], ay: aim[1], x: from[0], y: from[1],
       dist: 0, born: st.tick, speed: spec.speed, radius: spec.radius, range: spec.range,
-    });
+    };
+    st.projectiles.push(projectile);
+    const capture = PRESENTATION.get(st);
+    if (capture) capture.entities.set(projectile, { castId });
+    presentationEvent(st, { type: 'entitySpawn', entityKind: 'projectile', entityId: projectile.id,
+      actorSeat: owner, spell: spellId, castId, from, aim, pos: from, speed: spec.speed, radius: spec.radius, range: spec.range });
   }
 
   // ---------- 光束对撞 ----------
   function startClash(st, r1, r2) {
     st.clash = { round: 0, total: { a: 0, b: 0 }, beam: { [r1.w.seat]: r1.sp.id, [r2.w.seat]: r2.sp.id } };
+    const capture = PRESENTATION.get(st);
+    if (capture) capture.clashBeam = Object.fromEntries([r1, r2].map((r) => [r.w.seat, {
+      spell: r.sp.id, castId: r.castId, from: [r.w.x, r.w.y], aim: r.aim,
+      segment: [r.seg.slice(0, 2), r.seg.slice(2)],
+    }]));
     st.stats.clashes++;
     for (const w of [r1.w, r2.w]) {
       if (w.chant) interrupt(st, w);
       w.locked = true;
       w.move = null;
     }
-    event(st, { type: 'clash', seat: r1.w.seat, spell: r1.sp.id });
+    event(st, { type: 'clash', seat: r1.w.seat, spell: r1.sp.id }, { beam: capture?.clashBeam || null });
   }
 
   function resolveClash(st) {
     const c = st.clash;
+    const capture = PRESENTATION.get(st);
+    const beam = capture?.clashBeam;
     st.clash = null;
     st.w.a.locked = false; st.w.b.locked = false;
     if (c.total.a === c.total.b) {
-      event(st, { type: 'clashEnd', seat: 'a', reason: 'tie' });
+      event(st, { type: 'clashEnd', seat: 'a', reason: 'tie' }, { beam, total: c.total });
       return;
     }
     const win = c.total.a > c.total.b ? 'a' : 'b';
-    event(st, { type: 'clashEnd', seat: win, spell: c.beam[win], reason: 'win' });
-    applyHit(st, st.w[win], st.w[otherSeat(win)], st.book[c.beam[win]], { unblockable: true, bonus: CLASH_BONUS });
+    event(st, { type: 'clashEnd', seat: win, spell: c.beam[win], reason: 'win' }, { beam, total: c.total, castId: beam?.[win]?.castId });
+    applyHit(st, st.w[win], st.w[otherSeat(win)], st.book[c.beam[win]], { unblockable: true, bonus: CLASH_BONUS, ...beam?.[win] });
   }
 
   // ---------- 第 3 步：吟唱推进与放出 ----------
@@ -541,15 +696,18 @@
       const w = st.w[s];
       if (!w.chant || w.chant.release !== st.tick) continue;
       const sp = st.book[w.chant.spell];
-      rel.push({ w, sp, aim: w.chant.aim });
+      const castId = presentationCast(st, w);
+      rel.push({ w, sp, aim: w.chant.aim, castId, from: [w.x, w.y] });
       const aim = w.chant.aim ? w.chant.aim.slice() : null;
+      const detail = { castId, from: [w.x, w.y], aim, startTick: w.chant.start, releaseTick: w.chant.release };
+      if (sp.type === 'beam') detail.segment = [[w.x, w.y], F.beamEnd(w.x, w.y, aim[0], aim[1], sp.range || Infinity)];
       w.chant = null;
       w.cd[sp.id] = sp.cd;
       st.stats.spell[sp.id].release++;
       // 放出事件带瞄准点，供回放绘制光束/飞弹方向（自身与召唤类没有瞄准点）
       event(st, aim && sp.type !== 'self' && sp.type !== 'summon'
         ? { type: 'release', seat: s, spell: sp.id, aim }
-        : { type: 'release', seat: s, spell: sp.id });
+        : { type: 'release', seat: s, spell: sp.id }, detail);
     }
     if (!rel.length) return;
     for (const r of rel) {
@@ -564,16 +722,26 @@
     for (const r of rel) if (r.sp.type === 'self' || r.sp.type === 'summon') applySelf(st, r.w, r.sp);
     for (const r of rel) {
       if (r.sp.type === 'proj') spawnProjectile(st, r.w.seat, r.sp, r.sp.id, [r.w.x, r.w.y], r.aim);
-      else if (r.sp.id === 'blast') st.zones.push({ spell: 'blast', owner: r.w.seat, x: r.aim[0], y: r.aim[1], land: st.tick + r.sp.flight, radius: r.sp.radius, sp: r.sp });
-      else if (r.sp.id === 'hellfire') st.zones.push({ spell: 'hellfire', owner: r.w.seat, x: r.aim[0], y: r.aim[1], start: st.tick, end: st.tick + r.sp.duration, radius: r.sp.radius, sp: r.sp });
+      else if (r.sp.id === 'blast' || r.sp.id === 'hellfire') {
+        const zone = r.sp.id === 'blast'
+          ? { spell: 'blast', owner: r.w.seat, x: r.aim[0], y: r.aim[1], land: st.tick + r.sp.flight, radius: r.sp.radius, sp: r.sp }
+          : { spell: 'hellfire', owner: r.w.seat, x: r.aim[0], y: r.aim[1], start: st.tick, end: st.tick + r.sp.duration, radius: r.sp.radius, sp: r.sp };
+        st.zones.push(zone);
+        presentationEvent(st, { type: 'entitySpawn', entityKind: 'zone', ...presentationZone(st, zone),
+          actorSeat: r.w.seat, spell: r.sp.id, from: [r.w.x, r.w.y], aim: r.aim, center: [zone.x, zone.y],
+          radius: zone.radius, start: zone.start ?? null, end: zone.end ?? null, land: zone.land ?? null });
+      }
     }
     const hits = [];
     for (const r of rel) {
       const tgt = st.w[otherSeat(r.w.seat)];
-      if (r.seg && F.pointSegWithin(tgt.x, tgt.y, r.seg[0], r.seg[1], r.seg[2], r.seg[3], BEAM_HALF + R)) hits.push([r.w, tgt, r.sp]);
-      if (r.sp.type === 'cone' && F.coneHit(r.w.x, r.w.y, r.aim[0], r.aim[1], tgt.x, tgt.y, r.sp.radius + R)) hits.push([r.w, tgt, r.sp]);
+      if (r.seg && F.pointSegWithin(tgt.x, tgt.y, r.seg[0], r.seg[1], r.seg[2], r.seg[3], BEAM_HALF + R)) hits.push([r, tgt]);
+      if (r.sp.type === 'cone' && F.coneHit(r.w.x, r.w.y, r.aim[0], r.aim[1], tgt.x, tgt.y, r.sp.radius + R)) hits.push([r, tgt]);
     }
-    for (const [att, tgt, sp] of hits) applyHit(st, att, tgt, sp);
+    for (const [r, tgt] of hits) applyHit(st, r.w, tgt, r.sp, {
+      castId: r.castId, from: r.from, aim: r.aim,
+      segment: r.seg ? [r.seg.slice(0, 2), r.seg.slice(2)] : null,
+    });
   }
 
   // ---------- 第 4 步：飞弹、守护兽冲撞、爆燃落地 ----------
@@ -586,30 +754,48 @@
       [p.x, p.y] = F.along(p.sx, p.sy, p.ax, p.ay, p.dist);
       const tgt = st.w[otherSeat(p.owner)];
       if (F.pointSegWithin(tgt.x, tgt.y, fromX, fromY, p.x, p.y, p.radius + R)) {
-        applyHit(st, st.w[p.owner], tgt, p.spec);
+        const capture = PRESENTATION.get(st);
+        const segment = [[fromX, fromY], [p.x, p.y]];
+        const contact = [tgt.x, tgt.y];
+        const hit = applyHit(st, st.w[p.owner], tgt, p.spec, {
+          castId: capture?.entities.get(p)?.castId ?? null, entityId: p.id,
+          from: [p.sx, p.sy], aim: [p.ax, p.ay], segment,
+        });
+        presentationEntityEnd(st, p, 'projectile', hit ? 'hit' : 'blocked', { segment, contact, targetSeat: tgt.seat });
         continue;
       }
-      if (p.dist >= p.range || p.x < 0 || p.x > W || p.y < 0 || p.y > H) continue;
+      if (p.dist >= p.range || p.x < 0 || p.x > W || p.y < 0 || p.y > H) {
+        presentationEntityEnd(st, p, 'projectile', p.dist >= p.range ? 'range' : 'outOfBounds', {
+          segment: [[fromX, fromY], [p.x, p.y]],
+        });
+        continue;
+      }
       keep.push(p);
     }
     st.projectiles = keep;
     for (const s of ['a', 'b']) {
       const w = st.w[s];
       if (!w.guardian || w.guardian.expire !== st.tick) continue;
+      const beforeStatus = presentationStatus(st, w);
       const g = w.guardian;
       w.guardian = null;
       if (g.charges > 0) {
         const spec = Object.assign({ id: 'guardian', level: 3, type: 'proj' }, st.book.guardian.charge);
         const o = st.w[otherSeat(s)];
-        spawnProjectile(st, s, spec, 'guardian', [w.x, w.y], [o.x, o.y]);
-        event(st, { type: 'charge', seat: s, spell: 'guardian' });
+        const castId = PRESENTATION.get(st)?.guardianCast[s] ?? null;
+        spawnProjectile(st, s, spec, 'guardian', [w.x, w.y], [o.x, o.y], castId);
+        event(st, { type: 'charge', seat: s, spell: 'guardian' }, { castId, from: [w.x, w.y], aim: [o.x, o.y] });
       }
+      presentationStatusChanged(st, w, beforeStatus, { actorSeat: s, spell: 'guardian', endReason: 'expired' });
     }
     const zones = [];
     for (const z of st.zones) {
       if (z.spell === 'blast' && z.land === st.tick) {
         const tgt = st.w[otherSeat(z.owner)];
-        if (F.within(tgt.x, tgt.y, z.x, z.y, z.radius + R)) applyHit(st, st.w[z.owner], tgt, z.sp, { unblockable: true });
+        if (F.within(tgt.x, tgt.y, z.x, z.y, z.radius + R)) applyHit(st, st.w[z.owner], tgt, z.sp, {
+          unblockable: true, ...presentationZone(st, z), from: [z.x, z.y], aim: [z.x, z.y],
+        });
+        presentationEntityEnd(st, z, 'zone', 'landed');
         continue;
       }
       zones.push(z);
@@ -624,29 +810,41 @@
       if (z.spell !== 'hellfire') { zones.push(z); continue; }
       const age = st.tick - z.start;
       if (age > 0 && age < z.sp.duration && age % z.sp.spreadEvery === 0) {
+        const beforePos = [z.x, z.y];
         const d = DIRS8[engineChoice(st, 8)];
         [z.x, z.y] = clampStage(z.x + Math.trunc((d[0] * z.sp.spreadDist) / 1000), z.y + Math.trunc((d[1] * z.sp.spreadDist) / 1000));
+        presentationEvent(st, { type: 'entityMove', entityKind: 'zone', ...presentationZone(st, z),
+          actorSeat: z.owner, spell: z.spell, beforePos, afterPos: [z.x, z.y] });
       }
       if (age > 0 && age % z.sp.every === 0) {
         for (const s of ['a', 'b']) {
           const w = st.w[s];
           if (F.within(w.x, w.y, z.x, z.y, z.radius + R)) {
             damage(st, st.w[z.owner], w, z.sp.tickDmg);
-            event(st, { type: 'burn', seat: s, spell: 'hellfire', damage: z.sp.tickDmg });
+            event(st, { type: 'burn', seat: s, spell: 'hellfire', damage: z.sp.tickDmg }, {
+              actorSeat: z.owner, targetSeat: s, ...presentationZone(st, z), from: [z.x, z.y],
+              contact: [w.x, w.y], beforePos: [w.x, w.y], afterPos: [w.x, w.y],
+            });
           }
         }
       }
       if (age < z.sp.duration) zones.push(z);
+      else presentationEntityEnd(st, z, 'zone', 'expired');
     }
     st.zones = zones;
     for (const s of ['a', 'b']) {
       const w = st.w[s];
       if (!w.bleed || w.bleed.next !== st.tick) continue;
+      const beforeStatus = presentationStatus(st, w);
       damage(st, st.w[w.bleed.owner], w, w.bleed.dmg);
-      event(st, { type: 'bleed', seat: s, spell: 'shadowblade', damage: w.bleed.dmg });
+      event(st, { type: 'bleed', seat: s, spell: 'shadowblade', damage: w.bleed.dmg }, {
+        actorSeat: w.bleed.owner, targetSeat: s, contact: [w.x, w.y], beforePos: [w.x, w.y], afterPos: [w.x, w.y],
+        castId: PRESENTATION.get(st)?.entities.get(w.bleed)?.castId ?? null,
+      });
       w.bleed.left--;
       w.bleed.next += w.bleed.every;
       if (w.bleed.left === 0) w.bleed = null;
+      presentationStatusChanged(st, w, beforeStatus, { spell: 'shadowblade' });
     }
   }
 
@@ -654,11 +852,13 @@
   function timerPhase(st) {
     for (const s of ['a', 'b']) {
       const w = st.w[s];
+      const beforeStatus = presentationStatus(st, w);
       for (const k of TIMED) if (w.st[k] > 0) w.st[k]--;
       if (w.st.slowT > 0 && --w.st.slowT === 0) w.st.slowF = 1000;
       for (const id of w.spells) if (w.cd[id] > 0) w.cd[id]--;
       if (w.shield > 0) w.shield--;
       if (st.tick % FOCUS_EVERY === FOCUS_EVERY - 1 && w.focus < FOCUS_MAX) w.focus++;
+      presentationStatusChanged(st, w, beforeStatus);
     }
   }
 
@@ -682,14 +882,39 @@
 
   function step(st, decide) {
     if (st.over) return st.over;
+    const capture = PRESENTATION.get(st);
+    if (capture) {
+      capture.phase = 'decision';
+      capture.current = { kind: 'step', stepTick: st.tick, completedSteps: st.tick + 1, phases: [], events: [] };
+    }
     if (st.tick % DECIDE_EVERY === 0) decisionPhase(st, decide);
+    presentationPhase(st, 'decision');
     if (!st.over) {
+      if (capture) capture.phase = 'movement';
       movePhase(st);
+      presentationPhase(st, 'movement');
+      if (capture) capture.phase = 'release';
       releasePhase(st);
+      presentationPhase(st, 'release');
+      if (capture) capture.phase = 'projectile';
       projectilePhase(st);
+      presentationPhase(st, 'projectile');
+      if (capture) capture.phase = 'zone';
       zonePhase(st);
+      presentationPhase(st, 'zone');
+      if (capture) capture.phase = 'timer';
       timerPhase(st);
+      presentationPhase(st, 'timer');
+      if (capture) capture.phase = 'final';
       judgePhase(st);
+    }
+    if (capture) {
+      capture.phase = 'final';
+      if (st.over) presentationEvent(st, { type: 'outcome', over: st.over });
+      presentationPhase(st, 'final');
+      capture.current.finalSnapshot = presentationSnapshot(st);
+      capture.queue.push(capture.current);
+      capture.current = null;
     }
     st.tick++;
     return st.over;
@@ -772,6 +997,6 @@
 
   return {
     MAX_TICKS, DECIDE_EVERY, MOVE_LIMIT_MS, DEFAULT_SIDE_BUDGET_MS,
-    initMatchState, step, buildView, finalOutcome, normalizeDecision, playMatch, replayFrom, publicBook,
+    initMatchState, step, buildView, finalOutcome, normalizeDecision, playMatch, replayFrom, publicBook, takePresentationStep,
   };
 });
