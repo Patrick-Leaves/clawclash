@@ -1,0 +1,53 @@
+{
+  "initial": {
+    "tab": "wz-panel active",
+    "time": "0.5s",
+    "result": "",
+    "caption": "星火巫师的魔焰被打断",
+    "logCount": 2,
+    "canvasBox": {
+      "x": 262,
+      "y": 151.4375,
+      "width": 1154,
+      "height": 649.125
+    }
+  },
+  "mid": {
+    "time": "13.7s",
+    "caption": "",
+    "logCount": 0
+  },
+  "stepped": "13.8s",
+  "speedResults": [
+    {
+      "speed": "0.25",
+      "active": true
+    },
+    {
+      "speed": "0.5",
+      "active": true
+    },
+    {
+      "speed": "1",
+      "active": true
+    },
+    {
+      "speed": "2",
+      "active": true
+    },
+    {
+      "speed": "smart",
+      "active": true
+    }
+  ],
+  "final": {
+    "result": "结果：月影巫师 获胜 · 回放校验：✅ 与记录一致",
+    "time": "27.5s",
+    "logCount": 14
+  },
+  "screenshots": [
+    "browser-replay-paused.png",
+    "browser-replay-mid.png",
+    "browser-replay-final.png"
+  ]
+}

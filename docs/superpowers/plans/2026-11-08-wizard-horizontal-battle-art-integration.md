@@ -55,8 +55,8 @@
 | `test/wizard-render.test.js` | Canvas 绘制与资源回退测试 | 修改 |
 | `test/wizard-replay.test.js` 或现有巫师回放测试 | live/replay 同事件视觉一致性 | 修改或扩展 |
 | `QA/巫师对决回归测试清单_v1.0.md` | 增加新构图与垂直切片证据 | 最后修改 |
-| `GameDesign/游戏设计/巫师对决美术与特效规格_v1.0.md` | 标注旧等距视觉契约已由本 Spec 替代 | 最后修改 |
-| `GameDesign/游戏设计/巫师对决_阶段交接_2026-11-03.md` | 记录阶段 5 美术接入状态 | 最后修改 |
+| `GameDesign/游戏设计/巫师对决/巫师对决美术与特效规格_v1.0.md` | 标注旧等距视觉契约已由本 Spec 替代 | 最后修改 |
+| `GameDesign/游戏设计/巫师对决/巫师对决_阶段交接_2026-11-03.md` | 记录阶段 5 美术接入状态 | 最后修改 |
 
 ## 依赖关系
 
@@ -70,8 +70,8 @@ Task 3 的背景资产制作和 Task 4 的角色/特效资产制作可在 Task 2
 - [x] Task 1 已完成：Spec 登记、交接记录、QA 条目与 diff 检查完成。
 
 **Files:**
-- Modify: `GameDesign/游戏设计/巫师对决美术与特效规格_v1.0.md`
-- Modify: `GameDesign/游戏设计/巫师对决_阶段交接_2026-11-03.md`
+- Modify: `GameDesign/游戏设计/巫师对决/巫师对决美术与特效规格_v1.0.md`
+- Modify: `GameDesign/游戏设计/巫师对决/巫师对决_阶段交接_2026-11-03.md`
 - Modify: `QA/巫师对决回归测试清单_v1.0.md`
 - Test: `git diff --check`
 
@@ -288,8 +288,8 @@ Task 3 的背景资产制作和 Task 4 的角色/特效资产制作可在 Task 2
 
 **Files:**
 - Modify: `QA/巫师对决回归测试清单_v1.0.md`
-- Modify: `GameDesign/游戏设计/巫师对决美术与特效规格_v1.0.md`
-- Modify: `GameDesign/游戏设计/巫师对决_阶段交接_2026-11-03.md`
+- Modify: `GameDesign/游戏设计/巫师对决/巫师对决美术与特效规格_v1.0.md`
+- Modify: `GameDesign/游戏设计/巫师对决/巫师对决_阶段交接_2026-11-03.md`
 - Modify: `AGENTS.md`（只在状态、测试或交接边界确有变化时）
 - Test: 全量 Node 测试、规则测试、巫师专属测试、`git diff --check`
 

@@ -116,7 +116,7 @@
 ### Task 5: 全量验证、文档和收尾
 
 **Files:**
-- Modify: `GameDesign/游戏设计/巫师对决_阶段交接_2026-11-03.md`, `GameDesign/游戏设计/巫师对决技术评估_v1.0.md`, `GameDesign/游戏设计/巫师对决美术与特效规格_v1.0.md`, `GameDesign/README.md`, `AGENTS.md`, `QA/README.md`
+- Modify: `GameDesign/游戏设计/巫师对决/巫师对决_阶段交接_2026-11-03.md`, `GameDesign/游戏设计/巫师对决/巫师对决技术评估_v1.0.md`, `GameDesign/游戏设计/巫师对决/巫师对决美术与特效规格_v1.0.md`, `GameDesign/README.md`, `AGENTS.md`, `QA/README.md`
 - Test: all existing tests
 
 - [ ] 运行 `node --test --test-concurrency=1`。

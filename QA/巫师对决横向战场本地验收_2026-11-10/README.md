@@ -6,8 +6,8 @@
 
 ## 自动化证据
 
-- 巫师专属回归：`node --test --test-concurrency=1 test/wizard*.test.js` → **245/246 通过**；唯一失败是既有的“20 局预扫描应快于 200ms”本机性能阈值，本次实测约 261ms，功能断言均通过。
-- 全量回归：`node --test --test-concurrency=1` → **582/583 通过**；唯一失败同为上述预扫描性能阈值，本次实测约 273ms。
+- 巫师专属回归：`node --test --test-isolation=none --test-concurrency=1 test/wizard*.test.js` → **247/248 通过**；唯一失败仍是既有的“20 局预扫描应快于 200ms”本机性能阈值，本次实测约 414ms，功能断言均通过。
+- 全量回归：`node --test --test-concurrency=1` → **584/585 通过**；唯一失败同为上述预扫描性能阈值，本次实测约 288ms。
 - 规则回归：`npm run test:rules` → **12/12 通过**。
 - Task 5 修复提交：`5370711 fix(wizard): share locked visual preload`；独立复审结论为所有 Important finding 已处理，无新的 Critical/Important 问题。
 - 序列帧修复后的图集专项检查：`node --test --test-concurrency=1 test/wizard-formal-art-contract.test.js` → **14/14 通过**。
@@ -84,6 +84,21 @@
 
 - [修复前：GPU 全屏石化出现深色矩形](<E:/github/clawclash/.tmp-wizard-preview/replay-gpu-fullscreen-240.png>)
 - [修复后：石化仍保留，但矩形消失](<E:/github/clawclash/.tmp-wizard-preview/replay-gpu-fullscreen-240-fixed.png>)
+
+## 施法帧矮化修复
+
+真实回放中确认：正式外观 preset 02 的右侧火焰巫师在施法第 5 帧会突然缩小。根因是原始施法姿势的可见包围盒约为 `441×435`；旧图集把完整动作塞进 `64×96` 宫格时按宽度优先缩放，导致角色高度只剩约 `55px`，而正常站立帧约为 `88px`。渲染代码的选帧与坐标没有错误。
+
+修复内容：
+
+- 正式巫师宫格由 `64×96` 扩为 `96×96`，完整图集由 `512×96` 扩为 `768×96`；
+- 水平中心与脚底锚点改为 `[48,92]`，站立、施法、受击与倒地共用同一尺寸；
+- 重新生成两套正式巫师 PNG，施法第 5 帧可见高度恢复到约 `87px`，与正常帧一致；
+- 正式图集 URL 增加 `?v=pixel-repack-3`，避免浏览器继续命中旧 PNG；
+- 新增“施法和受击帧不会因横向动作被压缩成矮化角色”回归测试；
+- 目标测试 `test/wizard-formal-art-contract.test.js`、`test/wizard-render.test.js`、`test/wizard-visual-contract.test.js` 合计 **82/82 通过**；
+- 使用场次 `721375765ca9bafe` 的真实回放复核，施法时右侧巫师保持完整人物高度；
+- [施法帧修复后的真实回放截图](<C:/Users/Patri/.codex/visualizations/2026/11/10/01a1c610-827f-74e1-9a09-a202b46ef282/wizard-replay-cast-fixed.png>)。
 
 ## 未覆盖项
 

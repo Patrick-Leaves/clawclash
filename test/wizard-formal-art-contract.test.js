@@ -33,9 +33,9 @@ test('冻结正式四层场景、12 套巫师和两套炎弹清单', () => {
   }
   assert.equal(manifest.wizard.length, 12);
   for (const item of manifest.wizard) {
-    assert.match(item.url, /wizard-formal-(0[1-9]|1[0-2])\.png\?v=pixel-repack-2$/);
-    assert.deepEqual([item.width, item.height, item.frames, item.frameWidth, item.frameHeight], [512, 96, 8, 64, 96]);
-    assert.deepEqual(item.anchor, [32, 92]);
+    assert.match(item.url, /wizard-formal-(0[1-9]|1[0-2])\.png\?v=pixel-repack-3$/);
+    assert.deepEqual([item.width, item.height, item.frames, item.frameWidth, item.frameHeight], [768, 96, 8, 96, 96]);
+    assert.deepEqual(item.anchor, [48, 92]);
     assert.match(item.fallback, /wizard-hd-(0[1-9]|1[0-2])\.png$/);
   }
   assert.deepEqual(manifest.fireball.flight, {
@@ -78,17 +78,17 @@ test('正式资源组键名和回退 URL 稳定', () => {
   });
 });
 
-test('正式巫师图集 URL 带完整组件修复版本，避免同名 PNG 命中旧缓存', () => {
+test('正式巫师图集 URL 带缩放修复版本，避免同名 PNG 命中旧缓存', () => {
   const V = loadVisual();
   for (const id of [1, 2]) {
-    assert.match(V.formalManifest().wizard[id - 1].url, /wizard-formal-0[12]\.png\?v=pixel-repack-2$/);
+    assert.match(V.formalManifest().wizard[id - 1].url, /wizard-formal-0[12]\.png\?v=pixel-repack-3$/);
   }
 });
 
 test('正式巫师时间映射覆盖循环、施法、受击和倒地锁定', () => {
   const V = loadVisual();
-  assert.deepEqual(V.formalWizardFrame('idle', 0), { index: 0, width: 64, height: 96, anchor: [32, 92], holdMs: 125 });
-  assert.deepEqual(V.formalWizardFrame('idle', 124), { index: 0, width: 64, height: 96, anchor: [32, 92], holdMs: 125 });
+  assert.deepEqual(V.formalWizardFrame('idle', 0), { index: 0, width: 96, height: 96, anchor: [48, 92], holdMs: 125 });
+  assert.deepEqual(V.formalWizardFrame('idle', 124), { index: 0, width: 96, height: 96, anchor: [48, 92], holdMs: 125 });
   assert.equal(V.formalWizardFrame('idle', 125).index, 1);
   assert.equal(V.formalWizardFrame('idle', 249).index, 1);
   assert.equal(V.formalWizardFrame('idle', 250).index, 2);
@@ -96,8 +96,8 @@ test('正式巫师时间映射覆盖循环、施法、受击和倒地锁定', ()
   assert.deepEqual(V.formalWizardFrame('casting', 124).index, 4);
   assert.deepEqual(V.formalWizardFrame('casting', 125).index, 5);
   assert.deepEqual(V.formalWizardFrame('casting', 250).index, 5);
-  assert.deepEqual(V.formalWizardFrame('hit', 120), { index: 6, width: 64, height: 96, anchor: [32, 92], holdMs: 120 });
-  assert.deepEqual(V.formalWizardFrame('defeated', 999999), { index: 7, width: 64, height: 96, anchor: [32, 92], holdMs: 0 });
+  assert.deepEqual(V.formalWizardFrame('hit', 120), { index: 6, width: 96, height: 96, anchor: [48, 92], holdMs: 120 });
+  assert.deepEqual(V.formalWizardFrame('defeated', 999999), { index: 7, width: 96, height: 96, anchor: [48, 92], holdMs: 0 });
   assert.deepEqual(V.formalWizardFrame('idle', 125, 'legacy'), { index: 1, width: 32, height: 48, anchor: [16, 46], holdMs: 125 });
 });
 
@@ -137,7 +137,7 @@ test('正式资产规范化入口固定输出场景和图集尺寸', () => {
   A.normalizeSceneLayer(source, scene, 'scene-arena');
   A.normalizeAtlas(source, atlas, 'wizard');
   assert.deepEqual([A.checkAsset(scene, 'scene-arena').width, A.checkAsset(scene, 'scene-arena').height], [640, 360]);
-  assert.deepEqual([A.checkAsset(atlas, 'wizard').width, A.checkAsset(atlas, 'wizard').height], [512, 96]);
+  assert.deepEqual([A.checkAsset(atlas, 'wizard').width, A.checkAsset(atlas, 'wizard').height], [768, 96]);
 });
 
 test('高清巫师母图按八个主体分组，分离的手杖和披风碎片不会被丢弃', () => {
@@ -205,18 +205,18 @@ test('运行时正式 PNG 全部存在并通过透明、锚点和颜色上限检
   assert.ok(byKind.impact.alpha.transparent > 0);
 });
 
-test('正式巫师每个 64×96 宫格只包含一套连续剪影，不夹带相邻帧碎片', () => {
+test('正式巫师每个 96×96 宫格只包含一套连续剪影，不夹带相邻帧碎片', () => {
   for (const name of ['wizard-formal-01.png', 'wizard-formal-02.png']) {
     const file = path.join(__dirname, '..', 'games', 'wizard', 'public', 'sprites', name);
     const info = parsePng(fs.readFileSync(file));
-    assert.deepEqual([info.width, info.height], [512, 96], name);
+    assert.deepEqual([info.width, info.height], [768, 96], name);
     for (let frame = 0; frame < 8; frame++) {
       const runs = [];
       let start = null;
-      for (let x = 0; x < 64; x++) {
+      for (let x = 0; x < 96; x++) {
         let occupied = false;
         for (let y = 0; y < 96; y++) {
-          if (info.rgba[(y * info.width + frame * 64 + x) * 4 + 3] > 0) {
+          if (info.rgba[(y * info.width + frame * 96 + x) * 4 + 3] > 0) {
             occupied = true;
             break;
           }
@@ -227,8 +227,40 @@ test('正式巫师每个 64×96 宫格只包含一套连续剪影，不夹带相
           start = null;
         }
       }
-      if (start !== null) runs.push([start, 63]);
+      if (start !== null) runs.push([start, 95]);
       assert.deepEqual(runs.length, 1, `${name} 第 ${frame} 帧夹带了相邻帧碎片：${JSON.stringify(runs)}`);
+    }
+  }
+});
+
+test('正式巫师施法和受击帧不会因横向动作被压缩成矮化角色', () => {
+  const V = loadVisual();
+  const manifest = V.formalManifest();
+  for (const preset of [1, 2]) {
+    const item = manifest.wizard[preset - 1];
+    const file = path.join(__dirname, '..', 'games', 'wizard', 'public', 'sprites', `wizard-formal-${String(preset).padStart(2, '0')}.png`);
+    const info = parsePng(fs.readFileSync(file));
+    const visibleHeight = (frame) => {
+      let minY = info.height;
+      let maxY = -1;
+      for (let y = 0; y < info.height; y++) {
+        for (let x = 0; x < item.frameWidth; x++) {
+          const alpha = info.rgba[(y * info.width + frame * item.frameWidth + x) * 4 + 3];
+          if (alpha > 8) {
+            minY = Math.min(minY, y);
+            maxY = Math.max(maxY, y);
+          }
+        }
+      }
+      return maxY < 0 ? 0 : maxY - minY + 1;
+    };
+    const idleHeights = [0, 1, 2, 3].map(visibleHeight);
+    const normalHeight = idleHeights.reduce((sum, height) => sum + height, 0) / idleHeights.length;
+    for (const frame of [4, 5, 6]) {
+      assert.ok(
+        visibleHeight(frame) >= normalHeight * 0.8,
+        `预设 ${preset} 的第 ${frame} 帧角色高度只有 ${visibleHeight(frame)}px，正常帧平均 ${normalHeight}px`,
+      );
     }
   }
 });

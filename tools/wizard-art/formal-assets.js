@@ -14,7 +14,7 @@ const EXPECTED = Object.freeze({
   'scene-arena': [640, 360, 1, 640, 360],
   'scene-environment': [640, 360, 1, 640, 360],
   'scene-front': [640, 360, 1, 640, 360],
-  wizard: [512, 96, 8, 64, 96],
+  wizard: [768, 96, 8, 96, 96],
   fireball: [512, 64, 8, 64, 64],
   impact: [576, 96, 6, 96, 96],
 });
@@ -215,7 +215,7 @@ function normalizeAtlas(input, output, kind) {
   const decoded = readFormalPng(input);
   const isWizard = kind === 'wizard';
   const isImpact = kind === 'impact';
-  const frameWidth = isImpact ? 96 : 64;
+  const frameWidth = isWizard || isImpact ? 96 : 64;
   const frameHeight = isWizard || isImpact ? 96 : 64;
   const frames = isImpact ? 6 : 8;
   const anchorY = isWizard ? 92 : isImpact ? 64 : 32;

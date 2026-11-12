@@ -26,13 +26,13 @@
     const code = pad2(id);
     return Object.freeze({
       id,
-      url: `${FORMAL_ROOT}wizard-formal-${code}.png?v=pixel-repack-2`,
-      width: 512,
+      url: `${FORMAL_ROOT}wizard-formal-${code}.png?v=pixel-repack-3`,
+      width: 768,
       height: 96,
       frames: 8,
-      frameWidth: 64,
+      frameWidth: 96,
       frameHeight: 96,
-      anchor: [32, 92],
+      anchor: [48, 92],
       fallback: `${ROOT}wizard-hd-${code}.png`,
       legacyFallback: `${ROOT}wizard-${code}.png`,
     });
@@ -125,9 +125,9 @@
   }
   function formalWizardFrame(state, timeMs, channel = 'formal') {
     const legacy = channel === 'legacy';
-    const width = legacy ? 32 : 64;
+    const width = legacy ? 32 : 96;
     const height = legacy ? 48 : 96;
-    const anchor = legacy ? [16, 46] : [32, 92];
+    const anchor = legacy ? [16, 46] : [48, 92];
     const normalized = String(state || 'idle').toLowerCase();
     const t = Math.max(0, finite(timeMs, 0));
     let index;

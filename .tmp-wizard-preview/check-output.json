@@ -1,0 +1,106 @@
+[
+  {
+    "file": "E:\\github\\clawclash\\games\\wizard\\public\\sprites\\hall-formal-back.png",
+    "width": 640,
+    "height": 360,
+    "frames": 1,
+    "alpha": {
+      "opaque": 230400,
+      "transparent": 0,
+      "partial": 0
+    },
+    "colors": 204,
+    "errors": []
+  },
+  {
+    "file": "E:\\github\\clawclash\\games\\wizard\\public\\sprites\\hall-formal-arena.png",
+    "width": 640,
+    "height": 360,
+    "frames": 1,
+    "alpha": {
+      "opaque": 0,
+      "transparent": 144835,
+      "partial": 85565
+    },
+    "colors": 131,
+    "errors": []
+  },
+  {
+    "file": "E:\\github\\clawclash\\games\\wizard\\public\\sprites\\hall-formal-environment.png",
+    "width": 640,
+    "height": 360,
+    "frames": 1,
+    "alpha": {
+      "opaque": 62,
+      "transparent": 95722,
+      "partial": 134616
+    },
+    "colors": 1695,
+    "errors": []
+  },
+  {
+    "file": "E:\\github\\clawclash\\games\\wizard\\public\\sprites\\hall-formal-front.png",
+    "width": 640,
+    "height": 360,
+    "frames": 1,
+    "alpha": {
+      "opaque": 19,
+      "transparent": 182004,
+      "partial": 48377
+    },
+    "colors": 1454,
+    "errors": []
+  },
+  {
+    "file": "E:\\github\\clawclash\\games\\wizard\\public\\sprites\\wizard-formal-01.png",
+    "width": 512,
+    "height": 96,
+    "frames": 8,
+    "alpha": {
+      "opaque": 0,
+      "transparent": 45872,
+      "partial": 3280
+    },
+    "colors": 216,
+    "errors": []
+  },
+  {
+    "file": "E:\\github\\clawclash\\games\\wizard\\public\\sprites\\wizard-formal-02.png",
+    "width": 512,
+    "height": 96,
+    "frames": 8,
+    "alpha": {
+      "opaque": 8,
+      "transparent": 46240,
+      "partial": 2904
+    },
+    "colors": 161,
+    "errors": []
+  },
+  {
+    "file": "E:\\github\\clawclash\\games\\wizard\\public\\sprites\\spell-fireball-formal.png",
+    "width": 512,
+    "height": 64,
+    "frames": 8,
+    "alpha": {
+      "opaque": 0,
+      "transparent": 31656,
+      "partial": 1112
+    },
+    "colors": 64,
+    "errors": []
+  },
+  {
+    "file": "E:\\github\\clawclash\\games\\wizard\\public\\sprites\\impact-fireball-formal.png",
+    "width": 576,
+    "height": 96,
+    "frames": 6,
+    "alpha": {
+      "opaque": 6,
+      "transparent": 51594,
+      "partial": 3696
+    },
+    "colors": 272,
+    "errors": []
+  }
+]

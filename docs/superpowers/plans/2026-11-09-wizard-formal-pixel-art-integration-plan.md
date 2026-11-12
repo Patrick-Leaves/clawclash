@@ -259,7 +259,7 @@
 **Files:**
 - Modify: `QA/巫师对决回归测试清单_v1.0.md`
 - Modify: `QA/README.md`
-- Modify: `GameDesign/游戏设计/巫师对决_阶段交接_2026-11-03.md`
+- Modify: `GameDesign/游戏设计/巫师对决/巫师对决_阶段交接_2026-11-03.md`
 - Modify: `AGENTS.md`（仅同步本阶段真实测试数字和本地未推送/未部署状态）
 - Modify: `GameDesign/README.md`（同步正式美术阶段状态）
 - Create: `QA/巫师对决正式精细像素美术垂直切片验收记录_2026-11-09.md`
@@ -297,7 +297,7 @@
 - [ ] **Step 6: Commit**
 
   ```bash
-  git add QA/巫师对决回归测试清单_v1.0.md QA/README.md QA/巫师对决正式精细像素美术垂直切片验收记录_2026-11-09.md GameDesign/游戏设计/巫师对决_阶段交接_2026-11-03.md AGENTS.md GameDesign/README.md
+  git add QA/巫师对决回归测试清单_v1.0.md QA/README.md QA/巫师对决正式精细像素美术垂直切片验收记录_2026-11-09.md GameDesign/游戏设计/巫师对决/巫师对决_阶段交接_2026-11-03.md AGENTS.md GameDesign/README.md
   git commit -m "docs(wizard): record formal pixel art vertical slice QA"
   ```
 

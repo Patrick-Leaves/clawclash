@@ -1,0 +1,28 @@
+{
+  "before": {
+    "login": 200,
+    "options": [
+      "见习巫师（训练对手）",
+      "莽撞决斗者（训练对手）",
+      "老练决斗者（训练对手）"
+    ],
+    "status": "对局中… 1.6s",
+    "caption": "星火巫师 · 炎弹咒",
+    "canvas": {
+      "x": 262,
+      "y": 221.4375,
+      "width": 1154,
+      "height": 649.125
+    }
+  },
+  "after": {
+    "status": "对局中… 3.1s",
+    "caption": "老练决斗者 · 霜冻咒",
+    "meHp": "100",
+    "oppHp": "100"
+  },
+  "screenshots": [
+    "browser-live-fireball.png",
+    "browser-live-later.png"
+  ]
+}

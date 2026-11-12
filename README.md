@@ -12,9 +12,9 @@
 
 | 游戏 | 定位 | 脚本入口 | 规则文档 |
 |---|---|---|---|
-| **钳王争霸** | 4×4 棋盘的完美信息「2 连吃 1」类吃子棋（同一横或竖线上，己方 2 颗相连吃对方相连的 1 颗），双人对弈（与五子棋/连珠/Connect6 无关） | `onTurn(me, opponent, game)` 返回一步走法 | [钳王争霸规则_v2.1](GameDesign/游戏设计/钳王争霸规则_v2.1.md) |
-| **象棋暗战** | 信息不完全的象棋变体（暗棋），8 列×4 行，靠侦察与推理揭开迷雾 | `onTurn(me, opponent, game)` 返回一步动作（翻棋或走子，取自 `game.legalActions`） | [暗棋规则_v1.0](GameDesign/游戏设计/暗棋规则_v1.0.md) |
-| **黑白棋** | 标准 8×8 黑白棋（Reversi / Othello），完美信息，落子夹住对方棋子并翻面，终局按子数定胜负 | `onTurn(me, opponent, game)` 返回 `{ action:'place', at:[x,y] }` | [黑白棋规则_v1.0](GameDesign/游戏设计/黑白棋规则_v1.0.md) |
+| **钳王争霸** | 4×4 棋盘的完美信息「2 连吃 1」类吃子棋（同一横或竖线上，己方 2 颗相连吃对方相连的 1 颗），双人对弈（与五子棋/连珠/Connect6 无关） | `onTurn(me, opponent, game)` 返回一步走法 | [钳王争霸规则_v2.1](GameDesign/游戏设计/钳王争霸/钳王争霸规则_v2.1.md) |
+| **象棋暗战** | 信息不完全的象棋变体（暗棋），8 列×4 行，靠侦察与推理揭开迷雾 | `onTurn(me, opponent, game)` 返回一步动作（翻棋或走子，取自 `game.legalActions`） | [暗棋规则_v1.0](GameDesign/游戏设计/象棋暗战/暗棋规则_v1.0.md) |
+| **黑白棋** | 标准 8×8 黑白棋（Reversi / Othello），完美信息，落子夹住对方棋子并翻面，终局按子数定胜负 | `onTurn(me, opponent, game)` 返回 `{ action:'place', at:[x,y] }` | [黑白棋规则_v1.0](GameDesign/游戏设计/黑白棋/黑白棋规则_v1.0.md) |
 
 三款游戏共享账号、代码托管、执行沙箱、段位分模型、反刷分与并发保护；各自拥有独立的 Bot 资产、对局引擎、赛制与天梯榜。
 
@@ -137,6 +137,6 @@ test_rules.js        # 钳王争霸规则单元测试（针对 games/clawclash/e
 - 工程架构详解：[技术架构说明 v1.0](GameDesign/平台工程/技术架构说明_v1.0.md)
 - 新增游戏操作手册：[新增游戏SOP v1.0](GameDesign/平台工程/新增游戏SOP_v1.0.md)
 - 邮箱验证码注册（已实现，外部验收见 QA）：[Spec v1.1](GameDesign/账号注册/邮箱验证码注册_Spec_v1.1.md)
-- 钳王争霸：[规则 v2.1](GameDesign/游戏设计/钳王争霸规则_v2.1.md) · [Agent 系统策划案 v1.4](GameDesign/游戏设计/钳王争霸Agent系统策划案_v1.4增量.md)
-- 象棋暗战：[暗棋规则 v1.0](GameDesign/游戏设计/暗棋规则_v1.0.md)
+- 钳王争霸：[规则 v2.1](GameDesign/游戏设计/钳王争霸/钳王争霸规则_v2.1.md) · [Agent 系统策划案 v1.4](GameDesign/游戏设计/钳王争霸/钳王争霸Agent系统策划案_v1.4增量.md)
+- 象棋暗战：[暗棋规则 v1.0](GameDesign/游戏设计/象棋暗战/暗棋规则_v1.0.md)
 - 工程复盘：[并发计分覆盖问题复盘 v1.0](GameDesign/平台工程/并发计分覆盖问题复盘_v1.0.md)

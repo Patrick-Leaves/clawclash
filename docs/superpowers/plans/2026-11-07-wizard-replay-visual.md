@@ -8,7 +8,7 @@
 
 **Tech Stack:** 浏览器原生 Canvas 2D、原生 JS（IIFE 挂全局）、Node `node:test` + `node:vm`；零第三方依赖。
 
-**Spec:** `docs/superpowers/specs/2026-11-07-wizard-replay-visual-design.md`（第 2 版；执行者必须同时读规格与本计划）。配套：`GameDesign/游戏设计/巫师对决美术与特效规格_v1.0.md`（32 色板 §1.1、18 咒形状表 §5.2、导播 §5.4、界面 §六）。
+**Spec:** `docs/superpowers/specs/2026-11-07-wizard-replay-visual-design.md`（第 2 版；执行者必须同时读规格与本计划）。配套：`GameDesign/游戏设计/巫师对决/巫师对决美术与特效规格_v1.0.md`（32 色板 §1.1、18 咒形状表 §5.2、导播 §5.4、界面 §六）。
 
 ## 开工前置条件（主人决定）
 
@@ -256,7 +256,7 @@
 ### Task 7: 全量验证、本地浏览器自查与文档收尾
 
 **Files:**
-- Modify: `docs/superpowers/specs/2026-11-07-wizard-replay-visual-design.md`（状态行）、`GameDesign/游戏设计/巫师对决_阶段交接_2026-11-03.md`（续记）、`QA/巫师对决回归测试清单_v1.0.md`（顶部状态，仅记自动证据，不勾手动项）、`QA/README.md` 顶部状态行
+- Modify: `docs/superpowers/specs/2026-11-07-wizard-replay-visual-design.md`（状态行）、`GameDesign/游戏设计/巫师对决/巫师对决_阶段交接_2026-11-03.md`（续记）、`QA/巫师对决回归测试清单_v1.0.md`（顶部状态，仅记自动证据，不勾手动项）、`QA/README.md` 顶部状态行
 
 - [ ] **Step 1: 全量测试**：`node --test --test-concurrency=1` → 退出码 0、无失败；`npm run test:rules` → 12/12；`node --test --test-concurrency=1 test/wizard*.test.js` → 全部通过（记下条数）。
 - [ ] **Step 2: 禁用项扫描**：在 `games/wizard/public/render.js`、`director.js` 中 grep `createLinearGradient|createRadialGradient|blur\(|Date\.now|Math\.random|shake`，绘制路径内必须 0 处（`createLive` 里生成对局种子的 `Math.random` 属于对局逻辑，允许保留并在报告中说明）。

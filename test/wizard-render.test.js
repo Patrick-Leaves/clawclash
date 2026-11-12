@@ -401,11 +401,11 @@ test('正式角色使用 formalWizardFrame 的施法/受击/倒地帧', () => {
   const appearance = { a: { kind: 'preset', preset: 1 }, b: { kind: 'preset', preset: 2 } };
   h.draw({ casting: { spell: 'stun', releaseIn: 1 } }, {}, appearance, {}, { assetMode: mode });
   let roles = h.images().filter((c) => String(c[0].url).includes('wizard-formal-'));
-  assert.equal(roles[0][1], 5 * 64, '正式施法在 250ms 后停留第 5 帧');
+  assert.equal(roles[0][1], 5 * 96, '正式施法在 250ms 后停留第 5 帧');
   h.calls.length = 0;
   h.draw({ hp: 0 }, {}, appearance, { right: 120 }, { assetMode: mode });
   roles = h.images().filter((c) => String(c[0].url).includes('wizard-formal-'));
-  assert.ok(roles.some((c) => c[1] === 7 * 64), '正式倒地应锁定第 7 帧');
+  assert.ok(roles.some((c) => c[1] === 7 * 96), '正式倒地应锁定第 7 帧');
 });
 
 test('正式炎弹飞行与命中实际绘制正式 atlas、源帧和 pivot', () => {
@@ -441,7 +441,7 @@ test('正式左右角色镜像保持相同脚底锚点和屏幕基准坐标', ()
   h.draw({}, {}, { a: { kind: 'preset', preset: 1 }, b: { kind: 'preset', preset: 2 } }, {}, { assetMode: mode });
   const roles = h.calls.filter((c) => c[0] && /wizard-formal-/.test(c[0].url));
   assert.equal(roles.length, 2);
-  assert.deepEqual(roles.map((c) => c.slice(5, 7)), [[-32, -92], [-32, -92]], '左右角色都以 [32,92] 脚底锚点绘制');
+  assert.deepEqual(roles.map((c) => c.slice(5, 7)), [[-48, -92], [-48, -92]], '左右角色都以 [48,92] 脚底锚点绘制');
   const roleTranslations = roles.map((role) => {
     const index = h.calls.indexOf(role);
     for (let i = index - 1; i >= 0; i -= 1) {
@@ -462,10 +462,10 @@ test('formalWizardFrame 覆盖正式施法 4/5、受击 6、倒地 7 帧', () =>
   const V = harness().context.WizardVisual;
   const stand = V.formalWizardFrame('idle', 0);
   assert.equal(stand.index, 0);
-  assert.equal(stand.width, 64);
+  assert.equal(stand.width, 96);
   assert.equal(stand.height, 96);
   assert.equal(stand.holdMs, 125);
-  assert.deepEqual(Array.from(stand.anchor), [32, 92]);
+  assert.deepEqual(Array.from(stand.anchor), [48, 92]);
   assert.equal(V.formalWizardFrame('idle', 125).index, 1);
   assert.equal(V.formalWizardFrame('idle', 250).index, 2);
   assert.equal(V.formalWizardFrame('idle', 500).index, 0, '站立四帧循环应在 500ms 回到首帧');
@@ -481,9 +481,9 @@ test('formalWizardFrame 覆盖正式施法 4/5、受击 6、倒地 7 帧', () =>
   const hit = V.formalWizardFrame('hit', 0);
   assert.equal(hit.index, 6);
   assert.equal(hit.holdMs, 120);
-  assert.equal(hit.width, 64);
+  assert.equal(hit.width, 96);
   assert.equal(hit.height, 96);
-  assert.deepEqual(Array.from(hit.anchor), [32, 92]);
+  assert.deepEqual(Array.from(hit.anchor), [48, 92]);
   assert.equal(V.formalWizardFrame('hit', 119).index, 6);
   assert.equal(V.formalWizardFrame('hit', 120).index, 6);
   assert.equal(V.formalWizardFrame('defeated', 0).index, 7);
