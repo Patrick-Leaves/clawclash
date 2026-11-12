@@ -225,6 +225,215 @@
     return { advance, reset, holding: () => holdLeft > 0, tick: () => curTick };
   }
 
+  // 可定位的媒体安排。场景段推进规则时间，停顿段只推进媒体时间，尾段固定终局。
+  // 切档只替换当前位置之后的段，已展示事件继续使用原来的媒体起点。
+  function createPlayback(options) {
+    const opts = options || {};
+    const TAIL_MS = 1200;
+    let speed = opts.speed === undefined ? DEFAULT_SPEED : opts.speed;
+    validateSpeed(speed);
+    let endTick = Math.max(0, Math.floor(Number(opts.endTick) || 0));
+    let final = !opts.live;
+    let events = [];
+    let segments = [];
+    let anchors = new Map();
+    let mediaMs = 0;
+    let planRevision = 0;
+    let state = 'ready';
+    let destroyed = false;
+    let eventOrder;
+
+    function validateSpeed(value) {
+      if (!SPEEDS.includes(value)) throw new Error('不支持的播放速度');
+    }
+
+    function addEvents(list) {
+      const before = events.length;
+      const known = new Set(events.map((ev) => ev.eventId));
+      for (const ev of Array.isArray(list) ? list : []) {
+        if (!ev || ev.eventId === undefined || known.has(ev.eventId)) continue;
+        const stepTick = Number(ev.stepTick === undefined ? ev.tick : ev.stepTick);
+        if (!Number.isInteger(stepTick) || stepTick < 0) continue;
+        events.push({ ...ev, stepTick });
+        known.add(ev.eventId);
+      }
+      events.sort((a, b) => a.stepTick - b.stepTick || (Number(a.order) || 0) - (Number(b.order) || 0));
+      return events.length !== before;
+    }
+
+    function endMediaMs() {
+      return segments.length ? segments[segments.length - 1].mediaEnd : 0;
+    }
+
+    function sample(at) {
+      let low = 0, high = segments.length;
+      while (low < high) {
+        const mid = (low + high) >>> 1;
+        if (segments[mid].mediaEnd <= at) low = mid + 1;
+        else high = mid;
+      }
+      const segment = segments[low];
+      if (!segment) return { sceneMs: endTick * TICK_MS, tailMs: final ? TAIL_MS : 0 };
+      const elapsed = at - segment.mediaStart;
+      const duration = segment.mediaEnd - segment.mediaStart;
+      return {
+        sceneMs: segment.sceneStart + (segment.sceneEnd - segment.sceneStart) * elapsed / duration,
+        tailMs: segment.tailStart + (segment.kind === 'tail' ? elapsed : 0),
+      };
+    }
+
+    function sceneToMedia(sceneMs) {
+      const target = Math.max(0, Math.min(endTick * TICK_MS, Number(sceneMs) || 0));
+      if (target === 0) return 0;
+      let low = 0, high = segments.length;
+      while (low < high) {
+        const mid = (low + high) >>> 1;
+        if (segments[mid].sceneEnd < target) low = mid + 1;
+        else high = mid;
+      }
+      const segment = segments[low];
+      if (!segment) return endMediaMs();
+      if (segment.sceneEnd === segment.sceneStart) return segment.mediaStart;
+      const fraction = (target - segment.sceneStart) / (segment.sceneEnd - segment.sceneStart);
+      return segment.mediaStart + fraction * (segment.mediaEnd - segment.mediaStart);
+    }
+
+    function rebuild(from, keepHold = false) {
+      const activeHold = keepHold && segments.find((segment) => segment.kind === 'hold'
+        && segment.mediaStart <= mediaMs && segment.mediaEnd > mediaMs);
+      const holdElapsed = activeHold ? mediaMs - sceneToMedia(from.sceneMs) : 0;
+      const retained = [];
+      for (const segment of segments) {
+        if (segment.mediaStart >= mediaMs) break;
+        if (segment.mediaEnd <= mediaMs) retained.push(segment);
+        else retained.push({ ...segment, mediaEnd: mediaMs, sceneEnd: from.sceneMs });
+      }
+      segments = retained;
+      const pastAnchors = new Map(Array.from(anchors).filter((entry) => entry[1] <= mediaMs));
+      const level = (spell) => {
+        if (typeof opts.spellbook === 'function') return opts.spellbook(spell);
+        return opts.spellbook && opts.spellbook[spell] ? opts.spellbook[spell].level : 1;
+      };
+      const schedule = buildSchedule(events.map((ev) => ({
+        ...ev, tick: ev.stepTick,
+        type: ev.type === 'outcome' && ((ev.over && ev.over.reason) || ev.reason || ev.endReason) === 'ko' ? 'ko' : ev.type,
+        status: ev.status === true || !!(ev.statusDelta && Object.keys(ev.statusDelta).length),
+      })), endTick, level);
+      let cursor = mediaMs;
+      const append = (kind, sceneStart, sceneEnd, duration, tailStart = 0) => {
+        if (!(duration > 0)) return;
+        segments.push({ kind, sceneStart, sceneEnd, mediaStart: cursor, mediaEnd: cursor + duration, tailStart });
+        cursor += duration;
+      };
+      let scene = from.sceneMs;
+      if (activeHold) append('hold', scene, scene, Math.max(0, schedule.hold[scene / TICK_MS - 1] - holdElapsed));
+      while (scene < endTick * TICK_MS) {
+        const tick = Math.floor(scene / TICK_MS);
+        const boundary = (tick + 1) * TICK_MS;
+        const rate = speed === 'smart' && schedule.rate[tick] < 1 ? SLOW : 1;
+        append('scene', scene, boundary, (boundary - scene) / rate);
+        scene = boundary;
+        if (speed === 'smart') append('hold', scene, scene, schedule.hold[tick]);
+      }
+      if (final) append('tail', scene, scene, TAIL_MS - from.tailMs, from.tailMs);
+      anchors = new Map();
+      for (const ev of events) {
+        if (ev.stepTick >= endTick) continue;
+        anchors.set(ev.eventId, pastAnchors.has(ev.eventId)
+          ? pastAnchors.get(ev.eventId) : sceneToMedia((ev.stepTick + 1) * TICK_MS));
+      }
+      planRevision++;
+    }
+
+    function position() {
+      const current = sample(mediaMs);
+      let phase = state;
+      if (state === 'playing' && final && current.sceneMs === endTick * TICK_MS) phase = 'ending';
+      const out = { planRevision, mediaMs, ...current, phase };
+      if (eventOrder !== undefined) out.eventOrder = eventOrder;
+      return out;
+    }
+
+    function advance(dtMs) {
+      if (destroyed || state !== 'playing') return position();
+      const delta = Math.max(0, Number(dtMs) || 0);
+      if (delta > 250) {
+        state = 'paused';
+        return position();
+      }
+      mediaMs = Math.min(endMediaMs(), mediaMs + delta * (speed === 'smart' ? 1 : speed));
+      eventOrder = undefined;
+      if (final && mediaMs >= endMediaMs()) state = 'ended';
+      return position();
+    }
+
+    function seekMedia(ms) {
+      if (destroyed) return position();
+      mediaMs = Math.max(0, Math.min(endMediaMs(), Number(ms) || 0));
+      eventOrder = undefined;
+      state = 'paused';
+      return position();
+    }
+
+    function setSpeed(value) {
+      if (destroyed) return position();
+      validateSpeed(value);
+      if (speed === value) return position();
+      const current = sample(mediaMs);
+      speed = value;
+      rebuild(current);
+      return position();
+    }
+
+    function extend(update) {
+      if (destroyed) return position();
+      const next = update || {};
+      const current = sample(mediaMs);
+      const added = addEvents(next.events);
+      const nextEndTick = Math.max(endTick, Math.floor(Number(next.endTick) || 0));
+      const nextFinal = final || !!next.over;
+      if (!added && nextEndTick === endTick && nextFinal === final) return position();
+      endTick = nextEndTick;
+      final = nextFinal;
+      rebuild(current, true);
+      return position();
+    }
+
+    addEvents(opts.events);
+    rebuild({ sceneMs: 0, tailMs: 0 });
+    return {
+      advance, setSpeed, seekMedia, position, extend, endMediaMs, sceneToMedia,
+      seekState(n) {
+        const tick = Math.max(0, Math.min(endTick, Math.floor(Number(n) || 0)));
+        return seekMedia(sceneToMedia(tick * TICK_MS));
+      },
+      seekEvent(id) {
+        if (destroyed || !anchors.has(id)) return position();
+        seekMedia(anchors.get(id));
+        eventOrder = events.find((ev) => ev.eventId === id).order;
+        return position();
+      },
+      eventMediaMs: (id) => anchors.get(id),
+      marks: () => events.filter((ev) => anchors.has(ev.eventId)).map((ev) => ({
+        ...ev, sceneMs: (ev.stepTick + 1) * TICK_MS, mediaMs: anchors.get(ev.eventId),
+      })),
+      play() {
+        if (!destroyed) state = final && mediaMs >= endMediaMs() ? 'ended' : 'playing';
+        return position();
+      },
+      pause() {
+        if (!destroyed && state !== 'ended') state = 'paused';
+        return position();
+      },
+      playing: () => !destroyed && state === 'playing',
+      status: () => destroyed ? 'destroyed' : position().phase,
+      destroy() {
+        destroyed = true;
+        if (state !== 'ended') state = 'paused';
+      },
+    };
+  }
+
   // ------------------------------------------------------------
   // 时间轴标记与字幕
   // ------------------------------------------------------------
@@ -278,7 +487,7 @@
 
   const api = {
     SLOW, TICK_MS, SPEEDS, DEFAULT_SPEED,
-    normalize, freshEvents, mapDecisions, scanReplay, buildSchedule, marks, createClock, captionFor,
+    normalize, freshEvents, mapDecisions, scanReplay, buildSchedule, marks, createClock, createPlayback, captionFor,
   };
   root.WizardDirector = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

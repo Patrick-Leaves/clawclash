@@ -1,0 +1,229 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const D = require('../games/wizard/public/director.js');
+
+function event(eventId, stepTick, type, extra = {}) {
+  return { eventId, stepTick, type, phase: 'impact', order: 0, ...extra };
+}
+
+function advanceFor(playback, ms) {
+  let left = ms;
+  while (left > 0) {
+    const dt = Math.min(left, 100);
+    playback.advance(dt);
+    left -= dt;
+  }
+  return playback.position();
+}
+
+test('播放以显式时间推进并在暂停时冻结位置', () => {
+  const p = D.createPlayback({ events: [], endTick: 10, speed: 1 });
+  assert.equal(p.status(), 'ready');
+  assert.equal(p.position().sceneMs, 0);
+  p.play();
+  assert.equal(p.advance(150).sceneMs, 150);
+  p.pause();
+  const paused = p.position();
+  assert.equal(p.advance(100).mediaMs, paused.mediaMs);
+  assert.equal(p.playing(), false);
+  assert.equal(p.position().phase, 'paused');
+  p.play();
+  assert.equal(p.advance(50).sceneMs, 200);
+});
+
+test('五档速度各自推进场景且非法档位不改变安排', () => {
+  for (const [speed, sceneMs] of [['smart', 100], [0.25, 25], [0.5, 50], [1, 100], [2, 200]]) {
+    const p = D.createPlayback({ events: [], endTick: 10, speed });
+    p.play();
+    assert.equal(p.advance(100).sceneMs, sceneMs);
+    assert.equal(p.position().mediaMs, sceneMs, '手动档媒体轴与场景轴同步推进');
+    const before = p.position();
+    assert.throws(() => p.setSpeed(4), /速度/);
+    assert.deepEqual(p.position(), before);
+  }
+});
+
+test('事件在下一状态边界展示并可在顿帧内部定位', () => {
+  const p = D.createPlayback({ events: [event('chant', 1, 'chant')], endTick: 4 });
+  assert.equal(p.eventMediaMs('chant'), 200);
+  assert.equal(p.sceneToMedia(200), 200);
+  assert.equal(p.sceneToMedia(300), 400);
+  p.seekMedia(250);
+  assert.equal(p.position().sceneMs, 200);
+  assert.equal(p.position().mediaMs, 250);
+  assert.equal(p.position().phase, 'paused');
+  p.play();
+  assert.equal(p.advance(75).sceneMs, 225);
+});
+
+test('重叠慢放和同边界顿帧只合并一次', () => {
+  const p = D.createPlayback({
+    events: [event('low', 1, 'hit', { damage: 10 }), event('top', 1, 'hit', { damage: 30, spell: 'top' }), event('chant', 1, 'chant')],
+    endTick: 5, spellbook: { top: { level: 3 } },
+  });
+  assert.equal(p.eventMediaMs('top'), 500);
+  assert.equal(p.sceneToMedia(300), 1000);
+  assert.equal(p.endMediaMs(), 2550);
+});
+
+test('状态命中与击倒分别触发慢放与停顿', () => {
+  const p = D.createPlayback({ events: [event('status', 1, 'hit', { damage: 0, statusDelta: { rooted: { before: 0, after: 5 } } })], endTick: 4 });
+  assert.equal(p.eventMediaMs('status'), 500);
+  assert.equal(p.sceneToMedia(300), 900);
+  const ko = D.createPlayback({ events: [event('ko', 5, 'ko')], endTick: 6 });
+  assert.equal(ko.eventMediaMs('ko'), 1500);
+  assert.equal(ko.endMediaMs(), 3000);
+});
+
+test('状态跳转覆盖S0和SN并定位到生效后首个完整展示位置', () => {
+  const p = D.createPlayback({ events: [event('hit', 1, 'hit', { damage: 10, order: 3 })], endTick: 4 });
+  assert.equal(p.seekState(2).mediaMs, 500);
+  assert.equal(p.position().sceneMs, 200);
+  assert.equal(p.seekEvent('hit').eventOrder, 3);
+  assert.equal(p.position().mediaMs, 500);
+  const before = p.position();
+  assert.deepEqual(p.seekEvent('missing'), before);
+  assert.equal(p.seekState(0).sceneMs, 0);
+  assert.equal(p.seekState(100).sceneMs, 400);
+  assert.equal(p.seekState(-1).sceneMs, 0);
+});
+
+test('终局尾段固定场景并完整推进1200毫秒', () => {
+  const p = D.createPlayback({ events: [], endTick: 2, speed: 2 });
+  p.play();
+  const ending = p.advance(125);
+  assert.equal(ending.sceneMs, 200);
+  assert.equal(ending.tailMs, 50);
+  assert.equal(ending.phase, 'ending');
+  p.pause();
+  assert.equal(p.advance(100).tailMs, 50);
+  p.play();
+  const end = advanceFor(p, 575);
+  assert.equal(end.phase, 'ended');
+  assert.equal(end.tailMs, 1200);
+  assert.equal(end.sceneMs, 200);
+  assert.equal(p.playing(), false);
+});
+
+test('超过250毫秒的卡顿自动暂停且保留当前位置', () => {
+  const p = D.createPlayback({ events: [], endTick: 10, speed: 1 });
+  p.play();
+  p.advance(100);
+  assert.equal(p.advance(251).sceneMs, 100);
+  assert.equal(p.status(), 'paused');
+  p.play();
+  assert.equal(p.advance(250).sceneMs, 350);
+});
+
+test('顿帧内部切档保留过去和事件起点且不重新进入同一顿帧', () => {
+  const p = D.createPlayback({ events: [event('chant', 1, 'chant'), event('future', 4, 'chant')], endTick: 8 });
+  p.seekMedia(250);
+  const old = p.position();
+  p.setSpeed(1);
+  assert.equal(p.position().mediaMs, 250);
+  assert.equal(p.position().sceneMs, 200);
+  assert.ok(p.position().planRevision > old.planRevision);
+  assert.equal(p.eventMediaMs('chant'), 200);
+  assert.equal(p.sceneToMedia(100), 100);
+  assert.equal(p.eventMediaMs('future'), 550);
+  p.setSpeed('smart');
+  p.play();
+  assert.equal(p.advance(50).sceneMs, 250);
+  assert.equal(p.eventMediaMs('chant'), 200);
+  p.seekMedia(225);
+  assert.equal(p.position().sceneMs, 200);
+});
+
+test('运动中切档只重建未来并保留已发生事件锚点', () => {
+  const p = D.createPlayback({ events: [event('seen', 0, 'release'), event('next', 3, 'release')], endTick: 6, speed: 1 });
+  p.play();
+  p.advance(150);
+  p.setSpeed(0.5);
+  assert.equal(p.eventMediaMs('seen'), 100);
+  assert.equal(p.eventMediaMs('next'), 400);
+  assert.equal(p.sceneToMedia(100), 100);
+  assert.equal(p.advance(100).sceneMs, 200);
+});
+
+test('试玩可延长已展示前缀且只有终局确认才追加尾段', () => {
+  const p = D.createPlayback({ events: [], endTick: 2, live: true, speed: 1 });
+  assert.equal(p.endMediaMs(), 200);
+  p.play();
+  p.advance(200);
+  assert.equal(p.position().tailMs, 0);
+  assert.equal(p.position().phase, 'playing');
+  p.extend({ events: [event('next', 2, 'release')], endTick: 4 });
+  assert.equal(p.endMediaMs(), 400);
+  assert.equal(p.eventMediaMs('next'), 300);
+  assert.equal(p.advance(100).sceneMs, 300);
+  p.extend({ events: [event('next', 2, 'release')], endTick: 4, over: { winner: 'a' } });
+  assert.equal(p.endMediaMs(), 1600);
+  assert.equal(p.marks().filter((mark) => mark.eventId === 'next').length, 1);
+  advanceFor(p, 1300);
+  assert.equal(p.status(), 'ended');
+});
+
+test('切换尾段速度保留尾段进度并保持总尾长', () => {
+  const p = D.createPlayback({ events: [], endTick: 1, speed: 1 });
+  p.play();
+  p.advance(200);
+  p.setSpeed(0.25);
+  assert.equal(p.position().tailMs, 100);
+  assert.equal(p.endMediaMs(), 1300);
+  advanceFor(p, 4400);
+  assert.equal(p.status(), 'ended');
+});
+
+test('销毁后停止推进且拒绝重新播放', () => {
+  const p = D.createPlayback({ events: [], endTick: 4 });
+  p.play();
+  p.advance(100);
+  p.destroy();
+  const destroyed = p.position();
+  p.play();
+  p.advance(100);
+  p.extend({ events: [], endTick: 10 });
+  assert.deepEqual(p.position(), destroyed);
+  assert.equal(p.playing(), false);
+  assert.equal(p.status(), 'destroyed');
+});
+
+test('试玩追加未来记录时继续当前顿帧并保持已看前缀', () => {
+  const p = D.createPlayback({ events: [event('chant', 0, 'chant')], endTick: 1, live: true });
+  p.play();
+  p.advance(150);
+  p.extend({ events: [event('next', 1, 'release')], endTick: 2 });
+  assert.equal(p.eventMediaMs('chant'), 100);
+  assert.equal(p.eventMediaMs('next'), 300);
+  assert.equal(p.advance(25).sceneMs, 100);
+  assert.equal(p.advance(50).sceneMs, 125);
+});
+
+test('重复追加相同记录保持安排版本和结束时间', () => {
+  const events = [event('chant', 0, 'chant')];
+  const p = D.createPlayback({ events, endTick: 2, live: true });
+  p.play();
+  p.advance(150);
+  const before = p.position();
+  p.extend({ events, endTick: 2 });
+  assert.deepEqual(p.position(), before);
+  assert.equal(p.endMediaMs(), 300);
+});
+
+test('采集的击倒终局事件得到击倒慢放和300毫秒顿帧', () => {
+  const p = D.createPlayback({ events: [event('outcome', 5, 'outcome', { over: { winner: 'a', reason: 'ko' } })], endTick: 6 });
+  assert.equal(p.eventMediaMs('outcome'), 1500);
+  assert.equal(p.endMediaMs(), 3000);
+});
+
+test('同边界追加更强事件时合并顿帧并扣掉已展示部分', () => {
+  const p = D.createPlayback({ events: [event('chant', 0, 'chant')], endTick: 1, live: true });
+  p.play();
+  p.advance(150);
+  p.extend({ events: [event('outcome', 0, 'outcome', { over: { reason: 'ko' } })], endTick: 1, over: true });
+  assert.equal(p.eventMediaMs('outcome'), 100);
+  assert.equal(p.endMediaMs(), 1600);
+  assert.equal(p.advance(200).tailMs, 0);
+  assert.equal(p.advance(100).tailMs, 50);
+});
