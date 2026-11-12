@@ -327,7 +327,7 @@ function showReplay(payload, names) {
   $('wzRpTime').textContent = '0.0s';
   document.querySelectorAll('[data-wz-speed]').forEach((b) => b.classList.toggle('active', b.dataset.wzSpeed === 'smart'));
   replayPlayer = WizardRender.createReplay($('wzReplayCanvas'), payload, {
-    onTick({ tick, hp, clash, events }) {
+    onTick({ tick, hp, clash, events, display, names: shownNames }) {
       if (hp) { setHpBar('wzRpHpLeft', 'wzRpHpLeftText', hp.left); setHpBar('wzRpHpRight', 'wzRpHpRightText', hp.right); }
       prog.value = String(tick);
       $('wzRpTime').textContent = (tick / 10).toFixed(1) + 's' + (clash ? ` · 角力 ${clash.round}/5` : '');
@@ -336,7 +336,10 @@ function showReplay(payload, names) {
       for (const e of events) {
         // 导播层已把引擎的 who 规范化为 side：hit 的 side 是出手者（文本用出手者名字），
         // interrupt 的 side 是吟唱被打断的一方，blocked 的 side 是挡下的一方。
-        const who = e.side === 'right' ? names.right : names.left;
+        const seat = e.actorSeat || e.targetSeat;
+        const who = shownNames && display && seat
+          ? shownNames[seat]
+          : (e.side === 'right' ? names.right : names.left);
         const name = WizardRender.SPELL_NAME[e.spell] || e.spell || '';
         const text = e.type === 'hit' ? `${who} 的${name}命中 -${e.damage}`
           : e.type === 'interrupt' ? `${who} 的${name}被打断`
@@ -349,21 +352,27 @@ function showReplay(payload, names) {
       while (log.children.length > 40) log.lastChild.remove();
       // 窄屏：画布下方只保留最新一条字幕（画内 HUD 在宽屏时已显示同样内容）。
       for (const e of events) {
-        const cap = captionTextFor(e, names);
+        const cap = captionTextFor(e, shownNames || names);
         if (cap) $('wzRpCaption').textContent = cap;
       }
     },
-    onEnd({ over, integrityOk }) {
-      // 引擎座位 a = 左方（挑战者或「我」），b = 右方
-      const winnerName = over.winner === 'a' ? names.left : names.right;
+    onEnd({ over, integrityOk, display, names: shownNames }) {
+      const winnerName = shownNames
+        ? shownNames[display[over.winner]]
+        : (over.winner === 'a' ? names.left : names.right);
       $('wzRpResult').innerHTML = `结果：<b>${esc(over.winner === 'draw' ? '平局' : winnerName + ' 获胜')}</b> · 回放校验：${integrityOk ? '✅ 与记录一致' : '⚠️ 与记录不一致'}`;
       setReplayPlayLabel(false);
     },
   });
   replayPlayer.setNames(names);
-  prog.max = String(replayPlayer.endTick());
-  renderReplayMarks(replayPlayer.marks(), replayPlayer.endTick());
-  if ($('wzRpLow') && typeof replayPlayer.quality === 'function') $('wzRpLow').checked = replayPlayer.quality() === 'low';
+  const activateReplay = () => {
+    if (!replayPlayer) return;
+    prog.max = String(replayPlayer.endTick());
+    renderReplayMarks(replayPlayer.marks(), replayPlayer.endTick());
+    if ($('wzRpLow') && typeof replayPlayer.quality === 'function') $('wzRpLow').checked = replayPlayer.quality() === 'low';
+  };
+  if (replayPlayer.ready && typeof replayPlayer.ready.then === 'function') replayPlayer.ready.then(activateReplay);
+  else activateReplay();
   setReplayPlayLabel(true);
   replayPlayer.play();
 }

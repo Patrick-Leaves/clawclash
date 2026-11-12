@@ -358,8 +358,9 @@
         landsIn: zone.land == null ? 0 : Math.max(0, zone.land - sceneMs / STEP_MS) / 10,
         timeLeft: Math.max(0, (zone.end ?? zone.land ?? 0) - sceneMs / STEP_MS) / 10 }));
       const clash = snapshot.clash ? { ...clone(snapshot.clash), myTotal: snapshot.clash.total[display.left], oppTotal: snapshot.clash.total[display.right] } : null;
-      const view = { me: actors[display.left], opponent: actors[display.right], game: { tick: index, time: sceneMs / 1000,
-        projectiles: projectilesAt(sceneMs, index), zones, clash, spellbook, events: [] } };
+      const view = { me: actors[display.left], opponent: actors[display.right], display: { ...display },
+        game: { tick: index, time: sceneMs / 1000,
+          projectiles: projectilesAt(sceneMs, index), zones, clash, spellbook, events: [] } };
       return { tick: index, position: at, display: { ...display }, actors, view, over: clone(snapshot.over), ...effectsAt(at, actors, timeline, assetSelection) };
     }
 

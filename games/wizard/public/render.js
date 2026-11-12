@@ -506,6 +506,17 @@
     }
     return images.get(url);
   }
+  const motionImageRecords = new WeakMap();
+  function motionImageRecord(image) {
+    if (!image) return null;
+    if (image.image) return image;
+    let item = motionImageRecords.get(image);
+    if (!item) {
+      item = { image, ready: true, failed: false };
+      motionImageRecords.set(image, item);
+    }
+    return item;
+  }
   function loadAsset(url, ImageCtor, timeoutMs) {
     const item = imageRecord(url, ImageCtor || root.Image);
     if (!item) return Promise.resolve(false);
@@ -637,7 +648,34 @@
       return null;
     }
   }
+  function drawMotionSprite(ctx, w, side, opts) {
+    const motion = w.motion;
+    const selection = opts.assetSelection;
+    const item = motion && selection && selection.images && motionImageRecord(selection.images.get(motion.url));
+    if (!item) return false;
+    const [x, y] = scenePoint(w.pos[0], w.pos[1]);
+    const hurt = opts.flash && opts.flash[side] > 0;
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    if (w.status && w.status.hang > 0) { ctx.translate(0, -48); ctx.scale(1, -1); }
+    const source = w.status && w.status.petrify > 0 ? (grayscaleImage(item) || item.image) : item.image;
+    ctx.drawImage(source, ...motion.rect, ...motion.draw);
+    if (hurt) {
+      const white = whiteImage(item);
+      if (white) {
+        ctx.globalAlpha = 0.85;
+        ctx.drawImage(white, ...motion.rect, ...motion.draw);
+      }
+    }
+    if (w.casting && w.hp > 0) {
+      ctx.fillStyle = SPELL_COLOR[w.casting.spell] || '#fff';
+      ctx.fillRect(9, -34, 2, 2);
+    }
+    ctx.restore();
+    return true;
+  }
   function drawSprite(ctx, w, side, opts) {
+    if (drawMotionSprite(ctx, w, side, opts)) return true;
     const look = opts.appearance || { kind: 'preset', preset: side === 'left' ? 1 : 2 };
     const upload = look.kind === 'upload';
     const urls = upload ? { legacy: spriteUrl(look) } : presetSpriteUrls(look);
@@ -915,8 +953,10 @@
       ctx.fillRect(top[0] - tw / 2 - 3, top[1] - 52, tw + 6, 9);
       ctx.fillStyle = c;
       ctx.fillText(name, top[0], top[1] - 45);
-      const full = opts.chantFull || 12;
-      const done = 1 - Math.min(1, w.casting.releaseIn / (full / 10));
+      const full = w.casting.chantMs > 0 ? w.casting.chantMs / 1000 : (opts.chantFull || 12);
+      const done = w.casting.progress != null
+        ? Math.max(0, Math.min(1, w.casting.progress))
+        : 1 - Math.min(1, w.casting.releaseIn / (full / 10));
       ctx.fillStyle = c;
       ctx.fillRect(top[0] - 10, top[1] - 40, 20 * done, 1.5);
     }
@@ -1079,7 +1119,16 @@
         const frame = visual && typeof visual.fireballFrame === 'function'
           ? (optsAssetMode(ctx) === 'formal' ? visual.formalFireballFrame('flight', progress) : visual.fireballFrame('flight', progress)) : { atlas: '/games/wizard/sprites/spell-fireball-hd.png', index: Math.min(7, Math.floor(progress * 8)), pivot: [32, 32] };
         const item = imageFor(frame.atlas);
-        if (item) ctx.drawImage(item.image, frame.index * 64, 0, 64, 64, Math.round(x - frame.pivot[0]), Math.round(y - frame.pivot[1]), 64, 64);
+        if (item) {
+          const aimScreen = Array.isArray(p.aim) ? projectPoint(p.aim[0], p.aim[1]) : null;
+          const angle = aimScreen ? Math.atan2(aimScreen[1] - y, aimScreen[0] - x) : 0;
+          ctx.save();
+          ctx.translate(Math.round(x), Math.round(y));
+          ctx.rotate(angle);
+          ctx.drawImage(item.image, frame.index * 64, 0, 64, 64,
+            -frame.pivot[0], -frame.pivot[1], 64, 64);
+          ctx.restore();
+        }
         else paintSpellShape(ctx, p.spell, x, y, { size, time, dir: vx >= 0 ? 1 : -1, ang: Math.atan2(vy * (TILE_H / 2), vx * (TILE_W / 2)) });
         continue;
       }
@@ -1286,7 +1335,11 @@
     for (const a of actors) {
       if (a.data.hp <= 0) { if (fallen[a.side] == null) fallen[a.side] = time; } else delete fallen[a.side];
       const sideMode = assetMode.wizard && assetMode.wizard[a.side] === 'formal' ? 'formal' : assetMode.wizard && assetMode.wizard[a.side];
-      drawWizard(ctx, a.data, a.side, { time, flash, chantFull: 12, assetMode: sideMode, appearance: opts.appearances && opts.appearances[a.side === 'left' ? 'a' : 'b'], defeatProgress: Math.min(1, (time - fallen[a.side]) / 500) });
+      const appearanceSeat = view.display ? view.display[a.side] : (a.side === 'left' ? 'a' : 'b');
+      drawWizard(ctx, a.data, a.side, { time, flash, chantFull: 12, assetMode: sideMode,
+        appearance: opts.appearances && opts.appearances[appearanceSeat],
+        assetSelection: opts.assetSelection,
+        defeatProgress: Math.min(1, (time - fallen[a.side]) / 500) });
     }
     drawProjectiles(ctx, view.game.projectiles, opts.appearances, time);
     drawEffects(ctx, pruneEffects(fx), time);
@@ -1409,10 +1462,364 @@
     return { state, consume, age, prune, clear };
   }
 
+  function hasPresentationPlayers() {
+    return !!(root.WizardAssets && root.WizardPresentation && root.WizardDirector &&
+      typeof root.WizardAssets.prepare === 'function' &&
+      typeof root.WizardPresentation.createTrack === 'function' &&
+      typeof root.WizardDirector.createPlayback === 'function');
+  }
+  function playerAssetMode(selection) {
+    const wizard = selection && selection.assetMode && selection.assetMode.wizard || [];
+    const channel = value => value === 'motion' ? 'formal' : value;
+    return resolveAssetMode({
+      scene: selection && selection.assetMode && selection.assetMode.scene,
+      wizard: { left: channel(wizard[0]), right: channel(wizard[1]) },
+      fireball: selection && selection.assetMode && selection.assetMode.fireball,
+    });
+  }
+  function nextPaintBatch() {
+    if (typeof root.setTimeout !== 'function') return Promise.resolve();
+    return new Promise(resolve => root.setTimeout(resolve, 0));
+  }
+
+  // The presentation players are used by the real page when all four browser modules
+  // are present. The older players below remain the deterministic fallback used by
+  // lightweight harnesses and old cached HTML.
+  function createPresentationReplay(canvas, payload, hooks = {}) {
+    const E = root.WizardEngine;
+    const D = root.WizardDirector;
+    const P = root.WizardPresentation;
+    const ctx = canvas.getContext('2d');
+    const fit = watchCanvas(canvas);
+    const names = { left: DEFAULT_NAMES.left, right: DEFAULT_NAMES.right };
+    let selection = null;
+    let track = null;
+    let playback = null;
+    let quality = defaultQuality();
+    let speed = D.DEFAULT_SPEED;
+    let playingIntent = false;
+    let last = 0;
+    let raf = 0;
+    let destroyed = false;
+    let ended = false;
+    let outcomeSent = false;
+    let latest = null;
+    let ready;
+    const emitted = new Set();
+    const readyPromise = new Promise(resolve => { ready = resolve; });
+
+    function displayNames() {
+      if (!latest) return names;
+      return {
+        left: names[latest.display.left] || names.left,
+        right: names[latest.display.right] || names.right,
+      };
+    }
+    function tickInfo(frame, pendingEvents) {
+      const events = (pendingEvents || []).filter(event => !emitted.has(event.eventId));
+      for (const event of events) emitted.add(event.eventId);
+      return {
+        tick: frame?.tick || 0, maxTicks: track?.endTick() || payload.maxTicks || 900,
+        endTick: track?.endTick() || 0, over: frame?.over || null,
+        display: frame?.display, names: displayNames(),
+        hp: frame ? { left: frame.view.me.hp, right: frame.view.opponent.hp } : null,
+        focus: frame ? { left: frame.view.me.focus, right: frame.view.opponent.focus } : null,
+        clash: frame?.view?.game?.clash || null,
+        spells: frame ? { left: frame.view.me.spells, right: frame.view.opponent.spells } : null,
+        events,
+      };
+    }
+    async function buildTrack() {
+      const rng = payload.seatDrawn === false ? payload.rngLog.slice() : payload.rngLog.slice(1);
+      const st = E.initMatchState({
+        version: payload.version, spells: payload.spells, leftSeat: payload.leftSeat,
+        rngLog: rng, replay: D.mapDecisions(payload.decisionLog),
+        maxTicks: payload.maxTicks || 900, capturePresentation: true,
+      });
+      const built = P.createTrack(E.takePresentationStep(st), {
+        spellbook: E.publicBook(st.book),
+        names: SPELL_NAME,
+        colors: SPELL_COLOR,
+        statusText: STATUS_TEXT,
+      });
+      let batch = 0;
+      while (!st.over) {
+        E.step(st, null);
+        built.append(E.takePresentationStep(st));
+        if (++batch >= 30) {
+          batch = 0;
+          if (typeof root.setTimeout === 'function') await nextPaintBatch();
+        }
+      }
+      if (destroyed) return null;
+      return built;
+    }
+    function drawCurrent() {
+      if (!selection || !track || !playback || destroyed) return;
+      const position = playback.position();
+      latest = track.sample(position, selection, playback);
+      const events = track.events().filter(event => event.sceneMs <= position.sceneMs && !emitted.has(event.eventId));
+      latest.view.game.events = events;
+      const shownNames = displayNames();
+      drawScene(ctx, {
+        view: latest.view, fx: latest.fx, time: position.mediaMs, flash: latest.flash,
+        appearances: payload.appearances, k: fit.k, quality,
+        assetMode: playerAssetMode(selection), assetSelection: selection,
+        hud: fit.hudInCanvas ? { names: shownNames, captions: latest.captions } : null,
+        edge: latest.edge,
+      });
+      const info = tickInfo(latest, events);
+      if (hooks.onFrame) hooks.onFrame(latest);
+      return info;
+    }
+    function emitCurrent() {
+      const info = drawCurrent();
+      if (hooks.onTick && info) hooks.onTick(info);
+      return info;
+    }
+    function frame(now) {
+      if (destroyed) return;
+      if (!last) last = now;
+      const dt = Math.max(0, Math.min(1000, now - last));
+      last = now;
+      let events = [];
+      if (playback && playingIntent) {
+        const position = playback.advance(dt);
+        if (!outcomeSent && track.outcome() && position.sceneMs >= track.endTick() * 100) {
+          outcomeSent = true;
+          if (hooks.onOutcome) hooks.onOutcome({ over: track.outcome(), view: latest?.view,
+            display: latest?.display, names: displayNames() });
+        }
+        if (position.phase === 'ended' && !ended) {
+          ended = true;
+          playingIntent = false;
+          if (hooks.onEnd) hooks.onEnd({ over: track.outcome(), integrityOk: replayIntegrity(),
+            display: latest?.display, names: displayNames() });
+        }
+      }
+      const info = drawCurrent();
+      if (hooks.onTick && info) hooks.onTick(info);
+      raf = root.requestAnimationFrame(frame);
+    }
+    function replayIntegrity() {
+      try { return E.replayFrom(payload).endHash === payload.endHash; } catch { return false; }
+    }
+    const controller = typeof root.AbortController === 'function' ? new root.AbortController() : null;
+    Promise.all([
+      root.WizardAssets.prepare({
+        appearances: payload.appearances, spells: payload.spells, quality,
+        motionManifest: root.WizardMotion,
+      }, { signal: controller && controller.signal }),
+      buildTrack(),
+    ]).then(([assets, built]) => {
+      if (destroyed) { assets.release(); return; }
+      selection = assets;
+      track = built;
+      playback = D.createPlayback({ events: track.events(), endTick: track.endTick(), speed });
+      if (hooks.onTick) hooks.onTick(tickInfo(track.sample(playback.position(), selection, playback)));
+      if (hooks.onReady) hooks.onReady(api);
+      ready(api);
+      if (playingIntent) playback.play();
+      drawCurrent();
+    }).catch(error => {
+      ready(api);
+      if (hooks.onError) hooks.onError(error);
+      else throw error;
+    });
+    raf = root.requestAnimationFrame(frame);
+    const api = {
+      ready: readyPromise,
+      play() { playingIntent = true; last = 0; if (playback) playback.play(); },
+      pause() { playingIntent = false; if (playback) playback.pause(); },
+      toggle() { this.playing() ? this.pause() : this.play(); },
+      playing: () => playingIntent,
+      status: () => destroyed ? 'destroyed' : playback ? playback.status() : 'loading',
+      setSpeed(value) {
+        speed = value === 'smart' ? 'smart' : Number(value);
+        if (playback) playback.setSpeed(speed);
+      },
+      stepFrame() {
+        if (!playback) return;
+        const current = Math.floor(playback.position().sceneMs / 100);
+        playback.seekState(Math.min(track.endTick(), current + 1));
+        playingIntent = false;
+        emitCurrent();
+      },
+      seek(tick) {
+        if (!playback) return;
+        playback.seekState(Math.max(0, Math.min(track.endTick(), Math.floor(Number(tick) || 0))));
+        playingIntent = false;
+        emitCurrent();
+      },
+      seekEvent(id) { if (!playback) return; playback.seekEvent(id); playingIntent = false; emitCurrent(); },
+      seekMedia(ms) { if (!playback) return; playback.seekMedia(ms); playingIntent = false; emitCurrent(); },
+      marks: () => track ? D.marks(track.events(), track.endTick()) : [],
+      endTick: () => track ? track.endTick() : 0,
+      endMediaMs: () => playback ? playback.endMediaMs() : 0,
+      setQuality(value) {
+        quality = value === 'low' ? 'low' : 'high';
+      },
+      quality: () => quality,
+      setNames(next) {
+        if (!next) return;
+        for (const key of ['left', 'right', 'a', 'b']) if (typeof next[key] === 'string' && next[key]) names[key] = next[key];
+        // Compatibility contract: the previous renderer treated left/right as seat a/b.
+        if (next.left) names.a = next.left;
+        if (next.right) names.b = next.right;
+      },
+      setSeatNames(next) {
+        if (!next) return;
+        for (const key of ['a', 'b']) if (typeof next[key] === 'string' && next[key]) names[key] = next[key];
+      },
+      destroy() {
+        destroyed = true;
+        playingIntent = false;
+        root.cancelAnimationFrame(raf);
+        if (playback) playback.destroy();
+        if (fit.stop) fit.stop();
+        if (controller) controller.abort();
+        if (selection) selection.release();
+      },
+      state: () => ({ tick: latest?.tick || 0, over: latest?.over || null, maxTicks: track?.endTick() || 0 }),
+      _debug: () => ({ fx: latest?.fx?.length || 0, captions: latest?.captions?.length || 0,
+        damageTexts: latest?.fx?.filter(item => item.type === 'text').length || 0,
+        quality, speed, visualTimeMs: playback ? playback.position().mediaMs : 0,
+        holding: playback ? playback.position().phase === 'paused' : true }),
+    };
+    return api;
+  }
+
+  function createPresentationLive(canvas, opts, hooks = {}) {
+    const E = root.WizardEngine;
+    const D = root.WizardDirector;
+    const P = root.WizardPresentation;
+    const ctx = canvas.getContext('2d');
+    const fit = watchCanvas(canvas);
+    const { bot, mySpells, myName, botName, appearances } = opts || {};
+    const input = { dir: null, cast: null };
+    const st = E.initMatchState({ seed: (Math.random() * 1e9) | 0, leftSeat: 'a',
+      spells: { a: mySpells, b: bot.spells }, log: false, capturePresentation: true });
+    const botBot = bot.make();
+    const names = { a: myName || LIVE_NAMES.left, b: botName || LIVE_NAMES.right, left: LIVE_NAMES.left, right: LIVE_NAMES.right };
+    let track = P.createTrack(E.takePresentationStep(st), {
+      spellbook: E.publicBook(st.book), names: SPELL_NAME, colors: SPELL_COLOR, statusText: STATUS_TEXT,
+    });
+    let playback = D.createPlayback({ events: [], endTick: 0, live: true, speed: 1 });
+    let selection = null;
+    let quality = defaultQuality();
+    let ready;
+    let destroyed = false;
+    let pendingPlay = false;
+    let last = 0;
+    let raf = 0;
+    let latest = null;
+    let outcomeSent = false;
+    let ended = false;
+    const emitted = new Set();
+    const readyPromise = new Promise(resolve => { ready = resolve; });
+    const decide = (seat, view) => {
+      if (seat === 'b') return botBot.onTurn(view.me, view.opponent, view.game);
+      const out = { move: input.dir ? input.dir.slice() : null };
+      if (input.cast) { out.cast = { spell: input.cast, aim: view.opponent.pos.slice() }; input.cast = null; }
+      return out;
+    };
+    function appendStep() {
+      if (st.over) return [];
+      E.step(st, decide);
+      const record = E.takePresentationStep(st);
+      track.append(record);
+      playback.extend({ events: track.events(), endTick: track.endTick(), over: st.over });
+      return record.events;
+    }
+    function displayNames() { return { left: names.a, right: names.b }; }
+    function tickInfo(frame, events = frame?.view?.game?.events || []) {
+      const fresh = events.filter(event => !emitted.has(event.eventId));
+      for (const event of fresh) emitted.add(event.eventId);
+      return { tick: frame?.tick || 0, maxTicks: st.maxTicks, over: frame?.over || st.over,
+        display: { left: 'a', right: 'b' }, names: displayNames(),
+        hp: frame ? { left: frame.view.me.hp, right: frame.view.opponent.hp } : null,
+        focus: frame ? { left: frame.view.me.focus, right: frame.view.opponent.focus } : null,
+        spells: frame ? { left: frame.view.me.spells, right: frame.view.opponent.spells } : null,
+        view: frame?.view, events: fresh };
+    }
+    function drawCurrent() {
+      if (!selection || destroyed) return null;
+      const position = playback.position();
+      latest = track.sample(position, selection, playback);
+      latest.view.game.events = track.events().filter(event => event.sceneMs <= position.sceneMs && !emitted.has(event.eventId));
+      drawScene(ctx, { view: latest.view, fx: latest.fx, time: position.mediaMs, flash: latest.flash,
+        appearances, k: fit.k, quality, assetMode: playerAssetMode(selection), assetSelection: selection,
+        hud: fit.hudInCanvas ? { names: displayNames(), captions: latest.captions } : null, edge: latest.edge });
+      if (hooks.onFrame) hooks.onFrame(latest);
+      return latest;
+    }
+    function frame(now) {
+      if (destroyed) return;
+      if (!last) last = now;
+      const dt = Math.max(0, Math.min(250, now - last));
+      last = now;
+      if (selection && pendingPlay) {
+        const before = playback.advance(dt);
+        while (!st.over && before.sceneMs >= track.endTick() * 100) {
+          appendStep();
+          if (st.over && !outcomeSent) {
+            outcomeSent = true;
+            if (hooks.onOutcome) hooks.onOutcome({ over: st.over, view: latest?.view });
+          }
+        }
+        if (st.over && playback.position().phase === 'ended' && !ended) {
+          ended = true;
+          pendingPlay = false;
+          if (hooks.onEnd) hooks.onEnd({ over: st.over, view: latest?.view });
+        }
+      }
+      const frameData = drawCurrent();
+      if (hooks.onTick && frameData) hooks.onTick(tickInfo(frameData));
+      raf = root.requestAnimationFrame(frame);
+    }
+    const controller = typeof root.AbortController === 'function' ? new root.AbortController() : null;
+    root.WizardAssets.prepare({ appearances, spells: { a: mySpells, b: bot.spells }, quality,
+      motionManifest: root.WizardMotion }, { signal: controller && controller.signal }).then(assets => {
+      if (destroyed) { assets.release(); return; }
+      selection = assets;
+      if (st.over) playback.extend({ events: track.events(), endTick: track.endTick(), over: st.over });
+      ready(api);
+      if (pendingPlay) playback.play();
+      drawCurrent();
+    }).catch(error => {
+      ready(api);
+      if (hooks.onError) hooks.onError(error);
+      else throw error;
+    });
+    raf = root.requestAnimationFrame(frame);
+    const api = {
+      ready: readyPromise,
+      play() { pendingPlay = true; last = 0; if (selection) playback.play(); },
+      pause() { pendingPlay = false; playback.pause(); },
+      toggle() { this.playing() ? this.pause() : this.play(); },
+      playing: () => pendingPlay,
+      status: () => destroyed ? 'destroyed' : selection ? playback.status() : 'loading',
+      setDir(dir) { input.dir = dir; },
+      cast(id) { input.cast = id; },
+      setQuality(value) { quality = value === 'low' ? 'low' : 'high'; },
+      quality: () => quality,
+      setSeatNames(next) { if (next) for (const key of ['a', 'b']) if (next[key]) names[key] = next[key]; },
+      destroy() {
+        destroyed = true; pendingPlay = false; root.cancelAnimationFrame(raf);
+        playback.destroy(); if (fit.stop) fit.stop(); if (controller) controller.abort();
+        if (selection) selection.release();
+      },
+      state: () => ({ tick: latest?.tick || 0, over: latest?.over || st.over }),
+      info: () => ({ myName, botName }),
+    };
+    return api;
+  }
+
   // ------------------------------------------------------------
   // 回放驱动：预扫描（导播层）→ 智能变速时钟 → 每 tick 只消费新鲜事件
   // ------------------------------------------------------------
   function createReplay(canvas, payload, hooks = {}) {
+    if (hasPresentationPlayers()) return createPresentationReplay(canvas, payload, hooks);
     const E = root.WizardEngine;
     const D = root.WizardDirector;
     if (!D || typeof D.createClock !== 'function') throw new Error('回放需要先载入导播层 director.js');
@@ -1595,6 +2002,7 @@
   // 不预扫描、不变速：事件同样按 freshEvents 去重，只加字幕、伤害数字与边缘光。
   // ------------------------------------------------------------
   function createLive(canvas, opts, hooks = {}) {
+    if (hasPresentationPlayers()) return createPresentationLive(canvas, opts, hooks);
     const E = root.WizardEngine;
     const D = root.WizardDirector;
     if (!D || typeof D.freshEvents !== 'function') throw new Error('试玩需要先载入导播层 director.js');
@@ -1706,5 +2114,6 @@
     PARTICLE_LIMIT, pruneEffects, drawScene, createReplay, createLive, SPELL_NAME, SPELL_COLOR,
     SPELL_SHAPE, STATUS_TEXT, TEXT_LIFE, EDGE_LIFE, BEAM_LIFE, makeHitEffects, makeReleaseEffects,
     preloadVisualAssets, resolveAssetMode, visualEventSignature,
+    createPresentationReplay, createPresentationLive,
   };
 })(typeof self !== 'undefined' ? self : this);

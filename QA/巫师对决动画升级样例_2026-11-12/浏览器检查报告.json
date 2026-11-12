@@ -1,0 +1,50 @@
+{
+  "live": {
+    "status": "对局中… 2.5s",
+    "motionResources": [
+      "http://127.0.0.1:3087/games/wizard/sprites/wizard-01-motion-v1-p0.png?v=motion-v1",
+      "http://127.0.0.1:3087/games/wizard/sprites/wizard-01-motion-v1-p2.png?v=motion-v1",
+      "http://127.0.0.1:3087/games/wizard/sprites/wizard-01-motion-v1-p3.png?v=motion-v1",
+      "http://127.0.0.1:3087/games/wizard/sprites/wizard-01-motion-v1-p1.png?v=motion-v1",
+      "http://127.0.0.1:3087/games/wizard/sprites/wizard-01-motion-v1-p4.png?v=motion-v1",
+      "http://127.0.0.1:3087/games/wizard/sprites/wizard-01-motion-v1-p5.png?v=motion-v1",
+      "http://127.0.0.1:3087/games/wizard/sprites/wizard-01-motion-v1-p6.png?v=motion-v1",
+      "http://127.0.0.1:3087/games/wizard/sprites/wizard-01-motion-v1-p7.png?v=motion-v1",
+      "http://127.0.0.1:3087/games/wizard/sprites/wizard-01-motion-v1-p9.png?v=motion-v1",
+      "http://127.0.0.1:3087/games/wizard/sprites/wizard-01-motion-v1-p8.png?v=motion-v1"
+    ]
+  },
+  "spellSamples": [
+    "live-spell-fireball.png",
+    "live-spell-stun.png",
+    "live-spell-shield.png",
+    "live-spell-petrify.png"
+  ],
+  "replay": {
+    "progressMax": "275",
+    "progressValue": "3",
+    "time": "0.3s",
+    "result": "",
+    "controls": {
+      "pausedBefore": "2.1s",
+      "pausedAfter": "2.1s",
+      "stepped": "2.2s",
+      "sought": "12.0s",
+      "markSeek": "0.3s"
+    },
+    "motionResources": [
+      "http://127.0.0.1:3087/games/wizard/sprites/wizard-01-motion-v1-p0.png?v=motion-v1",
+      "http://127.0.0.1:3087/games/wizard/sprites/wizard-01-motion-v1-p1.png?v=motion-v1",
+      "http://127.0.0.1:3087/games/wizard/sprites/wizard-01-motion-v1-p2.png?v=motion-v1",
+      "http://127.0.0.1:3087/games/wizard/sprites/wizard-01-motion-v1-p3.png?v=motion-v1",
+      "http://127.0.0.1:3087/games/wizard/sprites/wizard-01-motion-v1-p4.png?v=motion-v1",
+      "http://127.0.0.1:3087/games/wizard/sprites/wizard-01-motion-v1-p5.png?v=motion-v1",
+      "http://127.0.0.1:3087/games/wizard/sprites/wizard-01-motion-v1-p6.png?v=motion-v1",
+      "http://127.0.0.1:3087/games/wizard/sprites/wizard-01-motion-v1-p7.png?v=motion-v1",
+      "http://127.0.0.1:3087/games/wizard/sprites/wizard-01-motion-v1-p8.png?v=motion-v1",
+      "http://127.0.0.1:3087/games/wizard/sprites/wizard-01-motion-v1-p9.png?v=motion-v1"
+    ]
+  },
+  "errors": [],
+  "consoleErrors": []
+}

@@ -42,6 +42,9 @@ module.exports = {
     scripts: [
       '/wizard-engine.js',
       '/games/wizard/visual.js',
+      '/games/wizard/motion.js',
+      '/games/wizard/assets.js',
+      '/games/wizard/presentation.js',
       '/games/wizard/director.js',
       '/games/wizard/render.js',
       '/games/wizard/pixelate.js',
