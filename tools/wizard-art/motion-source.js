@@ -190,9 +190,11 @@ function renderPose(pose, side = 'right') {
   function bodyPoint(point) {
     const dx = point[0] - 49, dy = point[1] - 61;
     const upright = [49 + dx * Math.cos(lean) - dy * Math.sin(lean) + pose.x, 61 + dx * Math.sin(lean) + dy * Math.cos(lean) + pose.y];
-    const rotation = radians(-83 * pose.collapse);
+    // 骨盆前倾另有最多15度，绕脚底65度使最终总倾角为80度。
+    // 帽顶保持在地面上方，避免旋过水平后落到统一根点以下被画布裁断。
+    const rotation = radians(-65 * pose.collapse);
     const rx = upright[0] - 48, ry = upright[1] - 92;
-    return [48 + rx * Math.cos(rotation) - ry * Math.sin(rotation) + pose.collapse * 18 + 16, 92 + rx * Math.sin(rotation) + ry * Math.cos(rotation) - pose.collapse * 4 + 28];
+    return [48 + rx * Math.cos(rotation) - ry * Math.sin(rotation) + pose.collapse * 24 + 16, 92 + rx * Math.sin(rotation) + ry * Math.cos(rotation) - pose.collapse * 16 + 28];
   }
   function transformPoint(point, layer, transform = {}) {
     let [x, y] = point;
@@ -216,7 +218,10 @@ function renderPose(pose, side = 'right') {
       for (const sy of [0.2, 0.7]) for (const sx of [0.2, 0.7]) {
         let [xx, yy] = transformPoint([x + sx, y + sy], layer, transform).map(Math.floor);
         if (side === 'left') xx = 127 - xx;
-        if (xx >= 0 && xx < 128 && yy >= 0 && yy < 128) pixels.copy(rgba, (yy * 128 + xx) * 4, index, index + 4);
+        if (xx < 0 || xx >= sourceSize[0] || yy < 0 || yy >= sourceSize[1]) {
+          throw new RangeError(`Motion source pixel outside canvas: ${name} ${side} [${xx},${yy}]`);
+        }
+        pixels.copy(rgba, (yy * 128 + xx) * 4, index, index + 4);
       }
     }
   }

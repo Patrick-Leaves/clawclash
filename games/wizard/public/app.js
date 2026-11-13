@@ -10,6 +10,9 @@ let live = null;
 let liveSpells = [];
 let replayPlayer = null;
 let replaySeeking = false;
+let liveGeneration = 0;
+let replayGeneration = 0;
+let replayRequestGeneration = 0;
 
 // 巫师创建专用弹窗：昵称与 2:3 外观在同一张卡片中确认，服务端一次性创建并锁定。
 function openWizardCreate() {
@@ -179,6 +182,18 @@ function captionTextFor(ev, names) {
   const cap = D.captionFor(ev, names, (id) => (WizardRender.SPELL_NAME ? WizardRender.SPELL_NAME[id] : id));
   return cap && cap.text ? cap.text : '';
 }
+function showFrameCaption(id, frame) {
+  const caption = frame.captions && frame.captions[frame.captions.length - 1];
+  const name = caption && frame.names && frame.names[caption.slot];
+  $(id).textContent = caption ? (name ? name + ' · ' : '') + caption.text : '';
+}
+function seatName(seat, display, shownNames, originalNames) {
+  if (display && shownNames) {
+    const side = display.left === seat ? 'left' : display.right === seat ? 'right' : null;
+    if (side && shownNames[side]) return shownNames[side];
+  }
+  return seat === 'b' ? originalNames.right : originalNames.left;
+}
 // 全屏：优先原生 Fullscreen API；浏览器不支持（或拒绝）时退回铺满视口的 wz-pseudo-full。
 function toggleFullscreen(wrap) {
   if (!wrap) return;
@@ -203,8 +218,7 @@ function setReplayPlayLabel(playing) {
   const btn = $('wzRpPlay');
   if (btn) btn.textContent = playing ? '⏸ 暂停' : '▶ 播放';
 }
-// 跳转会重放 0…目标 tick 的每一帧，日志/字幕会被历史事件刷屏：
-// 跳转期间暂停写入，前后都清空事件列表，只保留跳转之后新发生的事件。
+// 日志仅保留跳转之后的新事件，目标画面的字幕由 onFrame 重建。
 function seekReplay(tick) {
   if (!replayPlayer) return;
   const log = $('wzRpLog');
@@ -223,13 +237,19 @@ function renderReplayMarks(list, endTick) {
   layer.innerHTML = list.map((m) => {
     const percent = Math.max(0, Math.min(100, (m.tick / span) * 100));
     const label = MARK_LABEL[m.kind] || m.kind;
-    return `<button type="button" class="wz-mark wz-mark-${esc(m.kind)}" data-wz-tick="${m.tick}" style="left:${percent.toFixed(3)}%" title="${(m.tick / 10).toFixed(1)}s ${esc(label)}" aria-label="${(m.tick / 10).toFixed(1)}秒 ${esc(label)}"></button>`;
+    const event = m.eventId == null ? '' : ` data-wz-event="${esc(m.eventId)}"`;
+    return `<button type="button" class="wz-mark wz-mark-${esc(m.kind)}" data-wz-tick="${m.tick}"${event} style="left:${percent.toFixed(3)}%" title="${(m.tick / 10).toFixed(1)}s ${esc(label)}" aria-label="${(m.tick / 10).toFixed(1)}秒 ${esc(label)}"></button>`;
   }).join('');
   layer.querySelectorAll('[data-wz-tick]').forEach((btn) => btn.addEventListener('click', () => {
     if (!replayPlayer) return;
-    seekReplay(Number(btn.dataset.wzTick));
-    replayPlayer.play();
-    setReplayPlayLabel(true);
+    replayPlayer.pause();
+    if (btn.dataset.wzEvent && typeof replayPlayer.seekEvent === 'function') {
+      const marker = list.find(item => String(item.eventId) === btn.dataset.wzEvent);
+      $('wzRpLog').innerHTML = '';
+      replaySeeking = true;
+      try { replayPlayer.seekEvent(marker ? marker.eventId : btn.dataset.wzEvent); } finally { replaySeeking = false; }
+    } else seekReplay(Number(btn.dataset.wzTick));
+    setReplayPlayLabel(false);
   }));
 }
 
@@ -237,6 +257,7 @@ async function startPlaying() {
   const sel = $('wzOppSel');
   const def = WizardTrainingBots.TRAINING.find((t) => t.id === (sel && sel.value));
   if (!def) return toast('请选择对手');
+  const generation = ++liveGeneration;
   if (live) { live.destroy(); live = null; }
   held.clear();
   let spells = DEMO_SPELLS;
@@ -248,18 +269,33 @@ async function startPlaying() {
     myAppearance = await getAppearance(p.id);
     if (sp.ok) { spells = sp.spells.map((x) => x.id); myName = p.name; myAppearance.guardian = sp.guardian; }
   }
-  $('wzPlayStatus').textContent = '对局中…';
+  if (generation !== liveGeneration) return;
+  $('wzPlayStatus').textContent = '正在准备画面…';
+  if ($('wzPlayResume')) $('wzPlayResume').hidden = true;
+  let sampledCaptions = false;
   liveSpells = spells.map((id) => ({ id }));
   renderSpellLegend(spells);
   live = WizardRender.createLive($('wzPlayCanvas'), { bot: def, mySpells: spells, myName, botName: def.name,
     names: { left: myName, right: def.name },
     appearances: { a: myAppearance, b: { kind: 'preset', preset: 2 } } }, {
+    onFrame(frame) {
+      if (generation !== liveGeneration) return;
+      sampledCaptions = true;
+      showFrameCaption('wzPlayCaption', frame);
+      const paused = frame.status === 'paused';
+      if ($('wzPlayResume')) $('wzPlayResume').hidden = !paused;
+      if (paused) {
+        held.clear();
+        $('wzPlayStatus').textContent = frame.pauseReason === 'stall'
+          ? '画面停滞，已暂停。点击继续对局。' : '已暂停，点击继续对局。';
+      }
+    },
     onTick({ hp, over, view, events }) {
-      setHpBar('wzHpMe', 'wzHpMeText', hp.left);
-      setHpBar('wzHpOpp', 'wzHpOppText', hp.right);
+      if (generation !== liveGeneration) return;
+      if (hp) { setHpBar('wzHpMe', 'wzHpMeText', hp.left); setHpBar('wzHpOpp', 'wzHpOppText', hp.right); }
       if (view) renderSpellBar(view.me.spells);
-      if (!over && view) $('wzPlayStatus').textContent = `对局中… ${view.game.time.toFixed(1)}s`;
-      if (Array.isArray(events)) {
+      if (!over && view && (!live || typeof live.playing !== 'function' || live.playing())) $('wzPlayStatus').textContent = `对局中… ${view.game.time.toFixed(1)}s`;
+      if (!sampledCaptions && Array.isArray(events)) {
         for (const ev of events) {
           const text = captionTextFor(ev, { left: myName, right: def.name });
           if (text) $('wzPlayCaption').textContent = text;
@@ -267,10 +303,14 @@ async function startPlaying() {
       }
     },
     onEnd({ over }) {
+      if (generation !== liveGeneration) return;
       const label = over.winner === 'a' ? '你赢了！' : over.winner === 'b' ? '你输了' : '平局';
       $('wzPlayStatus').textContent = `${label}（${over.reason === 'ko' ? '击倒' : over.reason === 'time' ? '时间到' : '判定'}）`;
       $('wzPlayCaption').textContent = '';
       held.clear();
+    },
+    onError() {
+      if (generation === liveGeneration) $('wzPlayStatus').textContent = '画面准备失败，请重新开始对局。';
     },
   });
   // 画质初值由播放器决定（窄屏自动低画质）；勾选框只同步显示当前档位，
@@ -296,9 +336,11 @@ async function watchMyScript() {
   if (!training) return toast('请选择对手');
   const p = myPlayer('wizard');
   if (!p) return toast('先创建巫师');
+  const request = ++replayRequestGeneration;
   $('wzWatchBtn').disabled = true;
   const r = await apiFetch('POST', '/api/games/wizard/play', { training });
   $('wzWatchBtn').disabled = false;
+  if (request !== replayRequestGeneration) return;
   if (!r.ok) return toast(r.error || '观战执行失败');
   showReplay(r.replay, { left: p.name, right: r.training.name });
   $('wzRpResult').textContent = `观战：${r.result === 'win' ? '你的脚本获胜' : r.result === 'loss' ? '对手获胜' : '平局'}（${r.reason === 'ko' ? '击倒' : r.reason === 'time' ? '时间到' : '判定'}）`;
@@ -308,26 +350,49 @@ async function watchMyScript() {
 // 回放
 // ============================================================
 async function openReplay(urlId) {
+  const request = ++replayRequestGeneration;
   const md = await apiFetch('GET', '/api/games/wizard/match/' + urlId);
+  if (request !== replayRequestGeneration) return;
   if (!md.ok) return toast(md.error || '回放加载失败');
   if (!md.replayAvailable) return toast('这场对局没有可用的回放数据');
   showReplay(md.replay, { left: md.challengerName || '挑战者', right: md.challengedName || '被挑战者' });
 }
 
 function showReplay(payload, names) {
+  const generation = ++replayGeneration;
   if (replayPlayer) { replayPlayer.destroy(); replayPlayer = null; }
   showWzTab('wzreplay');
   $('wzRpMeName').textContent = names.left;
   $('wzRpOppName').textContent = names.right;
   $('wzRpResult').textContent = '';
   $('wzRpLog').innerHTML = '';
+  $('wzRpMarks').innerHTML = '';
   $('wzRpCaption').textContent = '';
   const prog = $('wzRpProgress');
   prog.value = '0';
+  prog.max = '0';
   $('wzRpTime').textContent = '0.0s';
   document.querySelectorAll('[data-wz-speed]').forEach((b) => b.classList.toggle('active', b.dataset.wzSpeed === 'smart'));
-  replayPlayer = WizardRender.createReplay($('wzReplayCanvas'), payload, {
+  let sampledCaptions = false;
+  let pauseNotice = false;
+  const player = WizardRender.createReplay($('wzReplayCanvas'), payload, {
+    onFrame(frame) {
+      if (generation !== replayGeneration) return;
+      sampledCaptions = true;
+      showFrameCaption('wzRpCaption', frame);
+      if (typeof frame.playing === 'boolean') setReplayPlayLabel(frame.playing);
+      if (frame.status === 'paused' && frame.pauseReason) {
+        pauseNotice = true;
+        $('wzRpResult').textContent = frame.pauseReason === 'stall'
+          ? '画面停滞，已暂停。点击播放继续。' : '已暂停，点击播放继续。';
+      } else if (frame.playing && pauseNotice) {
+        pauseNotice = false;
+        $('wzRpResult').textContent = '';
+      }
+    },
     onTick({ tick, hp, clash, events, display, names: shownNames }) {
+      if (generation !== replayGeneration) return;
+      if (shownNames) { $('wzRpMeName').textContent = shownNames.left; $('wzRpOppName').textContent = shownNames.right; }
       if (hp) { setHpBar('wzRpHpLeft', 'wzRpHpLeftText', hp.left); setHpBar('wzRpHpRight', 'wzRpHpRightText', hp.right); }
       prog.value = String(tick);
       $('wzRpTime').textContent = (tick / 10).toFixed(1) + 's' + (clash ? ` · 角力 ${clash.round}/5` : '');
@@ -336,9 +401,9 @@ function showReplay(payload, names) {
       for (const e of events) {
         // 导播层已把引擎的 who 规范化为 side：hit 的 side 是出手者（文本用出手者名字），
         // interrupt 的 side 是吟唱被打断的一方，blocked 的 side 是挡下的一方。
-        const seat = e.actorSeat || e.targetSeat;
-        const who = shownNames && display && seat
-          ? shownNames[seat]
+        const seat = e.type === 'blocked' ? e.targetSeat : e.actorSeat || e.targetSeat;
+        const who = seat
+          ? seatName(seat, display, shownNames, names)
           : (e.side === 'right' ? names.right : names.left);
         const name = WizardRender.SPELL_NAME[e.spell] || e.spell || '';
         const text = e.type === 'hit' ? `${who} 的${name}命中 -${e.damage}`
@@ -346,27 +411,32 @@ function showReplay(payload, names) {
             : e.type === 'blocked' ? `${who} 挡下了${name}`
               : e.type === 'clashEnd' ? (e.reason === 'tie' ? '光束对撞：两败俱伤' : `${who} 在对撞角力中取胜`)
                 : null;
-        // 规范化事件只带 tick（导播层按 e.tick/10 还原秒数），没有 time 字段。
-        if (text) log.insertAdjacentHTML('afterbegin', `<div>${(e.tick / 10).toFixed(1)}s · ${esc(text)}</div>`);
+        const eventTick = (e.stepTick === undefined ? e.tick : e.stepTick) + 1;
+        if (text) log.insertAdjacentHTML('afterbegin', `<div>${(eventTick / 10).toFixed(1)}s · ${esc(text)}</div>`);
       }
       while (log.children.length > 40) log.lastChild.remove();
       // 窄屏：画布下方只保留最新一条字幕（画内 HUD 在宽屏时已显示同样内容）。
-      for (const e of events) {
+      if (!sampledCaptions) for (const e of events) {
         const cap = captionTextFor(e, shownNames || names);
         if (cap) $('wzRpCaption').textContent = cap;
       }
     },
     onEnd({ over, integrityOk, display, names: shownNames }) {
-      const winnerName = shownNames
-        ? shownNames[display[over.winner]]
-        : (over.winner === 'a' ? names.left : names.right);
+      if (generation !== replayGeneration) return;
+      const winnerName = seatName(over.winner, display, shownNames, names);
       $('wzRpResult').innerHTML = `结果：<b>${esc(over.winner === 'draw' ? '平局' : winnerName + ' 获胜')}</b> · 回放校验：${integrityOk ? '✅ 与记录一致' : '⚠️ 与记录不一致'}`;
       setReplayPlayLabel(false);
     },
+    onError() {
+      if (generation !== replayGeneration) return;
+      $('wzRpResult').textContent = '回放准备失败，请重新打开回放。';
+      setReplayPlayLabel(false);
+    },
   });
+  replayPlayer = player;
   replayPlayer.setNames(names);
   const activateReplay = () => {
-    if (!replayPlayer) return;
+    if (generation !== replayGeneration || replayPlayer !== player) return;
     prog.max = String(replayPlayer.endTick());
     renderReplayMarks(replayPlayer.marks(), replayPlayer.endTick());
     if ($('wzRpLow') && typeof replayPlayer.quality === 'function') $('wzRpLow').checked = replayPlayer.quality() === 'low';
@@ -378,6 +448,15 @@ function showReplay(payload, names) {
 }
 
 function bindReplayControls() {
+  if ($('wzPlayResume')) $('wzPlayResume').addEventListener('click', () => {
+    if (!live) return;
+    held.clear();
+    live.setDir(null);
+    live.play();
+    $('wzPlayResume').hidden = true;
+    $('wzPlayStatus').textContent = '对局中…';
+    $('wzPlayCanvas').focus({ preventScroll: true });
+  });
   $('wzRpPlay').addEventListener('click', () => {
     if (!replayPlayer) return;
     replayPlayer.toggle();

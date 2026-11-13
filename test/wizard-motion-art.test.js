@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const crypto = require('node:crypto');
 const { parsePng } = require('../games/wizard/pixel_validate');
 const Visual = require('../games/wizard/public/visual');
 const root = path.join(__dirname, '..');
@@ -25,6 +26,8 @@ test('首套动作通过运行时合同并保持统一原画布和根点', () =>
     const png = parsePng(fs.readFileSync(file), { maxPixels: 1024 * 1024 });
     assert.deepEqual([png.width, png.height], [1024, 1024]);
     assert.match(page.sha256, /^[a-f0-9]{64}$/);
+    assert.equal(crypto.createHash('sha256').update(png.rgba).digest('hex'), page.sha256);
+    assert.equal(new URL(page.url, 'http://localhost').searchParams.get('v'), m.assetRevision);
   }
 });
 
@@ -100,4 +103,69 @@ test('可编辑源显式保留各肢体分层、遮挡补画与确定性姿态�
   assert.deepEqual(a.rgba, b.rgba);
   assert.equal(a.rgba.length, 128 * 128 * 4);
   assert.ok(a.rgba.filter((value, i) => i % 4 === 3 && value > 0).length > 1400);
+});
+
+test('全部动作源帧保留透明隔离边，完整倒地轮廓不碰画布边界', () => {
+  const Source = require('../tools/wizard-art/motion-source');
+  const m = manifest();
+  let checkedFrames = 0;
+  for (const [name, clip] of Object.entries(m.clips)) {
+    const parts = name.split('.');
+    const side = parts.includes('left') ? 'left' : 'right';
+    const action = name.replace(new RegExp(`\\.${side}(?:\\.[^.]+)?$`), '');
+    const aim = Object.hasOwn(Source.aimAngles, parts.at(-1)) ? parts.at(-1) : 'flat';
+    for (let index = 0; index < clip.frames.length; index++) {
+      const pose = Source.poseFor(action, index, clip.frames.length, aim);
+      const frame = Source.renderPose(pose, side);
+      assert.deepEqual([frame.width, frame.height], m.sourceSize, name);
+      for (let x = 0; x < frame.width; x++) {
+        assert.equal(frame.rgba[x * 4 + 3], 0, `${name} 帧${index} 顶边 x=${x}`);
+        assert.equal(frame.rgba[((frame.height - 1) * frame.width + x) * 4 + 3], 0,
+          `${name} 帧${index} 底边 x=${x}，轮廓可能被裁断`);
+      }
+      for (let y = 0; y < frame.height; y++) {
+        assert.equal(frame.rgba[y * frame.width * 4 + 3], 0, `${name} 帧${index} 左边 y=${y}`);
+        assert.equal(frame.rgba[(y * frame.width + frame.width - 1) * 4 + 3], 0,
+          `${name} 帧${index} 右边 y=${y}`);
+      }
+      checkedFrames++;
+    }
+  }
+  assert.equal(checkedFrames, 584);
+});
+
+test('源像素越界时明确拒绝生成，禁止静默丢弃轮廓', () => {
+  const Source = require('../tools/wizard-art/motion-source');
+  const pose = Source.poseFor('idle', 0, 6);
+  pose.x = -200;
+  assert.throws(() => Source.renderPose(pose), /Motion source pixel outside canvas/);
+});
+
+test('倒地全部源帧与图集像素一致，运行时采样保留同一尺寸和根点', () => {
+  const Source = require('../tools/wizard-art/motion-source');
+  const m = manifest();
+  const decodedPages = new Map();
+  for (const side of ['right', 'left']) {
+    const name = `defeated.${side}`;
+    const clip = m.clips[name];
+    for (let index = 0; index < clip.frames.length; index++) {
+      const metadata = m.frames[clip.frames[index].id];
+      if (!decodedPages.has(metadata.page)) {
+        const page = m.pages.find(page => page.id === metadata.page);
+        const filename = path.join(root, 'games/wizard/public', page.url.split('/games/wizard/')[1].split('?')[0]);
+        decodedPages.set(metadata.page, parsePng(fs.readFileSync(filename), { maxPixels: 1024 * 1024 }));
+      }
+      const page = decodedPages.get(metadata.page);
+      const source = Source.renderPose(Source.poseFor('defeated', index, clip.frames.length), side);
+      const [x, y, width, height] = metadata.rect;
+      for (let row = 0; row < height; row++) {
+        const start = ((y + row) * page.width + x) * 4;
+        assert.deepEqual(page.rgba.subarray(start, start + width * 4),
+          source.rgba.subarray(row * source.width * 4, (row + 1) * source.width * 4), `${name} 帧${index} 行${row}`);
+      }
+      const sampled = Visual.sampleMotionFrame(m, name, index * 50);
+      assert.deepEqual(sampled.rootAnchor, [64, 120]);
+      assert.deepEqual(sampled.draw, [-64, -120, 128, 128]);
+    }
+  }
 });

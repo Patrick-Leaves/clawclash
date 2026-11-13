@@ -1,0 +1,31 @@
+{
+  "browser": "本机 Chrome，无头模式",
+  "fixtures": "实际页面使用真实引擎生成的固定回放，API响应在浏览器测试中隔离",
+  "errors": [],
+  "consoleErrors": [],
+  "live": {
+    "status": "对局中… 0.6s",
+    "motionPages": 10,
+    "pausedStatus": "已暂停，点击继续对局。"
+  },
+  "replay": {
+    "pausedTime": "0.0s",
+    "steppedTime": "0.1s",
+    "markerHitTest": {
+      "target": "<button type=\"button\" class=\"wz-mark wz-mark-hit\" data-wz-tick=\"10\" data-wz-event=\"16\" style=\"left:9.009%\" title=\"1.0s 命中\" aria-label=\"1.0秒 命中\"></button>",
+      "hit": "<button type=\"button\" class=\"wz-mark wz-mark-hit\" data-wz-tick=\"10\" data-wz-event=\"16\" style=\"left:9.009%\" title=\"1.0s 命中\" aria-label=\"1.0秒 命中\"></button>"
+    },
+    "eventTick": 10,
+    "eventCaption": "返修甲 · 昏雷咒造成3伤害",
+    "result": "结果：返修甲 获胜 · 回放校验：✅ 与记录一致",
+    "leftName": "返修乙",
+    "rightName": "返修甲"
+  },
+  "narrow": {
+    "width": 375,
+    "scrollWidth": 375,
+    "caption": "返修甲 · 昏雷咒造成3伤害",
+    "time": "1.0s"
+  },
+  "completed": true
+}

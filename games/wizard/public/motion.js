@@ -9,7 +9,7 @@
   "presets": {
     "1": {
       "schemaVersion": 1,
-      "assetRevision": "wizard-01-motion-2026-11-12",
+      "assetRevision": "wizard-01-motion-2026-11-13-collapse-1",
       "sourceSize": [
         128,
         128
@@ -35,16 +35,16 @@
       "pages": [
         {
           "id": "p0",
-          "url": "/games/wizard/sprites/wizard-01-motion-v1-p0.png?v=motion-v1",
+          "url": "/games/wizard/sprites/wizard-01-motion-v1-p0.png?v=wizard-01-motion-2026-11-13-collapse-1",
           "size": [
             1024,
             1024
           ],
-          "sha256": "4997f9df52231e9c79072dd1a5c952be1dc5a025d461acaec4701101f7783cab"
+          "sha256": "f2d25a30e02cfef0690a76de6b53c85ebb9bc55c4149dd8cbdc0be6ea08c0273"
         },
         {
           "id": "p1",
-          "url": "/games/wizard/sprites/wizard-01-motion-v1-p1.png?v=motion-v1",
+          "url": "/games/wizard/sprites/wizard-01-motion-v1-p1.png?v=wizard-01-motion-2026-11-13-collapse-1",
           "size": [
             1024,
             1024
@@ -53,7 +53,7 @@
         },
         {
           "id": "p2",
-          "url": "/games/wizard/sprites/wizard-01-motion-v1-p2.png?v=motion-v1",
+          "url": "/games/wizard/sprites/wizard-01-motion-v1-p2.png?v=wizard-01-motion-2026-11-13-collapse-1",
           "size": [
             1024,
             1024
@@ -62,7 +62,7 @@
         },
         {
           "id": "p3",
-          "url": "/games/wizard/sprites/wizard-01-motion-v1-p3.png?v=motion-v1",
+          "url": "/games/wizard/sprites/wizard-01-motion-v1-p3.png?v=wizard-01-motion-2026-11-13-collapse-1",
           "size": [
             1024,
             1024
@@ -71,7 +71,7 @@
         },
         {
           "id": "p4",
-          "url": "/games/wizard/sprites/wizard-01-motion-v1-p4.png?v=motion-v1",
+          "url": "/games/wizard/sprites/wizard-01-motion-v1-p4.png?v=wizard-01-motion-2026-11-13-collapse-1",
           "size": [
             1024,
             1024
@@ -80,16 +80,16 @@
         },
         {
           "id": "p5",
-          "url": "/games/wizard/sprites/wizard-01-motion-v1-p5.png?v=motion-v1",
+          "url": "/games/wizard/sprites/wizard-01-motion-v1-p5.png?v=wizard-01-motion-2026-11-13-collapse-1",
           "size": [
             1024,
             1024
           ],
-          "sha256": "f4c6d029ed6d73b2cce9c7b82f4e8024c52b45179959a83faef2c4f0c63f187d"
+          "sha256": "5445cdeb95ed3bdb7e81e20f63b69d41e42daf3365488bb87858ef0aa7e36ac2"
         },
         {
           "id": "p6",
-          "url": "/games/wizard/sprites/wizard-01-motion-v1-p6.png?v=motion-v1",
+          "url": "/games/wizard/sprites/wizard-01-motion-v1-p6.png?v=wizard-01-motion-2026-11-13-collapse-1",
           "size": [
             1024,
             1024
@@ -98,7 +98,7 @@
         },
         {
           "id": "p7",
-          "url": "/games/wizard/sprites/wizard-01-motion-v1-p7.png?v=motion-v1",
+          "url": "/games/wizard/sprites/wizard-01-motion-v1-p7.png?v=wizard-01-motion-2026-11-13-collapse-1",
           "size": [
             1024,
             1024
@@ -107,7 +107,7 @@
         },
         {
           "id": "p8",
-          "url": "/games/wizard/sprites/wizard-01-motion-v1-p8.png?v=motion-v1",
+          "url": "/games/wizard/sprites/wizard-01-motion-v1-p8.png?v=wizard-01-motion-2026-11-13-collapse-1",
           "size": [
             1024,
             1024
@@ -116,7 +116,7 @@
         },
         {
           "id": "p9",
-          "url": "/games/wizard/sprites/wizard-01-motion-v1-p9.png?v=motion-v1",
+          "url": "/games/wizard/sprites/wizard-01-motion-v1-p9.png?v=wizard-01-motion-2026-11-13-collapse-1",
           "size": [
             1024,
             1024
@@ -1581,32 +1581,32 @@
           ],
           "sockets": {
             "wandTip": [
-              40,
-              56
+              42,
+              54
             ],
             "hand": [
-              48,
-              82
+              49,
+              80
             ],
             "handFar": [
-              77,
+              78,
               84
             ],
             "hitCenter": [
-              61,
-              76
+              63,
+              75
             ],
             "footNear": [
               60,
-              120
+              119
             ],
             "footFar": [
               73,
-              119
+              118
             ],
             "robeHem": [
-              61,
-              112
+              62,
+              111
             ]
           }
         },
@@ -1626,32 +1626,32 @@
           ],
           "sockets": {
             "wandTip": [
-              23,
-              68
+              28,
+              62
             ],
             "hand": [
-              42,
-              88
+              46,
+              82
             ],
             "handFar": [
-              69,
-              80
+              74,
+              77
             ],
             "hitCenter": [
-              53,
-              78
+              58,
+              74
             ],
             "footNear": [
-              65,
-              121
+              67,
+              117
             ],
             "footFar": [
-              77,
-              115
+              79,
+              113
             ],
             "robeHem": [
-              65,
-              112
+              67,
+              109
             ]
           }
         },
@@ -1671,32 +1671,32 @@
           ],
           "sockets": {
             "wandTip": [
-              10,
-              94
+              18,
+              79
             ],
             "hand": [
-              37,
-              99
+              44,
+              87
             ],
             "handFar": [
-              58,
-              80
+              67,
+              72
             ],
             "hitCenter": [
-              43,
-              86
+              52,
+              75
             ],
             "footNear": [
-              72,
-              120
+              75,
+              114
             ],
             "footFar": [
-              81,
-              110
+              85,
+              105
             ],
             "robeHem": [
-              70,
-              110
+              74,
+              104
             ]
           }
         },
@@ -1716,32 +1716,32 @@
           ],
           "sockets": {
             "wandTip": [
-              13,
-              124
+              18,
+              100
             ],
             "hand": [
-              38,
-              112
+              44,
+              94
             ],
             "handFar": [
-              47,
-              86
+              60,
+              71
             ],
             "hitCenter": [
-              38,
-              97
+              48,
+              80
             ],
             "footNear": [
-              78,
-              117
+              82,
+              109
             ],
             "footFar": [
-              82,
-              105
+              89,
+              97
             ],
             "robeHem": [
-              73,
-              108
+              79,
+              98
             ]
           }
         },
@@ -1762,31 +1762,31 @@
           "sockets": {
             "wandTip": [
               26,
-              128
+              116
             ],
             "hand": [
-              42,
-              122
+              47,
+              100
             ],
             "handFar": [
-              41,
-              94
+              55,
+              73
             ],
             "hitCenter": [
-              38,
-              108
+              47,
+              85
             ],
             "footNear": [
-              82,
-              115
+              88,
+              104
             ],
             "footFar": [
-              82,
-              102
+              91,
+              92
             ],
             "robeHem": [
-              74,
-              107
+              82,
+              94
             ]
           }
         },
@@ -1806,32 +1806,32 @@
           ],
           "sockets": {
             "wandTip": [
-              33,
-              128
+              30,
+              122
             ],
             "hand": [
-              44,
-              126
+              49,
+              102
             ],
             "handFar": [
-              40,
-              99
+              53,
+              74
             ],
             "hitCenter": [
-              38,
-              113
+              48,
+              88
             ],
             "footNear": [
-              83,
-              114
+              90,
+              102
             ],
             "footFar": [
-              81,
-              101
+              92,
+              89
             ],
             "robeHem": [
-              74,
-              106
+              83,
+              92
             ]
           }
         },
@@ -14721,32 +14721,32 @@
           ],
           "sockets": {
             "wandTip": [
-              88,
-              56
+              86,
+              54
             ],
             "hand": [
-              80,
-              82
+              79,
+              80
             ],
             "handFar": [
-              51,
+              50,
               84
             ],
             "hitCenter": [
-              67,
-              76
+              65,
+              75
             ],
             "footNear": [
               68,
-              120
+              119
             ],
             "footFar": [
               55,
-              119
+              118
             ],
             "robeHem": [
-              67,
-              112
+              66,
+              111
             ]
           }
         },
@@ -14766,32 +14766,32 @@
           ],
           "sockets": {
             "wandTip": [
-              105,
-              68
+              100,
+              62
             ],
             "hand": [
-              86,
-              88
+              82,
+              82
             ],
             "handFar": [
-              59,
-              80
+              54,
+              77
             ],
             "hitCenter": [
-              75,
-              78
+              70,
+              74
             ],
             "footNear": [
-              63,
-              121
+              61,
+              117
             ],
             "footFar": [
-              51,
-              115
+              49,
+              113
             ],
             "robeHem": [
-              63,
-              112
+              61,
+              109
             ]
           }
         },
@@ -14811,32 +14811,32 @@
           ],
           "sockets": {
             "wandTip": [
-              118,
-              94
+              110,
+              79
             ],
             "hand": [
-              91,
-              99
+              84,
+              87
             ],
             "handFar": [
-              70,
-              80
+              61,
+              72
             ],
             "hitCenter": [
-              85,
-              86
+              76,
+              75
             ],
             "footNear": [
-              56,
-              120
+              53,
+              114
             ],
             "footFar": [
-              47,
-              110
+              43,
+              105
             ],
             "robeHem": [
-              58,
-              110
+              54,
+              104
             ]
           }
         },
@@ -14856,32 +14856,32 @@
           ],
           "sockets": {
             "wandTip": [
-              115,
-              124
+              110,
+              100
             ],
             "hand": [
-              90,
-              112
+              84,
+              94
             ],
             "handFar": [
-              81,
-              86
+              68,
+              71
             ],
             "hitCenter": [
-              90,
-              97
+              80,
+              80
             ],
             "footNear": [
-              50,
-              117
+              46,
+              109
             ],
             "footFar": [
-              46,
-              105
+              39,
+              97
             ],
             "robeHem": [
-              55,
-              108
+              49,
+              98
             ]
           }
         },
@@ -14902,31 +14902,31 @@
           "sockets": {
             "wandTip": [
               102,
-              128
+              116
             ],
             "hand": [
-              86,
-              122
+              81,
+              100
             ],
             "handFar": [
-              87,
-              94
+              73,
+              73
             ],
             "hitCenter": [
-              90,
-              108
+              81,
+              85
             ],
             "footNear": [
-              46,
-              115
+              40,
+              104
             ],
             "footFar": [
-              46,
-              102
+              37,
+              92
             ],
             "robeHem": [
-              54,
-              107
+              46,
+              94
             ]
           }
         },
@@ -14946,32 +14946,32 @@
           ],
           "sockets": {
             "wandTip": [
-              95,
-              128
+              98,
+              122
             ],
             "hand": [
-              84,
-              126
+              79,
+              102
             ],
             "handFar": [
-              88,
-              99
+              75,
+              74
             ],
             "hitCenter": [
-              90,
-              113
+              80,
+              88
             ],
             "footNear": [
-              45,
-              114
+              38,
+              102
             ],
             "footFar": [
-              47,
-              101
+              36,
+              89
             ],
             "robeHem": [
-              54,
-              106
+              45,
+              92
             ]
           }
         },

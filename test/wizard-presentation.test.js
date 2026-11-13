@@ -2,6 +2,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const P = require('../games/wizard/public/presentation');
+const E = require('../games/wizard/engine/engine');
+const V = require('../games/wizard/public/visual');
+const M = require('../games/wizard/public/motion').presets[1];
 
 const clone = (value) => JSON.parse(JSON.stringify(value));
 function actor(seat, x) {
@@ -20,6 +23,171 @@ function append(track, before, events = [], moved = before) {
   return after;
 }
 const position = (sceneMs, mediaMs = sceneMs) => ({ planRevision: 1, sceneMs, mediaMs, tailMs: 0, phase: 'paused' });
+const motionSelection = { actors: { a: { manifest: M }, b: { manifest: M } } };
+
+function capturedTrack(decide, options = {}, count = 20) {
+  const spells = ['stun', 'fireball', 'shield', 'petrify', 'shatter', 'blast'];
+  const state = E.initMatchState({ seed: 7, spells: { a: spells, b: spells }, capturePresentation: true, ...options });
+  const track = P.createTrack(E.takePresentationStep(state), { spellbook: state.book });
+  for (let i = 0; i < count && !state.over; i++) {
+    E.step(state, (seat, view) => decide(seat, view, state.tick));
+    track.append(E.takePresentationStep(state));
+  }
+  return track;
+}
+
+test('护壁挡下与反射分别重建各自攻击方向的束线', () => {
+  const track = capturedTrack((seat, view, tick) => tick === 0
+    ? { cast: seat === 'a' ? { spell: 'stun', aim: view.opponent.pos } : { spell: 'shield' } } : {}, {}, 5);
+  const frame = track.sample(position(400), motionSelection);
+  const beams = frame.fx.filter(fx => fx.type === 'beam');
+  assert.equal(beams.length, 2);
+  assert.deepEqual(beams.find(fx => fx.side === 'left').to, [15, 3]);
+  assert.deepEqual(beams.find(fx => fx.side === 'right').to, [3, 3]);
+  for (const beam of beams) {
+    const impact = frame.fx.find(fx => fx.type === 'burst' && fx.castId === beam.castId
+      && fx.at[0] === beam.to[0]);
+    assert.deepEqual(beam.toScreen, impact.contactScreen);
+  }
+});
+
+test('护壁挡下字幕绑定防御者显示侧并保留攻击束线归属', () => {
+  for (const leftSeat of ['a', 'b']) {
+    const track = capturedTrack((seat, view, tick) => tick === 0
+      ? { cast: seat === 'a' ? { spell: 'stun', aim: view.opponent.pos } : { spell: 'shield' } } : {}, { leftSeat }, 5);
+    const frame = track.sample(position(400), motionSelection);
+    const blocked = track.events().find(event => event.type === 'blocked');
+    assert.equal(blocked.actorSeat, 'a');
+    assert.equal(blocked.targetSeat, 'b');
+    const caption = frame.captions.find(item => item.eventId === blocked.eventId);
+    assert.ok(caption.text.startsWith('挡下'));
+    assert.equal(caption.slot, leftSeat === 'b' ? 'left' : 'right');
+    const release = track.events().find(event => event.type === 'release' && event.actorSeat === 'a');
+    assert.equal(frame.fx.find(effect => effect.type === 'beam' && effect.eventId === release.eventId).side,
+      leftSeat === 'a' ? 'left' : 'right');
+  }
+});
+
+test('近身擦边束线沿真实屏幕方向前进并与爆发共享接触点', () => {
+  for (const leftSeat of ['a', 'b']) {
+    const track = capturedTrack((seat, view, tick) => seat === 'a' && tick === 0
+      ? { cast: { spell: 'stun', aim: [18, 3] } } : {},
+    { leftSeat, pos: leftSeat === 'a' ? { a: [8600, 3000], b: [9400, 3500] }
+      : { a: [9400, 3000], b: [8600, 3500] } }, 5);
+    const frame = track.sample(position(400), motionSelection);
+    const beam = frame.fx.find(fx => fx.type === 'beam');
+    const release = track.events().find(event => event.type === 'release');
+    const direction = V.projectVector(release.segment[1].map((value, axis) => (value - release.segment[0][axis]) / 1000));
+    const visible = beam.toScreen.map((value, axis) => value - beam.fromScreen[axis]);
+    assert.ok(visible[0] * direction[0] + visible[1] * direction[1] > 0, '近身束线必须沿原方向前进');
+    assert.ok(Math.abs(visible[0] * direction[1] - visible[1] * direction[0]) < 1e-8, '近身束线必须保持原方向');
+    assert.deepEqual(beam.toScreen, frame.fx.find(fx => fx.type === 'burst').contactScreen);
+  }
+});
+
+test('近身炎弹末段沿真实方向前进并收敛至同一爆发点', () => {
+  const track = capturedTrack((seat, view, tick) => seat === 'a' && tick === 0
+    ? { cast: { spell: 'fireball', aim: [18, 3] } } : {}, { leftSeat: 'a', pos: { a: [8600, 3000], b: [9400, 3000] } }, 7);
+  const spawn = track.sample(position(400), motionSelection).view.game.projectiles[0];
+  const hit = track.events().find(event => event.type === 'hit');
+  const impact = track.sample(position(hit.sceneMs), motionSelection).fx.find(fx => fx.type === 'fireball-impact');
+  assert.ok(impact.contactScreen[0] > spawn.screen[0], '近身炎弹不能从已伸出的杖尖倒退');
+  const last = track.sample(position(hit.sceneMs - 0.001), motionSelection).view.game.projectiles[0];
+  assert.ok(Math.hypot(...last.screen.map((value, axis) => value - impact.contactScreen[axis])) < 0.01);
+});
+
+test('试玩一步缓冲内已经展示的挂点在追加未来记录后保持稳定', () => {
+  const spells = ['stun', 'fireball', 'shield', 'petrify', 'shatter', 'blast'];
+  const state = E.initMatchState({ seed: 7, leftSeat: 'a', spells: { a: spells, b: spells }, capturePresentation: true });
+  const track = P.createTrack(E.takePresentationStep(state), { spellbook: state.book });
+  function step() {
+    E.step(state, (seat, view) => seat === 'a'
+      ? { move: state.tick < 6 ? [0, 1] : [0, -1], cast: state.tick === 0 ? { spell: 'fireball', aim: view.opponent.pos } : undefined } : {});
+    track.append(E.takePresentationStep(state));
+  }
+  for (let i = 0; i < 5; i++) step();
+  const displayed = [400, 450].map(time => track.sample(position(time), motionSelection));
+  for (let i = 0; i < 5; i++) step();
+  assert.deepEqual([400, 450].map(time => track.sample(position(time), motionSelection)), displayed);
+});
+
+test('炎弹在实际释放边界出生并从当前动作杖尖离手', () => {
+  const track = capturedTrack((seat, view, tick) => seat === 'a' && tick === 0
+    ? { cast: { spell: 'fireball', aim: view.opponent.pos } } : {});
+  for (const time of [300, 350, 399]) {
+    const frame = track.sample(position(time), motionSelection);
+    assert.ok(frame.actors.a.casting);
+    assert.equal(frame.view.game.projectiles.length, 0);
+  }
+  const released = track.sample(position(400), motionSelection);
+  const wand = released.actors.a.motion.sockets.wandTip;
+  const expected = released.actors.a.screen.map((value, axis) => value + wand[axis]);
+  assert.deepEqual(released.view.game.projectiles[0].screen, expected);
+  assert.deepEqual(released.fx.find(fx => fx.type === 'fireball-cast').contactScreen, expected);
+  const flying = track.sample(position(500), motionSelection).view.game.projectiles[0];
+  const projected = V.projectWorld(flying.pos);
+  assert.deepEqual(flying.screen, [projected[0], projected[1] - 26]);
+  const hit = track.events().find(event => event.type === 'hit');
+  const beforeHit = track.sample(position(hit.sceneMs - 0.001), motionSelection).view.game.projectiles[0];
+  const impact = track.sample(position(hit.sceneMs), motionSelection).fx.find(fx => fx.type === 'fireball-impact');
+  assert.ok(Math.hypot(...beforeHit.screen.map((value, axis) => value - impact.contactScreen[axis])) < 0.01);
+});
+
+test('移动吟唱及起停片段使用实际路程且跨方向保持步态相位', () => {
+  const track = P.createTrack(initial());
+  const state = clone(initial().finalSnapshot);
+  state.actors.a.pos = [3300, 3000];
+  append(track, state);
+  state.actors.a.pos = [3600, 3000];
+  append(track, state);
+  state.actors.a.pos = [3600, 3300];
+  state.actors.a.casting = { spell: 'fireball', castId: 1, startTick: 2, releaseTick: 8, aim: [15000, 3000] };
+  append(track, state, [{ eventId: 'chant-moving', type: 'chant', actorSeat: 'a', castId: 1, spell: 'fireball' }]);
+  state.actors.a.pos = [3600, 3600];
+  state.actors.a.casting = null;
+  append(track, state);
+  assert.equal(track.sample(position(0), motionSelection).actors.a.action.state, 'start');
+  const casting = track.sample(position(325), motionSelection).actors.a;
+  assert.equal(casting.action.state, 'cast.move');
+  assert.ok(casting.action.clip.startsWith('cast.move.far.right.'));
+  assert.ok(Math.abs(casting.action.gaitPhase - 0.975 / 0.9) < 1e-9);
+  state.actors.a.casting = null;
+  append(track, state);
+  assert.equal(track.sample(position(400), motionSelection).actors.a.action.state, 'stop');
+  assert.ok(track.sample(position(400), motionSelection).actors.a.motion);
+  assert.equal(track.sample(position(450), motionSelection).actors.a.action.ageMs, 50);
+});
+
+test('左右身份与斜向移动释放保持出生、飞行高度和最终挂点连续', () => {
+  for (const leftSeat of ['a', 'b']) {
+    const track = capturedTrack((seat, view, tick) => seat === 'a' && tick === 0
+      ? { move: [0, 1], cast: { spell: 'fireball', aim: view.opponent.pos } } : {},
+    { leftSeat, pos: leftSeat === 'a' ? { a: [3000, 2000], b: [15000, 4500] } : { a: [15000, 2000], b: [3000, 4500] } }, 25);
+    const spawned = track.sample(position(400), motionSelection);
+    const actor = spawned.actors.a;
+    assert.deepEqual(spawned.view.game.projectiles[0].screen, actor.screen.map((value, axis) => value + actor.motion.sockets.wandTip[axis]));
+    const beforeFlight = track.sample(position(499.999), motionSelection).view.game.projectiles[0];
+    const flight = track.sample(position(500), motionSelection).view.game.projectiles[0];
+    assert.ok(Math.hypot(...beforeFlight.screen.map((value, axis) => value - flight.screen[axis])) < 0.01);
+    const hit = track.events().find(event => event.type === 'hit');
+    assert.ok(hit);
+    const beforeHit = track.sample(position(hit.sceneMs - 0.001), motionSelection).view.game.projectiles[0];
+    const impactFrame = track.sample(position(hit.sceneMs), motionSelection);
+    const impact = impactFrame.fx.find(fx => fx.type === 'fireball-impact');
+    assert.ok(Math.hypot(...beforeHit.screen.map((value, axis) => value - impact.contactScreen[axis])) < 0.01);
+    assert.deepEqual(impactFrame, track.sample(position(hit.sceneMs), motionSelection));
+  }
+});
+
+test('事件区间读取返回独立副本且使用开放左边界', () => {
+  const track = P.createTrack(initial());
+  append(track, initial().finalSnapshot, [{ eventId: 'one', type: 'chant', actorSeat: 'a' }]);
+  append(track, initial().finalSnapshot, [{ eventId: 'two', type: 'release', actorSeat: 'a' }]);
+  const events = track.eventsBetween(100, 200);
+  assert.deepEqual(events.map(event => event.eventId), ['two']);
+  events[0].eventId = 'changed';
+  assert.equal(track.eventsBetween(100, 200)[0].eventId, 'two');
+});
 
 test('world seats preserve identity when seat b occupies the physical left', () => {
   const start = initial('b');

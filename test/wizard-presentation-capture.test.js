@@ -107,6 +107,19 @@ test('零伤害束线仍记录命中、状态、真实释放方向和施法编�
   assert.equal(records[0].finalSnapshot.actors.a.casting.castId, chant.castId);
 });
 
+test('擦边束线的显示接触点保留真实束线方向', () => {
+  for (const version of [1, 2]) {
+    const st = match({ version, pos: { a: [8600, 3000], b: [9400, 3500] } });
+    E.takePresentationStep(st);
+    const records = run(st, 3, (seat, view, tick) => seat === 'a' && tick === 0
+      ? { cast: { spell: 'stun', aim: [18, 3] } } : {});
+    const hit = events(records, 'hit')[0];
+    assert.deepEqual(hit.beforePos, [9400, 3500]);
+    assert.deepEqual(hit.segment, [[8600, 3000], [18000, 3000]]);
+    assert.deepEqual(hit.contact, [9400, 3000]);
+  }
+});
+
 test('护壁反射记录反向束线，命中归属和目标保持真实座位', () => {
   const st = match();
   E.takePresentationStep(st);

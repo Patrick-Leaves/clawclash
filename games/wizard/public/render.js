@@ -46,6 +46,7 @@
   const visual = root.WizardVisual;
   const projectPoint = (x, y) => visual && typeof visual.project === 'function' ? visual.project([x, y]) : proj(x, y);
   let activeProject = projectPoint;
+  let activeSelection = null;
   const scenePoint = (x, y) => activeProject(x, y);
 
   // ------------------------------------------------------------
@@ -483,6 +484,7 @@
     return out;
   }
   function imageFor(url) {
+    if (activeSelection) return motionImageRecord(activeSelection.images.get(url));
     if (!url || typeof root.Image !== 'function') return null;
     if (!images.has(url)) {
       const item = { image: new root.Image(), ready: false, failed: false };
@@ -597,6 +599,7 @@
     return mode;
   }
   function optsAssetMode(ctx) {
+    if (activeSelection) return activeSelection.assetMode.fireball;
     const mode = assetModes.get(ctx) || {};
     return mode.fireball === 'formal' ? 'formal' : mode.fireball;
   }
@@ -648,23 +651,63 @@
       return null;
     }
   }
+  function motionFrameVariant(selection, image, motion, kind) {
+    if (!root.document || !selection.frameVariants) return null;
+    const cache = selection.frameVariants;
+    const key = `${motion.url}/${motion.rect.join(',')}/${kind}`;
+    if (cache.has(key)) {
+      const cached = cache.get(key);
+      cache.delete(key); cache.set(key, cached);
+      return cached;
+    }
+    const [x, y, width, height] = motion.rect;
+    const bytes = width * height * 4;
+    if (bytes > selection.variantBudgetBytes) return null;
+    while (selection.variantMemoryBytes + bytes > selection.variantBudgetBytes && cache.size) {
+      const oldest = cache.keys().next().value;
+      const canvas = cache.get(oldest);
+      selection.variantMemoryBytes -= canvas.width * canvas.height * 4;
+      cache.delete(oldest);
+    }
+    try {
+      const canvas = root.document.createElement('canvas');
+      canvas.width = width; canvas.height = height;
+      const context = canvas.getContext('2d');
+      context.drawImage(image, x, y, width, height, 0, 0, width, height);
+      if (kind === 'white') {
+        context.globalCompositeOperation = 'source-in';
+        context.fillStyle = '#fff'; context.fillRect(0, 0, width, height);
+      } else {
+        const pixels = context.getImageData(0, 0, width, height);
+        for (let index = 0; index < pixels.data.length; index += 4) {
+          const value = Math.round((pixels.data[index] * .299 + pixels.data[index + 1] * .587 + pixels.data[index + 2] * .114) * .85);
+          pixels.data[index] = value; pixels.data[index + 1] = value; pixels.data[index + 2] = value;
+        }
+        context.putImageData(pixels, 0, 0);
+      }
+      cache.set(key, canvas);
+      selection.variantMemoryBytes += bytes;
+      return canvas;
+    } catch { return null; }
+  }
   function drawMotionSprite(ctx, w, side, opts) {
     const motion = w.motion;
     const selection = opts.assetSelection;
     const item = motion && selection && selection.images && motionImageRecord(selection.images.get(motion.url));
     if (!item) return false;
-    const [x, y] = scenePoint(w.pos[0], w.pos[1]);
+    const [x, y] = w.screen || scenePoint(w.pos[0], w.pos[1]);
     const hurt = opts.flash && opts.flash[side] > 0;
     ctx.save();
     ctx.translate(Math.round(x), Math.round(y));
     if (w.status && w.status.hang > 0) { ctx.translate(0, -48); ctx.scale(1, -1); }
-    const source = w.status && w.status.petrify > 0 ? (grayscaleImage(item) || item.image) : item.image;
-    ctx.drawImage(source, ...motion.rect, ...motion.draw);
+    const gray = w.status && w.status.petrify > 0 ? motionFrameVariant(selection, item.image, motion, 'gray') : null;
+    if (gray) ctx.drawImage(gray, 0, 0, gray.width, gray.height, ...motion.draw);
+    else ctx.drawImage(item.image, ...motion.rect, ...motion.draw);
     if (hurt) {
-      const white = whiteImage(item);
+      const white = motionFrameVariant(selection, item.image, motion, 'white');
       if (white) {
         ctx.globalAlpha = 0.85;
-        ctx.drawImage(white, ...motion.rect, ...motion.draw);
+        ctx.drawImage(white, 0, 0, white.width, white.height, ...motion.draw);
       }
     }
     if (w.casting && w.hp > 0) {
@@ -676,22 +719,25 @@
   }
   function drawSprite(ctx, w, side, opts) {
     if (drawMotionSprite(ctx, w, side, opts)) return true;
-    const look = opts.appearance || { kind: 'preset', preset: side === 'left' ? 1 : 2 };
+    const actor = opts.assetActor;
+    if (actor && actor.kind === 'procedural') return false;
+    const look = actor && (actor.appearance || { kind: 'preset', preset: actor.preset }) || opts.appearance || { kind: 'preset', preset: side === 'left' ? 1 : 2 };
     const upload = look.kind === 'upload';
     const urls = upload ? { legacy: spriteUrl(look) } : presetSpriteUrls(look);
     const preset = look && Number.isInteger(look.preset) ? look.preset : 1;
     const formal = !upload && (preset === 1 || preset === 2) && opts.assetMode === 'formal' && visual && typeof visual.formalManifest === 'function'
       ? visual.formalManifest().wizard[preset - 1] : null;
-    const formalItem = formal && imageFor(formal.url);
-    const hd = !upload && imageFor(urls.hd);
-    const legacy = imageFor(urls.legacy);
+    const prepared = actor && imageFor(actor.url);
+    const formalItem = actor ? actor.mode === 'formal' && prepared : formal && imageFor(formal.url);
+    const hd = actor ? actor.mode === 'hd' && prepared : !upload && imageFor(urls.hd);
+    const legacy = actor ? actor.mode === 'legacy' && prepared : imageFor(urls.legacy);
     const item = formalItem || hd || legacy;
     if (!item) return false;
-    const [x, y] = scenePoint(w.pos[0], w.pos[1]);
+    const [x, y] = w.screen || scenePoint(w.pos[0], w.pos[1]);
     const hurt = opts.flash && opts.flash[side] > 0, dead = w.hp <= 0;
     const channel = formalItem ? 'formal' : (hd ? 'hd' : 'legacy');
     const spec = visual && typeof visual.frame === 'function'
-      ? (upload ? { index: 0, width: 32, height: 48, anchor: [16, 46] }
+      ? (upload ? { index: 0, width: actor?.frameWidth || 32, height: actor?.frameHeight || 48, anchor: actor?.rootAnchor || [16, 46] }
         : channel === 'formal' && typeof visual.formalWizardFrame === 'function'
           ? visual.formalWizardFrame(roleState(w, { ...opts, side }), opts.time, 'formal')
           : visual.frame('wizard', roleState(w, { ...opts, side }), opts.time, channel))
@@ -1004,8 +1050,8 @@
       ctx.globalAlpha = fade;
       const color = e.color || '#ffffff';
       if (e.type === 'fireball-cast') {
-        const [x, y] = scenePoint(e.at[0], e.at[1]);
-        paintSpellShape(ctx, 'fireball', x + (e.side === 'right' ? -14 : 14), y - 26, { size: 0.7, time, dir: e.side === 'right' ? -1 : 1, color });
+        const [x, y] = e.contactScreen || e.fromScreen || scenePoint(e.at[0], e.at[1]);
+        paintSpellShape(ctx, 'fireball', x + (e.contactScreen ? 0 : e.side === 'right' ? -14 : 14), y - (e.contactScreen ? 0 : 26), { size: 0.7, time, dir: e.side === 'right' ? -1 : 1, color });
       } else if (e.type === 'fireball-flight') {
         const from = Array.isArray(e.from) ? e.from : [0, 0];
         const to = Array.isArray(e.to) ? e.to : from;
@@ -1023,7 +1069,7 @@
           paintSpellShape(ctx, 'fireball', x, y, { size: 1.4, time, dir: to[0] >= from[0] ? 1 : -1, color });
         }
       } else if (e.type === 'fireball-impact') {
-        const [x, y] = scenePoint(e.at[0], e.at[1]);
+        const [x, y] = e.contactScreen || e.fromScreen || scenePoint(e.at[0], e.at[1]);
         const frame = visual && typeof visual.fireballFrame === 'function'
           ? (optsAssetMode(ctx) === 'formal' ? visual.formalFireballFrame('impact', k) : visual.fireballFrame('impact', k)) : { atlas: '/games/wizard/sprites/impact-fireball-hd.png', index: Math.min(5, Math.floor(k * 6)), pivot: [48, 64] };
         const item = imageFor(frame.atlas);
@@ -1035,8 +1081,8 @@
       } else if (e.type === 'beam') {
         const from = Array.isArray(e.from) ? e.from : (Array.isArray(e.at) ? e.at : [0, 0]);
         const to = Array.isArray(e.to) ? e.to : from;
-        const [x0, y0] = scenePoint(from[0], from[1]);
-        const [x1, y1] = scenePoint(to[0], to[1]);
+        const [x0, y0] = e.fromScreen || scenePoint(from[0], from[1]);
+        const [x1, y1] = e.toScreen || e.contactScreen || scenePoint(to[0], to[1]);
         ctx.strokeStyle = 'rgba(255,255,255,.7)';
         ctx.lineWidth = Math.max(2, 4 - k * 2);
         ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
@@ -1047,8 +1093,8 @@
         ctx.globalAlpha = fade;
       } else if (e.type === 'cone') {
         const from = Array.isArray(e.from) ? e.from : [0, 0];
-        const [x, y] = scenePoint(from[0], from[1]);
-        const ang = e.ang || 0;
+        const [x, y] = e.fromScreen || scenePoint(from[0], from[1]);
+        const ang = e.toScreen && e.fromScreen ? Math.atan2(e.toScreen[1] - y, e.toScreen[0] - x) : e.ang || 0;
         ctx.strokeStyle = color;
         ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(x, y, 26, ang - 0.5, ang + 0.5); ctx.stroke();
@@ -1061,7 +1107,7 @@
         ctx.globalAlpha = fade;
         if (e.spell) paintSpellShape(ctx, e.spell, x + Math.cos(ang) * 20, y + Math.sin(ang) * 10, { size: 1.2, time, dir: 1, color });
       } else if (e.type === 'self') {
-        const [x, y] = scenePoint(e.at[0], e.at[1]);
+        const [x, y] = e.contactScreen || e.fromScreen || scenePoint(e.at[0], e.at[1]);
         ctx.fillStyle = color;
         for (let i = 0; i < 12; i++) {
           const a = i * 0.5236;
@@ -1070,7 +1116,7 @@
         }
         if (e.spell) paintSpellShape(ctx, e.spell, x, y - 6, { size: 1.3, time, dir: 1, color });
       } else if (e.type === 'burst') {
-        const [x, y] = scenePoint(e.at[0], e.at[1]);
+        const [x, y] = e.contactScreen || e.fromScreen || scenePoint(e.at[0], e.at[1]);
         const rr = 5 + k * 14;
         for (let i = 0; i < 10; i++) {
           const a = i * 0.6283 + k * 1.4;
@@ -1080,13 +1126,13 @@
         }
         if (e.spell) paintSpellShape(ctx, e.spell, x, y - 2, { size: 0.8, time, dir: 1, color });
       } else if (e.type === 'text') {
-        const [x, y] = scenePoint(e.at[0], e.at[1]);
+        const [x, y] = e.contactScreen || e.fromScreen || scenePoint(e.at[0], e.at[1]);
         ctx.fillStyle = color;
         ctx.font = 'bold 9px monospace';
         ctx.textAlign = 'center';
         ctx.fillText(e.text, Math.round(x), Math.round(y - 30 - k * 14 + (e.dy || 0)));
       } else if (e.type === 'shape' && e.spell) {
-        const [x, y] = scenePoint(e.at[0], e.at[1]);
+        const [x, y] = e.contactScreen || e.fromScreen || scenePoint(e.at[0], e.at[1]);
         paintSpellShape(ctx, e.spell, x, y, { size: e.size || 1, time, dir: 1, color });
       }
     }
@@ -1106,22 +1152,26 @@
       return Math.max(0, Math.min(1, t));
     };
     for (const p of list) {
-      const [x, y] = scenePoint(p.pos[0], p.pos[1]);
+      const [x, y] = p.screen || scenePoint(p.pos[0], p.pos[1]);
       if (p.spell === 'guardian') {
-        const a = appearances && appearances[p.owner === 'me' ? 'a' : 'b'];
+        const seat = p.ownerSeat || (p.owner === 'me' ? 'a' : 'b');
+        const a = appearances && appearances[seat];
         guardianBlob(ctx, x, y, p.owner === 'me' ? 'left' : 'right', a && a.guardian, time, true);
         continue;
       }
       const size = Math.max(0.7, Math.min(1.8, (p.radius * 26) / 7));
       const vx = p.vel[0] || 0, vy = p.vel[1] || 0;
+      const origin = scenePoint(0, 0);
+      const next = scenePoint(vx, vy);
+      const velocity = activeProject === projectPoint && visual?.projectVector
+        ? visual.projectVector([vx, vy]) : [next[0] - origin[0], next[1] - origin[1]];
+      const angle = Math.atan2(velocity[1], velocity[0]);
       if (p.spell === 'fireball') {
         const progress = fireballProgress(p);
         const frame = visual && typeof visual.fireballFrame === 'function'
           ? (optsAssetMode(ctx) === 'formal' ? visual.formalFireballFrame('flight', progress) : visual.fireballFrame('flight', progress)) : { atlas: '/games/wizard/sprites/spell-fireball-hd.png', index: Math.min(7, Math.floor(progress * 8)), pivot: [32, 32] };
         const item = imageFor(frame.atlas);
         if (item) {
-          const aimScreen = Array.isArray(p.aim) ? projectPoint(p.aim[0], p.aim[1]) : null;
-          const angle = aimScreen ? Math.atan2(aimScreen[1] - y, aimScreen[0] - x) : 0;
           ctx.save();
           ctx.translate(Math.round(x), Math.round(y));
           ctx.rotate(angle);
@@ -1129,17 +1179,18 @@
             -frame.pivot[0], -frame.pivot[1], 64, 64);
           ctx.restore();
         }
-        else paintSpellShape(ctx, p.spell, x, y, { size, time, dir: vx >= 0 ? 1 : -1, ang: Math.atan2(vy * (TILE_H / 2), vx * (TILE_W / 2)) });
+        else paintSpellShape(ctx, p.spell, x, y, { size, time, dir: vx >= 0 ? 1 : -1, ang: angle });
         continue;
       }
       // 拖尾：3 个渐暗方块（像素风，不再用柔边圆）。
       for (let i = 1; i <= 3; i++) {
-        const [tx, ty] = scenePoint(p.pos[0] - vx * 0.02 * i, p.pos[1] - vy * 0.02 * i);
+        const origin = scenePoint(p.pos[0], p.pos[1]);
+        const tail = scenePoint(p.pos[0] - vx * 0.02 * i, p.pos[1] - vy * 0.02 * i);
+        const tx = x + tail[0] - origin[0], ty = y + tail[1] - origin[1];
         ctx.fillStyle = i === 1 ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.28)';
         ctx.fillRect(Math.round(tx) - 1, Math.round(ty) - 1, 2, 2);
       }
-      const ang = Math.atan2(vy * (TILE_H / 2), vx * (TILE_W / 2));
-      paintSpellShape(ctx, p.spell, x, y, { size, time, dir: vx >= 0 ? 1 : -1, ang });
+      paintSpellShape(ctx, p.spell, x, y, { size, time, dir: vx >= 0 ? 1 : -1, ang: angle });
     }
   }
 
@@ -1309,7 +1360,8 @@
   // ------------------------------------------------------------
   function drawScene(ctx, opts) {
     const { view, fx, time, flash } = opts;
-    const assetMode = lockMode(ctx, opts);
+    activeSelection = opts.assetSelection || null;
+    const assetMode = opts.assetSelection ? modeFor(opts) : lockMode(ctx, opts);
     const k = opts.k || 1;
     const quality = opts.quality === 'low' ? 'low' : 'high';
     ctx.setTransform(k, 0, 0, k, 0, 0);
@@ -1317,7 +1369,7 @@
     ctx.clearRect(0, 0, RAW_W, RAW_H);
     const hallMode = drawHall(ctx, time, quality, assetMode.scene === 'formal' ? 'formal' : undefined);
     // 旧背景和程序大厅的几何都以旧菱形原点绘制；只有横向资源成功时才切换到 WizardVisual.project。
-    activeProject = hallMode === 'horizontal' || hallMode === 'formal' ? projectPoint : proj;
+    activeProject = opts.assetSelection || hallMode === 'horizontal' || hallMode === 'formal' ? projectPoint : proj;
     // 新横向资源成功时只画横向战台层；旧菱形地砖仅作为 legacy fallback。
     if (hallMode === 'formal') drawArena(ctx, time, hallMode);
     else if (hallMode === 'horizontal') drawArena(ctx, time, hallMode);
@@ -1339,7 +1391,8 @@
       drawWizard(ctx, a.data, a.side, { time, flash, chantFull: 12, assetMode: sideMode,
         appearance: opts.appearances && opts.appearances[appearanceSeat],
         assetSelection: opts.assetSelection,
-        defeatProgress: Math.min(1, (time - fallen[a.side]) / 500) });
+        assetActor: opts.assetSelection && opts.assetSelection.actors[appearanceSeat],
+        defeatProgress: Math.min(1, (a.data.action ? a.data.action.ageMs : time - fallen[a.side]) / 500) });
     }
     drawProjectiles(ctx, view.game.projectiles, opts.appearances, time);
     drawEffects(ctx, pruneEffects(fx), time);
@@ -1348,6 +1401,7 @@
     // 画内 HUD 与命中边缘光永远最后画：叠加在一切之上，且不改变固定镜头。
     if (opts.hud) drawHud(ctx, opts.hud, view, time);
     if (opts.edge) drawEdge(ctx, opts.edge);
+    activeSelection = null;
   }
 
   // ------------------------------------------------------------
@@ -1468,12 +1522,12 @@
       typeof root.WizardPresentation.createTrack === 'function' &&
       typeof root.WizardDirector.createPlayback === 'function');
   }
-  function playerAssetMode(selection) {
+  function playerAssetMode(selection, display = { left: 'a', right: 'b' }) {
     const wizard = selection && selection.assetMode && selection.assetMode.wizard || [];
     const channel = value => value === 'motion' ? 'formal' : value;
     return resolveAssetMode({
       scene: selection && selection.assetMode && selection.assetMode.scene,
-      wizard: { left: channel(wizard[0]), right: channel(wizard[1]) },
+      wizard: { left: channel(wizard[display.left === 'a' ? 0 : 1]), right: channel(wizard[display.right === 'a' ? 0 : 1]) },
       fireball: selection && selection.assetMode && selection.assetMode.fireball,
     });
   }
@@ -1498,13 +1552,14 @@
     let quality = defaultQuality();
     let speed = D.DEFAULT_SPEED;
     let playingIntent = false;
-    let last = 0;
+    let last = null;
     let raf = 0;
     let destroyed = false;
     let ended = false;
     let outcomeSent = false;
     let latest = null;
     let ready;
+    let eventCursor = -1;
     const emitted = new Set();
     const readyPromise = new Promise(resolve => { ready = resolve; });
 
@@ -1527,6 +1582,8 @@
         clash: frame?.view?.game?.clash || null,
         spells: frame ? { left: frame.view.me.spells, right: frame.view.opponent.spells } : null,
         events,
+        status: frame?.status || 'loading', playing: frame?.playing || false,
+        pauseReason: frame?.pauseReason || null, captions: frame?.captions || [],
       };
     }
     async function buildTrack() {
@@ -1544,6 +1601,7 @@
       });
       let batch = 0;
       while (!st.over) {
+        if (destroyed) return null;
         E.step(st, null);
         built.append(E.takePresentationStep(st));
         if (++batch >= 30) {
@@ -1558,13 +1616,18 @@
       if (!selection || !track || !playback || destroyed) return;
       const position = playback.position();
       latest = track.sample(position, selection, playback);
-      const events = track.events().filter(event => event.sceneMs <= position.sceneMs && !emitted.has(event.eventId));
+      const events = track.eventsBetween(eventCursor, position.sceneMs).filter(event => !emitted.has(event.eventId));
+      eventCursor = position.sceneMs;
       latest.view.game.events = events;
+      latest.status = playback.status();
+      latest.playing = playback.playing();
+      latest.pauseReason = position.pauseReason;
+      latest.names = displayNames();
       const shownNames = displayNames();
       drawScene(ctx, {
         view: latest.view, fx: latest.fx, time: position.mediaMs, flash: latest.flash,
         appearances: payload.appearances, k: fit.k, quality,
-        assetMode: playerAssetMode(selection), assetSelection: selection,
+        assetMode: playerAssetMode(selection, latest.display), assetSelection: selection,
         hud: fit.hudInCanvas ? { names: shownNames, captions: latest.captions } : null,
         edge: latest.edge,
       });
@@ -1579,12 +1642,12 @@
     }
     function frame(now) {
       if (destroyed) return;
-      if (!last) last = now;
-      const dt = Math.max(0, Math.min(1000, now - last));
+      if (last === null) last = now;
+      const dt = Math.max(0, now - last);
       last = now;
-      let events = [];
       if (playback && playingIntent) {
         const position = playback.advance(dt);
+        playingIntent = playback.playing();
         if (!outcomeSent && track.outcome() && position.sceneMs >= track.endTick() * 100) {
           outcomeSent = true;
           if (hooks.onOutcome) hooks.onOutcome({ over: track.outcome(), view: latest?.view,
@@ -1605,6 +1668,14 @@
       try { return E.replayFrom(payload).endHash === payload.endHash; } catch { return false; }
     }
     const controller = typeof root.AbortController === 'function' ? new root.AbortController() : null;
+    function visibilityChanged() {
+      if (!root.document.hidden || destroyed) return;
+      playingIntent = false;
+      if (playback) playback.pause('hidden');
+      last = null;
+      emitCurrent();
+    }
+    if (root.document?.addEventListener) root.document.addEventListener('visibilitychange', visibilityChanged);
     Promise.all([
       root.WizardAssets.prepare({
         appearances: payload.appearances, spells: payload.spells, quality,
@@ -1623,14 +1694,14 @@
       drawCurrent();
     }).catch(error => {
       ready(api);
+      if (destroyed || error.name === 'AbortError') return;
       if (hooks.onError) hooks.onError(error);
-      else throw error;
     });
     raf = root.requestAnimationFrame(frame);
     const api = {
       ready: readyPromise,
-      play() { playingIntent = true; last = 0; if (playback) playback.play(); },
-      pause() { playingIntent = false; if (playback) playback.pause(); },
+      play() { if (destroyed) return; playingIntent = true; last = null; if (playback) { playback.play(); playingIntent = playback.playing(); } },
+      pause() { playingIntent = false; if (playback) playback.pause(); emitCurrent(); },
       toggle() { this.playing() ? this.pause() : this.play(); },
       playing: () => playingIntent,
       status: () => destroyed ? 'destroyed' : playback ? playback.status() : 'loading',
@@ -1642,18 +1713,22 @@
         if (!playback) return;
         const current = Math.floor(playback.position().sceneMs / 100);
         playback.seekState(Math.min(track.endTick(), current + 1));
+        rearmAfterSeek();
         playingIntent = false;
         emitCurrent();
       },
       seek(tick) {
         if (!playback) return;
         playback.seekState(Math.max(0, Math.min(track.endTick(), Math.floor(Number(tick) || 0))));
+        rearmAfterSeek();
         playingIntent = false;
         emitCurrent();
       },
-      seekEvent(id) { if (!playback) return; playback.seekEvent(id); playingIntent = false; emitCurrent(); },
-      seekMedia(ms) { if (!playback) return; playback.seekMedia(ms); playingIntent = false; emitCurrent(); },
-      marks: () => track ? D.marks(track.events(), track.endTick()) : [],
+      seekEvent(id) { if (!playback) return; playback.seekEvent(id); rearmAfterSeek(); playingIntent = false; emitCurrent(); },
+      seekMedia(ms) { if (!playback) return; playback.seekMedia(ms); rearmAfterSeek(); playingIntent = false; emitCurrent(); },
+      marks: () => playback ? playback.marks().filter(event => ['chant', 'hit', 'interrupt', 'clash', 'clashEnd'].includes(event.type)
+        || event.type === 'outcome' && event.over?.reason === 'ko').map(event => ({ ...event, tick: event.stepTick + 1,
+        kind: { interrupt: 'hit', clashEnd: 'clash', outcome: 'ko' }[event.type] || event.type, side: event.side })) : [],
       endTick: () => track ? track.endTick() : 0,
       endMediaMs: () => playback ? playback.endMediaMs() : 0,
       setQuality(value) {
@@ -1679,6 +1754,8 @@
         if (fit.stop) fit.stop();
         if (controller) controller.abort();
         if (selection) selection.release();
+        if (root.document?.removeEventListener) root.document.removeEventListener('visibilitychange', visibilityChanged);
+        ready(api);
       },
       state: () => ({ tick: latest?.tick || 0, over: latest?.over || null, maxTicks: track?.endTick() || 0 }),
       _debug: () => ({ fx: latest?.fx?.length || 0, captions: latest?.captions?.length || 0,
@@ -1686,6 +1763,12 @@
         quality, speed, visualTimeMs: playback ? playback.position().mediaMs : 0,
         holding: playback ? playback.position().phase === 'paused' : true }),
     };
+    function rearmAfterSeek() {
+      ended = false; outcomeSent = false;
+      emitted.clear();
+      eventCursor = playback.position().sceneMs;
+      last = null;
+    }
     return api;
   }
 
@@ -1710,7 +1793,9 @@
     let ready;
     let destroyed = false;
     let pendingPlay = false;
-    let last = 0;
+    let last = null;
+    let elapsedMs = 0;
+    let eventCursor = -1;
     let raf = 0;
     let latest = null;
     let outcomeSent = false;
@@ -1728,7 +1813,7 @@
       E.step(st, decide);
       const record = E.takePresentationStep(st);
       track.append(record);
-      playback.extend({ events: track.events(), endTick: track.endTick(), over: st.over });
+      playback.extend({ events: record.events, endTick: track.endTick(), over: st.over });
       return record.events;
     }
     function displayNames() { return { left: names.a, right: names.b }; }
@@ -1740,37 +1825,54 @@
         hp: frame ? { left: frame.view.me.hp, right: frame.view.opponent.hp } : null,
         focus: frame ? { left: frame.view.me.focus, right: frame.view.opponent.focus } : null,
         spells: frame ? { left: frame.view.me.spells, right: frame.view.opponent.spells } : null,
-        view: frame?.view, events: fresh };
+        view: frame?.view, events: fresh, status: frame?.status || 'loading',
+        playing: frame?.playing || false, pauseReason: frame?.pauseReason || null,
+        captions: frame?.captions || [] };
     }
     function drawCurrent() {
       if (!selection || destroyed) return null;
       const position = playback.position();
       latest = track.sample(position, selection, playback);
-      latest.view.game.events = track.events().filter(event => event.sceneMs <= position.sceneMs && !emitted.has(event.eventId));
+      latest.view.game.events = track.eventsBetween(eventCursor, position.sceneMs).filter(event => !emitted.has(event.eventId));
+      eventCursor = position.sceneMs;
+      latest.status = playback.status();
+      latest.playing = playback.playing();
+      latest.pauseReason = position.pauseReason;
+      latest.names = displayNames();
       drawScene(ctx, { view: latest.view, fx: latest.fx, time: position.mediaMs, flash: latest.flash,
-        appearances, k: fit.k, quality, assetMode: playerAssetMode(selection), assetSelection: selection,
+        appearances, k: fit.k, quality, assetMode: playerAssetMode(selection, latest.display), assetSelection: selection,
         hud: fit.hudInCanvas ? { names: displayNames(), captions: latest.captions } : null, edge: latest.edge });
       if (hooks.onFrame) hooks.onFrame(latest);
       return latest;
     }
     function frame(now) {
       if (destroyed) return;
-      if (!last) last = now;
-      const dt = Math.max(0, Math.min(250, now - last));
+      if (last === null) last = now;
+      const dt = Math.max(0, now - last);
       last = now;
       if (selection && pendingPlay) {
-        const before = playback.advance(dt);
-        while (!st.over && before.sceneMs >= track.endTick() * 100) {
-          appendStep();
-          if (st.over && !outcomeSent) {
+        if (dt > 250) pauseFor('stall');
+        else {
+          elapsedMs += dt;
+          // Rule steps consume complete 100ms units. The view follows at most
+          // one step behind so interpolation never needs unknown future state.
+          while (!st.over && (st.tick + 1) * 100 <= elapsedMs + 1e-6) appendStep();
+          const targetScene = Math.max(0, elapsedMs - 100);
+          const current = playback.position();
+          const advanceMs = st.over && current.sceneMs >= st.tick * 100
+            ? dt : Math.max(0, targetScene - current.sceneMs);
+          playback.advance(advanceMs);
+          if (st.over && !outcomeSent && playback.position().sceneMs >= st.tick * 100) {
             outcomeSent = true;
-            if (hooks.onOutcome) hooks.onOutcome({ over: st.over, view: latest?.view });
+            if (hooks.onOutcome) hooks.onOutcome({ over: st.over, view: latest?.view,
+              display: latest?.display, names: displayNames() });
           }
         }
         if (st.over && playback.position().phase === 'ended' && !ended) {
           ended = true;
           pendingPlay = false;
-          if (hooks.onEnd) hooks.onEnd({ over: st.over, view: latest?.view });
+          if (hooks.onEnd) hooks.onEnd({ over: st.over, view: latest?.view,
+            display: latest?.display, names: displayNames() });
         }
       }
       const frameData = drawCurrent();
@@ -1778,24 +1880,36 @@
       raf = root.requestAnimationFrame(frame);
     }
     const controller = typeof root.AbortController === 'function' ? new root.AbortController() : null;
+    function pauseFor(reason = null) {
+      pendingPlay = false;
+      playback.pause(reason);
+      input.dir = null; input.cast = null;
+      last = null;
+    }
+    function visibilityChanged() {
+      if (!root.document.hidden || destroyed) return;
+      pauseFor('hidden');
+      const frameData = drawCurrent();
+      if (hooks.onTick && frameData) hooks.onTick(tickInfo(frameData));
+    }
+    if (root.document?.addEventListener) root.document.addEventListener('visibilitychange', visibilityChanged);
     root.WizardAssets.prepare({ appearances, spells: { a: mySpells, b: bot.spells }, quality,
       motionManifest: root.WizardMotion }, { signal: controller && controller.signal }).then(assets => {
       if (destroyed) { assets.release(); return; }
       selection = assets;
-      if (st.over) playback.extend({ events: track.events(), endTick: track.endTick(), over: st.over });
       ready(api);
       if (pendingPlay) playback.play();
       drawCurrent();
     }).catch(error => {
       ready(api);
+      if (destroyed || error.name === 'AbortError') return;
       if (hooks.onError) hooks.onError(error);
-      else throw error;
     });
     raf = root.requestAnimationFrame(frame);
     const api = {
       ready: readyPromise,
-      play() { pendingPlay = true; last = 0; if (selection) playback.play(); },
-      pause() { pendingPlay = false; playback.pause(); },
+      play() { if (destroyed) return; pendingPlay = true; last = null; if (selection) { playback.play(); pendingPlay = playback.playing(); } },
+      pause() { pauseFor(); drawCurrent(); },
       toggle() { this.playing() ? this.pause() : this.play(); },
       playing: () => pendingPlay,
       status: () => destroyed ? 'destroyed' : selection ? playback.status() : 'loading',
@@ -1808,8 +1922,10 @@
         destroyed = true; pendingPlay = false; root.cancelAnimationFrame(raf);
         playback.destroy(); if (fit.stop) fit.stop(); if (controller) controller.abort();
         if (selection) selection.release();
+        if (root.document?.removeEventListener) root.document.removeEventListener('visibilitychange', visibilityChanged);
+        ready(api);
       },
-      state: () => ({ tick: latest?.tick || 0, over: latest?.over || st.over }),
+      state: () => ({ tick: latest?.tick || 0, simulationTick: st.tick, over: latest?.over || st.over }),
       info: () => ({ myName, botName }),
     };
     return api;

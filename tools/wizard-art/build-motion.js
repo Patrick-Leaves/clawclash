@@ -16,7 +16,7 @@ const CELL_SIZE = 128;
 const COLUMNS = PAGE_SIZE / CELL_SIZE;
 const ROWS = PAGE_SIZE / CELL_SIZE;
 const FRAMES_PER_PAGE = COLUMNS * ROWS;
-const REVISION = 'wizard-01-motion-2026-11-12';
+const REVISION = 'wizard-01-motion-2026-11-13-collapse-1';
 const SIDES = ['right', 'left'];
 const DIRECTIONS = ['forward', 'back', 'far', 'near'];
 const AIMS = ['up', 'up-mid', 'flat', 'down-mid', 'down'];
@@ -133,7 +133,7 @@ const runtimePages = pages.map(page => {
   fs.writeFileSync(output, encodePng(PAGE_SIZE, PAGE_SIZE, page.buffer));
   return {
     id: page.id,
-    url: `/games/wizard/sprites/${file}?v=motion-v1`,
+    url: `/games/wizard/sprites/${file}?v=${REVISION}`,
     size: [PAGE_SIZE, PAGE_SIZE],
     sha256: crypto.createHash('sha256').update(page.buffer).digest('hex'),
   };
@@ -164,7 +164,7 @@ const manifestFile = path.join(root, 'games', 'wizard', 'public', 'motion.js');
 fs.writeFileSync(manifestFile, moduleSource);
 
 // Contact sheet is a visual inspection aid, not a runtime dependency.
-const contactColumns = 6;
+const contactColumns = 7;
 const sampleNames = [
   'idle.right',
   'move.forward.right',
@@ -172,13 +172,14 @@ const sampleNames = [
   'cast.hold.right.flat',
   'cast.release.right.down-mid',
   'defeated.right',
+  'defeated.left',
 ];
 const contactRows = sampleNames.length;
 const contact = Buffer.alloc(contactColumns * CELL_SIZE * contactRows * CELL_SIZE * 4);
 for (let row = 0; row < contactRows; row++) {
   const sample = specs.find(clip => clip.name === sampleNames[row]);
   for (let column = 0; column < contactColumns; column++) {
-    const sourceFrame = sample.frames[Math.min(sample.count - 1, Math.floor(column * sample.count / contactColumns))];
+    const sourceFrame = sample.frames[Math.round(column * (sample.count - 1) / (contactColumns - 1))];
     for (let y = 0; y < CELL_SIZE; y++) {
       sourceFrame.rendered.rgba.copy(
         contact,

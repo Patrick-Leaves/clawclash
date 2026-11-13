@@ -240,6 +240,7 @@
     let mediaMs = 0;
     let planRevision = 0;
     let state = 'ready';
+    let pauseReason = null;
     let destroyed = false;
     let eventOrder;
 
@@ -349,7 +350,7 @@
       const current = sample(mediaMs);
       let phase = state;
       if (state === 'playing' && final && current.sceneMs === endTick * TICK_MS) phase = 'ending';
-      const out = { planRevision, mediaMs, ...current, phase };
+      const out = { planRevision, mediaMs, ...current, phase, pauseReason };
       if (eventOrder !== undefined) out.eventOrder = eventOrder;
       return out;
     }
@@ -359,6 +360,7 @@
       const delta = Math.max(0, Number(dtMs) || 0);
       if (delta > 250) {
         state = 'paused';
+        pauseReason = 'stall';
         return position();
       }
       mediaMs = Math.min(endMediaMs(), mediaMs + delta * (speed === 'smart' ? 1 : speed));
@@ -372,6 +374,7 @@
       mediaMs = Math.max(0, Math.min(endMediaMs(), Number(ms) || 0));
       eventOrder = undefined;
       state = 'paused';
+      pauseReason = null;
       return position();
     }
 
@@ -418,11 +421,14 @@
         ...ev, sceneMs: (ev.stepTick + 1) * TICK_MS, mediaMs: anchors.get(ev.eventId),
       })),
       play() {
-        if (!destroyed) state = final && mediaMs >= endMediaMs() ? 'ended' : 'playing';
+        if (!destroyed) {
+          state = final && mediaMs >= endMediaMs() ? 'ended' : 'playing';
+          pauseReason = null;
+        }
         return position();
       },
-      pause() {
-        if (!destroyed && state !== 'ended') state = 'paused';
+      pause(reason = null) {
+        if (!destroyed && state !== 'ended') { state = 'paused'; pauseReason = reason; }
         return position();
       },
       playing: () => !destroyed && state === 'playing',

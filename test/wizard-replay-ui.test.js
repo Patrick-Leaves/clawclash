@@ -161,8 +161,7 @@ test('回放用去重事件、时间轴标记与智能/逐帧/全屏控件', () 
   assert.doesNotMatch(show, /e\.who/, '引擎的 who 字段必须换成 side');
   assert.match(show, /setNames\(names\)/, '回放必须把双方名字交给播放器');
   assert.match(show, /integrityOk/, '保留「与记录一致」的完整性判定');
-  // 事件时间：规范化事件只有 tick，没有 time；秒数必须由 e.tick/10 还原。
-  assert.match(show, /e\.tick \/ 10/, '日志时间必须用事件自己的 tick 换秒数');
+  // 事件的完成步边界和姓名映射由 wizard-animation-page 的实际页面回调验证。
   assert.doesNotMatch(show, /e\.time/, '规范化事件没有 time 字段，不能读 e.time');
   // 画质勾选框镜像播放器初值，走公开 quality() 而不是调试用的 _debug()。
   assert.match(show, /\.quality\(\)/, '回放画质勾选框要读公开 quality()');

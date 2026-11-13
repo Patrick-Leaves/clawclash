@@ -109,11 +109,14 @@
     const selection = {
       revision: ++revision, assetMode: { scene: 'legacy', wizard: ['legacy', 'legacy'], fireball: 'legacy' },
       images, actors: {}, motionManifest: { a: null, b: null }, memoryBytes: 0,
+      frameVariants: new Map(), variantMemoryBytes: 0, variantBudgetBytes: 2 * 1024 * 1024,
       release() {
         if (released) return;
         released = true;
         retained.splice(0).forEach(handle => handle.release());
         images.clear();
+        selection.frameVariants.clear();
+        selection.variantMemoryBytes = 0;
       },
     };
     async function loadGroup(specs) {
@@ -137,7 +140,7 @@
         for (const [url, image] of unique) {
           if (!images.has(url)) { const [width, height] = imageSize(image); addedBytes += width * height * 4; }
         }
-        if (memoryBytes + addedBytes > limit) throw new Error('Decoded image budget exceeded');
+        if (memoryBytes + addedBytes + selection.variantBudgetBytes > limit) throw new Error('Decoded image budget exceeded');
         for (const [url, image] of unique) images.set(url, image);
         memoryBytes += addedBytes;
         retained.push(...handles);
@@ -199,6 +202,10 @@
       // Priority is deterministic when a large motion set approaches the decoded-pixel budget.
       selection.assetMode.scene = await scene();
       for (const seat of ['a', 'b']) selection.actors[seat] = await actor(seat);
+      for (const seat of ['a', 'b']) {
+        const guardian = request.appearances && request.appearances[seat] && request.appearances[seat].guardian;
+        if (guardian && /^[a-z]+$/.test(guardian)) await tryGroup([spec(`${ROOT}guardian-${guardian}.png`)]);
+      }
       selection.assetMode.wizard = [selection.actors.a.mode, selection.actors.b.mode];
       selection.assetMode.fireball = await fireball();
       selection.memoryBytes = memoryBytes;

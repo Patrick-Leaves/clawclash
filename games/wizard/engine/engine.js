@@ -558,9 +558,18 @@
   function applyHit(st, att, tgt, sp, opt = {}) {
     const beforePos = [tgt.x, tgt.y];
     const beforeStatus = presentationStatus(st, tgt);
+    let contact = beforePos;
+    if (sp.type === 'beam' && opt.segment) {
+      const [start, end] = opt.segment;
+      const dx = end[0] - start[0], dy = end[1] - start[1];
+      const lengthSquared = dx * dx + dy * dy;
+      const t = lengthSquared ? Math.max(0, Math.min(1,
+        ((tgt.x - start[0]) * dx + (tgt.y - start[1]) * dy) / lengthSquared)) : 0;
+      contact = [start[0] + dx * t, start[1] + dy * t];
+    }
     const detail = { actorSeat: att.seat, targetSeat: tgt.seat, castId: opt.castId ?? presentationCast(st, att),
       entityId: opt.entityId ?? null, from: opt.from || [att.x, att.y], aim: opt.aim || beforePos,
-      segment: opt.segment || null, contact: beforePos, beforePos };
+      segment: opt.segment || null, contact, beforePos };
     if (!opt.unblockable && tgt.shield > 0) {
       st.stats.spell[sp.id].blocked++;
       event(st, { type: 'blocked', seat: tgt.seat, spell: sp.id, reason: 'shield' }, {
