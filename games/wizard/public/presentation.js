@@ -20,6 +20,45 @@
   const STATUS_SPELL = { stun: 'stun', disarm: 'disarm', petrify: 'petrify', silence: 'silence', dance: 'dance', hang: 'hang', slowT: 'frost', bleed: 'shadowblade', shield: 'shield', guardian: 'guardian' };
   const manifestOf = item => item?.manifest || item;
   const hangingHeights = new WeakMap();
+  const motionBounds = new WeakMap();
+
+  function boundsOf(points) {
+    return { left: Math.min(...points.map(point => point[0])), top: Math.min(...points.map(point => point[1])),
+      right: Math.max(...points.map(point => point[0])), bottom: Math.max(...points.map(point => point[1])) };
+  }
+
+  function rectanglePoints(bounds) {
+    return [[bounds.left, bounds.top], [bounds.right, bounds.top], [bounds.right, bounds.bottom], [bounds.left, bounds.bottom]];
+  }
+
+  function actorFallbackBounds(selected) {
+    const [width, height] = selected?.sourceSize || [selected?.frameWidth || 32, selected?.frameHeight || 48];
+    const [rootX, rootY] = selected?.rootAnchor || [width / 2, height - 2];
+    return { left: -rootX, top: -rootY, right: width - rootX, bottom: height - rootY };
+  }
+
+  function sampleBounds(motion, screen, transform) {
+    const [x, y, width, height] = motion.draw;
+    const mirror = motion.mirror ? -1 : 1;
+    return boundsOf([[x, y], [x + width, y], [x + width, y + height], [x, y + height]]
+      .map(point => add(screen, transformed([point[0] * mirror, point[1]], transform))));
+  }
+
+  function manifestBounds(manifest, fallback) {
+    if (!manifest) return fallback;
+    if (!motionBounds.has(manifest)) {
+      const points = [];
+      for (const frame of Object.values(manifest.frames)) {
+        const [x, y, width, height] = frame.trim;
+        if (width <= 1 && height <= 1) continue;
+        const left = x - manifest.rootAnchor[0], top = y - manifest.rootAnchor[1];
+        // trim is already in the restored source orientation. Atlas mirroring only changes image storage.
+        points.push([left, top], [left + width, top + height]);
+      }
+      motionBounds.set(manifest, points.length ? boundsOf(points) : fallback);
+    }
+    return motionBounds.get(manifest);
+  }
 
   // Apply the exact same root-relative transform to pixels and attachment points.
   function transformed(point, transform) {
@@ -45,6 +84,8 @@
     const groups = { a: new Map(), b: new Map() };
     const casts = new Map();
     const statusTransitions = { a: new Map(), b: new Map() };
+    const projectilePaths = new WeakMap();
+    const fallbackPaths = new Map();
     const defeatedAt = Object.fromEntries(SEATS.map(seat => [seat, initial.finalSnapshot.actors[seat].hp <= 0 ? 0 : null]));
     const travel = { a: [0], b: [0] };
     const movement = { a: [], b: [] };
@@ -121,7 +162,10 @@
             if (!starts && !ends) continue;
             const entries = statusTransitions[event.targetSeat].get(key) || [];
             const previous = entries.at(-1);
-            entries.push({ event, starts: !!starts, spell: starts ? (event.spell && event.spell !== 'dispel' ? event.spell : STATUS_SPELL[key]) : previous?.spell || STATUS_SPELL[key],
+            const source = allEvents.findLast(item => item.sceneMs === event.sceneMs && isContact(item)
+              && item.targetSeat === event.targetSeat && item.actorSeat === event.actorSeat
+              && item.castId === event.castId && item.entityId === event.entityId && item.statusDelta?.[key]);
+            entries.push({ event, starts: !!starts, spell: starts ? (event.spell && event.spell !== 'dispel' ? event.spell : source?.spell || previous?.spell || STATUS_SPELL[key]) : previous?.spell || STATUS_SPELL[key],
               castId: starts ? event.castId : previous?.castId });
             statusTransitions[event.targetSeat].set(key, entries);
           }
@@ -206,7 +250,9 @@
       const interrupt = recent.findLast(event => event.actorSeat === seat && event.type === 'interrupt');
       const block = recent.findLast(event => event.targetSeat === seat && event.type === 'blocked');
       const manifest = assetSelection?.actors?.[seat]?.manifest;
-      const move = movement[seat][index];
+      // A completed boundary owns its incoming movement. Future appended steps cannot change its pose or sockets.
+      const movementIndex = sceneMs % STEP_MS === 0 ? index - 1 : index;
+      const move = movement[seat][movementIndex];
       const moving = move?.length > 0;
       const delta = move?.delta || [0, 0];
       const direction = Math.abs(delta[0]) >= Math.abs(delta[1])
@@ -270,7 +316,7 @@
         name = `start.${facing}`;
         ageMs = sceneMs - move.startMs;
       } else if (state === 'idle') {
-        const previous = movement[seat][index - 1];
+        const previous = movement[seat][movementIndex - 1];
         const stoppedAt = move?.stopMs ?? (previous?.length ? index * STEP_MS : previous?.stopMs);
         if (stoppedAt > 0 && sceneMs - stoppedAt < (duration(manifest?.clips?.[`stop.${facing}`]) || 200)) {
           state = 'stop';
@@ -322,6 +368,12 @@
         visualTransform: actorTransform(seat, sceneMs, tailMs, assetSelection),
         guardian: raw.guardian ? { time: Math.max(0, raw.guardian.expire + 1 - sceneMs / STEP_MS) / 10, charges: raw.guardian.charges, castId: raw.guardian.castId } : null };
       actor.action = actionFor(seat, actor, sceneMs, tailMs, index, assetSelection);
+      actor.statusSpells = Object.fromEntries(Object.keys(STATUS_SPELL).filter(key => transitionAt(seat, key, sceneMs)?.starts)
+        .map(key => [key, transitionAt(seat, key, sceneMs).spell]));
+      const selected = assetSelection?.actors?.[seat];
+      const fallback = actorFallbackBounds(selected);
+      actor.bodyBounds = actor.motion ? sampleBounds(actor.motion, actor.screen, actor.visualTransform)
+        : boundsOf(rectanglePoints(fallback).map(point => add(actor.screen, transformed(point, actor.visualTransform))));
       return actor;
     }
 
@@ -354,7 +406,11 @@
       const ageMs = Math.max(0, sceneMs - (finite(item.born) + 1) * STEP_MS);
       const manifest = manifestOf(assetSelection?.spells?.[item.spell]);
       const motion = manifest?.clips?.flight ? Visual.sampleMotionFrame(manifest, 'flight', ageMs) : null;
+      const path = projectilePath(item, assetSelection);
+      const screenDirection = subtract(path.end, path.start);
+      const screenVelocity = screenDirection.map(value => value * finite(item.speed) * 10 / length);
       return { ...clone(item), ownerSeat: item.owner, owner: item.owner === display.left ? 'me' : 'opponent', ageMs, motion,
+        flightAngle: Math.atan2(screenDirection[1], screenDirection[0]), screenVelocity,
         worldPos: pos.slice(), pos: grid(pos), screen, from: grid(from), aim: grid(aim),
         vel: subtract(aim, from).map(value => value / length * finite(item.speed) / 100),
         radius: finite(item.radius) / 1000, rangeLeft: (finite(item.range) - finite(item.dist)) / 1000 };
@@ -378,6 +434,25 @@
 
     function contactScreen(event, assetSelection) {
       const contact = visibleContact(event) || event.from;
+      const projectile = snapshots[event.stepTick]?.projectiles?.find(item => item.id === event.entityId);
+      if (projectile) {
+        const path = projectilePath(projectile, assetSelection);
+        const progress = pathProgress(path, contact);
+        if (!event.targetSeat) return mix(path.start, path.end, progress);
+        const actor = eventActor(event, event.targetSeat, assetSelection);
+        const vector = subtract(path.end, path.start);
+        let enter = 0, leave = Infinity;
+        for (const [axis, low, high] of [[0, actor.bodyBounds.left, actor.bodyBounds.right], [1, actor.bodyBounds.top, actor.bodyBounds.bottom]]) {
+          if (Math.abs(vector[axis]) < .000001) {
+            if (path.start[axis] < low || path.start[axis] > high) return mix(path.start, path.end, progress);
+          } else {
+            const one = (low - path.start[axis]) / vector[axis], two = (high - path.start[axis]) / vector[axis];
+            enter = Math.max(enter, Math.min(one, two));
+            leave = Math.min(leave, Math.max(one, two));
+          }
+        }
+        return mix(path.start, path.end, leave >= enter ? clamp(progress, enter, leave) : progress);
+      }
       if (!event.targetSeat) return add(project(contact), [0, -26]);
       const actor = eventActor(event, event.targetSeat, assetSelection);
       const root = groups[event.targetSeat].get(event.stepTick + 1)?.root || actor.worldPos;
@@ -388,27 +463,82 @@
       const length = distance(vector, [0, 0]);
       if (!length) return candidate;
       const direction = vector.map(value => value / length);
-      const projectile = snapshots[event.stepTick]?.projectiles?.find(item => item.id === event.entityId);
       const caster = eventActor(event, event.actorSeat, assetSelection);
-      const from = projectile ? flightScreen(projectile, event.segment[0], event.stepTick * STEP_MS, assetSelection)
-        : screenSocket(event.actorSeat, event.from || event.segment[0], assetSelection, caster.action, 'wand');
+      const from = screenSocket(event.actorSeat, event.from || event.segment[0], assetSelection, caster.action, 'wand');
       const offset = subtract(candidate, from);
       const forward = offset[0] * direction[0] + offset[1] * direction[1];
       // Keep beam geometry on its true ray. A close target can sit behind the extended wand.
-      // Projectile contacts retain their body socket unless it would reverse their final segment.
-      if (projectile && forward >= 1) return candidate;
       return add(from, direction.map(value => value * Math.max(1, forward)));
     }
 
-    function flightScreen(item, pos, sceneMs, assetSelection) {
-      const base = add(project(pos), [0, -26]);
+    function guardianIdentity(seat, assetSelection) {
+      return options.appearances?.[seat]?.guardian || assetSelection?.actors?.[seat]?.appearance?.guardian || 'deer';
+    }
+
+    function guardianAnchor(seat, actor, assetSelection) {
+      const selected = assetSelection?.actors?.[seat];
+      const body = manifestBounds(selected?.manifest, actorFallbackBounds(selected));
+      const actorEnvelope = boundsOf(rectanglePoints(body).map(point => transformed(point, actor.visualTransform)));
+      const beast = manifestBounds(manifestOf(assetSelection?.guardians?.[guardianIdentity(seat, assetSelection)]),
+        { left: -24, top: -24, right: 24, bottom: 12 });
+      const halfWidth = Math.max(Math.abs(beast.left), Math.abs(beast.right));
+      const side = seat === display.left ? 1 : -1;
+      const candidates = [side, -side].map(direction => {
+        const edge = direction > 0 ? actorEnvelope.right : actorEnvelope.left;
+        return actor.screen[0] + edge + direction * (halfWidth + 8);
+      });
+      const x = candidates.find(value => value >= 48 + halfWidth && value <= 592 - halfWidth);
+      return [x ?? clamp(candidates[0], 48 + halfWidth, 592 - halfWidth),
+        clamp(actor.screen[1] + 14, 92 - beast.top, 300 - beast.bottom)];
+    }
+
+    function projectilePath(item, assetSelection) {
+      const paths = assetSelection ? (projectilePaths.get(assetSelection) || new Map()) : fallbackPaths;
+      if (assetSelection && !projectilePaths.has(assetSelection)) projectilePaths.set(assetSelection, paths);
+      if (paths.has(item.id)) return paths.get(item.id);
       const spawn = allEvents.find(event => event.type === 'entitySpawn' && event.entityKind === 'projectile' && event.entityId === item.id);
-      if (!spawn || sceneMs >= spawn.sceneMs + STEP_MS) return base;
-      const actor = eventActor(spawn, spawn.actorSeat, assetSelection);
-      const wand = item.spell === 'guardian' ? add(project(spawn.from), [spawn.actorSeat === display.left ? 22 : -22, -12])
-        : screenSocket(spawn.actorSeat, spawn.from, assetSelection, actor.action, 'wand');
-      const offset = subtract(wand, add(project(spawn.from), [0, -26]));
-      return add(base, offset.map(value => value * clamp(1 - (sceneMs - spawn.sceneMs) / STEP_MS, 0, 1)));
+      const from = spawn?.from || item.from || item.pos;
+      const aim = spawn?.aim || item.aim || add(from, [1, 0]);
+      let start = add(project(from), [0, -26]), end = add(project(aim), [0, -26]);
+      if (spawn) {
+        const caster = eventActor(spawn, spawn.actorSeat, assetSelection);
+        const targetSeat = other(spawn.actorSeat);
+        const target = eventActor(spawn, targetSeat, assetSelection);
+        start = item.spell === 'guardian' ? guardianAnchor(spawn.actorSeat, caster, assetSelection)
+          : screenSocket(spawn.actorSeat, from, assetSelection, caster.action, 'wand');
+        end = screenSocket(targetSeat, aim, assetSelection, target.action, 'hit');
+      }
+      const projected = Visual.projectVector(grid(subtract(aim, from)));
+      const projectedLength = Math.hypot(...projected);
+      if (item.spell !== 'guardian' && projectedLength > 0) {
+        const direction = projected.map(value => value / projectedLength);
+        const delta = subtract(end, start);
+        const forward = delta[0] * direction[0] + delta[1] * direction[1];
+        // A close opponent can stand behind an extended wand. Keep the short
+        // visible flight forward, matching the existing close-range beam rule.
+        if (forward < 1) end = add(start, direction);
+      }
+      const path = { from: from.slice(), aim: aim.slice(), start, end };
+      paths.set(item.id, path);
+      return path;
+    }
+
+    function pathProgress(path, pos) {
+      const direction = subtract(path.aim, path.from), offset = subtract(pos, path.from);
+      return (offset[0] * direction[0] + offset[1] * direction[1]) / (direction[0] ** 2 + direction[1] ** 2 || 1);
+    }
+
+    function flightScreen(item, pos, sceneMs, assetSelection) {
+      const path = projectilePath(item, assetSelection);
+      // One immutable ray maps all ground samples, including misses that travel beyond the aimed point.
+      return mix(path.start, path.end, pathProgress(path, pos));
+    }
+
+    function projectileEndScreen(event, assetSelection) {
+      const previous = snapshots[event.stepTick]?.projectiles?.find(item => item.id === event.entityId);
+      const point = event.contact || event.from || previous?.pos;
+      const item = previous || { id: event.entityId, spell: event.spell, pos: point, from: point, aim: point };
+      return flightScreen(item, point, event.sceneMs, assetSelection);
     }
 
     function clashGeometry(beam, sceneMs, assetSelection, totals) {
@@ -461,19 +591,24 @@
 
     function guardiansAt(position, actors, projectiles, assetSelection, timeline) {
       const result = [];
-      const identity = seat => options.appearances?.[seat]?.guardian || assetSelection?.actors?.[seat]?.appearance?.guardian || 'deer';
       const push = (seat, state, ageMs, screen, data = {}) => {
-        const guardianId = identity(seat);
+        const guardianId = guardianIdentity(seat, assetSelection);
         const manifest = manifestOf(assetSelection?.guardians?.[guardianId]);
-        result.push({ ownerSeat: seat, guardianId, state, ageMs, charges: 0, screen,
+        const motion = manifest?.clips?.[state] ? Visual.sampleMotionFrame(manifest, state, ageMs) : null;
+        const angle = data.angle ?? (seat === display.left ? 0 : Math.PI);
+        const direction = state === 'charge' ? Math.cos(angle) < 0 ? -1 : 1 : seat === display.left ? 1 : -1;
+        const rotation = state === 'charge' ? Math.atan2(Math.sin(angle), Math.abs(Math.cos(angle))) : 0;
+        const transform = { scale: [direction, 1], rotation: rotation * direction, offset: [0, 0] };
+        const bodyBounds = motion ? sampleBounds(motion, screen, transform)
+          : boundsOf(rectanglePoints({ left: -24, top: -24, right: 24, bottom: 12 }).map(point => add(screen, transformed(point, transform))));
+        result.push({ ownerSeat: seat, guardianId, state, ageMs, charges: 0, screen, bodyBounds,
           angle: seat === display.left ? 0 : Math.PI, ...data,
-          motion: manifest?.clips?.[state] ? Visual.sampleMotionFrame(manifest, state, ageMs) : null });
+          motion });
       };
       for (const seat of SEATS) {
         const actor = actors[seat];
         const history = transitionAt(seat, 'guardian', position.sceneMs);
-        const side = seat === display.left ? 1 : -1;
-        const screen = add(actor.screen, [side * 22, -12]);
+        const screen = guardianAnchor(seat, actor, assetSelection);
         if (actor.guardian) {
           const ageMs = Math.max(0, position.sceneMs - (history?.event.sceneMs || 0));
           const blocked = allEvents.findLast(event => event.sceneMs <= position.sceneMs && event.type === 'blocked' && event.reason === 'guardian' && event.targetSeat === seat);
@@ -493,16 +628,15 @@
         }
       }
       for (const projectile of projectiles.filter(item => item.spell === 'guardian')) {
-        const velocity = Visual.projectVector(projectile.vel);
         push(projectile.ownerSeat, 'charge', projectile.ageMs, projectile.screen,
-          { castId: projectile.castId, entityId: projectile.id, angle: Math.atan2(velocity[1], velocity[0]) });
+          { castId: projectile.castId, entityId: projectile.id, angle: projectile.flightAngle });
       }
       for (const event of allEvents) {
         if (event.spell !== 'guardian' || event.type !== 'entityEnd' || event.sceneMs > position.sceneMs) continue;
         const ageMs = position.mediaMs - eventAnchor(event, timeline);
         if (ageMs >= 0 && ageMs < 360) {
           const hit = allEvents.find(item => item.stepTick === event.stepTick && isContact(item) && item.entityId === event.entityId);
-          push(event.actorSeat, 'end', ageMs, hit ? contactScreen(hit, assetSelection) : add(project(event.contact), [0, -26]),
+          push(event.actorSeat, 'end', ageMs, hit ? contactScreen(hit, assetSelection) : projectileEndScreen(event, assetSelection),
             { castId: event.castId, entityId: event.entityId, endReason: event.endReason });
         }
       }
@@ -528,7 +662,10 @@
         const side = sideOf(caster);
         const addEffect = (effect, life = 450) => {
           if (age >= life) return;
-          const item = { ...effect, color: effect.color || color, eventId: event.eventId, castId: event.castId, time: age, life };
+          const attachedSeat = event.targetSeat || caster;
+          const attachedActor = isContact(event) && event.targetSeat ? eventActor(event, event.targetSeat, assetSelection) : actors[attachedSeat];
+          const item = { ...effect, color: effect.color || color, eventId: event.eventId, castId: event.castId, time: age, life,
+            actorSeat: caster, targetSeat: attachedSeat, bodyBounds: attachedActor?.bodyBounds };
           if (item.at && !item.contactScreen) item.contactScreen = add(project(item.at.map(value => value * 1000)), effect.ground ? [0, 0] : [0, -26]);
           if (item.from) {
             const frameActor = eventActor(event, caster, assetSelection);
@@ -562,7 +699,7 @@
             && (item.entityId ?? null) === (event.entityId ?? null));
           const segment = event.segment;
           const to = hit ? visibleContact(hit) : segment?.[1] || event.aim || from;
-          addEffect({ type: 'spell-phase', spell: event.spell, stage: 'cast', at: grid(from), from: grid(from), attach: 'wand', side }, 360);
+          if (spec.type !== 'cone') addEffect({ type: 'spell-phase', spell: event.spell, stage: 'cast', at: grid(from), from: grid(from), attach: 'wand', side }, 360);
           if (event.spell === 'fireball') addEffect({ type: 'fireball-cast', at: grid(from), from: grid(from), side, replacedBySpell: true }, 180);
           else if (spec.type === 'beam' || segment) {
             const clash = allEvents.some(item => item.stepTick === event.stepTick && item.type === 'clash');
@@ -574,11 +711,17 @@
             const direction = subtract(aim, from);
             const angle = Math.atan2(direction[1], direction[0]);
             const radius = finite(spec.radius, 5);
+            const casterActor = eventActor(event, caster, assetSelection);
+            const originScreen = screenSocket(caster, from, assetSelection, casterActor.action, 'wand');
+            const elevation = subtract(originScreen, project(from));
             const points = Array.from({ length: 17 }, (_, i) => {
               const a = angle - Math.PI / 6 + i / 16 * Math.PI / 3;
               return add(project(from), Visual.projectVector([Math.cos(a) * radius, Math.sin(a) * radius]));
             });
-            addEffect({ type: 'cone', spell: event.spell, stage: 'flight', radius, polygon: [project(from), ...points],
+            const rangeGroundPolygon = [project(from), ...points];
+            const polygon = rangeGroundPolygon.map(point => add(point, elevation));
+            addEffect({ type: 'cone', spell: event.spell, stage: 'flight', radius, polygon, rangeGroundPolygon,
+              originScreen, centerScreen: polygon[9], attachment: 'wand-plane',
               from: grid(from), to: grid(aim), ang: Math.atan2(vector[1], vector[0]), side });
           } else if (spec.type === 'self' || spec.type === 'summon') {
             addEffect({ type: 'self', spell: event.spell, stage: 'cast', radius: finite(spec.radius), at: grid(from), ground: event.spell === 'dispel', side });
@@ -593,10 +736,12 @@
             addEffect({ type: 'text', at, text: options.statusText[key], dy: 10 + line++ * 10 }, 1200);
           }
           if (event.type === 'blocked') addEffect({ type: 'text', at, text: '挡下' }, 1200);
+          const groundExplosion = event.spell === 'blast' && allEvents.some(item => item.sceneMs === event.sceneMs
+            && item.type === 'entityEnd' && item.entityKind === 'zone' && item.entityId === event.entityId && item.endReason === 'landed');
           addEffect({ type: 'spell-phase', spell: event.spell, stage: event.type === 'blocked' ? 'blocked' : 'impact', at, side,
-            contactKind: event.type, defense: event.reason });
+            attachment: 'body', contactKind: event.type, defense: event.reason, suppressMainEffect: groundExplosion });
           if (event.type === 'blocked' && event.reason === 'shield') addEffect({ type: 'spell-phase', spell: 'shield', stage: 'blocked', at, side });
-          addEffect({ type: 'burst', spell: event.spell, at, replacedBySpell: true });
+          addEffect({ type: 'burst', spell: event.spell, at, replacedBySpell: true, suppressMainEffect: groundExplosion });
           if (event.spell === 'fireball' && event.type !== 'blocked') addEffect({ type: 'fireball-impact', at, replacedBySpell: true }, 360);
           if (event.damage > 0 && target) flash[sideOf(target)] = Math.max(flash[sideOf(target)], 120 - age, 0);
           if (event.type === 'hit' && event.damage > 0 && age < 300) edge = { color: '#ff3b3b', time: age, life: 300, eventId: event.eventId };
@@ -609,8 +754,17 @@
         if (event.type === 'entityEnd' && !['hit', 'blocked'].includes(event.endReason)) {
           const at = grid(event.contact || event.from || from);
           const stage = event.endReason === 'landed' ? 'impact' : event.entityKind === 'zone' ? 'expire' : 'end';
+          let blastBodyBounds;
+          if (event.spell === 'blast' && event.endReason === 'landed') {
+            const landing = event.contact || event.from || from;
+            const hits = allEvents.filter(item => item.stepTick === event.stepTick && item.type === 'hit'
+              && item.entityId === event.entityId && item.targetSeat);
+            hits.sort((one, two) => distance(one.beforePos || one.contact, landing) - distance(two.beforePos || two.contact, landing));
+            blastBodyBounds = hits.length ? eventActor(hits[0], hits[0].targetSeat, assetSelection).bodyBounds : actors[caster].bodyBounds;
+          }
           addEffect({ type: 'spell-phase', spell: event.spell, stage, at, ground: event.entityKind === 'zone',
-            radius: finite(event.radius) / 1000, endReason: event.endReason, entityId: event.entityId }, 450);
+            contactScreen: event.entityKind === 'projectile' ? projectileEndScreen(event, assetSelection) : undefined,
+            radius: finite(event.radius) / 1000, endReason: event.endReason, entityId: event.entityId, blastBodyBounds }, 450);
         }
         if (event.type === 'statusChanged' && event.targetSeat) {
           for (const key of Object.keys(event.statusDelta || {})) {
@@ -641,6 +795,7 @@
           const ageMs = Math.max(0, position.sceneMs - (start?.event.sceneMs || 0));
           const manifest = manifestOf(assetSelection?.spells?.[spell]);
           fx.push({ type: 'spell-phase', spell, stage: 'status', stateKey: key, at: actor.pos,
+            actorSeat: start?.event.actorSeat || seat, targetSeat: seat, bodyBounds: actor.bodyBounds, attachment: 'body',
             contactScreen: ['slowT', 'shield'].includes(key) ? actor.screen : add(actor.screen, transformed([0, -26], actor.visualTransform)),
             time: ageMs, life: Infinity, remaining: active, color: options.colors?.[spell] || '#cdeaff',
             castId: start?.castId, motion: manifest?.clips?.status ? Visual.sampleMotionFrame(manifest, 'status', ageMs) : null });
@@ -650,6 +805,7 @@
           const manifest = manifestOf(assetSelection?.spells?.[spell]);
           const ageMs = actor.action.ageMs;
           fx.push({ type: 'spell-phase', spell, stage: 'cast', time: ageMs, life: Infinity, intensity: actor.casting.progress,
+            actorSeat: seat, targetSeat: seat, bodyBounds: actor.bodyBounds,
             at: actor.pos, fromScreen: screenSocket(seat, actor.worldPos, assetSelection, actor.action, 'wand'), attach: 'wand',
             color: options.colors?.[spell] || '#ffffff', motion: manifest?.clips?.cast ? Visual.sampleMotionFrame(manifest, 'cast', ageMs % 360) : null });
         }

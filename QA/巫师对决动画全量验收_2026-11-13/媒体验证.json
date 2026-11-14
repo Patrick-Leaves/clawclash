@@ -2,10 +2,10 @@
   "date": "2026-11-14",
   "browser": "本机Chrome真实HTMLVideoElement播放与定位解码",
   "file": "完整浏览器战场录像.webm",
-  "bytes": 15578629,
-  "sha256": "16eb1ab9813607a80ae27ea220077bf69996fbefc127d4626f3753a7d38e21f3",
-  "recordingDurationSeconds": 420.4877000000011,
-  "time": 0.8096,
+  "bytes": 15372816,
+  "sha256": "d8928027c03d3dce878645065810f5e1941a39a1d6d2ae5c47920bd3dd375a48",
+  "recordingDurationSeconds": 414.785700000003,
+  "time": 0.8162,
   "width": 960,
   "height": 540,
   "error": null,
@@ -18,20 +18,20 @@
       "error": null
     },
     {
-      "requestedSeconds": 210,
-      "decodedSeconds": 210,
-      "distinctSampledColors": 1008,
+      "requestedSeconds": 207,
+      "decodedSeconds": 207,
+      "distinctSampledColors": 1011,
       "readyState": 4,
       "error": null
     },
     {
-      "requestedSeconds": 418,
-      "decodedSeconds": 418,
-      "distinctSampledColors": 1005,
+      "requestedSeconds": 412,
+      "decodedSeconds": 412,
+      "distinctSampledColors": 997,
       "readyState": 4,
       "error": null
     }
   ],
-  "finiteDurationSeconds": 420.09,
+  "finiteDurationSeconds": null,
   "completed": true
 }

@@ -141,9 +141,16 @@ test('实际扇区半径、爆燃离手抛物线和魔焰中心由真实几何�
   const effect = cone.track.sample(atEvent(release)).fx.find(item => item.type === 'cone');
   const start = Visual.projectWorld(release.from.map(value => value / 1000));
   const far = Visual.projectWorld([release.from[0] / 1000 + 5, release.from[1] / 1000]);
-  assert.deepEqual(effect.polygon[0], start);
-  assert.ok(Math.abs(effect.polygon[9][0] - far[0]) < .001);
-  assert.ok(Math.abs(effect.polygon[9][1] - far[1]) < .001);
+  assert.deepEqual(effect.rangeGroundPolygon[0], start);
+  assert.ok(Math.abs(effect.rangeGroundPolygon[9][0] - far[0]) < .001);
+  assert.ok(Math.abs(effect.rangeGroundPolygon[9][1] - far[1]) < .001);
+  assert.deepEqual(effect.polygon[0], effect.originScreen);
+  assert.deepEqual(effect.fromScreen, effect.originScreen);
+  assert.ok(effect.originScreen[1] < start[1], '风刃从杖尖平面释放');
+  for (let index = 0; index < effect.polygon.length; index++) {
+    assert.ok(Math.abs(effect.polygon[index][0] - effect.originScreen[0] - effect.rangeGroundPolygon[index][0] + start[0]) < .001);
+    assert.ok(Math.abs(effect.polygon[index][1] - effect.originScreen[1] - effect.rangeGroundPolygon[index][1] + start[1]) < .001);
+  }
   const blast = battle('blast');
   const spawn = blast.events.find(event => event.type === 'entitySpawn' && event.entityKind === 'zone');
   const begin = blast.track.sample(atEvent(spawn)).view.game.zones[0];
@@ -168,7 +175,11 @@ test('裂风斜向瞄准擦边命中保留释放方向，接触点单独跟随�
   const length = Math.hypot(...direction);
   const center = Visual.projectWorld(release.from.map((value, i) => value / 1000 + direction[i] / length * 5));
   assert.deepEqual(cone.to, [10.5, 4.3]);
-  assert.ok(Math.hypot(cone.polygon[9][0] - center[0], cone.polygon[9][1] - center[1]) < .001);
+  assert.ok(Math.hypot(cone.rangeGroundPolygon[9][0] - center[0], cone.rangeGroundPolygon[9][1] - center[1]) < .001);
+  assert.deepEqual(cone.centerScreen, cone.polygon[9]);
+  const ground = cone.rangeGroundPolygon[0];
+  assert.ok(Math.abs(cone.centerScreen[0] - cone.originScreen[0] - center[0] + ground[0]) < .001);
+  assert.ok(Math.abs(cone.centerScreen[1] - cone.originScreen[1] - center[1] + ground[1]) < .001);
   const impact = frame.fx.find(item => item.eventId === hit.eventId && item.stage === 'impact');
   assert.deepEqual(impact.at, [10.5, 3]);
 });
@@ -249,7 +260,12 @@ test('真实公开播放器逐咒加载并实际绘制独立图集，暂停定�
     const url = `spell-${id}-lifecycle-v1.png`;
     const paints = h.draws.filter(draw => draw[0]?.url?.includes(url));
     assert.ok(paints.length > 0, id + '实际绘制图集');
-    assert.ok(latest.fx.some(item => item.spell === id && item.stage === 'cast' && item.motion));
+    if (id === 'cleave') {
+      assert.equal(latest.fx.filter(item => item.spell === id && item.type === 'cone' && item.motion).length, 1);
+      assert.equal(latest.fx.filter(item => item.spell === id && item.stage === 'cast').length, 0);
+    } else {
+      assert.ok(latest.fx.some(item => item.spell === id && item.stage === 'cast' && item.motion));
+    }
     const signature = paints.map(draw => [draw[0].url, ...draw.slice(1)]);
     h.draws.length = 0;
     player.seek(scenario.releaseTick + 1);

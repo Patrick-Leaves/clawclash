@@ -125,11 +125,12 @@ test('炎弹在实际释放边界出生并从当前动作杖尖离手', () => {
   assert.deepEqual(released.view.game.projectiles[0].screen, expected);
   assert.deepEqual(released.fx.find(fx => fx.type === 'fireball-cast').contactScreen, expected);
   const flying = track.sample(position(500), motionSelection).view.game.projectiles[0];
-  const projected = V.projectWorld(flying.pos);
-  assert.deepEqual(flying.screen, [projected[0], projected[1] - 26]);
   const hit = track.events().find(event => event.type === 'hit');
   const beforeHit = track.sample(position(hit.sceneMs - 0.001), motionSelection).view.game.projectiles[0];
   const impact = track.sample(position(hit.sceneMs), motionSelection).fx.find(fx => fx.type === 'fireball-impact');
+  const ray = impact.contactScreen.map((value, axis) => value - expected[axis]);
+  const flight = flying.screen.map((value, axis) => value - expected[axis]);
+  assert.ok(Math.abs(ray[0] * flight[1] - ray[1] * flight[0]) < 0.000001);
   assert.ok(Math.hypot(...beforeHit.screen.map((value, axis) => value - impact.contactScreen[axis])) < 0.01);
 });
 
@@ -146,7 +147,7 @@ test('移动吟唱及起停片段使用实际路程且跨方向保持步态相�
   state.actors.a.pos = [3600, 3600];
   state.actors.a.casting = null;
   append(track, state);
-  assert.equal(track.sample(position(0), motionSelection).actors.a.action.state, 'start');
+  assert.equal(track.sample(position(25), motionSelection).actors.a.action.state, 'start');
   const casting = track.sample(position(325), motionSelection).actors.a;
   assert.equal(casting.action.state, 'cast.move');
   assert.ok(casting.action.clip.startsWith('cast.move.prepare.far.right.'));
@@ -154,8 +155,8 @@ test('移动吟唱及起停片段使用实际路程且跨方向保持步态相�
   assert.ok(Math.abs(casting.action.gaitPhase - 0.975 / 0.9) < 1e-9);
   state.actors.a.casting = null;
   append(track, state);
-  assert.equal(track.sample(position(400), motionSelection).actors.a.action.state, 'stop');
-  assert.ok(track.sample(position(400), motionSelection).actors.a.motion);
+  assert.equal(track.sample(position(425), motionSelection).actors.a.action.state, 'stop');
+  assert.ok(track.sample(position(425), motionSelection).actors.a.motion);
   assert.equal(track.sample(position(450), motionSelection).actors.a.action.ageMs, 50);
 });
 

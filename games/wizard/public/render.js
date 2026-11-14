@@ -19,10 +19,10 @@
     right: { robe: '#ff3b3b', robeDark: '#a82020', hat: '#ffb02e', trim: '#ffe066' },
   };
   const SPELL_COLOR = {
-    stun: '#ff3b3b', disarm: '#ff7a1a', tickle: '#d8e2f0', fireball: '#ff7a1a', frost: '#5cc8ff',
+    stun: '#69cfff', disarm: '#ff7a1a', tickle: '#f8a9df', fireball: '#ff7a1a', frost: '#5cc8ff',
     cleave: '#ffffff', shield: '#2e7dff', petrify: '#9a9fb5', impede: '#7b3fe4', silence: '#2a2f7a',
     dispel: '#ffd84a', dance: '#ff6fc8', shatter: '#a8ecff', blast: '#ffb02e', shadowblade: '#ffffff',
-    guardian: '#d8e2f0', hang: '#ffe066', hellfire: '#ff7a1a',
+    guardian: '#d8e2f0', hang: '#ffe066', hellfire: '#c53d38',
   };
   const SPELL_NAME = {
     stun: '昏雷咒', disarm: '缴杖咒', tickle: '痒笑咒', fireball: '炎弹咒', frost: '霜冻咒', cleave: '裂风咒',
@@ -60,7 +60,7 @@
     ctx.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h)));
   }
   const SHAPE_PAINTERS = {
-    // 昏雷咒：红色锯齿闪电线，折点随时间抖动。
+    // 昏雷咒：蓝色锯齿闪电线，折点随时间抖动。
     zigzag(ctx, x, y, o) {
       const s = o.size || 1, dir = o.dir || 1, t = o.time || 0;
       const flick = Math.sin(t / 40);
@@ -84,19 +84,22 @@
       ctx.lineWidth = 1;
       ctx.strokeRect(Math.round(x - 3 * s), Math.round(y - 16 * s), Math.max(1, Math.round(6 * s)), Math.max(1, Math.round(32 * s)));
     },
-    // 痒笑咒：一串 3 个方形气泡，前大后小。
+    // 痒笑咒：粉色弯羽轴和两侧羽丝。
     bubbles(ctx, x, y, o) {
       const s = o.size || 1, dir = o.dir || 1, t = o.time || 0;
-      ctx.strokeStyle = o.color;
+      ctx.strokeStyle = '#f8a9df';
       ctx.lineWidth = Math.max(1, Math.round(s));
-      ctx.beginPath();
       for (let i = 0; i < 3; i++) {
-        const r = (5 - i * 1.4) * s;
-        const bx = x + dir * (i * 9 - 6) * s;
-        const by = y + Math.sin(t / 180 + i) * s;
-        ctx.rect(Math.round(bx - r), Math.round(by - r), Math.max(1, Math.round(r * 2)), Math.max(1, Math.round(r * 2)));
+        const bx = x + dir * (i - 1) * 8 * s, by = y + Math.sin(t / 180 + i) * 3 * s;
+        ctx.beginPath();
+        ctx.moveTo(bx - 5 * s, by + 11 * s);
+        ctx.quadraticCurveTo(bx + 5 * s, by, bx + 4 * s, by - 12 * s);
+        for (let j = 0; j < 6; j++) {
+          const sy = by + (7 - j * 3) * s, sx = bx + (j - 2) * s;
+          ctx.moveTo(sx - 5 * s, sy - 3 * s); ctx.lineTo(sx, sy); ctx.lineTo(sx + 5 * s, sy - s);
+        }
+        ctx.stroke();
       }
-      ctx.stroke();
     },
     // 炎弹咒：6×6 火球 + 身后 4 颗渐暗火星拖尾。
     comet(ctx, x, y, o) {
@@ -129,25 +132,43 @@
     // 裂风咒：白色月牙风刃。
     crescent(ctx, x, y, o) {
       const s = o.size || 1;
+      if (['impact', 'blocked', 'end', 'expire'].includes(o.stage)) {
+        ctx.strokeStyle = o.color; ctx.lineWidth = Math.max(1, 2 * s);
+        ctx.beginPath(); ctx.moveTo(x - 13 * s, y + 12 * s); ctx.lineTo(x + 14 * s, y - 13 * s); ctx.stroke();
+        ctx.lineWidth = Math.max(1, s);
+        ctx.beginPath(); ctx.moveTo(x - 8 * s, y + 9 * s); ctx.lineTo(x + 15 * s, y - 2 * s); ctx.stroke();
+        return;
+      }
+      ctx.save(); ctx.translate(x, y); ctx.rotate(o.ang || 0);
       ctx.fillStyle = o.color;
       ctx.beginPath();
-      ctx.moveTo(Math.round(x - 8 * s), Math.round(y - 9 * s));
-      ctx.quadraticCurveTo(Math.round(x + 8 * s), Math.round(y), Math.round(x - 8 * s), Math.round(y + 9 * s));
-      ctx.quadraticCurveTo(Math.round(x - 2 * s), Math.round(y), Math.round(x - 8 * s), Math.round(y - 9 * s));
+      ctx.moveTo(-8 * s, -15 * s);
+      ctx.quadraticCurveTo(15 * s, 0, -8 * s, 15 * s);
+      ctx.quadraticCurveTo(8 * s, 0, -8 * s, -15 * s);
       ctx.closePath();
       ctx.fill();
+      ctx.restore();
     },
-    // 护壁咒：身前半圆形半透明光壁。
+    // 护壁咒：完整蓝晶壳与前侧细晶格。
     dome(ctx, x, y, o) {
       const s = o.size || 1;
-      ctx.fillStyle = o.color;
+      ctx.fillStyle = 'rgba(120,200,255,.12)';
       ctx.beginPath();
-      ctx.arc(Math.round(x), Math.round(y + 4 * s), Math.max(1, Math.round(12 * s)), Math.PI, Math.PI * 2);
-      ctx.closePath();
+      ctx.ellipse(x, y, 22 * s, 27 * s, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = '#a8ecff';
-      ctx.lineWidth = Math.max(1, Math.round(1.5 * s));
+      ctx.strokeStyle = 'rgba(168,236,255,.8)'; ctx.lineWidth = Math.max(1, s);
       ctx.stroke();
+      ctx.strokeStyle = 'rgba(120,200,255,.32)';
+      for (let row = 0; row < 5; row++) for (let col = 0; col < 4; col++) {
+        const hx = x + (col * 9 - 14 + (row % 2 ? 4 : 0)) * s, hy = y + (row * 8 - 16) * s;
+        if (((hx - x) / (18 * s)) ** 2 + ((hy - y) / (25 * s)) ** 2 > .9) continue;
+        ctx.beginPath();
+        for (let edge = 0; edge < 6; edge++) {
+          const a = edge * Math.PI / 3 + Math.PI / 6, px = hx + Math.cos(a) * 4 * s, py = hy + Math.sin(a) * 4 * s;
+          if (edge) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+        }
+        ctx.closePath(); ctx.stroke();
+      }
     },
     // 石缚咒：灰白石块 + 石屑颗粒。
     rubble(ctx, x, y, o) {
@@ -182,17 +203,18 @@
       box(ctx, x - 6 * s, y + 1, 9 * s, 1, '#a8ecff');
       box(ctx, x - 11 * s, y, 4 * s, 1, '#a8ecff');
     },
-    // 止咒令：金色光环从脚下扩散。
+    // 止咒令：全身金色光幕向下清除。
     halo(ctx, x, y, o) {
       const s = o.size || 1, t = o.time || 0;
-      ctx.strokeStyle = o.color;
-      ctx.lineWidth = Math.max(1, Math.round(2 * s));
-      for (let i = 0; i < 2; i++) {
-        const r = (10 + i * 5 + (t / 50) % 4) * s;
-        ctx.beginPath();
-        ctx.arc(Math.round(x), Math.round(y + 4), Math.max(1, Math.round(r)), 0, Math.PI * 2);
-        ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,210,117,.4)'; ctx.lineWidth = Math.max(1, s);
+      for (let i = 0; i < 7; i++) {
+        const px = x + (i * 6 - 18) * s;
+        ctx.fillStyle = 'rgba(255,210,117,.14)'; ctx.fillRect(px - s, y - 25 * s, 3 * s, 50 * s);
+        ctx.beginPath(); ctx.moveTo(px, y - 25 * s); ctx.lineTo(px, y + 25 * s); ctx.stroke();
       }
+      const sy = y + ((t % 360) / 360 * 48 - 24) * s;
+      ctx.strokeStyle = '#fff7d0'; ctx.lineWidth = Math.max(1, 2 * s);
+      ctx.beginPath(); ctx.moveTo(x - 21 * s, sy); ctx.lineTo(x + 21 * s, sy); ctx.stroke();
     },
     // 乱舞咒：粉色音符波浪形飘过。
     notes(ctx, x, y, o) {
@@ -230,6 +252,38 @@
     // 爆燃咒：橙红光点沿抛物线飞向落点（方块火星）。
     mortar(ctx, x, y, o) {
       const s = o.size || 1;
+      if (['impact', 'blocked', 'end', 'expire'].includes(o.stage)) {
+        const progress = o.progress || 0;
+        if (progress > .5) {
+          ctx.fillStyle = 'rgba(135,123,120,.5)';
+          for (let i = 0; i < 6; i++) {
+            const a = i * Math.PI / 3;
+            ctx.beginPath(); ctx.arc(x + Math.cos(a) * 14 * s, y + Math.sin(a) * 12 * s - progress * 9 * s, 8 * s, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        if (progress < .75) {
+          ctx.fillStyle = '#e65a24';
+          for (const [dx, dy, rx, ry] of [[-15, 7, 11, 14], [-3, -3, 13, 18], [12, 3, 12, 16], [0, 14, 24, 12]]) {
+            ctx.beginPath(); ctx.ellipse(x + dx * s, y + dy * s, rx * s, ry * s, 0, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.beginPath(); ctx.moveTo(x - 22 * s, y + 12 * s);
+          ctx.quadraticCurveTo(x - 25 * s, y - 2 * s, x - 19 * s, y - 14 * s);
+          ctx.quadraticCurveTo(x - 20 * s, y - 2 * s, x - 8 * s, y + 2 * s);
+          ctx.quadraticCurveTo(x - 14 * s, y - 13 * s, x, y - 26 * s);
+          ctx.quadraticCurveTo(x - 4 * s, y - 9 * s, x + 4 * s, y - 8 * s);
+          ctx.quadraticCurveTo(x + 16 * s, y - 14 * s, x + 10 * s, y - 27 * s);
+          ctx.quadraticCurveTo(x + 24 * s, y - 11 * s, x + 17 * s, y + 5 * s);
+          ctx.lineTo(x + 26 * s, y + 16 * s);
+          ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#ffae37';
+          for (const [dx, dy, rx, ry] of [[-12, 8, 8, 11], [-3, -2, 9, 14], [10, 5, 9, 11], [0, 14, 20, 10]]) {
+            ctx.beginPath(); ctx.ellipse(x + dx * s, y + dy * s, rx * s, ry * s, 0, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.fillStyle = '#fff2a3'; ctx.beginPath(); ctx.ellipse(x, y + 10 * s, 15 * s, 13 * s, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(x - s, y + 11 * s, 7 * s, 8 * s, 0, 0, Math.PI * 2); ctx.fill();
+        }
+        return;
+      }
       box(ctx, x - 4 * s, y + 2, 8 * s, 2, '#0b0e1a');
       box(ctx, x - 2 * s, y - 2 * s, 4 * s, 4 * s, '#ffe066');
       for (let i = 0; i < 6; i++) {
@@ -239,18 +293,19 @@
         box(ctx, px, py, (i === 5 ? 3 : 2) * s, (i === 5 ? 3 : 2) * s, i % 2 ? '#ffb02e' : '#ff3b3b');
       }
     },
-    // 无影刃：两道几乎透明的白色刀痕。
+    // 无影刃：三把具有刀尖、护手与柄的实体飞刀。
     slashes(ctx, x, y, o) {
-      const s = o.size || 1, t = o.time || 0;
-      ctx.strokeStyle = o.color;
-      ctx.lineWidth = Math.max(1, Math.round(2 * s));
-      for (let i = 0; i < 2; i++) {
-        const off = (i ? 3 : -2) * s;
-        ctx.beginPath();
-        ctx.moveTo(Math.round(x - 8 * s + off + Math.sin(t / 90 + i) * s), Math.round(y - 7 * s));
-        ctx.lineTo(Math.round(x + 8 * s + off), Math.round(y + 7 * s));
-        ctx.stroke();
+      const s = o.size || 1;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(o.ang || 0);
+      for (let i = 0; i < 3; i++) {
+        const px = i % 2 ? -8 * s : -14 * s, py = (i - 1) * 10 * s;
+        box(ctx, px - 7 * s, py - s, 8 * s, 3 * s, '#9c6b48');
+        box(ctx, px, py - 5 * s, 2 * s, 10 * s, '#a0a9bc');
+        ctx.fillStyle = '#e5ecff'; ctx.beginPath();
+        ctx.moveTo(px + 3 * s, py - 3 * s); ctx.lineTo(px + 23 * s, py); ctx.lineTo(px + 3 * s, py + 3 * s); ctx.closePath(); ctx.fill();
+        box(ctx, px + 4 * s, py - s, 12 * s, s, '#ffffff');
       }
+      ctx.restore();
     },
     // 守护兽召唤：兽爪印（银白方块）。
     beast(ctx, x, y, o) {
@@ -273,19 +328,22 @@
       ctx.lineTo(Math.round(x - 2 * s), Math.round(y + 3 * s));
       ctx.stroke();
     },
-    // 魔焰：落点腾起的火焰（两道火舌）。
+    // 魔焰：持久地表的暗红兽形火舌。
     flames(ctx, x, y, o) {
       const s = o.size || 1, t = o.time || 0;
-      for (let i = 0; i < 2; i++) {
+      for (let i = 0; i < 3; i++) {
         const sway = Math.sin(t / 140 + i * 1.7) * 1.5 * s;
-        const px = x + (i ? 5 : -4) * s + sway;
-        ctx.fillStyle = i ? '#ff7a1a' : o.color;
+        const px = x + (i - 1) * 9 * s + sway;
+        const top = y - (13 + Math.sin(t / 170 + i) * 3) * s;
+        ctx.fillStyle = i % 2 ? '#622b42' : '#c53d38';
         ctx.beginPath();
-        ctx.moveTo(Math.round(px - 5 * s), Math.round(y + 6 * s));
-        ctx.quadraticCurveTo(Math.round(px + 6 * s), Math.round(y - 4 * s), Math.round(px), Math.round(y - 13 * s));
-        ctx.lineTo(Math.round(px - 6 * s), Math.round(y - 3 * s));
+        ctx.moveTo(px - 6 * s, y + 6 * s);
+        ctx.lineTo(px - 6 * s, top + 9 * s); ctx.lineTo(px - 2 * s, top + 3 * s); ctx.lineTo(px - 3 * s, top - 3 * s);
+        ctx.lineTo(px + 2 * s, top); ctx.lineTo(px + 6 * s, top + 9 * s); ctx.lineTo(px + 5 * s, y + 6 * s);
         ctx.closePath();
         ctx.fill();
+        box(ctx, px - 3 * s, top + 6 * s, 2 * s, s, '#ee7951');
+        box(ctx, px + s, top + 6 * s, 2 * s, s, '#ee7951');
       }
     },
   };
@@ -300,6 +358,8 @@
       dir: opt.dir === -1 ? -1 : 1,
       ang: opt.ang || 0,
       color: opt.color || SPELL_COLOR[spell] || '#ffffff',
+      stage: opt.stage,
+      progress: opt.progress,
     });
   }
   const images = new Map();
@@ -990,7 +1050,7 @@
     }
     // 状态图标（不镜像）
     const top = scenePoint(w.pos[0], w.pos[1]);
-    if (st.stun > 0) star(ctx, top[0], top[1] - 40, '#ffe066', opts.time || 0);
+    if (st.stun > 0 && w.statusSpells?.stun !== 'tickle') star(ctx, top[0], top[1] - 40, '#ffe066', opts.time || 0);
     if (st.silence > 0) bubble(ctx, top[0] + 10, top[1] - 38, '…', '#2a2f7a');
     if (st.dance > 0) bubble(ctx, top[0] - 10, top[1] - 38, '♪', '#ff6fc8');
     if (w.shield > 0 && !w.visualTransform) shieldBubble(ctx, top[0], top[1] - 16);
@@ -1060,12 +1120,54 @@
     ctx.restore();
     return true;
   }
+  function drawBodySpell(ctx, e, time) {
+    const bounds = e.bodyBounds;
+    const width = bounds.right - bounds.left + 14, height = bounds.bottom - bounds.top + 12;
+    const left = bounds.left - 7, top = bounds.top - 6;
+    const item = e.motion && imageFor(e.motion.url);
+    if (item) {
+      // The 48×56 inner art contains the complete shell/curtain, including its margins.
+      // Independent axes fit the actual visible body envelope for every appearance.
+      ctx.drawImage(item.image, e.motion.rect[0] + 8, e.motion.rect[1] + 4, 48, 56, left, top, width, height);
+      return;
+    }
+    ctx.save(); ctx.translate(left + width / 2, top + height / 2); ctx.scale(width / 44, height / 54);
+    paintSpellShape(ctx, e.spell, 0, 0, { size: 1, time: e.time || time, stage: e.stage });
+    ctx.restore();
+  }
   function drawSpellPhase(ctx, e, time) {
     const [x, y] = e.attach === 'wand' ? e.fromScreen || e.contactScreen : e.contactScreen || e.fromScreen || scenePoint(e.at[0], e.at[1]);
     const progress = Number.isFinite(e.life) ? Math.min(1, e.time / Math.max(1, e.life)) : 0;
     const phaseScale = e.stage === 'cast' ? .45 + (e.intensity == null ? .35 : e.intensity * .35)
       : e.stage === 'status' ? ['slowT', 'bleed'].includes(e.stateKey) ? .65 : .8 : 1;
     const size = e.ground && e.radius > 0 ? Math.min(2, e.radius * .8) : phaseScale;
+    if (e.suppressMainEffect) {
+      box(ctx, x - 2, y - 2, 4, 4, '#fff2a3');
+      box(ctx, x - 1, y - 1, 2, 2, '#ffffff');
+      return;
+    }
+    if (e.spell === 'blast' && e.ground && ['impact', 'end', 'expire'].includes(e.stage)) {
+      const bounds = e.blastBodyBounds || e.bodyBounds;
+      const bodyWidth = bounds ? bounds.right - bounds.left : 48;
+      const bodyHeight = bounds ? bounds.bottom - bounds.top : 96;
+      const origin = scenePoint(0, 0), rim = scenePoint(e.radius || 1.5, 0);
+      const width = Math.max(bodyWidth * 1.85, Math.abs(rim[0] - origin[0]) * 2.4);
+      const height = Math.max(bodyHeight * .95, width * .82);
+      const left = x - width / 2, top = y - height + 4;
+      const item = e.motion && imageFor(e.motion.url);
+      if (item) {
+        ctx.drawImage(item.image, e.motion.rect[0] + 2, e.motion.rect[1] + 2, 60, 60, left, top, width, height);
+      } else {
+        ctx.save(); ctx.translate(x, y + 4); ctx.scale(width / 60, height / 60);
+        paintSpellShape(ctx, 'blast', 0, -30, { size: 1, time: e.time || time, stage: e.stage, progress });
+        ctx.restore();
+      }
+      return;
+    }
+    if (e.bodyBounds && ['shield', 'dispel'].includes(e.spell) && e.attach !== 'wand') {
+      drawBodySpell(ctx, e, time);
+      return;
+    }
     if (e.spell === 'fireball' && e.stage === 'impact' && visual) {
       const frame = optsAssetMode(ctx) === 'formal' ? visual.formalFireballFrame('impact', progress) : visual.fireballFrame('impact', progress);
       const item = imageFor(frame.atlas);
@@ -1077,7 +1179,7 @@
     if (drawSample(ctx, e.motion, x, y, e.angle || 0, size)) return;
     // The same spell silhouette remains identifiable when an atlas group fails.
     const scale = e.stage === 'impact' ? .8 + progress * .8 : e.stage === 'end' || e.stage === 'expire' ? 1.1 + progress * .5 : phaseScale;
-    paintSpellShape(ctx, e.spell, x, y, { size: scale, time: e.time || time, color: e.color, dir: e.side === 'right' ? -1 : 1, ang: e.angle || 0 });
+    paintSpellShape(ctx, e.spell, x, y, { size: scale, time: e.time || time, color: e.color, dir: e.side === 'right' ? -1 : 1, ang: e.angle || 0, stage: e.stage, progress });
     if (e.stage === 'blocked') {
       ctx.strokeStyle = '#cdeaff'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.arc(x, y, 6 + progress * 14, -.9, .9); ctx.stroke();
@@ -1135,6 +1237,17 @@
         const to = Array.isArray(e.to) ? e.to : from;
         const [x0, y0] = e.fromScreen || scenePoint(from[0], from[1]);
         const [x1, y1] = e.toScreen || e.contactScreen || scenePoint(to[0], to[1]);
+        if (e.spell === 'shadowblade') {
+          // Beam hit timing stays at the engine release boundary. Only the knife group
+          // travels cosmetically along that already-resolved segment.
+          const travel = Math.min(1, .12 + k * 2.8);
+          const angle = Math.atan2(y1 - y0, x1 - x0);
+          const x = lerp(x0, x1, travel), y = lerp(y0, y1, travel);
+          if (!drawSample(ctx, e.motion, x, y, angle, .8)) {
+            paintSpellShape(ctx, e.spell, x, y, { size: .8, time, ang: angle, stage: 'flight' });
+          }
+          continue;
+        }
         const texture = e.motion && imageFor(e.motion.url);
         if (texture) {
           ctx.save(); ctx.translate(x0, y0); ctx.rotate(Math.atan2(y1 - y0, x1 - x0));
@@ -1154,17 +1267,19 @@
         ctx.globalAlpha = fade;
       } else if (e.type === 'cone') {
         if (e.polygon) {
-          ctx.fillStyle = color; ctx.globalAlpha = fade * .12;
-          ctx.beginPath(); ctx.moveTo(...e.polygon[0]);
-          for (const point of e.polygon.slice(1)) ctx.lineTo(...point);
+          const ground = e.rangeGroundPolygon || e.polygon;
+          ctx.fillStyle = color; ctx.globalAlpha = fade * .045;
+          ctx.beginPath(); ctx.moveTo(...ground[0]);
+          for (const point of ground.slice(1)) ctx.lineTo(...point);
           ctx.closePath(); ctx.fill();
-          ctx.globalAlpha = fade; ctx.strokeStyle = color; ctx.lineWidth = 2;
-          const ring = e.polygon.slice(1);
-          ctx.beginPath();
-          ring.forEach((point, i) => { const p = [lerp(e.polygon[0][0], point[0], .25 + k * .75), lerp(e.polygon[0][1], point[1], .25 + k * .75)]; if (i) ctx.lineTo(...p); else ctx.moveTo(...p); });
-          ctx.stroke();
-          const center = ring[Math.floor(ring.length / 2)];
-          drawSample(ctx, e.motion, lerp(e.polygon[0][0], center[0], .3 + k * .7), lerp(e.polygon[0][1], center[1], .3 + k * .7), e.ang, .8);
+          ctx.globalAlpha = fade;
+          const origin = e.originScreen || e.fromScreen || e.polygon[0];
+          const rim = e.polygon.slice(1);
+          const center = e.centerScreen || rim[Math.floor(rim.length / 2)];
+          const travel = .18 + Math.min(1, k * 1.5) * .82;
+          const x = lerp(origin[0], center[0], travel), y = lerp(origin[1], center[1], travel);
+          const angle = Math.atan2(center[1] - origin[1], center[0] - origin[0]);
+          if (!drawSample(ctx, e.motion, x, y, angle, .9)) paintSpellShape(ctx, e.spell, x, y, { size: 1.5, time, ang: angle, color });
           continue;
         }
         const from = Array.isArray(e.from) ? e.from : [0, 0];
@@ -1183,12 +1298,7 @@
         if (e.spell) paintSpellShape(ctx, e.spell, x + Math.cos(ang) * 20, y + Math.sin(ang) * 10, { size: 1.2, time, dir: 1, color });
       } else if (e.type === 'self') {
         const [x, y] = e.contactScreen || e.fromScreen || scenePoint(e.at[0], e.at[1]);
-        if (e.spell === 'dispel' && e.radius > 0) {
-          const origin = scenePoint(0, 0), rim = scenePoint(e.radius * k, 0), depth = scenePoint(0, e.radius * k);
-          ctx.strokeStyle = color; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.ellipse(x, y, Math.max(1, Math.abs(rim[0] - origin[0])), Math.max(1, Math.abs(depth[1] - origin[1])), 0, 0, Math.PI * 2); ctx.stroke();
-        }
-        if (e.motion) { drawSpellPhase(ctx, e, time); continue; }
+        if (e.motion || e.bodyBounds) { drawSpellPhase(ctx, e, time); continue; }
         ctx.fillStyle = color;
         for (let i = 0; i < 12; i++) {
           const a = i * 0.5236;
@@ -1245,9 +1355,9 @@
       const vx = p.vel[0] || 0, vy = p.vel[1] || 0;
       const origin = scenePoint(0, 0);
       const next = scenePoint(vx, vy);
-      const velocity = activeProject === projectPoint && visual?.projectVector
-        ? visual.projectVector([vx, vy]) : [next[0] - origin[0], next[1] - origin[1]];
-      const angle = Math.atan2(velocity[1], velocity[0]);
+      const velocity = p.screenVelocity || (activeProject === projectPoint && visual?.projectVector
+        ? visual.projectVector([vx, vy]) : [next[0] - origin[0], next[1] - origin[1]]);
+      const angle = Number.isFinite(p.flightAngle) ? p.flightAngle : Math.atan2(velocity[1], velocity[0]);
       if (p.spell !== 'fireball' && p.motion && drawSample(ctx, p.motion, x, y, angle, Math.max(.55, Math.min(1.3, size)))) continue;
       if (p.spell === 'fireball') {
         const progress = Number.isFinite(p.ageMs) ? (p.ageMs % 480) / 480 : fireballProgress(p);
