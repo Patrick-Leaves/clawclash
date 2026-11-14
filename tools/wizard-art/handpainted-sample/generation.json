@@ -1,0 +1,53 @@
+{
+  "date": "2026-11-14",
+  "tool": "image_gen.imagegen",
+  "purpose": "静态母图，待主人美术验收",
+  "records": [
+    {
+      "file": "wizard-starlight-v1.png",
+      "prompt": "Use case: style-transfer. Create ONE production-quality transparent full-body 2D hand-painted fantasy game character, the Starlight Apprentice, based on the identity of the blue-and-gold wizard shown across the attached tiny reference sprite sheet. Deliver only ONE large character, not a sprite sheet. Preserve his recognizable deep midnight-blue wide-brim pointed hat, gold star embroidery, layered long blue robes with warm ivory lining, old-gold metal fittings, silver facial hair, and distinctive slender magical staff. Upgrade to beautifully painted mature fantasy RPG art with clear anatomy, expressive three-quarter face, rich woven cloth, natural robe folds, small metallic highlights, restrained fine gold ornament, carefully painted hands and fingers. Approximately six-head-tall proportions. Three-quarter side view facing RIGHT, camera slightly elevated matching an arena seen from above. Standing grounded with both boots fully visible, one hand holding staff at waist height with its tip angled slightly forward and up to the RIGHT, other hand relaxed and readable. Separate the staff silhouette cleanly from the face and torso, staff shaft continuous. Calm ready stance suitable as a rigging master, nothing obscures limbs. Directional cool-soft key light from upper left, subtle warm highlights, dimensional shadows. Smooth detailed painterly edges, no pixelation, no harsh black contour, no 3D render. Fit the entire figure, hat tip, both feet and the entire staff comfortably inside a square canvas with at least 8% transparent margin on all sides. Character fills roughly 85% of height. True transparent background, clean alpha, isolated character, no floor, no cast shadow, no environment, no text, no labels, no borders, no watermark. Make fine material detail remain legible when the body is shown about 88 logical pixels tall.",
+      "sourceFile": "exec-7df030cc-4a44-462a-a89a-5807c79f8c3f.png",
+      "referencedImages": [
+        "games/wizard/public/sprites/wizard-formal-01.png"
+      ],
+      "transparentBackground": true
+    },
+    {
+      "file": "guardian-deer-v1.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated transparent full-body guardian DEER game-art master. Image 1 is the approved painterly material and lighting style only. Image 2 is the old tiny deer silhouette identity reference only. Reimagine as beautiful finely hand-painted mature fantasy RPG art: an elegant silver-white stag with distinct natural branching antlers, warm intelligent pale-cyan eyes, carefully painted silky fur following the body's contours, believable anatomy, a readable chest, belly and shoulder musculature. A restrained ethereal icy-blue rim and a few translucent wisps around the ankles, while the torso retains detailed fur and dimensional light. The white fur must have cool gray shadows and subtle warm highlights, not just a flat glow silhouette. Three-quarter side view facing RIGHT, slightly elevated camera matching an arena seen from above. Grounded alert guard stance, neck lifted, all four legs logically attached and distinct, hooves fully visible and separated enough to read at small size. Clearly connected antlers with a natural crown shape. Upper-left light, fine painterly edges and coherent shadows, matching image1 material sophistication. Center the complete animal including antlers and all hooves with comfortable transparent margin. No wizard, no saddle, no extra animals, no forest, no floor, no cast shadow, no decorative framing, no lettering, no watermark. True alpha-transparent background, clean semitransparent fur edges. This is a single usable game asset, not a concept board or sprite sheet.",
+      "sourceFile": "exec-8c92e82b-ba32-4f0b-bb4e-95191fc40055.png",
+      "referencedImages": [
+        "tools/wizard-art/handpainted-sample/wizard-starlight-v1.png",
+        "games/wizard/public/sprites/guardian-deer.png"
+      ],
+      "transparentBackground": true
+    },
+    {
+      "file": "fireball-v1.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated transparent FIREBALL spell game-art master in richly hand-painted 2D fantasy RPG quality. Attached image is a style and palette reference for painterly shading only. Deliver only the spell, no character. The fireball flies horizontally from LEFT to RIGHT. Compact round white-yellow incandescent leading core at the right end, vivid gold and orange rolling flames wrapping the core, thin filament edges, translucent hot gas, sparks and a tapering directional flame wake extending to the LEFT. Small smoky ember-red details in the farthest tail, dynamic natural flame turbulence, dimensional luminous layers with an expressive hand-painted look. The silhouette must clearly read as a compact forward-moving projectile with a tapered tail. Full object comfortably inside the canvas with 10 percent clear margin. True alpha transparency, the flame fringes and glow genuinely semitransparent, clean alpha edges. No ground, no surroundings, no caster, no hands, no victim, no explosion cloud, no portal, no meteor stone, no text, no border, no watermark. Keep the main bright head readable when shown about 20 to 28 scene pixels high.",
+      "sourceFile": "exec-2354801f-63d3-4da4-8b56-480702cebd7a.png",
+      "referencedImages": [
+        "tools/wizard-art/handpainted-sample/wizard-starlight-v1.png"
+      ],
+      "transparentBackground": true
+    },
+    {
+      "file": "shield-v1.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated transparent FULL-BODY PROTECTIVE WARD shell game-art master in refined hand-painted 2D fantasy RPG quality. The attached wizard establishes the painting style only. Deliver the ward as a separate effect asset, with no person or creature inside. A tall standing three-dimensional ellipsoidal protective shell, about 1.8 times as tall as wide, camera slightly elevated. The shield is made of nearly clear ice-blue magical glass, a continuous curved luminous boundary, restrained thin crystalline triangular lattice draped onto its curved surface, subtle refraction highlights, thin cyan-white rim with occasional softly glowing rune-like flecks, and one small localized wave of impact ripples on the right-front surface. Its interior stays mostly truly transparent so the actor remains legible. Fine painted icy-blue light, translucent volumetric edges and layered delicate lines, sophisticated material, no heavy opaque fill, no steel frame. The field extends from above head height down to a rounded foot-level base. Fully visible including top and bottom, generous transparent margins. Upper-left scene light. True transparent alpha background and transparent interior, soft semitransparent glow edges, no floor, no shadow, no actual writing, no labels, no border, no watermark. Single usable game effect, not a sprite sheet.",
+      "sourceFile": "exec-bcc1ba2f-25e7-458a-8d86-5f2280ad1efb.png",
+      "referencedImages": [
+        "tools/wizard-art/handpainted-sample/wizard-starlight-v1.png"
+      ],
+      "transparentBackground": true
+    },
+    {
+      "file": "blast-v1.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated transparent intense FIRE EXPLOSION game-art master in polished hand-painted 2D fantasy RPG quality. Attached wizard is only the reference for painted shading sophistication. One violent ground-rooted burst: a small brilliant white-yellow low center expanding into a broad rolling orange-gold fireball, large three-dimensional flame lobes and upward curling tongues, darker red-orange inner folds, bright translucent rim wisps, many small upward and outward ember sparks, and a restrained darker semi-transparent smoke crown. Overall silhouette rises above a broad rounded base, slightly wider than tall, energetic billowing asymmetrical flame mass with a clear bottom ground-contact point. View from slightly above in three-quarter side arena projection. The fiery volume has strong internal depth and distinct warm layers rather than a solid filled circle. Peak impact size about shoulder height beside a standing human, stronger than the small flight fireball. Full effect with all major tongues and sparks inside frame and transparent margin. True alpha-transparent background with genuinely translucent smoke and flame fringes. No environment, no ground plane, no crater, no characters, no persistent ground fire field, no neon geometry, no diagram, no text, no frame, no watermark. One game effect asset, not multiple effects or a sprite sheet.",
+      "sourceFile": "exec-cc722bbd-397b-4cf8-9ec3-1ff094ddcd89.png",
+      "referencedImages": [
+        "tools/wizard-art/handpainted-sample/wizard-starlight-v1.png"
+      ],
+      "transparentBackground": true
+    }
+  ]
+}

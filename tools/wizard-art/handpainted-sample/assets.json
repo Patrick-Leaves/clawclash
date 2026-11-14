@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-14",
+  "status": "静态母图，待主人确认",
+  "logicalStage": [
+    640,
+    360
+  ],
+  "alphaBoundsThreshold": 8,
+  "assets": [
+    {
+      "id": "blast",
+      "label": "爆燃",
+      "sceneHeight": 90,
+      "root": [
+        774,
+        963
+      ],
+      "file": "blast-v1.png",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2521233,
+      "decodedBytes": 6291456,
+      "bounds": [
+        22,
+        7,
+        1502,
+        977
+      ],
+      "visible": 884464,
+      "partial": 1018964,
+      "opaque": 0,
+      "centerAlpha": 251,
+      "corners": [
+        1,
+        0,
+        1,
+        1
+      ],
+      "sha256": "e1b0cce2cadc656e62d14adf4af43924cea0115461b70ced2184d30b02049d3b"
+    },
+    {
+      "id": "fireball",
+      "label": "炎弹",
+      "sceneHeight": 28,
+      "root": [
+        1500,
+        444
+      ],
+      "file": "fireball-v1.png",
+      "width": 1774,
+      "height": 887,
+      "bytes": 1136367,
+      "decodedBytes": 6294152,
+      "bounds": [
+        59,
+        145,
+        1608,
+        561
+      ],
+      "visible": 441522,
+      "partial": 543238,
+      "opaque": 0,
+      "centerAlpha": 252,
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sha256": "487e60770281d4c6008d30dafe8654882c4089d2caed7561b736978a7e7130f5"
+    },
+    {
+      "id": "deer",
+      "label": "鹿形守护兽",
+      "sceneHeight": 52,
+      "root": [
+        600,
+        1215
+      ],
+      "file": "guardian-deer-v1.png",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 1467726,
+      "decodedBytes": 6290064,
+      "bounds": [
+        195,
+        30,
+        913,
+        1187
+      ],
+      "visible": 439594,
+      "partial": 668276,
+      "opaque": 107,
+      "centerAlpha": 251,
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sha256": "6357b5d1705f949298da87379401e1e7e5268489ce78f959d6bb276e8e33a696"
+    },
+    {
+      "id": "shield",
+      "label": "护壁",
+      "sceneHeight": 108,
+      "root": [
+        512,
+        1497
+      ],
+      "file": "shield-v1.png",
+      "width": 1024,
+      "height": 1536,
+      "bytes": 2177310,
+      "decodedBytes": 6291456,
+      "bounds": [
+        82,
+        48,
+        856,
+        1454
+      ],
+      "visible": 918852,
+      "partial": 1507633,
+      "opaque": 0,
+      "centerAlpha": 15,
+      "corners": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "sha256": "30361a25babf4aada08da12cc8605d6f7d55a21e9174f2acffc2f66c57106190"
+    },
+    {
+      "id": "wizard",
+      "label": "星辉学徒",
+      "sceneHeight": 88,
+      "root": [
+        582,
+        1230
+      ],
+      "wandTip": [
+        1106,
+        207
+      ],
+      "file": "wizard-starlight-v1.png",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 1427446,
+      "decodedBytes": 6290064,
+      "bounds": [
+        215,
+        19,
+        930,
+        1215
+      ],
+      "visible": 531069,
+      "partial": 556349,
+      "opaque": 633,
+      "centerAlpha": 252,
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sha256": "477dafe6147553d26a26a2b92dbc815325183e21d964864ca418f5a7ec267035"
+    }
+  ]
+}
