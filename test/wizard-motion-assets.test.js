@@ -142,3 +142,64 @@ test('selection becomes visible only after asynchronous decoding and first-frame
   finishDecode(); await new Promise(resolve => setTimeout(resolve, 5)); assert.equal(resolved, false);
   finishProbe(); const s = await pending; assert.equal(s.assetMode.scene, 'formal'); s.release();
 });
+
+test('compact budget rejects oversized known pages before download or decode starts', async () => {
+  const m = manifest();
+  m.pages[0].size = [4096, 4096];
+  const fake = fakeImages();
+  const selected = await assets().prepare({ quality: 'compact', motionManifest: { presets: { 1: m } } }, fake);
+  assert.equal(fake.created.includes('/motion.png'), false);
+  assert.equal(selected.actors.a.mode, 'formal');
+  selected.release();
+});
+
+test('production asset selection loads only two identities, equipped spells and their actual guardian', async () => {
+  const motion = require('../games/wizard/public/motion');
+  const fake = fakeImages();
+  const selected = await assets().prepare({ quality: 'compact', motionManifest: motion,
+    spellEffects: { spells: { fireball: manifest(), frost: manifest(), blast: manifest() } },
+    appearances: { a: { preset: 3, guardian: 'fox' }, b: { preset: 8, guardian: 'wolf' } },
+    spells: { a: ['fireball', 'guardian'], b: ['frost'] } }, fake);
+  assert.equal(selected.actors.a.kind, 'motion');
+  assert.equal(selected.actors.b.kind, 'motion');
+  assert.deepEqual(Object.keys(selected.spells).sort(), ['fireball', 'frost']);
+  assert.deepEqual(Object.keys(selected.guardians), ['fox']);
+  assert.ok(selected.guardians.fox.manifest.clips.charge);
+  assert.ok(fake.created.some(url => url.includes('wizard-03-motion-v2')));
+  assert.ok(fake.created.some(url => url.includes('wizard-08-motion-v2')));
+  assert.equal(fake.created.some(url => /wizard-(01|02|04|05|06|07|09|10|11|12)-motion-v2/.test(url)), false);
+  assert.equal(fake.created.some(url => /guardian-(wolf|deer|owl|hare|otter)-motion/.test(url)), false);
+  assert.ok(selected.memoryBytes + selected.variantBudgetBytes <= 64 * 1024 * 1024);
+  selected.release();
+  assert.equal(selected.images.size, 0);
+});
+
+test('two instances of the same original identity share every image page', async () => {
+  const motion = require('../games/wizard/public/motion');
+  const fake = fakeImages();
+  const selected = await assets().prepare({ motionManifest: motion, appearances: { a: { preset: 12 }, b: { preset: 12 } }, spells: { a: [], b: [] } }, fake);
+  assert.equal(selected.actors.a.manifest, selected.actors.b.manifest);
+  for (const page of motion.presets[12].pages) assert.equal(fake.created.filter(url => url === page.url).length, 1);
+  selected.release();
+});
+
+test('complete pair budget is checked before either large identity starts loading', async () => {
+  const one = manifest(), two = manifest();
+  one.pages[0].url = '/large-a.png'; one.pages[0].size = [3072, 3072];
+  two.pages[0].url = '/large-b.png'; two.pages[0].size = [3072, 3072];
+  const fake = fakeImages();
+  const selected = await assets().prepare({ quality: 'compact', motionManifest: { presets: { 1: one, 2: two } },
+    appearances: { a: { preset: 1 }, b: { preset: 2 } } }, fake);
+  assert.equal(fake.created.some(url => url.startsWith('/large-')), false);
+  assert.deepEqual(selected.assetMode.wizard, ['formal', 'formal']);
+  selected.release();
+});
+
+test('historical guardian equipment without an appearance identity prepares its default deer', async () => {
+  const fake = fakeImages();
+  const selected = await assets().prepare({ motionManifest: require('../games/wizard/public/motion'),
+    appearances: { a: { preset: 3 }, b: { preset: 4 } }, spells: { a: ['guardian'], b: [] } }, fake);
+  assert.deepEqual(Object.keys(selected.guardians), ['deer']);
+  assert.ok(fake.created.some(url => url.includes('guardian-deer-motion')));
+  selected.release();
+});

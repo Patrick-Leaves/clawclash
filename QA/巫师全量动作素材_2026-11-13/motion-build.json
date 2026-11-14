@@ -1,0 +1,395 @@
+{
+  "revision": "wizard-full-motion-2026-11-13-v1",
+  "presets": {
+    "1": {
+      "identity": {
+        "preset": 1,
+        "textureFile": "wizard-formal-01.png",
+        "nativeSize": [
+          96,
+          96
+        ],
+        "pixelScale": 1,
+        "attachments": [
+          "wideBrimHat",
+          "goldStars",
+          "staff"
+        ],
+        "detail": "formal"
+      },
+      "clips": 274,
+      "frames": 1604,
+      "uniqueFrames": 557,
+      "pages": 3,
+      "decodedBytes": 12124160,
+      "sourceBytes": 788721
+    },
+    "2": {
+      "identity": {
+        "preset": 2,
+        "textureFile": "wizard-formal-02.png",
+        "nativeSize": [
+          96,
+          96
+        ],
+        "pixelScale": 1,
+        "attachments": [
+          "flameHat",
+          "wideCape",
+          "fireStaff"
+        ],
+        "detail": "formal"
+      },
+      "clips": 274,
+      "frames": 1604,
+      "uniqueFrames": 556,
+      "pages": 4,
+      "decodedBytes": 14483456,
+      "sourceBytes": 817902
+    },
+    "3": {
+      "identity": {
+        "preset": 3,
+        "textureFile": "wizard-03.png",
+        "nativeSize": [
+          32,
+          48
+        ],
+        "pixelScale": 2,
+        "attachments": [
+          "leafHood",
+          "branchStaff"
+        ],
+        "detail": "original-32x48-integer-2x"
+      },
+      "clips": 274,
+      "frames": 1604,
+      "uniqueFrames": 556,
+      "pages": 4,
+      "decodedBytes": 14221312,
+      "sourceBytes": 264605
+    },
+    "4": {
+      "identity": {
+        "preset": 4,
+        "textureFile": "wizard-04.png",
+        "nativeSize": [
+          32,
+          48
+        ],
+        "pixelScale": 2,
+        "attachments": [
+          "iceCrown",
+          "furCollar"
+        ],
+        "detail": "original-32x48-integer-2x"
+      },
+      "clips": 274,
+      "frames": 1604,
+      "uniqueFrames": 556,
+      "pages": 4,
+      "decodedBytes": 13697024,
+      "sourceBytes": 231487
+    },
+    "5": {
+      "identity": {
+        "preset": 5,
+        "textureFile": "wizard-05.png",
+        "nativeSize": [
+          32,
+          48
+        ],
+        "pixelScale": 2,
+        "attachments": [
+          "hood",
+          "faceScarf"
+        ],
+        "detail": "original-32x48-integer-2x"
+      },
+      "clips": 274,
+      "frames": 1604,
+      "uniqueFrames": 556,
+      "pages": 3,
+      "decodedBytes": 12255232,
+      "sourceBytes": 231790
+    },
+    "6": {
+      "identity": {
+        "preset": 6,
+        "textureFile": "wizard-06.png",
+        "nativeSize": [
+          32,
+          48
+        ],
+        "pixelScale": 2,
+        "attachments": [
+          "roundCap",
+          "sunMedallion"
+        ],
+        "detail": "original-32x48-integer-2x"
+      },
+      "clips": 274,
+      "frames": 1604,
+      "uniqueFrames": 556,
+      "pages": 3,
+      "decodedBytes": 11927552,
+      "sourceBytes": 222993
+    },
+    "7": {
+      "identity": {
+        "preset": 7,
+        "textureFile": "wizard-07.png",
+        "nativeSize": [
+          32,
+          48
+        ],
+        "pixelScale": 2,
+        "attachments": [
+          "grayBeard",
+          "lightningBelt"
+        ],
+        "detail": "original-32x48-integer-2x"
+      },
+      "clips": 274,
+      "frames": 1604,
+      "uniqueFrames": 556,
+      "pages": 3,
+      "decodedBytes": 11927552,
+      "sourceBytes": 221851
+    },
+    "8": {
+      "identity": {
+        "preset": 8,
+        "textureFile": "wizard-08.png",
+        "nativeSize": [
+          32,
+          48
+        ],
+        "pixelScale": 2,
+        "attachments": [
+          "headWrap",
+          "shoulderScarf",
+          "backScroll"
+        ],
+        "detail": "original-32x48-integer-2x"
+      },
+      "clips": 274,
+      "frames": 1604,
+      "uniqueFrames": 556,
+      "pages": 4,
+      "decodedBytes": 13565952,
+      "sourceBytes": 247075
+    },
+    "9": {
+      "identity": {
+        "preset": 9,
+        "textureFile": "wizard-09.png",
+        "nativeSize": [
+          32,
+          48
+        ],
+        "pixelScale": 2,
+        "attachments": [
+          "shellHairClip",
+          "longHair",
+          "waveHem"
+        ],
+        "detail": "original-32x48-integer-2x"
+      },
+      "clips": 274,
+      "frames": 1604,
+      "uniqueFrames": 556,
+      "pages": 3,
+      "decodedBytes": 11993088,
+      "sourceBytes": 223295
+    },
+    "10": {
+      "identity": {
+        "preset": 10,
+        "textureFile": "wizard-10.png",
+        "nativeSize": [
+          32,
+          48
+        ],
+        "pixelScale": 2,
+        "attachments": [
+          "brassGoggles",
+          "toolPouch"
+        ],
+        "detail": "original-32x48-integer-2x"
+      },
+      "clips": 274,
+      "frames": 1604,
+      "uniqueFrames": 556,
+      "pages": 3,
+      "decodedBytes": 11993088,
+      "sourceBytes": 224534
+    },
+    "11": {
+      "identity": {
+        "preset": 11,
+        "textureFile": "wizard-11.png",
+        "nativeSize": [
+          32,
+          48
+        ],
+        "pixelScale": 2,
+        "attachments": [
+          "catEars",
+          "tailBelt"
+        ],
+        "detail": "original-32x48-integer-2x"
+      },
+      "clips": 274,
+      "frames": 1604,
+      "uniqueFrames": 556,
+      "pages": 4,
+      "decodedBytes": 14155776,
+      "sourceBytes": 248248
+    },
+    "12": {
+      "identity": {
+        "preset": 12,
+        "textureFile": "wizard-12.png",
+        "nativeSize": [
+          32,
+          48
+        ],
+        "pixelScale": 2,
+        "attachments": [
+          "pumpkinMask",
+          "raggedCape"
+        ],
+        "detail": "original-32x48-integer-2x"
+      },
+      "clips": 274,
+      "frames": 1604,
+      "uniqueFrames": 556,
+      "pages": 4,
+      "decodedBytes": 12505088,
+      "sourceBytes": 233572
+    }
+  },
+  "guardians": {
+    "deer": {
+      "identity": {
+        "guardian": "deer",
+        "textureFile": "guardian-deer.png",
+        "nativeSize": [
+          48,
+          32
+        ],
+        "detail": "original-species-layered"
+      },
+      "clips": 5,
+      "frames": 40,
+      "uniqueFrames": 34,
+      "pages": 1,
+      "decodedBytes": 327680,
+      "sourceBytes": 5926
+    },
+    "wolf": {
+      "identity": {
+        "guardian": "wolf",
+        "textureFile": "guardian-wolf.png",
+        "nativeSize": [
+          48,
+          32
+        ],
+        "detail": "original-species-layered"
+      },
+      "clips": 5,
+      "frames": 40,
+      "uniqueFrames": 34,
+      "pages": 1,
+      "decodedBytes": 327680,
+      "sourceBytes": 5869
+    },
+    "fox": {
+      "identity": {
+        "guardian": "fox",
+        "textureFile": "guardian-fox.png",
+        "nativeSize": [
+          48,
+          32
+        ],
+        "detail": "original-species-layered"
+      },
+      "clips": 5,
+      "frames": 40,
+      "uniqueFrames": 34,
+      "pages": 1,
+      "decodedBytes": 262144,
+      "sourceBytes": 6520
+    },
+    "owl": {
+      "identity": {
+        "guardian": "owl",
+        "textureFile": "guardian-owl.png",
+        "nativeSize": [
+          48,
+          32
+        ],
+        "detail": "original-species-layered"
+      },
+      "clips": 5,
+      "frames": 40,
+      "uniqueFrames": 31,
+      "pages": 1,
+      "decodedBytes": 196608,
+      "sourceBytes": 5354
+    },
+    "hare": {
+      "identity": {
+        "guardian": "hare",
+        "textureFile": "guardian-hare.png",
+        "nativeSize": [
+          48,
+          32
+        ],
+        "detail": "original-species-layered"
+      },
+      "clips": 5,
+      "frames": 40,
+      "uniqueFrames": 34,
+      "pages": 1,
+      "decodedBytes": 327680,
+      "sourceBytes": 6364
+    },
+    "otter": {
+      "identity": {
+        "guardian": "otter",
+        "textureFile": "guardian-otter.png",
+        "nativeSize": [
+          48,
+          32
+        ],
+        "detail": "original-species-layered"
+      },
+      "clips": 5,
+      "frames": 40,
+      "uniqueFrames": 35,
+      "pages": 1,
+      "decodedBytes": 262144,
+      "sourceBytes": 5993
+    }
+  },
+  "manifestBytes": 687735,
+  "worstDistinctWizardPairBytes": 28704768,
+  "budget": {
+    "compactBytes": 67108864,
+    "standardBytes": 100663296,
+    "variantReserveBytes": 2097152,
+    "sceneBytes": 3686400,
+    "skillReserveBytes": 12582912,
+    "guardianReserveBytes": 2097152
+  },
+  "estimatedWorstMatchBytes": 49168384,
+  "measuredCombinationUpperBound": {
+    "equippedSpellLimit": 12,
+    "spellBytes": 9437184,
+    "guardianBytes": 655360,
+    "formalFireballBytes": 352256,
+    "decodedAndVariantBytes": 44933120
+  }
+}

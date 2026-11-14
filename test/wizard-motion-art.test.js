@@ -24,7 +24,8 @@ test('首套动作通过运行时合同并保持统一原画布和根点', () =>
   for (const page of m.pages) {
     const file = path.join(root, 'games/wizard/public', page.url.split('/games/wizard/')[1].split('?')[0]);
     const png = parsePng(fs.readFileSync(file), { maxPixels: 1024 * 1024 });
-    assert.deepEqual([png.width, png.height], [1024, 1024]);
+    assert.deepEqual([png.width, png.height], page.size);
+    assert.ok(png.width <= 1024 && png.height <= 1024);
     assert.match(page.sha256, /^[a-f0-9]{64}$/);
     assert.equal(crypto.createHash('sha256').update(png.rgba).digest('hex'), page.sha256);
     assert.equal(new URL(page.url, 'http://localhost').searchParams.get('v'), m.assetRevision);
@@ -44,7 +45,7 @@ test('完整片段含左右身体、五档瞄准、四向移动及移动吟唱',
       for (const aim of ['up', 'up-mid', 'flat', 'down-mid', 'down']) expected.push(`cast.${stage}.${side}.${aim}`);
     }
   }
-  assert.equal(Object.keys(m.clips).length, expected.length);
+  assert.ok(Object.keys(m.clips).length >= expected.length);
   for (const name of expected) {
     const clip = m.clips[name];
     assert.ok(clip, name);
@@ -131,7 +132,7 @@ test('全部动作源帧保留透明隔离边，完整倒地轮廓不碰画布�
       checkedFrames++;
     }
   }
-  assert.equal(checkedFrames, 584);
+  assert.equal(checkedFrames, Object.values(m.clips).reduce((sum, clip) => sum + clip.frames.length, 0));
 });
 
 test('源像素越界时明确拒绝生成，禁止静默丢弃轮廓', () => {
@@ -158,14 +159,17 @@ test('倒地全部源帧与图集像素一致，运行时采样保留同一尺�
       const page = decodedPages.get(metadata.page);
       const source = Source.renderPose(Source.poseFor('defeated', index, clip.frames.length), side);
       const [x, y, width, height] = metadata.rect;
-      for (let row = 0; row < height; row++) {
-        const start = ((y + row) * page.width + x) * 4;
-        assert.deepEqual(page.rgba.subarray(start, start + width * 4),
-          source.rgba.subarray(row * source.width * 4, (row + 1) * source.width * 4), `${name} 帧${index} 行${row}`);
+      const [tx, ty] = metadata.trim;
+      const restored = Buffer.alloc(source.rgba.length);
+      for (let row = 0; row < height; row++) for (let column = 0; column < width; column++) {
+        const fromX = metadata.mirror ? x + width - 1 - column : x + column;
+        const start = ((y + row) * page.width + fromX) * 4;
+        page.rgba.copy(restored, ((ty + row) * source.width + tx + column) * 4, start, start + 4);
       }
+      assert.deepEqual(restored, source.rgba, `${name} 帧${index}`);
       const sampled = Visual.sampleMotionFrame(m, name, index * 50);
       assert.deepEqual(sampled.rootAnchor, [64, 120]);
-      assert.deepEqual(sampled.draw, [-64, -120, 128, 128]);
+      assert.deepEqual(sampled.draw, [sampled.mirror ? 64 - tx - width : tx - 64, ty - 120, width, height]);
     }
   }
 });

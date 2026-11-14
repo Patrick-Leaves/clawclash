@@ -2,6 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { playerHarness, replayRecord, duelRecord } = require('./helpers/wizard-animation-player');
+const { makeSpellScenario, makeVisualReplay } = require('./helpers/wizard-full-scenarios');
 
 for (const hz of [30, 60, 120]) test(`real live player consumes ten seconds at ${hz}Hz`, async () => {
   const h = playerHarness();
@@ -25,9 +26,10 @@ test('prepared resources are reused by drawing with default historical seat iden
   h.pump(0);
   assert.equal(h.requests.length, loaded, 'drawing must use only prepared images');
   assert.equal(new Set(h.requests).size, h.requests.length, 'first draw must reuse the preparation image objects');
-  assert.ok(h.draws.some(draw => draw[0]?.url?.includes('wizard-formal-02')));
+  assert.equal(h.selections[0].actors.b.kind, 'motion');
+  assert.ok(h.draws.some(draw => draw[0]?.url?.includes('wizard-02-motion-v2')));
   const roles = h.draws.filter(draw => draw[0]?.url?.includes('/wizard-'));
-  assert.ok(roles[0][0].url.includes('wizard-formal-02'), 'physical left must retain seat b preset 02');
+  assert.ok(roles[0][0].url.includes('wizard-02-motion-v2'), 'physical left must retain seat b preset 02');
   player.destroy();
 });
 
@@ -104,7 +106,7 @@ test('slow image preparation preserves the initial frame until the ready barrier
 });
 
 test('locked fallback groups keep original identities and image instances across repeated frames', async () => {
-  const h = playerHarness({ fail: url => /hall-formal|wizard-01-motion|wizard-formal-02/.test(url) });
+  const h = playerHarness({ fail: url => /hall-formal|wizard-0[12]-motion|wizard-formal-02/.test(url) });
   const player = h.sandbox.WizardRender.createReplay(h.canvas, replayRecord({ leftSeat: 'b' }));
   await player.ready;
   const assets = h.selections[0];
@@ -178,7 +180,10 @@ test('motion grayscale and flash variants stay within a bounded single-frame pix
   const selection = h.selections[0];
   const manifest = selection.motionManifest.a;
   assert.ok(manifest);
-  for (const motion of Object.values(manifest.frames).slice(0, 100)) {
+  const frames = Object.values(manifest.frames);
+  const visited = new Set();
+  for (const motion of frames) {
+    visited.add(`${manifest.pages.find(page => page.id === motion.page).url}/${motion.rect.join(',')}/gray`);
     latest.view.me.status.petrify = 1;
     latest.view.me.motion = { ...motion, url: manifest.pages.find(page => page.id === motion.page).url,
       draw: [-64, -92, motion.rect[2], motion.rect[3]] };
@@ -188,7 +193,10 @@ test('motion grayscale and flash variants stay within a bounded single-frame pix
   assert.ok(h.pixelReads.length > 0);
   assert.ok(h.pixelReads.every(([width, height]) => width <= 128 && height <= 128));
   assert.ok(selection.variantMemoryBytes <= selection.variantBudgetBytes);
-  assert.ok(selection.frameVariants.size < 100);
+  assert.ok(selection.frameVariants.size < visited.size, '遍历真实裁边帧后必须发生缓存淘汰');
+  assert.ok([...visited].some(key => !selection.frameVariants.has(key)), '旧帧变体应被淘汰');
+  const retainedBytes = [...selection.frameVariants.values()].reduce((bytes, canvas) => bytes + canvas.width * canvas.height * 4, 0);
+  assert.equal(selection.variantMemoryBytes, retainedBytes);
   player.destroy();
   assert.equal(selection.variantMemoryBytes, 0);
   assert.equal(selection.frameVariants.size, 0);
@@ -270,19 +278,21 @@ test('repeated real player teardown releases owned images and frame variants', a
   assert.equal(h.errors.length, 0);
 });
 
-test('historical guardian projectiles use the owning seat appearance after swapping display sides', async () => {
-  const h = playerHarness();
+for (const fallback of [false, true]) test(`historical guardian keeps its owning appearance across swapped seats, fallback=${fallback}`, async () => {
+  const h = playerHarness({ fail: url => fallback && /guardian-.*-motion-v2/.test(url) });
   let latest;
-  const record = replayRecord({ leftSeat: 'b' });
-  record.appearances = { a: { kind: 'preset', preset: 1, guardian: 'owl' }, b: { kind: 'preset', preset: 2, guardian: 'hare' } };
+  const scenario = makeSpellScenario('guardian', { leftSeat: 'b' });
+  const record = makeVisualReplay(scenario.replay, { guardianA: 'owl', guardianB: 'hare' });
   const player = h.sandbox.WizardRender.createReplay(h.canvas, record, { onFrame(frame) { latest = frame; } });
   await player.ready;
-  latest.view.game.projectiles = [{ spell: 'guardian', owner: 'me', ownerSeat: 'b', pos: [4, 3], screen: [180, 190] }];
   h.draws.length = 0;
-  h.sandbox.WizardRender.drawScene(h.ctx, { view: latest.view, fx: [], flash: {}, time: 0,
-    appearances: record.appearances, assetSelection: h.selections[0],
-    assetMode: { scene: 'formal', wizard: { left: 'formal', right: 'formal' }, fireball: 'formal' } });
-  assert.ok(h.draws.some(draw => draw[0]?.url?.endsWith('guardian-hare.png')));
-  assert.ok(!h.draws.some(draw => draw[0]?.url?.endsWith('guardian-owl.png')));
+  const charge = scenario.checkpoints.find(point => point.stage === 'charge');
+  player.seek(charge.completedSteps);
+  const guardian = latest.view.game.guardians.find(item => item.ownerSeat === 'a');
+  assert.equal(guardian.guardianId, 'owl');
+  assert.equal(guardian.state, 'charge');
+  const expected = fallback ? /guardian-owl\.png$/ : /guardian-owl-motion-v2-p0\.png/;
+  assert.ok(h.draws.some(draw => expected.test(draw[0]?.url || '')));
+  assert.ok(!h.draws.some(draw => /guardian-hare/.test(draw[0]?.url || '')));
   player.destroy();
 });

@@ -690,6 +690,14 @@
       return canvas;
     } catch { return null; }
   }
+  function applyActorTransform(ctx, w) {
+    if (w.visualTransform) {
+      const transform = w.visualTransform;
+      ctx.translate(transform.offset[0], transform.offset[1]);
+      ctx.rotate(transform.rotation);
+      ctx.scale(transform.scale[0], transform.scale[1]);
+    } else if (w.status && w.status.hang > 0) { ctx.translate(0, -48); ctx.scale(1, -1); }
+  }
   function drawMotionSprite(ctx, w, side, opts) {
     const motion = w.motion;
     const selection = opts.assetSelection;
@@ -699,7 +707,8 @@
     const hurt = opts.flash && opts.flash[side] > 0;
     ctx.save();
     ctx.translate(Math.round(x), Math.round(y));
-    if (w.status && w.status.hang > 0) { ctx.translate(0, -48); ctx.scale(1, -1); }
+    applyActorTransform(ctx, w);
+    if (motion.mirror) ctx.scale(-1, 1);
     const gray = w.status && w.status.petrify > 0 ? motionFrameVariant(selection, item.image, motion, 'gray') : null;
     if (gray) ctx.drawImage(gray, 0, 0, gray.width, gray.height, ...motion.draw);
     else ctx.drawImage(item.image, ...motion.rect, ...motion.draw);
@@ -743,8 +752,8 @@
           : visual.frame('wizard', roleState(w, { ...opts, side }), opts.time, channel))
       : { index: upload ? 0 : dead ? 3 : hurt ? 2 : w.casting ? 1 : 0, width: hd ? 64 : 32, height: hd ? 96 : 48, anchor: hd ? [32, 92] : [16, 46] };
     ctx.save(); ctx.translate(Math.round(x), Math.round(y + (dead ? 0 : Math.sin(opts.time / 300) >= 0 ? 1 : 0)));
+    applyActorTransform(ctx, w);
     if (side === 'right') ctx.scale(-1, 1);
-    if (w.status && w.status.hang > 0) { ctx.translate(0, -48); ctx.scale(1, -1); }
     if (dead) {
       const p = opts.defeatProgress || 0;
       ctx.globalAlpha = 1 - 0.6 * p;
@@ -955,9 +964,9 @@
     if (!hasSprite) {
     ctx.save();
     ctx.translate(sx, sy + bob);
+    applyActorTransform(ctx, w);
     if (flip) ctx.scale(-1, 1);
     if (st.petrify > 0) ctx.globalAlpha = 0.85;
-    if (st.hang > 0) ctx.scale(1, -1);
     // 影子已画；长袍
     ctx.fillStyle = st.petrify > 0 ? '#9a9fb5' : pal.robe;
     ctx.fillRect(-6, -18, 12, 16);
@@ -984,8 +993,8 @@
     if (st.stun > 0) star(ctx, top[0], top[1] - 40, '#ffe066', opts.time || 0);
     if (st.silence > 0) bubble(ctx, top[0] + 10, top[1] - 38, '…', '#2a2f7a');
     if (st.dance > 0) bubble(ctx, top[0] - 10, top[1] - 38, '♪', '#ff6fc8');
-    if (w.shield > 0) shieldBubble(ctx, top[0], top[1] - 16);
-    if (w.guardian) guardianBlob(ctx, top[0] + (flip ? -18 : 18), top[1] - 8, side, opts.appearance && opts.appearance.guardian, opts.time);
+    if (w.shield > 0 && !w.visualTransform) shieldBubble(ctx, top[0], top[1] - 16);
+    if (w.guardian && !opts.independentGuardians) guardianBlob(ctx, top[0] + (flip ? -18 : 18), top[1] - 8, side, opts.appearance && opts.appearance.guardian, opts.time);
     if (w.casting) {
       // 吟唱魔法阵 + 读条 + 咒语名
       const c = SPELL_COLOR[w.casting.spell] || '#fff';
@@ -1041,15 +1050,58 @@
     paintSpellShape(ctx, 'guardian', x, y, { size: 1.1, time, dir: side === 'right' ? -1 : 1, color: '#d8e2f0' });
   }
 
+  function drawSample(ctx, motion, x, y, angle = 0, scale = 1) {
+    const item = motion && imageFor(motion.url);
+    if (!item) return false;
+    ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(angle);
+    if (motion.mirror) ctx.scale(-1, 1);
+    ctx.scale(scale, scale);
+    ctx.drawImage(item.image, ...motion.rect, ...motion.draw);
+    ctx.restore();
+    return true;
+  }
+  function drawSpellPhase(ctx, e, time) {
+    const [x, y] = e.attach === 'wand' ? e.fromScreen || e.contactScreen : e.contactScreen || e.fromScreen || scenePoint(e.at[0], e.at[1]);
+    const progress = Number.isFinite(e.life) ? Math.min(1, e.time / Math.max(1, e.life)) : 0;
+    const phaseScale = e.stage === 'cast' ? .45 + (e.intensity == null ? .35 : e.intensity * .35)
+      : e.stage === 'status' ? ['slowT', 'bleed'].includes(e.stateKey) ? .65 : .8 : 1;
+    const size = e.ground && e.radius > 0 ? Math.min(2, e.radius * .8) : phaseScale;
+    if (e.spell === 'fireball' && e.stage === 'impact' && visual) {
+      const frame = optsAssetMode(ctx) === 'formal' ? visual.formalFireballFrame('impact', progress) : visual.fireballFrame('impact', progress);
+      const item = imageFor(frame.atlas);
+      if (item) {
+        ctx.drawImage(item.image, frame.index * 96, 0, 96, 96, Math.round(x - frame.pivot[0]), Math.round(y - frame.pivot[1]), 96, 96);
+        return;
+      }
+    }
+    if (drawSample(ctx, e.motion, x, y, e.angle || 0, size)) return;
+    // The same spell silhouette remains identifiable when an atlas group fails.
+    const scale = e.stage === 'impact' ? .8 + progress * .8 : e.stage === 'end' || e.stage === 'expire' ? 1.1 + progress * .5 : phaseScale;
+    paintSpellShape(ctx, e.spell, x, y, { size: scale, time: e.time || time, color: e.color, dir: e.side === 'right' ? -1 : 1, ang: e.angle || 0 });
+    if (e.stage === 'blocked') {
+      ctx.strokeStyle = '#cdeaff'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(x, y, 6 + progress * 14, -.9, .9); ctx.stroke();
+    }
+  }
   function drawEffects(ctx, fx, time) {
     for (const e of fx) {
+      if (e.replacedBySpell) continue;
       const life = e.life > 0 ? e.life : 1;
       const k = Math.max(0, Math.min(1, (e.time || 0) / life));
       if (k >= 1) continue;
       const fade = Math.max(0, 1 - k);
       ctx.globalAlpha = fade;
       const color = e.color || '#ffffff';
-      if (e.type === 'fireball-cast') {
+      if (e.type === 'spell-phase') {
+        drawSpellPhase(ctx, e, time);
+      } else if (e.type === 'clash-end') {
+        drawSpellPhase(ctx, e, time);
+        if (e.geometry) for (const beam of Object.values(e.geometry.beams)) {
+          const [x, y] = beam.fromScreen, [mx, my] = e.geometry.meetingScreen;
+          ctx.strokeStyle = SPELL_COLOR[beam.spell]; ctx.lineWidth = 2 * fade;
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(lerp(mx, x, k), lerp(my, y, k)); ctx.stroke();
+        }
+      } else if (e.type === 'fireball-cast') {
         const [x, y] = e.contactScreen || e.fromScreen || scenePoint(e.at[0], e.at[1]);
         paintSpellShape(ctx, 'fireball', x + (e.contactScreen ? 0 : e.side === 'right' ? -14 : 14), y - (e.contactScreen ? 0 : 26), { size: 0.7, time, dir: e.side === 'right' ? -1 : 1, color });
       } else if (e.type === 'fireball-flight') {
@@ -1083,6 +1135,15 @@
         const to = Array.isArray(e.to) ? e.to : from;
         const [x0, y0] = e.fromScreen || scenePoint(from[0], from[1]);
         const [x1, y1] = e.toScreen || e.contactScreen || scenePoint(to[0], to[1]);
+        const texture = e.motion && imageFor(e.motion.url);
+        if (texture) {
+          ctx.save(); ctx.translate(x0, y0); ctx.rotate(Math.atan2(y1 - y0, x1 - x0));
+          // Use the beam's central body strip, leaving the original world end intact.
+          ctx.drawImage(texture.image, e.motion.rect[0] + 8, e.motion.rect[1] + 20, 48, 24,
+            0, -9, Math.max(1, Math.hypot(x1 - x0, y1 - y0)), 18);
+          ctx.restore();
+          continue;
+        }
         ctx.strokeStyle = 'rgba(255,255,255,.7)';
         ctx.lineWidth = Math.max(2, 4 - k * 2);
         ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
@@ -1092,6 +1153,20 @@
         if (e.spell) paintSpellShape(ctx, e.spell, x1, y1, { size: 1.2, time, dir: x1 >= x0 ? 1 : -1, color });
         ctx.globalAlpha = fade;
       } else if (e.type === 'cone') {
+        if (e.polygon) {
+          ctx.fillStyle = color; ctx.globalAlpha = fade * .12;
+          ctx.beginPath(); ctx.moveTo(...e.polygon[0]);
+          for (const point of e.polygon.slice(1)) ctx.lineTo(...point);
+          ctx.closePath(); ctx.fill();
+          ctx.globalAlpha = fade; ctx.strokeStyle = color; ctx.lineWidth = 2;
+          const ring = e.polygon.slice(1);
+          ctx.beginPath();
+          ring.forEach((point, i) => { const p = [lerp(e.polygon[0][0], point[0], .25 + k * .75), lerp(e.polygon[0][1], point[1], .25 + k * .75)]; if (i) ctx.lineTo(...p); else ctx.moveTo(...p); });
+          ctx.stroke();
+          const center = ring[Math.floor(ring.length / 2)];
+          drawSample(ctx, e.motion, lerp(e.polygon[0][0], center[0], .3 + k * .7), lerp(e.polygon[0][1], center[1], .3 + k * .7), e.ang, .8);
+          continue;
+        }
         const from = Array.isArray(e.from) ? e.from : [0, 0];
         const [x, y] = e.fromScreen || scenePoint(from[0], from[1]);
         const ang = e.toScreen && e.fromScreen ? Math.atan2(e.toScreen[1] - y, e.toScreen[0] - x) : e.ang || 0;
@@ -1108,6 +1183,12 @@
         if (e.spell) paintSpellShape(ctx, e.spell, x + Math.cos(ang) * 20, y + Math.sin(ang) * 10, { size: 1.2, time, dir: 1, color });
       } else if (e.type === 'self') {
         const [x, y] = e.contactScreen || e.fromScreen || scenePoint(e.at[0], e.at[1]);
+        if (e.spell === 'dispel' && e.radius > 0) {
+          const origin = scenePoint(0, 0), rim = scenePoint(e.radius * k, 0), depth = scenePoint(0, e.radius * k);
+          ctx.strokeStyle = color; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.ellipse(x, y, Math.max(1, Math.abs(rim[0] - origin[0])), Math.max(1, Math.abs(depth[1] - origin[1])), 0, 0, Math.PI * 2); ctx.stroke();
+        }
+        if (e.motion) { drawSpellPhase(ctx, e, time); continue; }
         ctx.fillStyle = color;
         for (let i = 0; i < 12; i++) {
           const a = i * 0.5236;
@@ -1139,7 +1220,7 @@
     ctx.globalAlpha = 1;
   }
 
-  function drawProjectiles(ctx, list, appearances, time) {
+  function drawProjectiles(ctx, list, appearances, time, guardians = []) {
     const fireballProgress = (p) => {
       if (Number.isFinite(p.progress)) return Math.max(0, Math.min(1, p.progress));
       // engine view 已提供 rangeLeft；炎弹的配置射程是 12 格，按剩余寿命得到方向无关的 0→1 进度。
@@ -1154,6 +1235,7 @@
     for (const p of list) {
       const [x, y] = p.screen || scenePoint(p.pos[0], p.pos[1]);
       if (p.spell === 'guardian') {
+        if (p.id != null && guardians.some(item => item.state === 'charge' && item.entityId === p.id)) continue;
         const seat = p.ownerSeat || (p.owner === 'me' ? 'a' : 'b');
         const a = appearances && appearances[seat];
         guardianBlob(ctx, x, y, p.owner === 'me' ? 'left' : 'right', a && a.guardian, time, true);
@@ -1166,8 +1248,9 @@
       const velocity = activeProject === projectPoint && visual?.projectVector
         ? visual.projectVector([vx, vy]) : [next[0] - origin[0], next[1] - origin[1]];
       const angle = Math.atan2(velocity[1], velocity[0]);
+      if (p.spell !== 'fireball' && p.motion && drawSample(ctx, p.motion, x, y, angle, Math.max(.55, Math.min(1.3, size)))) continue;
       if (p.spell === 'fireball') {
-        const progress = fireballProgress(p);
+        const progress = Number.isFinite(p.ageMs) ? (p.ageMs % 480) / 480 : fireballProgress(p);
         const frame = visual && typeof visual.fireballFrame === 'function'
           ? (optsAssetMode(ctx) === 'formal' ? visual.formalFireballFrame('flight', progress) : visual.fireballFrame('flight', progress)) : { atlas: '/games/wizard/sprites/spell-fireball-hd.png', index: Math.min(7, Math.floor(progress * 8)), pivot: [32, 32] };
         const item = imageFor(frame.atlas);
@@ -1190,15 +1273,30 @@
         ctx.fillStyle = i === 1 ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.28)';
         ctx.fillRect(Math.round(tx) - 1, Math.round(ty) - 1, 2, 2);
       }
-      paintSpellShape(ctx, p.spell, x, y, { size, time, dir: vx >= 0 ? 1 : -1, ang: angle });
+      ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
+      paintSpellShape(ctx, p.spell, 0, 0, { size, time: p.ageMs == null ? time : p.ageMs, dir: 1, ang: 0 });
+      ctx.restore();
     }
   }
 
   function drawZones(ctx, list, time) {
     for (const z of list) {
-      const [x, y] = scenePoint(z.center[0], z.center[1]);
-      const r = Math.max(8, z.radius * 30);
+      const [x, y] = z.screen || scenePoint(z.center[0], z.center[1]);
+      const origin = scenePoint(0, 0), rim = scenePoint(z.radius, 0), depth = scenePoint(0, z.radius);
+      const r = Math.max(1, Math.abs(rim[0] - origin[0])), ry = Math.max(1, Math.abs(depth[1] - origin[1]));
+      ctx.strokeStyle = z.spell === 'hellfire' ? 'rgba(255,143,53,.65)' : 'rgba(255,106,65,.65)';
+      ctx.fillStyle = z.spell === 'hellfire' ? 'rgba(159,50,45,.15)' : 'rgba(155,51,41,.1)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.ellipse(x, y, r, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       if (z.spell === 'hellfire') {
+        if (z.motion) {
+          for (let i = 0; i < 5; i++) {
+            const angle = i * Math.PI * 2 / 5;
+            drawSample(ctx, z.motion, x + Math.cos(angle) * r * .48, y + Math.sin(angle) * ry * .48 - 10,
+              0, .65 + .1 * Math.sin(z.ageMs / 170 + i));
+          }
+          continue;
+        }
         // 火海边缘的火星（方块）+ 三簇火舌（形状画笔）。
         for (let i = 0; i < 10; i++) {
           const a = i * 0.6283 + time / 500;
@@ -1217,25 +1315,38 @@
           ctx.fillStyle = i === 0 ? 'rgba(255,59,59,.35)' : 'rgba(11,14,26,.35)';
           ctx.fillRect(Math.round(x - w), Math.round(y + i * 3), Math.max(2, Math.round(w * 2)), 2);
         }
-        const hgt = Math.max(0, Math.min(60, (z.landsIn || 0) * 60));
-        paintSpellShape(ctx, z.spell, x, y - hgt - 4, { size: 1.4, time, dir: 1 });
+        const ground = z.flightGroundScreen || [x, y];
+        ctx.fillStyle = 'rgba(11,14,26,.45)'; ctx.beginPath(); ctx.ellipse(ground[0], ground[1], 5, 2, 0, 0, Math.PI * 2); ctx.fill();
+        const screen = z.flightScreen || [x, y - Math.max(0, Math.min(60, (z.landsIn || 0) * 60)) - 4];
+        if (!drawSample(ctx, z.motion, screen[0], screen[1], 0, .75)) paintSpellShape(ctx, z.spell, screen[0], screen[1], { size: 1.4, time: z.ageMs || time, dir: 1 });
       }
     }
   }
 
   function drawClash(ctx, clash, time) {
     if (!clash) return;
-    const [x0, y0] = scenePoint(9, 3);
-    ctx.strokeStyle = 'rgba(92,200,255,.85)'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(x0 - 60, y0); ctx.lineTo(x0 + 60, y0); ctx.stroke();
-    const push = Math.max(-50, Math.min(50, (clash.myTotal - clash.oppTotal) * 12));
+    const [x0, y0] = clash.geometry?.meetingScreen || scenePoint(9, 3);
+    if (clash.geometry?.beams) {
+      for (const [seat, beam] of Object.entries(clash.geometry.beams)) {
+        const strength = Math.max(0, clash.total?.[seat] || 0);
+        ctx.strokeStyle = SPELL_COLOR[beam.spell] || '#d9eeff'; ctx.lineWidth = 2 + Math.min(3, strength / 3);
+        ctx.beginPath(); ctx.moveTo(...beam.fromScreen); ctx.lineTo(x0, y0); ctx.stroke();
+        const flow = (time / 320 + strength * .07) % 1;
+        ctx.fillStyle = SPELL_COLOR[beam.spell] || '#d9eeff';
+        ctx.fillRect(lerp(beam.fromScreen[0], x0, flow) - 1, lerp(beam.fromScreen[1], y0, flow) - 1, 2 + Math.min(2, strength / 4), 2);
+        ctx.strokeStyle = '#f4fcff'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(...beam.fromScreen); ctx.lineTo(x0, y0); ctx.stroke();
+      }
+    } else {
+      ctx.strokeStyle = 'rgba(92,200,255,.85)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(x0 - 60, y0); ctx.lineTo(x0 + 60, y0); ctx.stroke();
+    }
+    const pulse = 1 + Math.sin(time / 65) * .2;
     // 交点光球用方块叠出，避免柔边圆。
     ctx.fillStyle = '#ffd84a';
-    ctx.fillRect(Math.round(x0 + push) - 3, Math.round(y0) - 3, 6, 6);
+    ctx.fillRect(Math.round(x0) - 3 * pulse, Math.round(y0) - 3 * pulse, 6 * pulse, 6 * pulse);
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(Math.round(x0 + push) - 1, Math.round(y0) - 1, 2, 2);
-    ctx.strokeStyle = 'rgba(255,59,59,.85)';
-    ctx.beginPath(); ctx.moveTo(x0 + push, y0); ctx.lineTo(x0 + 60, y0); ctx.stroke();
+    ctx.fillRect(Math.round(x0) - 1, Math.round(y0) - 1, 2, 2);
     // 角力条（顶部中间，替代倒计时）
     const total = Math.max(1, clash.myTotal + clash.oppTotal);
     const w = 120, left = (RAW_W - w) / 2;
@@ -1245,6 +1356,30 @@
     ctx.strokeStyle = '#ffe066'; ctx.strokeRect(left, 10, w, 8);
     ctx.fillStyle = '#e6fbff'; ctx.font = '7px monospace'; ctx.textAlign = 'center';
     ctx.fillText(`角力 第 ${clash.round} / 5 回合`, RAW_W / 2, 27);
+  }
+
+  function drawGuardians(ctx, guardians, time, display) {
+    for (const guardian of guardians || []) {
+      const [x, y] = guardian.screen;
+      const side = guardian.ownerSeat === (display?.left || 'a') ? 'left' : 'right';
+      const alpha = guardian.state === 'form' ? Math.min(1, .15 + guardian.ageMs / 300)
+        : guardian.state === 'end' ? Math.max(0, 1 - guardian.ageMs / 360) : 1;
+      ctx.save(); ctx.globalAlpha = alpha;
+      const facingLeft = guardian.state === 'charge' ? Math.cos(guardian.angle) < 0 : side === 'right';
+      ctx.translate(x, y);
+      if (facingLeft) ctx.scale(-1, 1);
+      const angle = guardian.state === 'charge' ? Math.atan2(Math.sin(guardian.angle), Math.abs(Math.cos(guardian.angle))) : 0;
+      if (!drawSample(ctx, guardian.motion, 0, 0, angle)) guardianBlob(ctx, 0, 0, 'left', guardian.guardianId, guardian.ageMs || time, guardian.state === 'charge');
+      if (guardian.state === 'intercept') {
+        ctx.strokeStyle = '#ebfcff'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, -8, 9 + guardian.ageMs / 25, -.9, .9); ctx.stroke();
+      }
+      ctx.restore();
+      if (guardian.charges > 0 && ['form', 'guard', 'intercept'].includes(guardian.state)) {
+        ctx.fillStyle = '#deffff';
+        for (let i = 0; i < guardian.charges; i++) ctx.fillRect(Math.round(x - 3 + i * 5), Math.round(y + 8), 3, 2);
+      }
+    }
   }
 
   // ------------------------------------------------------------
@@ -1391,10 +1526,12 @@
       drawWizard(ctx, a.data, a.side, { time, flash, chantFull: 12, assetMode: sideMode,
         appearance: opts.appearances && opts.appearances[appearanceSeat],
         assetSelection: opts.assetSelection,
+        independentGuardians: Array.isArray(view.game.guardians),
         assetActor: opts.assetSelection && opts.assetSelection.actors[appearanceSeat],
         defeatProgress: Math.min(1, (a.data.action ? a.data.action.ageMs : time - fallen[a.side]) / 500) });
     }
-    drawProjectiles(ctx, view.game.projectiles, opts.appearances, time);
+    drawProjectiles(ctx, view.game.projectiles, opts.appearances, time, view.game.guardians);
+    drawGuardians(ctx, view.game.guardians, time, view.display);
     drawEffects(ctx, pruneEffects(fx), time);
     drawClash(ctx, view.game.clash, time);
     drawHallFront(ctx, hallMode);
@@ -1598,6 +1735,7 @@
         names: SPELL_NAME,
         colors: SPELL_COLOR,
         statusText: STATUS_TEXT,
+        appearances: payload.appearances,
       });
       let batch = 0;
       while (!st.over) {
@@ -1785,7 +1923,7 @@
     const botBot = bot.make();
     const names = { a: myName || LIVE_NAMES.left, b: botName || LIVE_NAMES.right, left: LIVE_NAMES.left, right: LIVE_NAMES.right };
     let track = P.createTrack(E.takePresentationStep(st), {
-      spellbook: E.publicBook(st.book), names: SPELL_NAME, colors: SPELL_COLOR, statusText: STATUS_TEXT,
+      spellbook: E.publicBook(st.book), names: SPELL_NAME, colors: SPELL_COLOR, statusText: STATUS_TEXT, appearances,
     });
     let playback = D.createPlayback({ events: [], endTick: 0, live: true, speed: 1 });
     let selection = null;

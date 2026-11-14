@@ -168,6 +168,8 @@
     const sign = options.mirror ? -1 : 1;
     const [rootX, rootY] = manifest.rootAnchor;
     const [x, y, width, height] = frame.trim;
+    const imageMirror = !!frame.mirror !== !!options.mirror;
+    const desiredX = (options.mirror ? rootX - x - width : x - rootX) * scale;
     const sockets = {};
     for (const [name, point] of Object.entries(frame.sockets || {})) {
       sockets[name] = [(point[0] - rootX) * scale * sign, (point[1] - rootY) * scale];
@@ -175,7 +177,7 @@
     return {
       id: ref.id, index, page: frame.page, url: page.url, rect: frame.rect.slice(), trim: frame.trim.slice(),
       durationMs: ref.durationMs, elapsedMs: t - elapsed, sourceSize: manifest.sourceSize.slice(), rootAnchor: manifest.rootAnchor.slice(),
-      draw: [(options.mirror ? rootX - x - width : x - rootX) * scale, (y - rootY) * scale, width * scale, height * scale], sockets, mirror: !!options.mirror,
+      draw: [imageMirror ? -desiredX - width * scale : desiredX, (y - rootY) * scale, width * scale, height * scale], sockets, mirror: imageMirror,
     };
   }
   function pad2(value) {

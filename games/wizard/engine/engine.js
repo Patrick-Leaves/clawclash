@@ -62,7 +62,10 @@
         spells: w.spells.slice(), cooldowns: { ...w.cd }, status: { ...w.st },
         casting: w.chant ? { spell: w.chant.spell, castId: presentationCast(st, w),
           startTick: w.chant.start, releaseTick: w.chant.release, aim: presentationCopy(w.chant.aim) } : null,
-        shield: w.shield, guardian: presentationCopy(w.guardian),
+        shield: w.shield,
+        shieldCastId: capture.shieldCast[w.seat] || null,
+        guardian: w.guardian ? { ...presentationCopy(w.guardian), castId: capture.guardianCast[w.seat] || null } : null,
+        bleed: w.bleed ? { ...presentationCopy(w.bleed), castId: capture.entities.get(w.bleed)?.castId || null } : null,
       };
     }
     return {
@@ -112,7 +115,7 @@
     const metadata = kind === 'zone' ? presentationZone(st, entity) : capture.entities.get(entity);
     presentationEvent(st, { type: 'entityEnd', entityKind: kind, entityId: kind === 'zone' ? metadata.entityId : entity.id,
       castId: metadata?.castId || null, actorSeat: entity.owner, spell: entity.spell,
-      contact: [entity.x, entity.y], endReason, ...detail });
+      contact: [entity.x, entity.y], radius: entity.radius, endReason, ...detail });
   }
 
   function takePresentationStep(st) {
@@ -194,7 +197,7 @@
     }
     if (o.capturePresentation) {
       const capture = { queue: [], current: null, phase: null, nextEvent: 0, nextCast: 0, nextZone: 0,
-        cast: {}, entities: new WeakMap(), guardianCast: {}, clashBeam: null };
+        cast: {}, entities: new WeakMap(), guardianCast: {}, shieldCast: {}, clashBeam: null };
       PRESENTATION.set(st, capture);
       capture.queue.push({ kind: 'initial', schemaVersion: 1, version, leftSeat, completedSteps: 0, finalSnapshot: presentationSnapshot(st) });
     }
@@ -635,6 +638,8 @@
     const beforeStatus = presentationStatus(st, w);
     if (sp.id === 'shield') {
       w.shield = sp.duration;
+      const capture = PRESENTATION.get(st);
+      if (capture) capture.shieldCast[w.seat] = presentationCast(st, w);
     } else if (sp.id === 'dispel') {
       for (const k of TIMED) w.st[k] = 0;
       w.st.slowT = 0; w.st.slowF = 1000;

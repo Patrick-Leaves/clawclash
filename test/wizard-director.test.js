@@ -119,6 +119,33 @@ test('ko 局末尾追加合成事件', () => {
   assert.equal(scan.events.filter((e) => e.type === 'ko').length, 1, '击倒事件只追加一次');
 });
 
+test('scanReplay 每步确认已消费事件，密集长局保持原事件与终局', () => {
+  const { makeDenseScenario } = require('./helpers/wizard-full-scenarios');
+  const D = load();
+  for (const version of [1, 2]) {
+    const payload = makeDenseScenario({ version, leftSeat: 'b' }).replay;
+    const reference = replayState(D, payload);
+    const expected = [];
+    while (!reference.over) {
+      E.step(reference, null);
+      for (const event of D.freshEvents(E.buildView(reference, 'a'), reference.tick - 1)) {
+        if (event.type === 'hit' && event.status === undefined && reference.book[event.spell]?.status) event.status = true;
+        expected.push(event);
+      }
+    }
+    let delivered = 0;
+    const scan = D.scanReplay(payload, { ...E, buildView(state, seat) {
+      const view = E.buildView(state, seat);
+      delivered += view.game.events.length;
+      return view;
+    } });
+    assert.deepEqual(Array.from(scan.events, event => ({ ...event })), expected.map(event => ({ ...event })));
+    assert.equal(scan.endTick, reference.tick);
+    assert.deepEqual({ ...scan.over }, reference.over);
+    assert.equal(delivered, reference.seq, '预扫描不应重复构造历史事件');
+  }
+});
+
 test('扫描失败时抛出可识别的错误', () => {
   const D = load();
   assert.throws(() => D.scanReplay({}, E), /回放/);

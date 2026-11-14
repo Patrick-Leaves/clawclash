@@ -1,0 +1,11 @@
+{
+  "completed": true,
+  "speedButtons": 36,
+  "normalAndLastSlowClipPlayable": true,
+  "scrubberSeekSeconds": 193,
+  "narrow": {
+    "width": 375,
+    "scrollWidth": 375
+  },
+  "errors": []
+}

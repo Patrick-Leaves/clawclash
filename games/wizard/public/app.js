@@ -11,6 +11,7 @@ let liveSpells = [];
 let replayPlayer = null;
 let replaySeeking = false;
 let liveGeneration = 0;
+let liveRequestGeneration = 0;
 let replayGeneration = 0;
 let replayRequestGeneration = 0;
 
@@ -75,7 +76,7 @@ async function openAppearance() {
   toast('巫师创建后外观不能更换');
 }
 
-const { show: showWzTab } = makeTabs({
+const { show: showWizardPanel } = makeTabs({
   panelClass: 'wz-panel', panelPrefix: 'wztab-',
   onTab: {
     wzleaderboard: loadLeaderboard,
@@ -84,6 +85,22 @@ const { show: showWzTab } = makeTabs({
     wzplay: () => { loadOpponents(); updateWatchBtn(); },
   },
 });
+
+function closeReplay() {
+  ++replayGeneration;
+  if (replayPlayer) { replayPlayer.destroy(); replayPlayer = null; }
+}
+
+function showWzTab(name) {
+  ++replayRequestGeneration;
+  if (name !== 'wzplay') {
+    ++liveRequestGeneration;
+    held.clear();
+    if (live) { live.setDir(null); live.pause(); }
+  }
+  if (name !== 'wzreplay') closeReplay();
+  showWizardPanel(name);
+}
 
 // ============================================================
 // 试玩与观战
@@ -153,6 +170,7 @@ function exitPseudoFullOnEscape(e) {
 document.addEventListener('keydown', (e) => {
   if (exitPseudoFullOnEscape(e)) return;
   if (!live) return;
+  if (!$('wztab-wzplay').classList.contains('active')) return;
   if (document.getElementById('wzAppearanceModal') && !document.getElementById('wzAppearanceModal').classList.contains('hidden')) return;
   if (e.target && /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName)) return;
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) e.preventDefault();
@@ -165,6 +183,7 @@ document.addEventListener('keydown', (e) => {
 });
 document.addEventListener('keyup', (e) => {
   if (!live) return;
+  if (!$('wztab-wzplay').classList.contains('active')) return;
   if (document.getElementById('wzAppearanceModal') && !document.getElementById('wzAppearanceModal').classList.contains('hidden')) return;
   if (e.target && /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName)) return;
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
@@ -257,7 +276,10 @@ async function startPlaying() {
   const sel = $('wzOppSel');
   const def = WizardTrainingBots.TRAINING.find((t) => t.id === (sel && sel.value));
   if (!def) return toast('请选择对手');
+  ++replayRequestGeneration;
+  closeReplay();
   const generation = ++liveGeneration;
+  const request = ++liveRequestGeneration;
   if (live) { live.destroy(); live = null; }
   held.clear();
   let spells = DEMO_SPELLS;
@@ -269,7 +291,7 @@ async function startPlaying() {
     myAppearance = await getAppearance(p.id);
     if (sp.ok) { spells = sp.spells.map((x) => x.id); myName = p.name; myAppearance.guardian = sp.guardian; }
   }
-  if (generation !== liveGeneration) return;
+  if (generation !== liveGeneration || request !== liveRequestGeneration) return;
   $('wzPlayStatus').textContent = '正在准备画面…';
   if ($('wzPlayResume')) $('wzPlayResume').hidden = true;
   let sampledCaptions = false;
@@ -325,7 +347,7 @@ async function startPlaying() {
   // 浏览器会在异步 click 处理器结束时把焦点恢复到触发按钮；再排到下一轮任务，
   // 确保真实点击后方向键/数字键仍由舞台接收。
   setTimeout(() => {
-    if (live && playCanvas) playCanvas.focus({ preventScroll: true });
+    if (generation === liveGeneration && request === liveRequestGeneration && live && playCanvas) playCanvas.focus({ preventScroll: true });
   }, 0);
 }
 
@@ -359,6 +381,10 @@ async function openReplay(urlId) {
 }
 
 function showReplay(payload, names) {
+  ++liveGeneration;
+  ++liveRequestGeneration;
+  held.clear();
+  if (live) { live.destroy(); live = null; }
   const generation = ++replayGeneration;
   if (replayPlayer) { replayPlayer.destroy(); replayPlayer = null; }
   showWzTab('wzreplay');

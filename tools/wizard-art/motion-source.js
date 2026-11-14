@@ -91,7 +91,8 @@ function poseFor(action, index, count, aim = 'flat') {
   const phase = index / count * Math.PI * 2;
   const walking = action.startsWith('move.') || action.startsWith('cast.move.');
   const parts = action.split('.');
-  const direction = action.startsWith('cast.move.') ? parts[2] : parts[1] || 'forward';
+  const movingStage = action.startsWith('cast.move.') && ['prepare', 'hold', 'release', 'recover'].includes(parts[2]) ? parts[2] : null;
+  const direction = action.startsWith('cast.move.') ? parts[movingStage ? 3 : 2] : parts[1] || 'forward';
   const stride = direction === 'back' ? -1 : 1;
   const sideStep = direction === 'near' || direction === 'far';
   const step = walking ? Math.sin(phase) * stride : 0;
@@ -129,10 +130,11 @@ function poseFor(action, index, count, aim = 'flat') {
     pose.handFar[0] -= 3 * ramp;
   }
   if (action.startsWith('cast.')) {
-    const stage = action.split('.')[1];
+    const stage = movingStage || action.split('.')[1];
     let strength = 1;
     if (stage === 'prepare') strength = t * t * (3 - 2 * t);
     if (stage === 'recover') strength = 1 - t * t * (3 - 2 * t);
+    pose.castStrength = strength;
     const pulse = stage === 'hold' || stage === 'move' ? Math.sin(phase) * 0.7 : 0;
     const release = stage === 'release' ? [0.85, 1, 0.8, 0.55, 0.3, 0.15][Math.min(index, 5)] : 0;
     const elevation = Math.sin(radians(aimAngles[aim]));
@@ -173,6 +175,41 @@ function poseFor(action, index, count, aim = 'flat') {
     pose.robe = 8 * pose.collapse;
     pose.handFar = [63, 59 - 8 * pose.collapse];
     pose.wandAngle = -50 * pose.collapse;
+  }
+  if (action === 'stun') {
+    pose.lean = -5 + Math.sin(phase) * 2;
+    pose.head = Math.sin(phase) * 5;
+    pose.handNear = [33, 57 + Math.sin(phase)];
+    pose.wandAngle = -24;
+  }
+  if (action === 'petrify') {
+    pose.lean = -3;
+    pose.elbowNear = [39, 44];
+    pose.handNear = [39, 49];
+    pose.wandAngle = -12;
+  }
+  if (action === 'hang') {
+    pose.handNear = [31 + Math.sin(phase), 54];
+    pose.handFar = [68, 61 + Math.sin(phase)];
+    pose.robe = Math.sin(phase) * 2;
+    pose.wandAngle = -15;
+  }
+  if (action === 'dance') {
+    pose.lean = Math.sin(phase) * 7;
+    pose.footNear = [42 + Math.sin(phase) * 6, 92 - Math.max(0, Math.cos(phase)) * 5];
+    pose.footFar = [55 - Math.sin(phase) * 6, 92 - Math.max(0, -Math.cos(phase)) * 5];
+    pose.handNear = [32, 44 + Math.sin(phase) * 6];
+    pose.handFar = [66, 45 - Math.sin(phase) * 6];
+    pose.elbowNear = [36, 41];
+    pose.elbowFar = [61, 39];
+    pose.robe = Math.sin(phase + 0.7) * 4;
+    pose.stride = Math.sin(phase);
+  }
+  if (action === 'disarm') {
+    pose.disarmed = true;
+    pose.handNear = [38, 53 + Math.sin(phase)];
+    pose.handFar = [59, 53];
+    pose.elbowNear = [40, 46];
   }
   return pose;
 }
@@ -241,7 +278,7 @@ function renderPose(pose, side = 'right') {
   drawLayer('upperArmNear', segmentTransform(layers.upperArmNear, shoulderNear, pose.elbowNear));
   drawLayer('forearmNear', segmentTransform(layers.forearmNear, pose.elbowNear, pose.handNear));
   const wand = { at: pose.handNear, angle: radians(pose.wandAngle) };
-  drawLayer('wand', wand);
+  if (!pose.disarmed) drawLayer('wand', wand);
   drawLayer('handNear', { at: pose.handNear });
   function socket(point) {
     const result = point.map(value => Math.round(Math.max(0, Math.min(128, value))));
@@ -260,4 +297,11 @@ function renderPose(pose, side = 'right') {
   return { width: 128, height: 128, rgba, sockets };
 }
 
-module.exports = { sourceSize, rootAnchor, offset, palette, layers, hiddenPatches, aimAngles, poseFor, renderPose };
+const source = { sourceSize, rootAnchor, offset, palette, layers, hiddenPatches, aimAngles, poseFor, renderPose };
+source.identity = { preset: 1, textureFile: 'wizard-formal-01.png', nativeSize: [96, 96], pixelScale: 1,
+  attachments: ['wideBrimHat', 'goldStars', 'staff'], detail: 'formal' };
+source.forPreset = function (preset) {
+  if (preset === 1) return source;
+  return require('./motion-identities').forPreset(preset, source);
+};
+module.exports = source;

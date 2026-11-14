@@ -90,6 +90,9 @@
         }
         events.push(ev);
       }
+      // The scanner has delivered this view. Reuse the engine's existing event
+      // cursor so later views only construct newly emitted events.
+      st.w.a.lastSeq = st.seq;
     }
     const endTick = st.tick;
     const over = st.over ? { winner: st.over.winner, reason: st.over.reason } : { winner: 'draw', reason: 'draw' };

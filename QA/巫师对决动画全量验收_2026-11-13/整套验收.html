@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>巫师对决 · 整套动画验收</title>
+<style>
+:root{color-scheme:light;--ink:#17253b;--muted:#52627b;--blue:#2358b2;--line:#d4deec;--paper:#fff;--page:#f2f5fa}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:16px/1.6 Inter,"Microsoft YaHei",system-ui,sans-serif}main{max-width:1280px;margin:auto;padding:32px 24px 64px}h1{font-size:28px;margin:0 0 8px}h2{font-size:22px;margin:0 0 16px}p{margin:8px 0 20px;color:var(--muted)}a{color:var(--blue);text-underline-offset:3px}nav{display:flex;gap:20px;flex-wrap:wrap;margin:20px 0 28px}nav a{padding:8px 0;min-height:44px}.player-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}video{display:block;width:100%;aspect-ratio:16/9;background:#090f1c;border-radius:10px}.viewer{position:sticky;top:20px}.scrubber{display:flex;align-items:center;gap:12px}.scrubber input{width:100%;min-width:0;height:44px}.scrubber output{white-space:nowrap;font-variant-numeric:tabular-nums}.status{min-height:26px;margin:12px 0;color:var(--ink)}.spell-list{max-height:620px;overflow:auto;padding:0 8px 8px 2px}fieldset{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px;padding:10px 12px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}legend{padding:0 5px;font-weight:600}button{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);font:inherit;cursor:pointer}button:hover{border-color:var(--blue)}button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}:focus-visible{outline:3px solid #ed9d27;outline-offset:3px}section{scroll-margin-top:20px;margin:40px 0 0}.overview{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#111827}.skip{position:fixed;top:-60px;left:16px;background:var(--paper);padding:8px;z-index:2}.skip:focus{top:10px}
+@media(max-width:720px){main{padding:20px 14px 40px}h1{font-size:24px}.player-grid{grid-template-columns:1fr}.viewer{position:static}.spell-list{max-height:400px}.overview{border-radius:4px}}
+</style></head><body><a class="skip" href="#battle">跳到录像</a><main>
+<h1>巫师对决 · 整套动画验收</h1><p>本地验收材料 · 十八咒、十二套巫师外观、六种守护兽</p>
+<nav aria-label="验收分组"><a href="#battle">技能录像</a><a href="#appearances">巫师外观</a><a href="#guardians">守护兽</a><a href="http://localhost:3000/g/wizard#play" target="_blank" rel="noopener">打开本地试玩</a></nav>
+<section id="battle"><h2>技能录像</h2><div class="player-grid"><div class="viewer"><video id="video" controls preload="metadata" aria-label="巫师对决真实浏览器验收录像" src="完整浏览器战场录像.webm"></video><div class="scrubber"><input id="seek" type="range" min="0" max="385.60760000000147" step="0.1" value="0" aria-label="整段录像位置" disabled><output id="time">0:00</output></div><p id="status" class="status" role="status" aria-live="polite">选择技能与播放速度。</p><button id="all">观看整段验收录像</button></div><div class="spell-list" aria-label="十八咒录像片段"><fieldset><legend>昏雷咒</legend><button data-index="0" data-mode="normal" aria-pressed="false">常速</button><button data-index="0" data-mode="slow" aria-pressed="false">四分之一速</button></fieldset>
+<fieldset><legend>缴杖咒</legend><button data-index="1" data-mode="normal" aria-pressed="false">常速</button><button data-index="1" data-mode="slow" aria-pressed="false">四分之一速</button></fieldset>
+<fieldset><legend>痒笑咒</legend><button data-index="2" data-mode="normal" aria-pressed="false">常速</button><button data-index="2" data-mode="slow" aria-pressed="false">四分之一速</button></fieldset>
+<fieldset><legend>炎弹咒</legend><button data-index="3" data-mode="normal" aria-pressed="false">常速</button><button data-index="3" data-mode="slow" aria-pressed="false">四分之一速</button></fieldset>
+<fieldset><legend>霜冻咒</legend><button data-index="4" data-mode="normal" aria-pressed="false">常速</button><button data-index="4" data-mode="slow" aria-pressed="false">四分之一速</button></fieldset>
+<fieldset><legend>裂风咒</legend><button data-index="5" data-mode="normal" aria-pressed="false">常速</button><button data-index="5" data-mode="slow" aria-pressed="false">四分之一速</button></fieldset>
+<fieldset><legend>护壁咒</legend><button data-index="6" data-mode="normal" aria-pressed="false">常速</button><button data-index="6" data-mode="slow" aria-pressed="false">四分之一速</button></fieldset>
+<fieldset><legend>石缚咒</legend><button data-index="7" data-mode="normal" aria-pressed="false">常速</button><button data-index="7" data-mode="slow" aria-pressed="false">四分之一速</button></fieldset>
+<fieldset><legend>阻滞咒</legend><button data-index="8" data-mode="normal" aria-pressed="false">常速</button><button data-index="8" data-mode="slow" aria-pressed="false">四分之一速</button></fieldset>
+<fieldset><legend>噤声咒</legend><button data-index="9" data-mode="normal" aria-pressed="false">常速</button><button data-index="9" data-mode="slow" aria-pressed="false">四分之一速</button></fieldset>
+<fieldset><legend>止咒令</legend><button data-index="10" data-mode="normal" aria-pressed="false">常速</button><button data-index="10" data-mode="slow" aria-pressed="false">四分之一速</button></fieldset>
+<fieldset><legend>乱舞咒</legend><button data-index="11" data-mode="normal" aria-pressed="false">常速</button><button data-index="11" data-mode="slow" aria-pressed="false">四分之一速</button></fieldset>
+<fieldset><legend>碎裂咒</legend><button data-index="12" data-mode="normal" aria-pressed="false">常速</button><button data-index="12" data-mode="slow" aria-pressed="false">四分之一速</button></fieldset>
+<fieldset><legend>爆燃咒</legend><button data-index="13" data-mode="normal" aria-pressed="false">常速</button><button data-index="13" data-mode="slow" aria-pressed="false">四分之一速</button></fieldset>
+<fieldset><legend>无影刃</legend><button data-index="14" data-mode="normal" aria-pressed="false">常速</button><button data-index="14" data-mode="slow" aria-pressed="false">四分之一速</button></fieldset>
+<fieldset><legend>守护兽召唤</legend><button data-index="15" data-mode="normal" aria-pressed="false">常速</button><button data-index="15" data-mode="slow" aria-pressed="false">四分之一速</button></fieldset>
+<fieldset><legend>倒悬咒</legend><button data-index="16" data-mode="normal" aria-pressed="false">常速</button><button data-index="16" data-mode="slow" aria-pressed="false">四分之一速</button></fieldset>
+<fieldset><legend>魔焰</legend><button data-index="17" data-mode="normal" aria-pressed="false">常速</button><button data-index="17" data-mode="slow" aria-pressed="false">四分之一速</button></fieldset></div></div></section>
+<section id="appearances"><h2>十二套巫师外观</h2><p>03–12沿用各自原有像素画扩展动作，细节密度比01、02低。</p><a href="十二外观概览.jpg"><img class="overview" src="十二外观概览.jpg" alt="十二套外观在真实战场中的释放姿态" width="1536" height="732" loading="lazy"></a></section>
+<section id="guardians"><h2>六种守护兽</h2><p>每列为一种守护兽，依次展示成形、护卫、拦截、冲撞和消散。</p><a href="六兽五阶段概览.jpg"><img class="overview" src="六兽五阶段概览.jpg" alt="六种守护兽在真实战场中的五个阶段" width="1536" height="860" loading="lazy"></a></section>
+</main><script>
+const clips = [{"name":"昏雷咒","normal":{"start":1.0387000000029802,"end":3.4607000000029804},"slow":{"start":3.4618000000044704,"end":12.94089999999851}},{"name":"缴杖咒","normal":{"start":14.49039999999851,"end":17.91530000000447},"slow":{"start":17.9165,"end":31.39639999999851}},{"name":"痒笑咒","normal":{"start":32.98389999999851,"end":35.41789999999851},"slow":{"start":35.41889999999851,"end":44.91360000000149}},{"name":"炎弹咒","normal":{"start":46.45820000000298,"end":48.14510000000149},"slow":{"start":48.14620000000298,"end":54.6315}},{"name":"霜冻咒","normal":{"start":56.19080000000447,"end":60.22489999999851},"slow":{"start":60.22589999999851,"end":76.1073999999985}},{"name":"裂风咒","normal":{"start":77.662,"end":79.25189999999851},"slow":{"start":79.25360000000148,"end":85.33560000000149}},{"name":"护壁咒","normal":{"start":86.85620000000299,"end":89.48970000000298},"slow":{"start":89.49070000000297,"end":99.77320000000299}},{"name":"石缚咒","normal":{"start":101.27,"end":105.00480000000447},"slow":{"start":105.00980000000447,"end":119.6925}},{"name":"阻滞咒","normal":{"start":121.22689999999851,"end":125.5665},"slow":{"start":125.56760000000149,"end":142.6591000000015}},{"name":"噤声咒","normal":{"start":144.16580000000448,"end":150.00830000000448},"slow":{"start":150.00920000000298,"end":173.1026000000015}},{"name":"止咒令","normal":{"start":174.6505,"end":175.94130000000447},"slow":{"start":175.944,"end":180.8436000000015}},{"name":"乱舞咒","normal":{"start":182.37739999999852,"end":187.1146000000015},"slow":{"start":187.1155,"end":205.8053999999985}},{"name":"碎裂咒","normal":{"start":207.3495,"end":209.96530000000448},"slow":{"start":209.96680000000447,"end":220.0755}},{"name":"爆燃咒","normal":{"start":221.6155,"end":224.6263999999985},"slow":{"start":224.62980000000448,"end":236.3263999999985}},{"name":"无影刃","normal":{"start":237.85930000000448,"end":242.5013999999985},"slow":{"start":242.5035,"end":260.7895}},{"name":"守护兽召唤","normal":{"start":262.32970000000296,"end":267.91060000000147},"slow":{"start":267.91139999999854,"end":290.0176000000015}},{"name":"倒悬咒","normal":{"start":291.6025,"end":296.9566000000015},"slow":{"start":296.9585,"end":318.0648000000045}},{"name":"魔焰","normal":{"start":319.57830000000445,"end":325.755},"slow":{"start":325.756200000003,"end":350.2465}}];
+const video = document.querySelector('#video');
+const status = document.querySelector('#status');
+const seek = document.querySelector('#seek');
+const time = document.querySelector('#time');
+const duration = 385.60760000000147;
+const format = value => Math.floor(value / 60) + ':' + String(Math.floor(value % 60)).padStart(2, '0');
+function updateProgress() { seek.value = video.currentTime; time.textContent = format(video.currentTime) + ' / ' + format(duration); }
+video.addEventListener('loadedmetadata', () => { seek.disabled = false; updateProgress(); });
+video.addEventListener('timeupdate', updateProgress);
+seek.addEventListener('input', () => { ++request; until = Infinity; document.querySelectorAll('[data-index]').forEach(button => button.setAttribute('aria-pressed', 'false')); status.textContent = '整段录像'; video.currentTime = Number(seek.value); updateProgress(); });
+let request = 0;
+let until = Infinity;
+async function playClip(button) {
+  const ownRequest = ++request;
+  video.pause();
+  const clip = button ? clips[Number(button.dataset.index)] : null;
+  const range = clip ? clip[button.dataset.mode] : {start:0,end:Infinity};
+  if (video.readyState < 1) await new Promise(resolve => video.addEventListener('loadedmetadata', resolve, {once:true}));
+  if (ownRequest !== request) return;
+  until = range.end;
+  video.currentTime = range.start;
+  document.querySelectorAll('[data-index]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+  status.textContent = clip ? clip.name + ' · ' + (button.dataset.mode === 'normal' ? '常速' : '四分之一速') : '整段验收录像';
+  try { await video.play(); } catch (error) { if (ownRequest === request && error.name !== 'AbortError') status.textContent = '请使用 Chrome 打开本页并点击播放。'; }
+}
+document.querySelectorAll('[data-index]').forEach(button => button.addEventListener('click', () => playClip(button)));
+document.querySelector('#all').addEventListener('click', () => playClip(null));
+video.addEventListener('timeupdate', () => { if (video.currentTime >= until) { video.pause(); until = Infinity; status.textContent += ' · 片段播放完毕'; } });
+video.addEventListener('error', () => { status.textContent = '录像暂时无法读取，请保持本页与录像在同一个文件夹。'; });
+</script></body></html>

@@ -113,7 +113,7 @@ test('创建巫师打开同一张昵称+外观弹窗，试玩带上本人外观�
   function node(id) {
     if (!nodes.has(id)) nodes.set(id, { id, value: 'steady', dataset: {}, style: {}, disabled: false, innerHTML: '', textContent: '',
       tagName: id === 'wzPlayCanvas' ? 'CANVAS' : 'BUTTON', tabIndex: -1, focus() { if (this.tabIndex >= 0 || this.tagName === 'BUTTON') focused = this; },
-      classList: { add() {}, remove() {}, toggle() {}, contains() { return id === 'wzAppearanceModal'; } },
+      classList: { add() {}, remove() {}, toggle() {}, contains() { return id === 'wzAppearanceModal' || id === 'wztab-wzplay'; } },
       addEventListener(event, fn) { this[event] = fn; }, querySelectorAll() { return []; }, querySelector() { return null; } });
     return nodes.get(id);
   }

@@ -44,14 +44,14 @@ function playerHarness(options = {}) {
     }
     decode() { return Promise.resolve(); }
   }
-  const sandbox = vm.createContext({ console, Image, document, AbortController, setTimeout, clearTimeout,
+  const sandbox = vm.createContext({ console, Image, document, AbortController, setTimeout, clearTimeout, atob,
     performance: { now: () => now }, devicePixelRatio: 1,
     requestAnimationFrame(fn) { callback = fn; return 1; },
     cancelAnimationFrame() { callback = null; },
     addEventListener() {}, removeEventListener() {},
   });
   const sources = ['engine/fixed', 'engine/spellbook', 'engine/replay_validate', 'engine/engine',
-    'public/visual', 'public/motion', 'public/assets', 'public/presentation', 'public/director', 'public/render'];
+    'public/visual', 'public/motion', 'public/effects', 'public/assets', 'public/presentation', 'public/director', 'public/render'];
   for (const source of sources) {
     vm.runInContext(fs.readFileSync(path.join(__dirname, '../../games/wizard', source + '.js'), 'utf8'), sandbox, { filename: source + '.js' });
   }

@@ -149,7 +149,8 @@ test('移动吟唱及起停片段使用实际路程且跨方向保持步态相�
   assert.equal(track.sample(position(0), motionSelection).actors.a.action.state, 'start');
   const casting = track.sample(position(325), motionSelection).actors.a;
   assert.equal(casting.action.state, 'cast.move');
-  assert.ok(casting.action.clip.startsWith('cast.move.far.right.'));
+  assert.ok(casting.action.clip.startsWith('cast.move.prepare.far.right.'));
+  assert.equal(casting.action.castStage, 'cast.prepare');
   assert.ok(Math.abs(casting.action.gaitPhase - 0.975 / 0.9) < 1e-9);
   state.actors.a.casting = null;
   append(track, state);
