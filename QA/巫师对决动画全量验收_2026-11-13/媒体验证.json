@@ -2,10 +2,10 @@
   "date": "2026-11-14",
   "browser": "本机Chrome真实HTMLVideoElement播放与定位解码",
   "file": "完整浏览器战场录像.webm",
-  "bytes": 14290665,
-  "sha256": "33c0c2c66a7d22d96d79406b6af003bc5ab698077e42d9181e48ee4ebff74691",
-  "recordingDurationSeconds": 385.60760000000147,
-  "time": 0.8146,
+  "bytes": 15578629,
+  "sha256": "16eb1ab9813607a80ae27ea220077bf69996fbefc127d4626f3753a7d38e21f3",
+  "recordingDurationSeconds": 420.4877000000011,
+  "time": 0.8096,
   "width": 960,
   "height": 540,
   "error": null,
@@ -13,25 +13,25 @@
     {
       "requestedSeconds": 2,
       "decodedSeconds": 2,
-      "distinctSampledColors": 1009,
-      "readyState": 4,
-      "error": null
-    },
-    {
-      "requestedSeconds": 192,
-      "decodedSeconds": 192,
-      "distinctSampledColors": 1004,
-      "readyState": 4,
-      "error": null
-    },
-    {
-      "requestedSeconds": 383,
-      "decodedSeconds": 383,
       "distinctSampledColors": 1008,
+      "readyState": 4,
+      "error": null
+    },
+    {
+      "requestedSeconds": 210,
+      "decodedSeconds": 210,
+      "distinctSampledColors": 1008,
+      "readyState": 4,
+      "error": null
+    },
+    {
+      "requestedSeconds": 418,
+      "decodedSeconds": 418,
+      "distinctSampledColors": 1005,
       "readyState": 4,
       "error": null
     }
   ],
-  "finiteDurationSeconds": 385.258,
+  "finiteDurationSeconds": 420.09,
   "completed": true
 }

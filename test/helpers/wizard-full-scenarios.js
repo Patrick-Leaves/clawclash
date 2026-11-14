@@ -113,6 +113,38 @@ function makeInteractionScenarios(options = {}) {
   };
 }
 
+// 验收录像从正式出生点移动到观赏位置，所有命中仍由正式引擎结算。
+function makeShowcaseScenario(spell, options = {}) {
+  const version = options.version ?? 2;
+  if (!Spellbook.book(version)[spell]) throw new Error('未知咒语：' + spell);
+  let approachUntil = 6;
+  if (spell === 'cleave') approachUntil = 12;
+  if (spell === 'shadowblade' && version === 1) approachUntil = 9;
+  const schedules = { a: { 30: { spell, miss: !!options.miss } }, b: {} };
+  if (spell === 'shield') schedules.b[30] = 'stun';
+  if (spell === 'dispel') schedules.b[18] = 'silence';
+  return match(spell, schedules, options, { a: { approachUntil }, b: { approachUntil } });
+}
+
+function makeShowcaseInteractionScenarios(options = {}) {
+  const version = options.version ?? 2;
+  const movement = { a: { approachUntil: 6 }, b: { approachUntil: 6 } };
+  // 飞弹跨越8.4格后抵达，拦截须发生在守护兽到期之前。
+  const attacks = version === 1 ? { 33: 'fireball', 57: 'fireball', 81: 'fireball' } : { 33: 'fireball', 57: 'fireball' };
+  return {
+    shieldReflection: makeShowcaseScenario('shield', options),
+    guardianExhaustion: match('guardian', { a: { 30: 'guardian' }, b: attacks }, options, movement),
+    guardianCharge: makeShowcaseScenario('guardian', options),
+    dispelStatus: makeShowcaseScenario('dispel', options),
+    dispelProjectile: match('dispel', { a: { 39: 'dispel' }, b: { 30: 'fireball' } }, options, movement),
+    wallKnockback: match('impede', { a: { 30: 'impede' }, b: {} }, options,
+      { a: movement.a, b: { approachUntil: 9, direction: -1 } }),
+    clashWin: match('stun', { a: { 30: 'stun' }, b: { 30: 'disarm' } }, options,
+      { a: { approachUntil: 6, bid: 3 }, b: movement.b }),
+    clashTie: match('stun', { a: { 30: 'stun' }, b: { 30: 'disarm' } }, options, movement),
+  };
+}
+
 function makeDenseScenario(options = {}) {
   const version = options.version ?? 2;
   const ids = ['fireball', 'frost', 'shield', 'dispel', 'blast', 'hellfire'];
@@ -157,4 +189,5 @@ function makeVisualReplay(source = 'fireball', options = {}) {
   return replay;
 }
 
-module.exports = { makeSpellScenario, makeInteractionScenarios, makeVisualReplay, makeDenseScenario, captureReplay };
+module.exports = { makeSpellScenario, makeInteractionScenarios, makeShowcaseScenario, makeShowcaseInteractionScenarios,
+  makeVisualReplay, makeDenseScenario, captureReplay };

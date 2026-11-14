@@ -4,7 +4,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const Engine = require('../games/wizard/engine/engine');
 const Spellbook = require('../games/wizard/engine/spellbook');
-const { makeSpellScenario, makeInteractionScenarios, makeVisualReplay, makeDenseScenario, captureReplay } = require('./helpers/wizard-full-scenarios');
+const { makeSpellScenario, makeInteractionScenarios, makeShowcaseScenario, makeShowcaseInteractionScenarios,
+  makeVisualReplay, makeDenseScenario, captureReplay } = require('./helpers/wizard-full-scenarios');
 
 const ids = ['stun', 'disarm', 'tickle', 'fireball', 'frost', 'cleave', 'shield', 'petrify', 'impede', 'silence', 'dispel', 'dance', 'shatter', 'blast', 'shadowblade', 'guardian', 'hang', 'hellfire'];
 
@@ -170,3 +171,119 @@ for (const version of [1, 2]) for (const leftSeat of ['a', 'b']) test(`密集长
   assert.ok(captured.steps.some(step => step.finalSnapshot.projectiles.length >= 2 && step.finalSnapshot.zones.length >= 2));
   assert.ok(scenario.events.filter(e => e.type === 'entityMove').length >= 20);
 });
+
+for (const version of [1, 2]) for (const leftSeat of ['a', 'b']) {
+  test(`验收十八咒规则${version}座位${leftSeat}保持合法观赏间距与完整生效阶段`, () => {
+    assert.equal(typeof makeShowcaseScenario, 'function', '提供独立的验收场景入口');
+    for (const spell of ids) {
+      const scenario = makeShowcaseScenario(spell, { version, leftSeat });
+      const replay = Engine.replayFrom(scenario.replay);
+      assert.equal(replay.endHash, scenario.replay.endHash, spell);
+      assert.deepEqual(replay.hp, scenario.replay.hp, spell);
+      assert.equal(scenario.replay.stats.invalidCasts, 0, spell);
+      assert.equal(scenario.replay.failedSeat, null, spell);
+      assert.equal(scenario.replay.ticks, 120, spell + ' 包含控制结束后的尾段');
+
+      let approachUntil = 6;
+      if (spell === 'cleave') approachUntil = 12;
+      if (spell === 'shadowblade' && version === 1) approachUntil = 9;
+      const leftX = 3000 + approachUntil * 300;
+      const rightX = 18000 - leftX;
+      const release = event(scenario, 'release');
+      const captured = captureReplay(scenario.replay);
+      const actors = captured.steps[release.stepTick].finalSnapshot.actors;
+      assert.deepEqual(release.from, [leftSeat === 'a' ? leftX : rightX, 3000], spell);
+      assert.equal(Math.abs(actors.a.pos[0] - actors.b.pos[0]), rightX - leftX, spell);
+      assert.equal(actors.a.pos[1], actors.b.pos[1], spell);
+      assert.equal(scenario.releaseTick, 30 + Spellbook.book(version)[spell].chant, spell);
+      for (const stage of ['cast', 'release', 'contact', 'end']) {
+        assert.ok(scenario.checkpoints.some(point => point.stage === stage), spell + stage);
+      }
+      assert.ok(scenario.endTick < scenario.replay.ticks, spell + ' 完成所有生效与结束反馈');
+
+      if (!['shield', 'dispel', 'guardian', 'hellfire'].includes(spell)) {
+        const hit = event(scenario, 'hit');
+        assert.equal(hit.actorSeat, 'a', spell);
+        assert.equal(hit.targetSeat, 'b', spell);
+        assert.equal(scenario.contactTick, hit.stepTick, spell);
+        if (Spellbook.book(version)[spell].type === 'proj') {
+          assert.ok(hit.stepTick - release.stepTick >= 8, spell + ' 飞行至少展示0.8秒');
+        }
+      }
+      if (spell === 'shield') {
+        assert.equal(event(scenario, 'blocked', 'stun').reason, 'shield');
+        assert.equal(event(scenario, 'reflect', 'stun').targetSeat, 'b');
+      }
+      if (spell === 'dispel') {
+        assert.ok(scenario.events.some(item => item.stepTick === release.stepTick &&
+          item.statusDelta?.silence?.before > 0 && item.statusDelta.silence.after === 0));
+      }
+      if (spell === 'guardian') {
+        assert.equal(event(scenario, 'charge').stepTick, version === 1 ? 99 : 72);
+        assert.equal(event(scenario, 'hit').stepTick - event(scenario, 'charge').stepTick, 10);
+        assert.deepEqual(scenario.replay.hp, { a: 100, b: 90 });
+      }
+      if (spell === 'hellfire') {
+        assert.ok(scenario.events.some(item => item.type === 'burn' && item.targetSeat === 'b'));
+        assert.equal(event(scenario, 'entityEnd').endReason, 'expired');
+      }
+      for (const seat of ['a', 'b']) {
+        assert.deepEqual(captured.steps.at(-1).finalSnapshot.actors[seat].status,
+          { stun: 0, hang: 0, dance: 0, disarm: 0, silence: 0, petrify: 0, slowT: 0, slowF: 1000 },
+          spell + ' 控制与减速已结束');
+      }
+    }
+    assert.throws(() => makeShowcaseScenario('unknown'), /未知咒语/);
+  });
+
+  test(`验收交互规则${version}座位${leftSeat}真实清除拦截耗尽撞墙并完成角力`, () => {
+    assert.equal(typeof makeShowcaseInteractionScenarios, 'function', '提供独立的验收交互入口');
+    const scenarios = makeShowcaseInteractionScenarios({ version, leftSeat });
+    assert.deepEqual(Object.keys(scenarios), ['shieldReflection', 'guardianExhaustion', 'guardianCharge',
+      'dispelStatus', 'dispelProjectile', 'wallKnockback', 'clashWin', 'clashTie']);
+    for (const scenario of Object.values(scenarios)) {
+      assert.equal(Engine.replayFrom(scenario.replay).endHash, scenario.replay.endHash);
+      assert.equal(scenario.replay.stats.invalidCasts, 0);
+      assert.equal(scenario.replay.failedSeat, null);
+      assert.ok(scenario.endTick < scenario.replay.ticks);
+    }
+
+    const projectile = scenarios.dispelProjectile;
+    const cleared = event(projectile, 'entityEnd', 'fireball');
+    assert.equal(cleared.endReason, 'cleared');
+    assert.equal(cleared.stepTick, 42);
+    assert.equal(cleared.targetSeat, 'a');
+    assert.equal(Math.abs(cleared.contact[0] - event(projectile, 'release').from[0]), 1200);
+    assert.equal(projectile.events.filter(item => item.type === 'hit').length, 0);
+    assert.deepEqual(projectile.replay.hp, { a: 100, b: 100 });
+
+    const exhaustion = scenarios.guardianExhaustion;
+    const blocked = exhaustion.events.filter(item => item.type === 'blocked' && item.reason === 'guardian');
+    assert.deepEqual(blocked.map(item => item.stepTick), version === 1 ? [45, 69, 93] : [45, 69]);
+    assert.ok(blocked.every(item => item.targetSeat === 'a'));
+    assert.equal(exhaustion.events.filter(item => item.type === 'charge').length, 0);
+    assert.deepEqual(exhaustion.replay.hp, { a: 100, b: 100 });
+    assert.ok(exhaustion.events.some(item => item.statusDelta?.guardian?.after === null));
+
+    const charge = scenarios.guardianCharge;
+    assert.equal(event(charge, 'hit').stepTick, version === 1 ? 109 : 82);
+    assert.deepEqual(charge.replay.hp, { a: 100, b: 90 });
+    assert.equal(event(scenarios.shieldReflection, 'reflect', 'stun').targetSeat, 'b');
+    assert.ok(scenarios.dispelStatus.events.some(item => item.statusDelta?.silence?.before > 0 &&
+      item.statusDelta.silence.after === 0 && item.spell === 'dispel'));
+
+    const wall = event(scenarios.wallKnockback, 'hit');
+    assert.equal(wall.stepTick, 51);
+    assert.deepEqual(wall.beforePos, [leftSeat === 'a' ? 17600 : 400, 3000]);
+    assert.deepEqual(wall.afterPos, wall.beforePos);
+    assert.equal(wall.damage, version === 1 ? 10 : 12);
+    const win = event(scenarios.clashWin, 'clashEnd');
+    assert.equal(win.stepTick, 48);
+    assert.equal(win.reason, 'win');
+    assert.equal(win.actorSeat, 'a');
+    const tie = scenarios.clashTie.events.find(item => item.type === 'clashEnd');
+    assert.equal(tie.stepTick, 48);
+    assert.equal(tie.reason, 'tie');
+    assert.deepEqual(scenarios.clashTie.replay.hp, { a: 100, b: 100 });
+  });
+}
