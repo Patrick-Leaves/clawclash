@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>巫师对决 · 手绘静态美术验收</title>
+<style>
+:root{font-family:Inter,"Microsoft YaHei","PingFang SC",sans-serif;color:#e8edf5;background:#111722;color-scheme:dark;--stage-width:640px;--panel:#1b2330;--border:#354153;--muted:#b1bece;--accent:#c9ae78}
+*{box-sizing:border-box}body{margin:0}main{max-width:1376px;margin:auto;padding:36px 24px 48px}h1{font-size:30px;font-weight:600;margin:0 0 12px;letter-spacing:.02em}h2{font-size:22px;font-weight:600;margin:0}h3{font-size:17px;margin:0}p{line-height:1.65;margin:8px 0;color:var(--muted)}header{border-bottom:1px solid var(--border);padding-bottom:24px;margin-bottom:24px}.status{color:var(--accent);font-size:15px}.controls{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:18px 0 12px}.control-group{display:flex;align-items:center;flex-wrap:wrap;gap:8px}label,.control-label{font-size:15px;color:var(--muted)}select,button{font:inherit;min-height:44px;border:1px solid var(--border);border-radius:7px;background:#222d3e;color:#edf2f8;padding:8px 13px;cursor:pointer}button:hover,select:hover{background:#2e3c50}button[aria-pressed="true"]{border-color:var(--accent);background:#3d392f;color:#ffedc9}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #c9ae78;outline-offset:3px}select{max-width:100%}.display-info{font-size:14px;margin:0 0 24px}.message{padding:16px;background:var(--panel);border:1px solid var(--border);border-radius:8px;line-height:1.6;margin:20px 0}.error{color:#ffd0c9;border-color:#ad645b}#gallery[hidden],#details[hidden]{display:none}.scene{margin:0 0 30px}.scene-heading{margin-bottom:12px}.scene-heading p{font-size:14px;margin:5px 0 0}.comparison{display:flex;flex-wrap:wrap;justify-content:center;gap:20px}.stage{margin:0;width:calc(var(--stage-width) + 2px);max-width:100%;min-width:0;background:#0a0d13;border:1px solid var(--border);border-radius:8px;overflow:hidden;flex-shrink:0}.stage figcaption{padding:11px 14px;font-weight:500;color:#dce4ee;border-bottom:1px solid var(--border);background:#1b2330}.stage.handpainted figcaption{color:#f1dcaf}.stage canvas{display:block;width:100%;aspect-ratio:16/9}.details{border-top:1px solid var(--border);padding-top:26px;margin-top:28px}.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.detail-card{min-width:0;margin:0;border:1px solid var(--border);border-radius:8px;overflow:hidden}.detail-card figcaption{padding:12px 14px;background:var(--panel)}.detail-card canvas{display:block;width:100%;aspect-ratio:1}.asset-info{font-size:14px;overflow-wrap:anywhere}.source-link{color:#ead4a8;text-underline-offset:4px}.footer{font-size:14px;margin-top:28px;border-top:1px solid var(--border);padding-top:16px}.loading[hidden]{display:none}@media(max-width:600px){main{padding:24px 12px 32px}h1{font-size:24px}h2{font-size:20px}.detail-grid{grid-template-columns:1fr}.comparison{gap:14px}.controls{align-items:flex-start}.scene{margin-bottom:26px}.display-info{margin-bottom:20px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>巫师对决 · 手绘静态美术验收</h1>
+  <p class="status">静态原画与战场合成 · 2026-11-14</p>
+  <p>本轮评审星辉学徒、鹿形守护兽和三咒的造型、材质与透明边缘。动作在本轮美术通过后制作。</p>
+</header>
+<div class="controls">
+  <div class="control-group"><label for="display-size">战场显示大小</label><select id="display-size"><option value="640">640 × 360</option><option value="960">960 × 540</option><option value="1280">1280 × 720</option></select></div>
+</div>
+<p id="display-info" class="display-info">逻辑画面为640 × 360，正在准备全部图片。</p>
+<div id="loading" class="message loading" role="status">正在准备五张手绘母图、当前像素素材与决斗厅背景…</div>
+<div id="gallery" hidden>
+  <section class="scene" data-scene="companions"><div class="scene-heading"><h2>人物与鹿</h2><p>两版人物均高88，鹿均高52个场景单位。像素鹿由当前约28单位等比例放大，便于同尺寸比较材质。双方围绕脚底镜像，鹿与主人轮廓分开。</p></div><div class="comparison"></div></section>
+  <section class="scene" data-scene="fireball"><div class="scene-heading"><h2>炎弹</h2><p>炎弹火头沿左方杖尖至对方身体的方向排列。</p></div><div class="comparison"></div></section>
+  <section class="scene" data-scene="shield"><div class="scene-heading"><h2>全身护壁</h2><p>晶壳覆盖头部到脚底，观察壳内人物、法杖和服饰是否清楚。</p></div><div class="comparison"></div></section>
+  <section class="scene" data-scene="blast"><div class="scene-heading"><h2>爆燃</h2><p>火团以右方人物的地面落点为根部，检查火焰、烟雾与人物的大小关系。</p></div><div class="comparison"></div></section>
+</div>
+<section id="details" class="details" hidden>
+  <h2>原图与局部细节</h2>
+  <div class="controls">
+    <div class="control-group"><label for="asset-select">查看素材</label><select id="asset-select"><option value="wizard">星辉学徒</option><option value="deer">鹿形守护兽</option><option value="fireball">炎弹</option><option value="shield">护壁</option><option value="blast">爆燃</option></select></div>
+    <div class="control-group" id="background-controls" role="group" aria-label="透明边缘背景"><span class="control-label">检查底色</span><button type="button" data-background="dark" aria-pressed="true">暗色</button><button type="button" data-background="gray" aria-pressed="false">灰色</button><button type="button" data-background="light" aria-pressed="false">亮色</button></div>
+  </div>
+  <p id="asset-info" class="asset-info"></p>
+  <div class="detail-grid"><figure class="detail-card"><figcaption>整张透明母图</figcaption><canvas id="source-view" role="img" aria-label="所选透明母图全图"></canvas></figure><figure class="detail-card"><figcaption id="detail-label">原像素局部</figcaption><canvas id="detail-view" role="img" aria-label="所选透明母图局部细节"></canvas></figure></div>
+  <p><a id="source-link" class="source-link" target="_blank" rel="noopener">打开原始PNG</a></p>
+</section>
+<p class="footer">两版共用现有决斗厅的四层背景、投影与脚底站位。窄屏会按可用宽度等比缩小，实际显示大小列在上方。</p>
+</main>
+<script>
+'use strict';
+const CONFIG = {"date":"2026-11-14","alphaBoundsThreshold":8,"assets":{"blast":{"id":"blast","label":"爆燃","sceneHeight":90,"root":[774,963],"file":"tools/wizard-art/handpainted-sample/blast-v1.png","width":1536,"height":1024,"bytes":2521233,"decodedBytes":6291456,"bounds":[22,7,1502,977],"visible":884464,"partial":1018964,"opaque":0,"centerAlpha":251,"corners":[1,0,1,1],"sha256":"e1b0cce2cadc656e62d14adf4af43924cea0115461b70ced2184d30b02049d3b"},"fireball":{"id":"fireball","label":"炎弹","sceneHeight":28,"root":[1500,444],"file":"tools/wizard-art/handpainted-sample/fireball-v1.png","width":1774,"height":887,"bytes":1136367,"decodedBytes":6294152,"bounds":[59,145,1608,561],"visible":441522,"partial":543238,"opaque":0,"centerAlpha":252,"corners":[0,0,0,0],"sha256":"487e60770281d4c6008d30dafe8654882c4089d2caed7561b736978a7e7130f5"},"deer":{"id":"deer","label":"鹿形守护兽","sceneHeight":52,"root":[600,1215],"file":"tools/wizard-art/handpainted-sample/guardian-deer-v1.png","width":1254,"height":1254,"bytes":1467726,"decodedBytes":6290064,"bounds":[195,30,913,1187],"visible":439594,"partial":668276,"opaque":107,"centerAlpha":251,"corners":[0,0,0,0],"sha256":"6357b5d1705f949298da87379401e1e7e5268489ce78f959d6bb276e8e33a696"},"shield":{"id":"shield","label":"护壁","sceneHeight":108,"root":[512,1497],"file":"tools/wizard-art/handpainted-sample/shield-v1.png","width":1024,"height":1536,"bytes":2177310,"decodedBytes":6291456,"bounds":[82,48,856,1454],"visible":918852,"partial":1507633,"opaque":0,"centerAlpha":15,"corners":[0,0,1,1],"sha256":"30361a25babf4aada08da12cc8605d6f7d55a21e9174f2acffc2f66c57106190"},"wizard":{"id":"wizard","label":"星辉学徒","sceneHeight":88,"root":[582,1230],"wandTip":[1106,207],"file":"tools/wizard-art/handpainted-sample/wizard-starlight-v1.png","width":1254,"height":1254,"bytes":1427446,"decodedBytes":6290064,"bounds":[215,19,930,1215],"visible":531069,"partial":556349,"opaque":633,"centerAlpha":252,"corners":[0,0,0,0],"sha256":"477dafe6147553d26a26a2b92dbc815325183e21d964864ca418f5a7ec267035"},"back":{"file":"games/wizard/public/sprites/hall-formal-back.png"},"arena":{"file":"games/wizard/public/sprites/hall-formal-arena.png"},"environment":{"file":"games/wizard/public/sprites/hall-formal-environment.png"},"front":{"file":"games/wizard/public/sprites/hall-formal-front.png"},"oldWizard":{"file":"games/wizard/public/sprites/wizard-formal-01.png","rect":[0,0,96,96],"root":[48,92],"bounds":[27,5,41,88],"sceneHeight":88},"oldDeer":{"file":"games/wizard/public/sprites/guardian-deer.png","rect":[0,0,48,32],"root":[24,29],"bounds":[11,2,31,28],"sceneHeight":52},"oldFireball":{"file":"games/wizard/public/sprites/spell-fireball-lifecycle-v1.png","rect":[0,64,64,64],"root":[32,32],"bounds":[13,21,28,21],"frameId":"flight-2","sha256":"a40f7f6d682c44d39007f4772c54641f3c1974a1941b967b60dd0c2f86f78dce"},"oldShield":{"file":"games/wizard/public/sprites/spell-shield-lifecycle-v1.png","rect":[0,256,64,64],"root":[32,32],"bounds":[10,5,45,55],"frameId":"status-2","sha256":"6f736bedc8fb99c7b8783fd971ea485b6f84bf94b51f762c18684fece7aceb97"},"oldBlast":{"file":"games/wizard/public/sprites/spell-blast-lifecycle-v1.png","rect":[384,64,64,64],"root":[32,32],"bounds":[5,5,54,54],"frameId":"impact-2","sha256":"3f633274cc9b113d59358a63552171858dd0daab023c0ba2b41cd45a002bb236"}},"seats":[[193.06666666666666,198],[446.9333333333333,198]],"logicalPositions":[[4.8,3],[13.2,3]]};
+const images = new Map();
+const stageCanvases = [];
+const geometry = {};
+const sceneIds = ['companions', 'fireball', 'shield', 'blast'];
+const details = {
+  wizard: { crop: [375, 115, 490, 490], label: '帽檐、脸部、金属与布料' },
+  deer: { crop: [520, 190, 570, 570], label: '头角、眼睛与毛发' },
+  fireball: { crop: [1100, 190, 580, 580], label: '火核、卷燃与半透明边缘' },
+  shield: { crop: [530, 560, 440, 440], label: '弧面、晶格与受击波纹' },
+  blast: { crop: [440, 200, 660, 660], label: '亮核、火焰与烟雾' },
+};
+let background = 'dark';
+let ready = false;
+
+function urlFor(asset) {
+  return '../../' + asset.file;
+}
+
+function loadImage(id, asset) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    const timeout = setTimeout(() => reject(new Error('图片加载超时，' + asset.file)), 15000);
+    image.onload = async () => {
+      try {
+        await image.decode();
+        if (asset.width && (image.naturalWidth !== asset.width || image.naturalHeight !== asset.height)) {
+          throw new Error('图片尺寸与素材记录不一致，' + asset.file);
+        }
+        images.set(id, image);
+        clearTimeout(timeout);
+        resolve();
+      } catch (error) {
+        clearTimeout(timeout);
+        reject(error);
+      }
+    };
+    image.onerror = () => { clearTimeout(timeout); reject(new Error('图片未能打开，' + asset.file)); };
+    image.src = urlFor(asset);
+  });
+}
+
+function canvasContext(canvas, logicalWidth, logicalHeight) {
+  const rect = canvas.getBoundingClientRect();
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = Math.max(1, Math.round(rect.width * ratio));
+  canvas.height = Math.max(1, Math.round(rect.height * ratio));
+  const context = canvas.getContext('2d');
+  context.setTransform(canvas.width / logicalWidth, 0, 0, canvas.height / logicalHeight, 0, 0);
+  return context;
+}
+
+function sprite(context, id, root, options = {}) {
+  const asset = CONFIG.assets[id];
+  const image = images.get(id);
+  const source = options.source || asset.rect || [0, 0, image.naturalWidth, image.naturalHeight];
+  const anchor = options.anchor || asset.root || [source[2] / 2, source[3] / 2];
+  const scaleY = options.scaleY || options.scale || asset.sceneHeight / asset.bounds[3] || 1;
+  const scaleX = options.scaleX || scaleY;
+  const mirror = Boolean(options.mirror);
+  context.save();
+  context.translate(root[0], root[1]);
+  context.rotate(options.angle || 0);
+  context.scale(mirror ? -scaleX : scaleX, scaleY);
+  context.imageSmoothingEnabled = !id.startsWith('old');
+  context.imageSmoothingQuality = 'high';
+  context.drawImage(image, ...source, -anchor[0], -anchor[1], source[2], source[3]);
+  context.restore();
+  const bounds = asset.bounds;
+  function projectCorner(x, y) {
+    const localX = (x - anchor[0]) * scaleX * (mirror ? -1 : 1);
+    const localY = (y - anchor[1]) * scaleY;
+    const angle = options.angle || 0;
+    return [root[0] + localX * Math.cos(angle) - localY * Math.sin(angle), root[1] + localX * Math.sin(angle) + localY * Math.cos(angle)];
+  }
+  const visibleQuad = [[bounds[0], bounds[1]], [bounds[0] + bounds[2], bounds[1]], [bounds[0] + bounds[2], bounds[1] + bounds[3]], [bounds[0], bounds[1] + bounds[3]]].map(point => projectCorner(...point));
+  const destinationQuad = [[0, 0], [source[2], 0], [source[2], source[3]], [0, source[3]]].map(point => projectCorner(...point));
+  return {
+    id, root: root.slice(), source: source.slice(), anchor: anchor.slice(), scaleX, scaleY, mirror,
+    angle: options.angle || 0,
+    draw: [-anchor[0] * scaleX, -anchor[1] * scaleY, source[2] * scaleX, source[3] * scaleY],
+    destinationQuad, visibleQuad,
+    visible: { left: Math.min(...visibleQuad.map(point => point[0])), right: Math.max(...visibleQuad.map(point => point[0])), top: Math.min(...visibleQuad.map(point => point[1])), bottom: Math.max(...visibleQuad.map(point => point[1])) },
+  };
+}
+
+function shadow(context, root, width) {
+  context.save();
+  context.fillStyle = 'rgba(3,8,15,.32)';
+  context.beginPath();
+  context.ellipse(root[0], root[1] + 1, width, 4, 0, 0, Math.PI * 2);
+  context.fill();
+  context.restore();
+}
+
+function drawStage(context, scene, handpainted) {
+  const records = [];
+  context.clearRect(0, 0, 640, 360);
+  context.imageSmoothingEnabled = false;
+  for (const id of ['back', 'arena', 'environment']) context.drawImage(images.get(id), 0, 0, 640, 360);
+  const actorId = handpainted ? 'wizard' : 'oldWizard';
+  const seats = CONFIG.seats;
+  const actorAsset = CONFIG.assets[actorId];
+  const actorScale = 88 / actorAsset.bounds[3];
+  for (let i = 0; i < seats.length; i++) {
+    shadow(context, seats[i], 18);
+    records.push(sprite(context, actorId, seats[i], { scale: actorScale, mirror: i === 1 }));
+  }
+  const actors = records.slice();
+  if (scene === 'companions') {
+    const deerId = handpainted ? 'deer' : 'oldDeer';
+    for (let i = 0; i < seats.length; i++) {
+      const root = [seats[i][0] + (i === 0 ? 78 : -78), seats[i][1] + 12];
+      shadow(context, root, 18);
+      records.push(sprite(context, deerId, root, { mirror: i === 1 }));
+    }
+  }
+  if (scene === 'fireball') {
+    const tip = handpainted ? [seats[0][0] + (actorAsset.wandTip[0] - actorAsset.root[0]) * actorScale, seats[0][1] + (actorAsset.wandTip[1] - actorAsset.root[1]) * actorScale] : [seats[0][0] + 19, seats[0][1] - 61];
+    const target = [seats[1][0], seats[1][1] - 42];
+    const root = [tip[0] + (target[0] - tip[0]) * .55, tip[1] + (target[1] - tip[1]) * .55];
+    const angle = Math.atan2(target[1] - tip[1], target[0] - tip[0]);
+    records.push({ ...sprite(context, handpainted ? 'fireball' : 'oldFireball', root, handpainted ? { angle } : { angle, scale: 1 }), trajectory: { tip, target } });
+  }
+  if (scene === 'shield') {
+    for (const actor of actors) {
+      const body = actor.visible;
+      if (handpainted) {
+        const asset = CONFIG.assets.shield;
+        const width = body.right - body.left + 14;
+        records.push(sprite(context, 'shield', [(body.left + body.right) / 2, actor.root[1] + 4], { scaleX: width / asset.bounds[2], scaleY: 108 / asset.bounds[3] }));
+      } else {
+        const source = CONFIG.assets.oldShield.rect;
+        context.imageSmoothingEnabled = false;
+        const draw = [body.left - 7, body.top - 6, body.right - body.left + 14, body.bottom - body.top + 12];
+        context.drawImage(images.get('oldShield'), source[0] + 8, source[1] + 4, 48, 56, ...draw);
+        records.push({ id: 'oldShield', source: [source[0] + 8, source[1] + 4, 48, 56], draw, root: actor.root.slice(), fit: '现行drawBodySpell按实际人体包络加14×12边距' });
+      }
+    }
+  }
+  if (scene === 'blast') {
+    const root = seats[1];
+    if (handpainted) records.push(sprite(context, 'blast', root));
+    else {
+      const body = actors[1].visible;
+      const width = Math.max((body.right - body.left) * 1.85, 1.5 * (592 - 48) / 18 * 2.4);
+      const height = Math.max((body.bottom - body.top) * .95, width * .82);
+      const source = CONFIG.assets.oldBlast.rect;
+      const draw = [root[0] - width / 2, root[1] - height + 4, width, height];
+      context.imageSmoothingEnabled = false;
+      context.drawImage(images.get('oldBlast'), source[0] + 2, source[1] + 2, 60, 60, ...draw);
+      records.push({ id: 'oldBlast', root: root.slice(), source: [source[0] + 2, source[1] + 2, 60, 60], draw, fit: '现行drawSpellPhase，半径1.5，当前人物包络' });
+    }
+  }
+  context.imageSmoothingEnabled = false;
+  context.drawImage(images.get('front'), 0, 0, 640, 360);
+  return records;
+}
+
+function fillDetailBackground(context, width, height, tone) {
+  context.fillStyle = { dark: '#121a27', gray: '#80858d', light: '#f3f0e8' }[tone];
+  context.fillRect(0, 0, width, height);
+}
+
+function drawDetail(context, id, width, height, crop, tone) {
+  fillDetailBackground(context, width, height, tone);
+  const image = images.get(id);
+  const source = crop || [0, 0, image.naturalWidth, image.naturalHeight];
+  const scale = Math.min((width - 24) / source[2], (height - 24) / source[3]);
+  const drawWidth = source[2] * scale, drawHeight = source[3] * scale;
+  context.imageSmoothingEnabled = true;
+  context.imageSmoothingQuality = 'high';
+  context.drawImage(image, ...source, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
+}
+
+function renderDetails() {
+  const id = document.querySelector('#asset-select').value;
+  const asset = CONFIG.assets[id];
+  const whole = document.querySelector('#source-view');
+  const detail = document.querySelector('#detail-view');
+  const context = canvasContext(whole, 640, 640);
+  drawDetail(context, id, 640, 640, null, background);
+  const detailContext = canvasContext(detail, 640, 640);
+  drawDetail(detailContext, id, 640, 640, details[id].crop, background);
+  document.querySelector('#detail-label').textContent = details[id].label;
+  document.querySelector('#asset-info').textContent = '母图 ' + asset.width + ' × ' + asset.height + ' 像素 · 有效包络 ' + asset.bounds[2] + ' × ' + asset.bounds[3] + ' 像素 · 战场可见高度 ' + asset.sceneHeight + ' 场景单位';
+  document.querySelector('#source-link').href = urlFor(asset);
+}
+
+function render() {
+  if (!ready) return;
+  for (const item of stageCanvases) {
+    const context = canvasContext(item.canvas, 640, 360);
+    const key = item.scene + (item.handpainted ? '-handpainted' : '-current');
+    geometry[key] = drawStage(context, item.scene, item.handpainted);
+  }
+  renderDetails();
+  const canvas = stageCanvases[0].canvas;
+  const rect = canvas.getBoundingClientRect();
+  const chosen = Number(document.querySelector('#display-size').value);
+  const actual = Math.round(rect.width) + ' × ' + Math.round(rect.height);
+  document.querySelector('#display-info').textContent = '选择每幅 ' + chosen + ' × ' + chosen * 9 / 16 + '，当前实际显示 ' + actual + ' CSS像素。逻辑画面640 × 360，人物可见高度88个场景单位。' + (rect.width < chosen - 2 ? '当前屏幕下已等比缩小。' : '');
+}
+
+function scanAssets() {
+  const result = {};
+  for (const id of ['wizard', 'deer', 'fireball', 'shield', 'blast']) {
+    const image = images.get(id);
+    const canvas = document.createElement('canvas');
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    context.drawImage(image, 0, 0);
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+    let left = canvas.width, top = canvas.height, right = -1, bottom = -1, visible = 0;
+    for (let y = 0; y < canvas.height; y++) {
+      for (let x = 0; x < canvas.width; x++) {
+        if (pixels[(y * canvas.width + x) * 4 + 3] < CONFIG.alphaBoundsThreshold) continue;
+        visible++;
+        left = Math.min(left, x); top = Math.min(top, y);
+        right = Math.max(right, x); bottom = Math.max(bottom, y);
+      }
+    }
+    result[id] = { width: canvas.width, height: canvas.height, bounds: [left, top, right - left + 1, bottom - top + 1], visible, decodedBytes: canvas.width * canvas.height * 4 };
+  }
+  return result;
+}
+
+async function start() {
+  const started = performance.now();
+  try {
+    await Promise.all(Object.entries(CONFIG.assets).map(([id, asset]) => loadImage(id, asset)));
+    for (const scene of sceneIds) {
+      const parent = document.querySelector('[data-scene="' + scene + '"] .comparison');
+      for (const handpainted of [false, true]) {
+        const figure = document.createElement('figure');
+        figure.className = 'stage' + (handpainted ? ' handpainted' : '');
+        const caption = document.createElement('figcaption');
+        caption.textContent = handpainted ? '手绘样例' : '像素素材同尺寸对照';
+        const canvas = document.createElement('canvas');
+        canvas.setAttribute('role', 'img');
+        canvas.setAttribute('aria-label', scene + (handpainted ? '手绘样例静态战场' : '像素素材同尺寸静态战场'));
+        figure.append(caption, canvas);
+        parent.append(figure);
+        stageCanvases.push({ scene, handpainted, canvas });
+      }
+    }
+    document.querySelector('#gallery').hidden = false;
+    document.querySelector('#details').hidden = false;
+    document.querySelector('#loading').hidden = true;
+    ready = true;
+    render();
+    window.staticArtReview = { ready: true, config: CONFIG, geometry, imageCount: images.size, loadMs: performance.now() - started, scanAssets, drawStage, drawDetail, details };
+  } catch (error) {
+    const message = document.querySelector('#loading');
+    message.classList.add('error');
+    message.textContent = '素材准备失败。' + error.message + '。请保留本页与仓库素材的相对位置后重新打开。';
+    window.staticArtReview = { ready: false, error: error.message };
+  }
+}
+document.querySelector('#display-size').addEventListener('change', (event) => {
+  document.documentElement.style.setProperty('--stage-width', event.target.value + 'px');
+  render();
+});
+document.querySelector('#asset-select').addEventListener('change', renderDetails);
+for (const button of document.querySelectorAll('[data-background]')) {
+  button.addEventListener('click', () => {
+    background = button.dataset.background;
+    for (const candidate of document.querySelectorAll('[data-background]')) candidate.setAttribute('aria-pressed', String(candidate === button));
+    if (ready) renderDetails();
+  });
+}
+new ResizeObserver(render).observe(document.querySelector('main'));
+start();
+</script>
+</body>
+</html>
