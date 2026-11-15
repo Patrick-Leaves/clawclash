@@ -4,8 +4,10 @@
 // load time so a stale copied list cannot silently pass a batch review.
 const fs = require('node:fs');
 const path = require('node:path');
+const crypto = require('node:crypto');
 const spellbook = require('../../games/wizard/engine/spellbook');
 const pixelate = require('../../games/wizard/public/pixelate');
+const { parsePng } = require('../../games/wizard/pixel_validate');
 
 const ROOT = path.join(__dirname, '..', '..');
 const SERVER_FILE = path.join(ROOT, 'games/wizard/server.js');
@@ -52,7 +54,7 @@ function measureHandPaintedBudget(selection = {}) {
     if (!page) return;
     const url = page.url || page.file || `${page.id || pages.size}`;
     const size = page.size || [page.width, page.height];
-    const decoded = byteValue(page.decodedBytes) || (Array.isArray(size) ? byteValue(size[0]) * byteValue(size[1]) * 4 : 0);
+    const decoded = Number.isFinite(page.decodedBytes) ? byteValue(page.decodedBytes) : (Array.isArray(size) ? byteValue(size[0]) * byteValue(size[1]) * 4 : 0);
     pages.set(url, { compressed: byteValue(page.bytes || page.compressedBytes), decoded });
   };
   const visit = value => {
@@ -63,9 +65,13 @@ function measureHandPaintedBudget(selection = {}) {
     for (const [key, child] of Object.entries(value)) if (!['pages','manifest'].includes(key) && child && typeof child === 'object') visit(child);
   };
   visit(selection);
-  const compressedPngBytes = byteValue(selection.compressedPngBytes) || [...pages.values()].reduce((sum, p) => sum + p.compressed, 0);
-  const decodedRgbaBytes = byteValue(selection.decodedRgbaBytes) || [...pages.values()].reduce((sum, p) => sum + p.decoded, 0);
-  const atlasPages = byteValue(selection.atlasPages) || pages.size;
+  const hasExplicitCompressed = Object.prototype.hasOwnProperty.call(selection, 'compressedPngBytes');
+  const hasExplicitDecoded = Object.prototype.hasOwnProperty.call(selection, 'decodedRgbaBytes');
+  const hasMeasuredPages = pages.size > 0;
+  const hasMeasuredBytes = hasMeasuredPages || hasExplicitCompressed || hasExplicitDecoded;
+  const compressedPngBytes = hasMeasuredPages ? [...pages.values()].reduce((sum, p) => sum + p.compressed, 0) : byteValue(selection.compressedPngBytes);
+  const decodedRgbaBytes = hasMeasuredPages ? [...pages.values()].reduce((sum, p) => sum + p.decoded, 0) : byteValue(selection.decodedRgbaBytes);
+  const atlasPages = hasMeasuredPages ? pages.size : byteValue(selection.atlasPages);
   const canvasBytes = byteValue(selection.canvasBytes) || byteValue(selection.canvas?.width) * byteValue(selection.canvas?.height) * 4;
   const jsHeapBytes = byteValue(selection.jsHeapBytes || selection.browser?.jsHeapBytes || selection.browser?.jsHeapSize);
   const gpuBytes = byteValue(selection.gpuBytes || selection.browser?.gpuBytes || selection.browser?.gpuMemoryBytes);
@@ -73,10 +79,11 @@ function measureHandPaintedBudget(selection = {}) {
   const compactBytes = compressedPngBytes + decodedRgbaBytes + canvasBytes + jsHeapBytes + gpuBytes + frameVariantReserveBytes;
   const standardBytes = compactBytes;
   const compactLimit = 64 * 1024 * 1024, standardLimit = 96 * 1024 * 1024;
+  const stopped = !hasMeasuredBytes || compactBytes > compactLimit;
   return { compressedPngBytes, decodedRgbaBytes, atlasPages, canvasBytes, jsHeapBytes, gpuBytes,
-    frameVariantReserveBytes, compactBytes, standardBytes, withinCompact: compactBytes <= compactLimit,
-    withinStandard: standardBytes <= standardLimit, stopped: compactBytes > compactLimit,
-    stopReason: compactBytes > compactLimit ? 'compact budget exceeded; stop batch' : null };
+    frameVariantReserveBytes, compactBytes, standardBytes, withinCompact: !stopped && compactBytes <= compactLimit,
+    withinStandard: !stopped && standardBytes <= standardLimit, stopped,
+    stopReason: !hasMeasuredBytes ? 'no valid transparent PNG pages measured; stop batch' : compactBytes > compactLimit ? 'compact budget exceeded; stop batch' : null };
 }
 
 function batchEntries(batch) {
@@ -85,19 +92,88 @@ function batchEntries(batch) {
   if (batch === 3 || batch === 'third') return { spells: [], appearances: [], guardians: GUARDIAN_IDS };
   throw new RangeError('unknown hand-painted batch');
 }
+function sha256(bytes) { return crypto.createHash('sha256').update(bytes).digest('hex'); }
+function isWithin(child, parent) {
+  const relative = path.relative(parent, child);
+  return relative === '' || (relative && !relative.startsWith('..') && !path.isAbsolute(relative));
+}
+function sourcePngFiles(sourceRoot, outRoot) {
+  if (!sourceRoot) throw new Error('sourceRoot is required; provide a local transparent PNG directory');
+  const root = path.resolve(sourceRoot);
+  let stat;
+  try { stat = fs.statSync(root); } catch { throw new Error(`sourceRoot directory does not exist: ${root}`); }
+  if (!stat.isDirectory()) throw new Error(`sourceRoot is not a directory: ${root}`);
+  const excluded = outRoot ? path.resolve(outRoot) : null;
+  const files = [];
+  const walk = directory => {
+    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+      const file = path.join(directory, entry.name);
+      if (excluded && isWithin(file, excluded)) continue;
+      if (entry.isDirectory()) walk(file);
+      else if (entry.isFile() && /\.png$/i.test(entry.name)) files.push(file);
+    }
+  };
+  walk(root);
+  return files;
+}
+function readTransparentSources(sourceRoot, outRoot) {
+  const candidates = sourcePngFiles(sourceRoot, outRoot);
+  const accepted = [], rejected = [];
+  for (const file of candidates) {
+    try {
+      const bytes = fs.readFileSync(file);
+      const png = parsePng(bytes, { maxPixels: 16 * 1024 * 1024 });
+      let transparentPixels = 0;
+      for (let index = 3; index < png.rgba.length; index += 4) if (png.rgba[index] < 255) transparentPixels++;
+      if (!transparentPixels) throw new Error('PNG has no transparent pixels');
+      accepted.push({ file, bytes, png, transparentPixels });
+    } catch (error) {
+      rejected.push({ file, reason: error.message || 'invalid PNG' });
+    }
+  }
+  if (!accepted.length) {
+    const detail = rejected.length ? ` (${rejected.map(item => `${path.basename(item.file)}: ${item.reason}`).join('; ')})` : '';
+    throw new Error(`sourceRoot contains no valid transparent PNG${detail}`);
+  }
+  return { accepted, rejected };
+}
+function writeBatchPage(source, sourceRoot, outRoot, batch, index) {
+  const relative = path.relative(path.resolve(sourceRoot), source.file);
+  const output = path.join(path.resolve(outRoot), relative);
+  fs.mkdirSync(path.dirname(output), { recursive: true });
+  fs.writeFileSync(output, source.bytes);
+  const outputBytes = fs.readFileSync(output);
+  const outputPng = parsePng(outputBytes, { maxPixels: 16 * 1024 * 1024 });
+  const compressedPngBytes = outputBytes.length;
+  const decodedRgbaBytes = outputPng.width * outputPng.height * 4;
+  const provenance = { schemaVersion: 1, batch, source: relative, sourceSha256: sha256(outputBytes), transparentPixels: source.transparentPixels };
+  const summary = { schemaVersion: 1, file: relative, width: outputPng.width, height: outputPng.height, compressedPngBytes, decodedRgbaBytes, pageIndex: index };
+  const calibration = { schemaVersion: 1, channels: 4, bytesPerPixel: 4, alpha: 'straight', sourceSize: [outputPng.width, outputPng.height], transparent: true };
+  const metadataFiles = [];
+  for (const [suffix, data] of [['provenance', provenance], ['summary', summary], ['calibration', calibration]]) {
+    const file = `${output}.${suffix}.json`;
+    fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
+    metadataFiles.push(file);
+  }
+  return { output, metadataFiles, provenance, summary, calibration, page: { id: `page-${index}`, url: relative.replace(/\\/g, '/'), file: relative, size: [outputPng.width, outputPng.height], bytes: compressedPngBytes, decodedBytes: decodedRgbaBytes } };
+}
 function buildHandPaintedBatch({ batch, sourceRoot, outRoot } = {}) {
   const entries = batchEntries(batch);
   if (sourceRoot && /https?:\/\//i.test(sourceRoot)) throw new Error('paid external API/source is not allowed');
   const output = outRoot ? path.resolve(outRoot) : path.join(ROOT, 'QA', 'handpainted-batches');
+  const sources = readTransparentSources(sourceRoot, output);
   fs.mkdirSync(output, { recursive: true });
+  const pages = sources.accepted.map((source, index) => writeBatchPage(source, sourceRoot, output, batch, index));
   const manifest = { schemaVersion: 1, batch, sourceRoot: sourceRoot ? path.resolve(sourceRoot) : null,
-    catalog: entries, generatedOffline: true, artStyle: 'handpainted', quality: ['high','low'] };
-  const report = { batch, source: sourceRoot || 'repository-offline', provenance: [], calibration: [], budget: measureHandPaintedBudget({}), stopped: false };
+    catalog: entries, generatedOffline: true, artStyle: 'handpainted', quality: ['high','low'], pages: pages.map(item => item.page) };
+  const reportPages = pages.map(item => item.page);
+  const report = { batch, source: path.resolve(sourceRoot), provenance: pages.map(item => item.provenance), calibration: pages.map(item => item.calibration), summary: pages.map(item => item.summary), rejected: sources.rejected, budget: measureHandPaintedBudget({ pages: reportPages }), stopped: false };
+  if (report.budget.stopped) throw new Error(`hand-painted batch stopped: ${report.budget.stopReason}`);
   const manifestFile = path.join(output, `handpainted-batch-${batch}.json`);
   const reportFile = path.join(output, `handpainted-batch-${batch}-report.json`);
   fs.writeFileSync(manifestFile, JSON.stringify(manifest, null, 2) + '\n');
   fs.writeFileSync(reportFile, JSON.stringify(report, null, 2) + '\n');
-  return { manifest, report, files: [manifestFile, reportFile] };
+  return { manifest, report, files: [manifestFile, reportFile, ...pages.flatMap(item => [item.output, ...item.metadataFiles])] };
 }
 
 module.exports = { FULL_HANDPAINTED_CATALOG, FIRST_BATCH, SECOND_BATCH, GUARDIAN_IDS, liveSpellIds, liveAppearanceNames, liveGuardianNames, measureHandPaintedBudget, buildHandPaintedBatch };

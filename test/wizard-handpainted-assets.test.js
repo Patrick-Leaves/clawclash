@@ -68,6 +68,24 @@ test('手绘请求优先准备已装备样例且保持其他人物与技能身�
   selected.release(); assert.equal(selected.images.size, 0);
 });
 
+test('运行高低画质只改变运行档，不改变资源选择', async () => {
+  const highRequest = fixture(); highRequest.quality = 'high';
+  const lowRequest = fixture(); lowRequest.quality = 'low';
+  const high = await Assets.prepare(highRequest, images(highRequest));
+  const low = await Assets.prepare(lowRequest, images(lowRequest));
+  assert.equal(high.runtimeQuality, 'high');
+  assert.equal(low.runtimeQuality, 'low');
+  assert.equal(high.budgetTier, 'standard');
+  assert.equal(low.budgetTier, 'standard');
+  assert.equal(high.actors.a.manifest, highRequest.handpaintedManifest.presets[1]);
+  assert.equal(low.actors.a.manifest, lowRequest.handpaintedManifest.presets[1]);
+  assert.equal(high.actors.b.manifest, highRequest.motionManifest.presets[3]);
+  assert.equal(low.actors.b.manifest, lowRequest.motionManifest.presets[3]);
+  assert.deepEqual(Object.keys(high.spells).sort(), Object.keys(low.spells).sort());
+  assert.deepEqual(Object.keys(high.guardians).sort(), Object.keys(low.guardians).sort());
+  high.release(); low.release();
+});
+
 test('手绘资源组失败后按同身份完整回退且报告部分回退', async () => {
   const request = fixture();
   request.handpaintedManifest.presets[1].pages.push({ id: 'p1', url: '/painted-second.png', size: [256, 256] });

@@ -102,7 +102,9 @@
     const timeoutMs = Number.isFinite(options.timeoutMs) && options.timeoutMs > 0 ? options.timeoutMs : DEFAULT_TIMEOUT;
     const drawProbe = options.drawProbe || defaultProbe;
     const runtimeQuality = request.quality === 'low' ? 'low' : 'high';
-    const budgetTier = request.quality === 'compact' ? 'compact' : request.quality === 'standard' ? 'standard' : (runtimeQuality === 'low' ? 'compact' : 'standard');
+    // Runtime quality controls canvas/particle/environment presentation only.
+    // Budget tiers are a separate report/guardrail input and never follow low quality.
+    const budgetTier = request.budgetTier === 'compact' || request.quality === 'compact' ? 'compact' : 'standard';
     const limit = (budgetTier === 'compact' ? 64 : 96) * 1024 * 1024;
     const images = new Map();
     const retained = [];
