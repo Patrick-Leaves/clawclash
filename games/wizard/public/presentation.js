@@ -723,7 +723,11 @@
           if (effect.type === 'fireball-cast') item.contactScreen = item.fromScreen;
           if (effect.stage && effect.spell) {
             const manifest = manifestOf(assetSelection?.spells?.[effect.spell]);
-            if (manifest?.clips?.[effect.stage]) item.motion = Visual.sampleMotionFrame(manifest, effect.stage, age);
+            if (manifest?.clips?.[effect.stage]) {
+              item.motion = Visual.sampleMotionFrame(manifest, effect.stage, age);
+              if (Array.isArray(manifest.contact)) item.motion.contact = manifest.contact.slice();
+              item.motion.stage = effect.stage;
+            }
           }
           if (effect.flightMs) {
             item.flightFromScreen = item.fromScreen.slice();

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "task": "Task 1 第一批14个技能",
+  "date": "2026-11-15",
+  "entry": "http://127.0.0.1:3013/g/wizard",
+  "browser": "Codex CUA IAB",
+  "status": "blocked_by_localhost_sandbox",
+  "attempts": [
+    {
+      "url": "http://127.0.0.1:3013/g/wizard",
+      "result": "ERR_HTTP_RESPONSE_CODE_FAILURE"
+    },
+    {
+      "url": "http://127.0.0.1:3013/api/games",
+      "result": "local socket unavailable from browser/PowerShell sandbox"
+    }
+  ],
+  "staticChecks": {
+    "manifestSpells": 14,
+    "manifestSpellsExpected": 14,
+    "stageClips": true,
+    "fallbackPainterWhenLoaded": false
+  },
+  "livePlay": {
+    "verified": false,
+    "reason": "浏览器沙箱无法访问临时 localhost；未把未观察到的画面记为通过"
+  },
+  "publicReplay": {
+    "verified": false,
+    "reason": "同上"
+  },
+  "screenshots": [],
+  "concerns": [
+    "需要在主人可访问 localhost:3013 的 Chrome 环境补做试玩与公开回放目视验收，覆盖窄屏、全屏、慢加载、单图失败、切速、暂停/逐帧/跳转和250ms卡顿。"
+  ]
+}

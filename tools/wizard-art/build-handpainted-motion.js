@@ -15,6 +15,8 @@ const PREVIEW_DIR = path.join(ROOT, 'QA/巫师对决手绘动态样例_2026-11-1
 const REVISION = 'wizard-handpainted-motion-2026-11-14-v1';
 const ALPHA_CUTOFF = 3;
 const STAGES = ['cast', 'flight', 'impact', 'blocked', 'end', 'status', 'expire'];
+const FULL_STAGES = STAGES.slice();
+const FULL_SPELL_ROOT = path.join(__dirname, 'handpainted-full', 'skills');
 const AIMS = { up: 'highUp', 'up-mid': 'up', flat: 'flat', 'down-mid': 'down', down: 'highDown' };
 const WIZARD_SETTINGS = { sourceSize: [512, 320], rootAnchor: [256, 280], visibleHeight: 176 };
 const DEER_SETTINGS = { sourceSize: [192, 128], rootAnchor: [96, 112], visibleHeight: 104 };
@@ -392,6 +394,67 @@ function buildSpell(source, id) {
     { spell: id, ...(settings.fitRect ? { fitRect: settings.fitRect } : {}) });
 }
 
+// The full expansion skills are kept as one independently editable transparent
+// source image per logical stage.  The offline builder creates ten calibrated
+// variants per stage so the runtime receives real motion frames without
+// touching rule events or replay payloads.
+function buildFullSpell(id, directory = path.join(FULL_SPELL_ROOT, id)) {
+  const calibrationFile = path.join(directory, 'calibration.json');
+  const calibration = JSON.parse(fs.readFileSync(calibrationFile, 'utf8'));
+  const sourceSize = calibration.sourceSize || [128, 128];
+  const rootAnchor = calibration.rootAnchor || [Math.round(sourceSize[0] / 2), Math.round(sourceSize[1] / 2)];
+  const sources = {}, clips = {}, stageIdentity = {};
+  const sourceFiles = {};
+  for (const stage of FULL_STAGES) {
+    const file = path.join(directory, 'source', `${stage}.png`);
+    const bytes = fs.readFileSync(file);
+    const image = parsePng(bytes, { maxPixels: 4 * 1024 * 1024 });
+    if (image.width !== sourceSize[0] || image.height !== sourceSize[1]) {
+      throw new Error(`${id}/${stage} 源图尺寸与 calibration 不一致`);
+    }
+    let translucent = false, opaque = false;
+    for (let index = 3; index < image.rgba.length; index += 4) {
+      const alpha = image.rgba[index];
+      translucent ||= alpha > 0 && alpha < 255;
+      opaque ||= alpha > 0;
+    }
+    if (!opaque || !translucent) throw new Error(`${id}/${stage} 源图必须是带半透明边缘的透明 PNG`);
+    sourceFiles[stage] = file;
+    stageIdentity[stage] = digest(bytes);
+    const frames = [];
+    for (let index = 0; index < 10; index++) {
+      const frameId = `${stage}/${index}`;
+      const frame = transformFrame({ ...image, rootAnchor, sockets: {
+        root: rootAnchor.slice(), contact: (calibration.contact || rootAnchor).slice(),
+      }, sourcePose: `${id}/${stage}` }, {
+        dx: (index - 4.5) * 0.35,
+        dy: Math.sin(index / 9 * Math.PI) * (stage === 'flight' ? -1.5 : 0.8),
+        opacity: stage === 'end' || stage === 'expire' ? 1 - index * 0.085 : 0.96 + (index % 3) * 0.012,
+        glow: 0.97 + (index % 4) * 0.01,
+      });
+      frame.sourcePose = `${id}/${stage}`;
+      sources[frameId] = frame;
+      frames.push({ id: frameId, durationMs: 36 });
+    }
+    clips[stage] = { loop: stage === 'flight' || stage === 'status', frames, stageIdentity: stageIdentity[stage], sourceFile: path.relative(ROOT, file).replace(/\\/g, '/') };
+  }
+  const result = packFrames(`handpainted-spell-${id}-full`, sourceSize, rootAnchor, sources, clips, {
+    spell: id,
+    artStyle: 'handpainted',
+    sourceKind: 'handpainted-full',
+    contact: (calibration.contact || rootAnchor).slice(),
+    calibration: { sourceSize: sourceSize.slice(), rootAnchor: rootAnchor.slice(), contact: (calibration.contact || rootAnchor).slice(), fitRect: (calibration.fitRect || [0, 0, sourceSize[0], sourceSize[1]]).slice(), stageIdentity },
+    fitRect: (calibration.fitRect || [0, 0, sourceSize[0], sourceSize[1]]).slice(),
+    fallbackPainter: null,
+  });
+  result.manifest.assetRevision = `wizard-handpainted-full-2026-11-15-${id}-v1`;
+  result.manifest.pages = result.manifest.pages.map(page => ({ ...page,
+    url: `/games/wizard/sprites/${page.url.split('/').pop().split('?')[0]}?v=wizard-handpainted-full-2026-11-15-${id}-v1-${page.sha256.slice(0, 12)}` }));
+  result.manifest.sourceFiles = sourceFiles;
+  result.stats.sourceFiles = Object.values(sourceFiles).map(file => path.relative(ROOT, file).replace(/\\/g, '/'));
+  return result;
+}
+
 function contactSheet(file, source, poseIds, defaults) {
   const render = poseRenderer(source, defaults);
   const columns = 4, tileWidth = 128, tileHeight = 96;
@@ -478,7 +541,9 @@ function build(options = {}) {
   const layout = JSON.parse(fs.readFileSync(path.join(sourceDirectory, 'layout.json'), 'utf8'));
   const source = loadSources(layout, sourceDirectory);
   const wizard = buildWizard(source), guardian = buildGuardian(source);
-  const spells = Object.fromEntries(['fireball', 'shield', 'blast'].map(id => [id, buildSpell(source, id)]));
+  const sampleSpells = Object.fromEntries(['fireball', 'shield', 'blast'].map(id => [id, buildSpell(source, id)]));
+  const fullSpells = Object.fromEntries(require('./handpainted-full-catalog').FIRST_BATCH.map(id => [id, buildFullSpell(id)]));
+  const spells = { ...sampleSpells, ...fullSpells };
   const payload = { assetRevision: layout.revision || REVISION, presets: { 1: wizard.manifest }, guardians: { deer: guardian.manifest },
     spells: Object.fromEntries(Object.entries(spells).map(([id, result]) => [id, result.manifest])) };
   const results = { wizard, deer: guardian, ...spells };

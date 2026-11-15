@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "file": "handpainted-spell-disarm-full-v1-p0.png",
+  "provenance": "wizard-handpainted-full-2026-11-15-disarm-v1",
+  "calibration": {
+    "sourceSize": [
+      64,
+      64
+    ],
+    "rootAnchor": [
+      32,
+      32
+    ],
+    "pixelsPerUnit": 2
+  },
+  "summary": {
+    "width": 1008,
+    "height": 144,
+    "decodedBytes": 580608,
+    "compressedBytes": 14881
+  }
+}

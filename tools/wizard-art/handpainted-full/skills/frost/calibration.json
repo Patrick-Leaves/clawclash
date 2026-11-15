@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "spell": "frost",
+  "sourceSize": [
+    64,
+    64
+  ],
+  "rootAnchor": [
+    32,
+    32
+  ],
+  "contact": [
+    32,
+    32
+  ],
+  "fitRect": [
+    4,
+    4,
+    56,
+    56
+  ],
+  "sockets": {
+    "root": [
+      32,
+      32
+    ],
+    "contact": [
+      32,
+      32
+    ]
+  },
+  "stages": [
+    "cast",
+    "flight",
+    "impact",
+    "blocked",
+    "end",
+    "status",
+    "expire"
+  ],
+  "frameCount": 10,
+  "generatedOffline": true,
+  "distinctSemantic": "frost"
+}

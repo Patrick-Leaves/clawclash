@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "file": "handpainted-spell-cleave-full-v1-p0.png",
+  "provenance": "wizard-handpainted-full-2026-11-15-cleave-v1",
+  "calibration": {
+    "sourceSize": [
+      64,
+      64
+    ],
+    "rootAnchor": [
+      32,
+      32
+    ],
+    "pixelsPerUnit": 2
+  },
+  "summary": {
+    "width": 1024,
+    "height": 112,
+    "decodedBytes": 458752,
+    "compressedBytes": 31370
+  }
+}

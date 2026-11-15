@@ -218,8 +218,10 @@
       } catch (error) { if (error.name === 'AbortError') throw error; return false; }
     }
     function paintedManifest(key) {
-      if (!handpainted || !sampleGroups.has(key)) return null;
+      if (!handpainted) return null;
       const [type, id] = key.split(':');
+      if (type === 'spell' && handpainted.spells?.[id]) return handpainted.spells[id];
+      if (!sampleGroups.has(key)) return null;
       if (type === 'wizard') return findMotion(handpainted, Number(id));
       return handpainted[type === 'spell' ? 'spells' : 'guardians']?.[id];
     }
@@ -234,7 +236,7 @@
         if (!selection.handpainted.loaded.includes(key)) selection.handpainted.loaded.push(key);
         return painted;
       }
-      if (artStyle === 'handpainted' && sampleGroups.has(key) && !selection.handpainted.fallback.includes(key)) selection.handpainted.fallback.push(key);
+      if (artStyle === 'handpainted' && (sampleGroups.has(key) || (key.startsWith('spell:') && handpainted?.spells?.[key.slice(6)])) && !selection.handpainted.fallback.includes(key)) selection.handpainted.fallback.push(key);
       return allowed && await motionGroup(fallback) ? fallback : null;
     }
     async function spellGroups() {

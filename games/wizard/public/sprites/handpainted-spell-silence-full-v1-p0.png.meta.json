@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "file": "handpainted-spell-silence-full-v1-p0.png",
+  "provenance": "wizard-handpainted-full-2026-11-15-silence-v1",
+  "calibration": {
+    "sourceSize": [
+      64,
+      64
+    ],
+    "rootAnchor": [
+      32,
+      32
+    ],
+    "pixelsPerUnit": 2
+  },
+  "summary": {
+    "width": 992,
+    "height": 64,
+    "decodedBytes": 253952,
+    "compressedBytes": 15758
+  }
+}

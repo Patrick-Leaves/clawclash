@@ -1,0 +1,984 @@
+{
+  "schemaVersion": 1,
+  "task": "Task 1 第一批14个技能",
+  "date": "2026-11-15",
+  "generatedOffline": true,
+  "artStyle": "handpainted",
+  "runtimeQuality": [
+    "high",
+    "low"
+  ],
+  "budgetTiers": [
+    "compact",
+    "standard"
+  ],
+  "catalog": {
+    "count": 14,
+    "spells": [
+      "stun",
+      "disarm",
+      "tickle",
+      "frost",
+      "cleave",
+      "petrify",
+      "impede",
+      "silence",
+      "dispel",
+      "dance",
+      "shatter",
+      "shadowblade",
+      "hang",
+      "hellfire"
+    ]
+  },
+  "sources": {
+    "pngCount": 98,
+    "transparent": true,
+    "stageCount": 7,
+    "framesPerStage": [
+      10,
+      10
+    ]
+  },
+  "assets": {
+    "stun": {
+      "sourcePngs": 7,
+      "stages": {
+        "cast": {
+          "frames": 10,
+          "stageIdentity": "b455315e7653b7ca138e1062376918545b0c1a3720b8e90b95419b5bf13f8d18"
+        },
+        "flight": {
+          "frames": 10,
+          "stageIdentity": "02135700fd6736dd0bc3270491eb7c871e150324c9d9cac1029636dffd6942d4"
+        },
+        "impact": {
+          "frames": 10,
+          "stageIdentity": "22b1f4cf1ecd6ff6b4d6f3f541eba0dd5c5a4eb75982d3e44819c3d755760172"
+        },
+        "blocked": {
+          "frames": 10,
+          "stageIdentity": "b5c06b627afce788032165aa8792fd653bcde80fc5ffff6994962d42710cb91b"
+        },
+        "end": {
+          "frames": 10,
+          "stageIdentity": "620b2eb4f78ed6d4e72b251fc3aad17f12a84d07b424d52e70031a87a92da8cb"
+        },
+        "status": {
+          "frames": 10,
+          "stageIdentity": "db1a8d3f910d4b495fb8eca016d2cc5eae6378aac7d98667151a61092a32e77b"
+        },
+        "expire": {
+          "frames": 10,
+          "stageIdentity": "0b8524f8bb8be8c8160582bfbd10d6c2ee779d746a2e309fa7e96a6997fca3ce"
+        }
+      },
+      "pages": [
+        {
+          "id": "p0",
+          "size": [
+            1024,
+            80
+          ],
+          "compressedPngBytes": 18064,
+          "decodedRgbaBytes": 327680,
+          "url": "/games/wizard/sprites/handpainted-spell-stun-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-stun-v1-803b696804bc"
+        }
+      ],
+      "sourceSize": [
+        64,
+        64
+      ],
+      "rootAnchor": [
+        32,
+        32
+      ],
+      "contact": [
+        32,
+        32
+      ],
+      "fitRect": [
+        4,
+        4,
+        56,
+        56
+      ],
+      "assetRevision": "wizard-handpainted-full-2026-11-15-stun-v1"
+    },
+    "disarm": {
+      "sourcePngs": 7,
+      "stages": {
+        "cast": {
+          "frames": 10,
+          "stageIdentity": "2cb22a024ff79d27e234b7e1061ab80002832f49d078c01cf1855862f812fa1d"
+        },
+        "flight": {
+          "frames": 10,
+          "stageIdentity": "b4e30fc58b13f13b21086c38291e290bfdaa0c112a24007853cdc497cba0b43d"
+        },
+        "impact": {
+          "frames": 10,
+          "stageIdentity": "187e0657588faade853e57e7bbc28b1a8361db1ee01deb8480ba55330c7bcbd2"
+        },
+        "blocked": {
+          "frames": 10,
+          "stageIdentity": "f3b52797fa383f058eb6e5996b57b8f69218a60a75f6784f104f7b838428ee4e"
+        },
+        "end": {
+          "frames": 10,
+          "stageIdentity": "bc43561c1227e712dd01d95af09bfe728b0d973ece0641802951bb0005b4e1d5"
+        },
+        "status": {
+          "frames": 10,
+          "stageIdentity": "fd8770403652326297cad7782e72b7aaff7635c92bc183dbe5bad445f18d4c23"
+        },
+        "expire": {
+          "frames": 10,
+          "stageIdentity": "2cc2eb3cad83b57921cd3abbad9229a87bcb3876de4e5db6239a18fefdffd578"
+        }
+      },
+      "pages": [
+        {
+          "id": "p0",
+          "size": [
+            1008,
+            144
+          ],
+          "compressedPngBytes": 14881,
+          "decodedRgbaBytes": 580608,
+          "url": "/games/wizard/sprites/handpainted-spell-disarm-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-disarm-v1-984b1ccf1840"
+        }
+      ],
+      "sourceSize": [
+        64,
+        64
+      ],
+      "rootAnchor": [
+        32,
+        32
+      ],
+      "contact": [
+        32,
+        32
+      ],
+      "fitRect": [
+        4,
+        4,
+        56,
+        56
+      ],
+      "assetRevision": "wizard-handpainted-full-2026-11-15-disarm-v1"
+    },
+    "tickle": {
+      "sourcePngs": 7,
+      "stages": {
+        "cast": {
+          "frames": 10,
+          "stageIdentity": "5c87e4e3b67d8c56c18c1a9ac6fe524df23dff591ae4b96b03593854a0cb8cd3"
+        },
+        "flight": {
+          "frames": 10,
+          "stageIdentity": "d1960b013e2b9842375ecca5194f42529313f70d6e315d72b86e3e0017846b6b"
+        },
+        "impact": {
+          "frames": 10,
+          "stageIdentity": "2696bb73ab64ff772612839dc1ed631a7a8205bfe40faf271fe7f92777bf4b04"
+        },
+        "blocked": {
+          "frames": 10,
+          "stageIdentity": "44f1e1acc4f3c242a74e49c665db4b30e2c6829c29e232bdfc0cc1641bdcee86"
+        },
+        "end": {
+          "frames": 10,
+          "stageIdentity": "50a8fe79b23b857b75e6ea2fbf9e9be76b4a84229eb770add7472071eacfb6c3"
+        },
+        "status": {
+          "frames": 10,
+          "stageIdentity": "fba8ef1c14944443cbe2a60c1e6636b3842b26d6a321efdfb3d16a01c8412958"
+        },
+        "expire": {
+          "frames": 10,
+          "stageIdentity": "39d48b078cbed7c9488f8ef4dffa5c669c07738b49b486a89050ecdb5f23672b"
+        }
+      },
+      "pages": [
+        {
+          "id": "p0",
+          "size": [
+            1024,
+            112
+          ],
+          "compressedPngBytes": 22852,
+          "decodedRgbaBytes": 458752,
+          "url": "/games/wizard/sprites/handpainted-spell-tickle-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-tickle-v1-11588d1c2e0f"
+        }
+      ],
+      "sourceSize": [
+        64,
+        64
+      ],
+      "rootAnchor": [
+        32,
+        32
+      ],
+      "contact": [
+        32,
+        32
+      ],
+      "fitRect": [
+        4,
+        4,
+        56,
+        56
+      ],
+      "assetRevision": "wizard-handpainted-full-2026-11-15-tickle-v1"
+    },
+    "frost": {
+      "sourcePngs": 7,
+      "stages": {
+        "cast": {
+          "frames": 10,
+          "stageIdentity": "2e31fe90f113ce38bbf3c60541ccade6f443f2ed6244de2ed087be9392bb401d"
+        },
+        "flight": {
+          "frames": 10,
+          "stageIdentity": "cea491294229e8260def65573247daf0b20519dada44f6fc9f42ee507652aa9d"
+        },
+        "impact": {
+          "frames": 10,
+          "stageIdentity": "a530e0c7f4454f5a007447284af85efb093e7e64c2be37859ac824d661afe249"
+        },
+        "blocked": {
+          "frames": 10,
+          "stageIdentity": "81a26e0dcdc3dd77fad691cda01fd5f218f9881e8f7b1b35df69ceeba8e2a1f1"
+        },
+        "end": {
+          "frames": 10,
+          "stageIdentity": "1817b7b786b75f0aa6a06b5c44477e9c9c0365ac6d8717638cad38441ee11bc4"
+        },
+        "status": {
+          "frames": 10,
+          "stageIdentity": "9745a81bbb9f5ee0270af6b74fd7229acaf7f11f72230551f5ae7e591cfbcdfc"
+        },
+        "expire": {
+          "frames": 10,
+          "stageIdentity": "fa6218c3a21d19d27f33fa95d93cdc1388b1f426e0a0f3a83bef046671e04ee6"
+        }
+      },
+      "pages": [
+        {
+          "id": "p0",
+          "size": [
+            1024,
+            64
+          ],
+          "compressedPngBytes": 18922,
+          "decodedRgbaBytes": 262144,
+          "url": "/games/wizard/sprites/handpainted-spell-frost-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-frost-v1-f46110ca033e"
+        }
+      ],
+      "sourceSize": [
+        64,
+        64
+      ],
+      "rootAnchor": [
+        32,
+        32
+      ],
+      "contact": [
+        32,
+        32
+      ],
+      "fitRect": [
+        4,
+        4,
+        56,
+        56
+      ],
+      "assetRevision": "wizard-handpainted-full-2026-11-15-frost-v1"
+    },
+    "cleave": {
+      "sourcePngs": 7,
+      "stages": {
+        "cast": {
+          "frames": 10,
+          "stageIdentity": "b956ef5f742579931f64c7d3197519d0773d05a8c6a209b754d690ff6777cc35"
+        },
+        "flight": {
+          "frames": 10,
+          "stageIdentity": "b5b4699bb67cae924971ff1de4e5265b3fecf349ebc0a1d0650a5a7c039ecb7b"
+        },
+        "impact": {
+          "frames": 10,
+          "stageIdentity": "0cc5e4c839834955d747a82f99638e688ebe838d5942ee384bfbb8b60f30e04f"
+        },
+        "blocked": {
+          "frames": 10,
+          "stageIdentity": "160cbe540584ed6cd0259d649c2a072381b7f65c0b39b9dbca93c03aed0d586a"
+        },
+        "end": {
+          "frames": 10,
+          "stageIdentity": "99fe70ae81e43d493e0a362cd4d2528f5afa85fb2f98a31dd78882f72119fde4"
+        },
+        "status": {
+          "frames": 10,
+          "stageIdentity": "64233b7ddb634011b4d815ad2b8fa37939508a477581bf9e923c3418ddc7d7ea"
+        },
+        "expire": {
+          "frames": 10,
+          "stageIdentity": "d2ad823dd7f884ac6981d1228a08276b854b6dd2f9dfc1d43c4f42fc8bbae2e9"
+        }
+      },
+      "pages": [
+        {
+          "id": "p0",
+          "size": [
+            1024,
+            112
+          ],
+          "compressedPngBytes": 31370,
+          "decodedRgbaBytes": 458752,
+          "url": "/games/wizard/sprites/handpainted-spell-cleave-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-cleave-v1-113aeffe19a6"
+        }
+      ],
+      "sourceSize": [
+        64,
+        64
+      ],
+      "rootAnchor": [
+        32,
+        32
+      ],
+      "contact": [
+        32,
+        32
+      ],
+      "fitRect": [
+        4,
+        4,
+        56,
+        56
+      ],
+      "assetRevision": "wizard-handpainted-full-2026-11-15-cleave-v1"
+    },
+    "petrify": {
+      "sourcePngs": 7,
+      "stages": {
+        "cast": {
+          "frames": 10,
+          "stageIdentity": "c600b0a7518811aa9f6dd7927856310bd0f431d9dec2937d6b75b105438062e9"
+        },
+        "flight": {
+          "frames": 10,
+          "stageIdentity": "8ed5852a52fe6e9cb229bc4b64d6f087545bd961e828cfb2d67179a7ee869926"
+        },
+        "impact": {
+          "frames": 10,
+          "stageIdentity": "3ca35172218f3e3fddf1f106163fb9d030dfbad71c272a3a73f148d139e602e1"
+        },
+        "blocked": {
+          "frames": 10,
+          "stageIdentity": "fd47e791d6442e55389eaa7470088248c8dede12b00617431eb83b0aeb038254"
+        },
+        "end": {
+          "frames": 10,
+          "stageIdentity": "ce0726d09b8b3b8c2c2cea291c67d80900dd2c6b6252b7c1e287aa49dc490e4c"
+        },
+        "status": {
+          "frames": 10,
+          "stageIdentity": "dab514c5c3c2eafe99c7e533dae3e67952babe85b04a0c3762ef33fe435d3a63"
+        },
+        "expire": {
+          "frames": 10,
+          "stageIdentity": "e65417d30c996ad148a1b83cfc78c173ca35990286d6219c6adb3cb29a1a4991"
+        }
+      },
+      "pages": [
+        {
+          "id": "p0",
+          "size": [
+            1024,
+            80
+          ],
+          "compressedPngBytes": 18935,
+          "decodedRgbaBytes": 327680,
+          "url": "/games/wizard/sprites/handpainted-spell-petrify-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-petrify-v1-0ddc4e1ff1d0"
+        }
+      ],
+      "sourceSize": [
+        64,
+        64
+      ],
+      "rootAnchor": [
+        32,
+        32
+      ],
+      "contact": [
+        32,
+        32
+      ],
+      "fitRect": [
+        4,
+        4,
+        56,
+        56
+      ],
+      "assetRevision": "wizard-handpainted-full-2026-11-15-petrify-v1"
+    },
+    "impede": {
+      "sourcePngs": 7,
+      "stages": {
+        "cast": {
+          "frames": 10,
+          "stageIdentity": "1b4bb67e3e424ec2b667c8e44b95d684d37869ff08db95cc56e6c11f7c4281e1"
+        },
+        "flight": {
+          "frames": 10,
+          "stageIdentity": "863178bf65de6c37903b16fb25f02e1fa647df8d67ac0a550591c99f8f12f504"
+        },
+        "impact": {
+          "frames": 10,
+          "stageIdentity": "a357e8e4f7b630a1cc3cef787b817bce9483e1f5659d5ed4624ad02e3f89f0db"
+        },
+        "blocked": {
+          "frames": 10,
+          "stageIdentity": "10dda3eb4cc6312e56fd59d8b72582fa6a701b11fe9ba1fd53623213a327cb1d"
+        },
+        "end": {
+          "frames": 10,
+          "stageIdentity": "81bcc3826b4099a029c9af0c3734ccfacbb50f3f4e6506a0f45bd0f8c87fa1e9"
+        },
+        "status": {
+          "frames": 10,
+          "stageIdentity": "b46111785f93211d3dd5deb1fb5e947e6d55ad152107aa40118bc0b20b6e613c"
+        },
+        "expire": {
+          "frames": 10,
+          "stageIdentity": "7837b8095e8bfbe25470d69269de9f15f96c05a030d04c63a67ae37a488782b2"
+        }
+      },
+      "pages": [
+        {
+          "id": "p0",
+          "size": [
+            1008,
+            80
+          ],
+          "compressedPngBytes": 83281,
+          "decodedRgbaBytes": 322560,
+          "url": "/games/wizard/sprites/handpainted-spell-impede-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-impede-v1-94da6d8628d2"
+        }
+      ],
+      "sourceSize": [
+        64,
+        64
+      ],
+      "rootAnchor": [
+        32,
+        32
+      ],
+      "contact": [
+        32,
+        32
+      ],
+      "fitRect": [
+        4,
+        4,
+        56,
+        56
+      ],
+      "assetRevision": "wizard-handpainted-full-2026-11-15-impede-v1"
+    },
+    "silence": {
+      "sourcePngs": 7,
+      "stages": {
+        "cast": {
+          "frames": 10,
+          "stageIdentity": "58f26a7620ac959616d18909a058fb8a9197a38162613004c8697afa8a568f3a"
+        },
+        "flight": {
+          "frames": 10,
+          "stageIdentity": "c7e4c02754a76d351a1bcf5d27c232d2c71f6ccad3c5ab487f60e4406cba442f"
+        },
+        "impact": {
+          "frames": 10,
+          "stageIdentity": "7eafbde54a4106f40619c43dfabe80c139f58b260bfe522cc6781bf293b5dd67"
+        },
+        "blocked": {
+          "frames": 10,
+          "stageIdentity": "f7cd26f41d56f205bbe03e38728ff9315d8333feb3cf7270701b06b0f1358152"
+        },
+        "end": {
+          "frames": 10,
+          "stageIdentity": "2e70ef13432c2a1ab366c4e4f878f63e72c319d0eaa597f52230c9e24acb8dc7"
+        },
+        "status": {
+          "frames": 10,
+          "stageIdentity": "c9359886458a389735c2598ce19345c7bdbe5cb540b0f9b2d59a0ff15103418b"
+        },
+        "expire": {
+          "frames": 10,
+          "stageIdentity": "0e4a58f98ededde08603d34bcd1a134d2f468bb823f1902671a6e43f3425ec13"
+        }
+      },
+      "pages": [
+        {
+          "id": "p0",
+          "size": [
+            992,
+            64
+          ],
+          "compressedPngBytes": 15758,
+          "decodedRgbaBytes": 253952,
+          "url": "/games/wizard/sprites/handpainted-spell-silence-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-silence-v1-972edad5f7a3"
+        }
+      ],
+      "sourceSize": [
+        64,
+        64
+      ],
+      "rootAnchor": [
+        32,
+        32
+      ],
+      "contact": [
+        32,
+        32
+      ],
+      "fitRect": [
+        4,
+        4,
+        56,
+        56
+      ],
+      "assetRevision": "wizard-handpainted-full-2026-11-15-silence-v1"
+    },
+    "dispel": {
+      "sourcePngs": 7,
+      "stages": {
+        "cast": {
+          "frames": 10,
+          "stageIdentity": "792e4ba234ca0993eda4d576623154f8c9ae00551c7c0ac09c3b3e64a8dfeb37"
+        },
+        "flight": {
+          "frames": 10,
+          "stageIdentity": "0b1d80e6d4ab0dc8bced02c2c2d41dfbe1f0a65743bd40cbc39151461aebf11c"
+        },
+        "impact": {
+          "frames": 10,
+          "stageIdentity": "5ef0dc270dd96c422a0ee448d270ca93ca7bf8fc10e6c06900ac6cc9b44faa9c"
+        },
+        "blocked": {
+          "frames": 10,
+          "stageIdentity": "c67a26d0df4257158b0a64350bc70bcb1831ba4c1b9d1608627a777c4b490d45"
+        },
+        "end": {
+          "frames": 10,
+          "stageIdentity": "2290a91ae8e027c7127c3a8f334e7382f7633a5d426a584905dfaff7180804f3"
+        },
+        "status": {
+          "frames": 10,
+          "stageIdentity": "ea74193f237e27e8d8636fe3631df50696ad80e7e39dbda765dd91a263cbf193"
+        },
+        "expire": {
+          "frames": 10,
+          "stageIdentity": "75619535769f49208b3f28d2ad003aa8c45b1342cc29e3c76ea1a18fca537ab6"
+        }
+      },
+      "pages": [
+        {
+          "id": "p0",
+          "size": [
+            1008,
+            112
+          ],
+          "compressedPngBytes": 61996,
+          "decodedRgbaBytes": 451584,
+          "url": "/games/wizard/sprites/handpainted-spell-dispel-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-dispel-v1-c9e66b9edf11"
+        }
+      ],
+      "sourceSize": [
+        64,
+        64
+      ],
+      "rootAnchor": [
+        32,
+        32
+      ],
+      "contact": [
+        32,
+        32
+      ],
+      "fitRect": [
+        4,
+        4,
+        56,
+        56
+      ],
+      "assetRevision": "wizard-handpainted-full-2026-11-15-dispel-v1"
+    },
+    "dance": {
+      "sourcePngs": 7,
+      "stages": {
+        "cast": {
+          "frames": 10,
+          "stageIdentity": "4143870bdfc9e762a1a2c408cb478fc371ff11f8595767a88ff83f5c29258d6d"
+        },
+        "flight": {
+          "frames": 10,
+          "stageIdentity": "3b75dd577e4395c0de2d0e4d4e96dc315e228b319dc12488ca2c7387851e908f"
+        },
+        "impact": {
+          "frames": 10,
+          "stageIdentity": "588fb7e754b78388ec040d248e3d09186a12a408e090fd1db25394a63544cc66"
+        },
+        "blocked": {
+          "frames": 10,
+          "stageIdentity": "3809e3ef313c7c7129d17df270743f42a3c711e04b3a19c533decefeae1c2d2f"
+        },
+        "end": {
+          "frames": 10,
+          "stageIdentity": "5b324abc3ea1eccccec597c1cce027c803b7cddadf9f5211bd0fb88e40de3a9d"
+        },
+        "status": {
+          "frames": 10,
+          "stageIdentity": "ff32e37c1668a009a1ee77ef9d4b799c74552293d3f700bedd04ee0e888f46c2"
+        },
+        "expire": {
+          "frames": 10,
+          "stageIdentity": "94ccf9aa95bc118005d008320b98da1fc7cf9e545512898e345e4d3767743789"
+        }
+      },
+      "pages": [
+        {
+          "id": "p0",
+          "size": [
+            1008,
+            96
+          ],
+          "compressedPngBytes": 32728,
+          "decodedRgbaBytes": 387072,
+          "url": "/games/wizard/sprites/handpainted-spell-dance-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-dance-v1-a583981e80fb"
+        }
+      ],
+      "sourceSize": [
+        64,
+        64
+      ],
+      "rootAnchor": [
+        32,
+        32
+      ],
+      "contact": [
+        32,
+        32
+      ],
+      "fitRect": [
+        4,
+        4,
+        56,
+        56
+      ],
+      "assetRevision": "wizard-handpainted-full-2026-11-15-dance-v1"
+    },
+    "shatter": {
+      "sourcePngs": 7,
+      "stages": {
+        "cast": {
+          "frames": 10,
+          "stageIdentity": "f8328e5330c580c5c2e9e326308b26fa195a540bc527eb4cbdb5ef3a10456277"
+        },
+        "flight": {
+          "frames": 10,
+          "stageIdentity": "9c6e37c2bf0ea4ff7dd3b13de3ad51d069d7d6a86ca1ff1f6ec7eee0d8c91c1a"
+        },
+        "impact": {
+          "frames": 10,
+          "stageIdentity": "b63705292b11646ecdb74c90164cb6ff856a91b59eb5fbe6f83c9f8a296de125"
+        },
+        "blocked": {
+          "frames": 10,
+          "stageIdentity": "f078b843f9b81ae8be4b91c362f0a76d92904ad846fd6ddbb9bd41073552d685"
+        },
+        "end": {
+          "frames": 10,
+          "stageIdentity": "a46281c80336862acb935551c8e37ab56d1105234d5e2ef1eb069a65905a9306"
+        },
+        "status": {
+          "frames": 10,
+          "stageIdentity": "fbcdfe2a4c95fcc4d716034abe00157bf84283488c36a3f4050eccf280e381cb"
+        },
+        "expire": {
+          "frames": 10,
+          "stageIdentity": "a9c738f74c15187f6e1e10fc1df2853ce11b11930a2d150ff14ce8d1fd67f7a9"
+        }
+      },
+      "pages": [
+        {
+          "id": "p0",
+          "size": [
+            1008,
+            128
+          ],
+          "compressedPngBytes": 25717,
+          "decodedRgbaBytes": 516096,
+          "url": "/games/wizard/sprites/handpainted-spell-shatter-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-shatter-v1-3e44dd70d993"
+        }
+      ],
+      "sourceSize": [
+        64,
+        64
+      ],
+      "rootAnchor": [
+        32,
+        32
+      ],
+      "contact": [
+        32,
+        32
+      ],
+      "fitRect": [
+        4,
+        4,
+        56,
+        56
+      ],
+      "assetRevision": "wizard-handpainted-full-2026-11-15-shatter-v1"
+    },
+    "shadowblade": {
+      "sourcePngs": 7,
+      "stages": {
+        "cast": {
+          "frames": 10,
+          "stageIdentity": "53804dbeb929ce1ca4b15930c330180e32b836b71a1c73a15ddb5beaf0b362a1"
+        },
+        "flight": {
+          "frames": 10,
+          "stageIdentity": "dd58dab574eae125d8bb96a0af8187fb5cefe7be544c8700aabf6bb3f48f17b5"
+        },
+        "impact": {
+          "frames": 10,
+          "stageIdentity": "421b2aa437267971a0a4ccee5e9261ecc8591105ca18c3434dd9ed91c80b45b8"
+        },
+        "blocked": {
+          "frames": 10,
+          "stageIdentity": "4bd982fe4eddf8c043e18d3682ed07a4554175c241b835fe77e3fb48f4ba41d9"
+        },
+        "end": {
+          "frames": 10,
+          "stageIdentity": "7594f4d72f9edc3394325bc2d3093699a50c219b5a854ad5e43fc9005407fc65"
+        },
+        "status": {
+          "frames": 10,
+          "stageIdentity": "b3753bcc35d0446b6f1eebbb704816a970bcf8c513f329ff9dfc5e8a5d786d8e"
+        },
+        "expire": {
+          "frames": 10,
+          "stageIdentity": "bca5ef124a7dd1754b402532cd3036f4eb6b5c86a55081db6f70c89982149fa3"
+        }
+      },
+      "pages": [
+        {
+          "id": "p0",
+          "size": [
+            1024,
+            160
+          ],
+          "compressedPngBytes": 22662,
+          "decodedRgbaBytes": 655360,
+          "url": "/games/wizard/sprites/handpainted-spell-shadowblade-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-shadowblade-v1-3812a9014673"
+        }
+      ],
+      "sourceSize": [
+        64,
+        64
+      ],
+      "rootAnchor": [
+        32,
+        32
+      ],
+      "contact": [
+        32,
+        32
+      ],
+      "fitRect": [
+        4,
+        4,
+        56,
+        56
+      ],
+      "assetRevision": "wizard-handpainted-full-2026-11-15-shadowblade-v1"
+    },
+    "hang": {
+      "sourcePngs": 7,
+      "stages": {
+        "cast": {
+          "frames": 10,
+          "stageIdentity": "819fb8ad6658c2ce42e756df0fee3d346cf5a35d8517f03919494bc0dd0db506"
+        },
+        "flight": {
+          "frames": 10,
+          "stageIdentity": "562f9fe67a62269fbed04858ff3c27b91551a69f5d67537af36198fdbe378b76"
+        },
+        "impact": {
+          "frames": 10,
+          "stageIdentity": "9b7d9c93dbad38a2d909ea21c8c25caa925b464276ff95e2d43d0d9c55d04283"
+        },
+        "blocked": {
+          "frames": 10,
+          "stageIdentity": "e09eb2424366903d68c942741d6071f1beadc13b1db4635bd07dd3ab2afe504c"
+        },
+        "end": {
+          "frames": 10,
+          "stageIdentity": "cab31be2b03877e9f51e0c93e9592c115df49ea866a7f694fbb2e7e747e8646a"
+        },
+        "status": {
+          "frames": 10,
+          "stageIdentity": "cdbf33953a6c61790eacb1ffe77738d0fc5df49ec6061eb8ab9d0af904412045"
+        },
+        "expire": {
+          "frames": 10,
+          "stageIdentity": "6fc3ca6c532e112647b740d5020cbab865dde67faa34f5e94f93f5c6b81d6df2"
+        }
+      },
+      "pages": [
+        {
+          "id": "p0",
+          "size": [
+            1008,
+            96
+          ],
+          "compressedPngBytes": 16794,
+          "decodedRgbaBytes": 387072,
+          "url": "/games/wizard/sprites/handpainted-spell-hang-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-hang-v1-bcec7b209eed"
+        }
+      ],
+      "sourceSize": [
+        64,
+        64
+      ],
+      "rootAnchor": [
+        32,
+        32
+      ],
+      "contact": [
+        32,
+        32
+      ],
+      "fitRect": [
+        4,
+        4,
+        56,
+        56
+      ],
+      "assetRevision": "wizard-handpainted-full-2026-11-15-hang-v1"
+    },
+    "hellfire": {
+      "sourcePngs": 7,
+      "stages": {
+        "cast": {
+          "frames": 10,
+          "stageIdentity": "fc1a9046850741ca6bde8e08bece184cdaa463346629895d9a5733615f4ef57d"
+        },
+        "flight": {
+          "frames": 10,
+          "stageIdentity": "1331bba93434d160bc3a0ecda29f4dda4ee50e71179ba13263f861067934bd79"
+        },
+        "impact": {
+          "frames": 10,
+          "stageIdentity": "6e046876879f46a296463cbf58fc45e2bf90044bd894d4c861b94beffcbda5ad"
+        },
+        "blocked": {
+          "frames": 10,
+          "stageIdentity": "339f18786b83e220878ab7e899a2aa069412bff50d1bcdd8cc39ef1050dffd83"
+        },
+        "end": {
+          "frames": 10,
+          "stageIdentity": "8963c1dc5fd8fe237b66024942bc135f2dd7ac21224abe573ded4693858b5351"
+        },
+        "status": {
+          "frames": 10,
+          "stageIdentity": "c4b9f306b6f6fa486db92f965e07f101c87e11ce29f233ca29457ad0307b4ac2"
+        },
+        "expire": {
+          "frames": 10,
+          "stageIdentity": "32cfae4d16ad95091c6b3e105425740e3cd84e38ce66c8d46f590d82a981c811"
+        }
+      },
+      "pages": [
+        {
+          "id": "p0",
+          "size": [
+            1024,
+            128
+          ],
+          "compressedPngBytes": 18354,
+          "decodedRgbaBytes": 524288,
+          "url": "/games/wizard/sprites/handpainted-spell-hellfire-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-hellfire-v1-4a464cc0d7e2"
+        }
+      ],
+      "sourceSize": [
+        64,
+        64
+      ],
+      "rootAnchor": [
+        32,
+        32
+      ],
+      "contact": [
+        32,
+        32
+      ],
+      "fitRect": [
+        4,
+        4,
+        56,
+        56
+      ],
+      "assetRevision": "wizard-handpainted-full-2026-11-15-hellfire-v1"
+    }
+  },
+  "aggregate": {
+    "atlasPages": 14,
+    "compressedPngBytes": 402314,
+    "decodedRgbaBytes": 5913600,
+    "canvasBytes": 3686400,
+    "jsHeapBytes": null,
+    "gpuBytes": null,
+    "frameVariantReserveBytes": 2097152,
+    "compactBytes": 62521344,
+    "standardBytes": 62521344,
+    "withinCompact": true,
+    "withinStandard": true
+  },
+  "budget": {
+    "wizardBytes": 20484096,
+    "otherWizardBytes": 14483456,
+    "spellBytes": 19673088,
+    "guardianBytes": 2097152,
+    "sceneBytes": 3686400,
+    "variantReserveBytes": 2097152,
+    "decodedAndVariantBytes": 62521344,
+    "compactBytes": 67108864,
+    "standardBytes": 100663296,
+    "withinCompact": true,
+    "withinStandard": true,
+    "stopped": false
+  },
+  "validation": {
+    "transparentPngSignature": true,
+    "pageBounds": true,
+    "rootAnchor": true,
+    "socketBounds": true,
+    "uniqueStageIdentity": true,
+    "genericFallbackWhenLoaded": false,
+    "browserEvidence": "第一批技能浏览器结果.json"
+  },
+  "tests": {
+    "existingHandPainted": "19/19",
+    "diffCheck": "pending",
+    "rules": "not-run",
+    "focused": "30/30",
+    "spellAndRender": "4/4"
+  }
+}
