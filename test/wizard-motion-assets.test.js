@@ -126,7 +126,7 @@ test('compact decoded-pixel budget downgrades an entire oversized motion atlas',
   class LargeImage extends fake.ImageCtor {
     decode() { if (this.url === '/motion.png') { this.naturalWidth = 4096; this.naturalHeight = 4096; } return Promise.resolve(); }
   }
-  const compact = await assets().prepare({ quality: 'compact', motionManifest: { presets: { 1: m } } }, { ImageCtor: LargeImage });
+  const compact = await assets().prepare({ budgetTier: 'compact', motionManifest: { presets: { 1: m } } }, { ImageCtor: LargeImage });
   assert.equal(compact.actors.a.mode, 'formal'); assert.equal(compact.images.has('/motion.png'), false);
   assert.ok(compact.memoryBytes <= 64 * 1024 * 1024); compact.release();
   const standard = await assets().prepare({ motionManifest: { presets: { 1: m } } }, { ImageCtor: LargeImage });
@@ -147,7 +147,7 @@ test('compact budget rejects oversized known pages before download or decode sta
   const m = manifest();
   m.pages[0].size = [4096, 4096];
   const fake = fakeImages();
-  const selected = await assets().prepare({ quality: 'compact', motionManifest: { presets: { 1: m } } }, fake);
+  const selected = await assets().prepare({ budgetTier: 'compact', motionManifest: { presets: { 1: m } } }, fake);
   assert.equal(fake.created.includes('/motion.png'), false);
   assert.equal(selected.actors.a.mode, 'formal');
   selected.release();
@@ -156,7 +156,7 @@ test('compact budget rejects oversized known pages before download or decode sta
 test('production asset selection loads only two identities, equipped spells and their actual guardian', async () => {
   const motion = require('../games/wizard/public/motion');
   const fake = fakeImages();
-  const selected = await assets().prepare({ quality: 'compact', motionManifest: motion,
+  const selected = await assets().prepare({ budgetTier: 'compact', motionManifest: motion,
     spellEffects: { spells: { fireball: manifest(), frost: manifest(), blast: manifest() } },
     appearances: { a: { preset: 3, guardian: 'fox' }, b: { preset: 8, guardian: 'wolf' } },
     spells: { a: ['fireball', 'guardian'], b: ['frost'] } }, fake);
@@ -188,7 +188,7 @@ test('complete pair budget is checked before either large identity starts loadin
   one.pages[0].url = '/large-a.png'; one.pages[0].size = [3072, 3072];
   two.pages[0].url = '/large-b.png'; two.pages[0].size = [3072, 3072];
   const fake = fakeImages();
-  const selected = await assets().prepare({ quality: 'compact', motionManifest: { presets: { 1: one, 2: two } },
+  const selected = await assets().prepare({ budgetTier: 'compact', motionManifest: { presets: { 1: one, 2: two } },
     appearances: { a: { preset: 1 }, b: { preset: 2 } } }, fake);
   assert.equal(fake.created.some(url => url.startsWith('/large-')), false);
   assert.deepEqual(selected.assetMode.wizard, ['formal', 'formal']);

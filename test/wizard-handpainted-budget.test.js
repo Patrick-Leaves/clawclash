@@ -57,3 +57,15 @@ test('budget with no measured pages is stopped instead of reporting a compact fi
   assert.equal(report.withinCompact, false);
   assert.match(report.stopReason, /PNG|page|source/i);
 });
+
+test('zero-byte pages and explicit measurements stop with a clear reason', () => {
+  for (const selection of [
+    { compressedPngBytes: 0, decodedRgbaBytes: 0 },
+    { pages: [{ url: 'empty.png', bytes: 0, size: [0, 0] }] },
+  ]) {
+    const report = measureHandPaintedBudget(selection);
+    assert.equal(report.stopped, true);
+    assert.equal(report.withinCompact, false);
+    assert.match(report.stopReason, /positive|PNG|page|measure/i);
+  }
+});

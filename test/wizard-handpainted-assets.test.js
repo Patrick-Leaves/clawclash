@@ -86,6 +86,20 @@ test('运行高低画质只改变运行档，不改变资源选择', async () =>
   high.release(); low.release();
 });
 
+test('报告预算档独立于运行画质，compact 只作为 budgetTier 输入', async () => {
+  const legacyQuality = fixture(); legacyQuality.quality = 'compact';
+  const legacy = await Assets.prepare(legacyQuality, images(legacyQuality));
+  assert.equal(legacy.runtimeQuality, 'high');
+  assert.equal(legacy.budgetTier, 'standard');
+  legacy.release();
+
+  const explicitBudget = fixture(); explicitBudget.quality = 'high'; explicitBudget.budgetTier = 'compact';
+  const compact = await Assets.prepare(explicitBudget, images(explicitBudget));
+  assert.equal(compact.runtimeQuality, 'high');
+  assert.equal(compact.budgetTier, 'compact');
+  compact.release();
+});
+
 test('手绘资源组失败后按同身份完整回退且报告部分回退', async () => {
   const request = fixture();
   request.handpaintedManifest.presets[1].pages.push({ id: 'p1', url: '/painted-second.png', size: [256, 256] });
@@ -114,7 +128,7 @@ test('像素默认与上传身份无需读取手绘样例', async () => {
 });
 
 test('手绘预算预计算使用优先组并共享重复身份', async () => {
-  const request = fixture(); request.quality = 'compact'; request.appearances.b = request.appearances.a;
+  const request = fixture(); request.budgetTier = 'compact'; request.appearances.b = request.appearances.a;
   request.motionManifest.presets[1].pages[0].size = [4096, 4096];
   const fake = images(request), selected = await Assets.prepare(request, fake);
   assert.equal(selected.budgetPlan.motionAllowed, true);
@@ -152,7 +166,7 @@ test('手绘准备取消时释放自身引用且共享中的另一播放器仍�
 });
 
 test('手绘超出完整组合预算时在解码前回退且预留帧变体空间', async () => {
-  const request = fixture(); request.quality = 'compact';
+  const request = fixture(); request.budgetTier = 'compact';
   request.handpaintedManifest.presets[1].pages[0].size = [4096, 4096];
   const fake = images(request), selected = await Assets.prepare(request, fake);
   assert.equal(selected.budgetPlan.motionAllowed, false);

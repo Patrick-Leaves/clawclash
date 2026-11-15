@@ -55,7 +55,8 @@ function measureHandPaintedBudget(selection = {}) {
     const url = page.url || page.file || `${page.id || pages.size}`;
     const size = page.size || [page.width, page.height];
     const decoded = Number.isFinite(page.decodedBytes) ? byteValue(page.decodedBytes) : (Array.isArray(size) ? byteValue(size[0]) * byteValue(size[1]) * 4 : 0);
-    pages.set(url, { compressed: byteValue(page.bytes || page.compressedBytes), decoded });
+    const compressed = byteValue(page.bytes || page.compressedBytes);
+    pages.set(url, { compressed, decoded, measured: compressed > 0 || decoded > 0 });
   };
   const visit = value => {
     if (!value || typeof value !== 'object') return;
@@ -67,8 +68,10 @@ function measureHandPaintedBudget(selection = {}) {
   visit(selection);
   const hasExplicitCompressed = Object.prototype.hasOwnProperty.call(selection, 'compressedPngBytes');
   const hasExplicitDecoded = Object.prototype.hasOwnProperty.call(selection, 'decodedRgbaBytes');
-  const hasMeasuredPages = pages.size > 0;
-  const hasMeasuredBytes = hasMeasuredPages || hasExplicitCompressed || hasExplicitDecoded;
+  const hasMeasuredPages = [...pages.values()].some(page => page.measured);
+  const hasPositiveExplicitBytes = (hasExplicitCompressed && byteValue(selection.compressedPngBytes) > 0)
+    || (hasExplicitDecoded && byteValue(selection.decodedRgbaBytes) > 0);
+  const hasMeasuredBytes = hasMeasuredPages || hasPositiveExplicitBytes;
   const compressedPngBytes = hasMeasuredPages ? [...pages.values()].reduce((sum, p) => sum + p.compressed, 0) : byteValue(selection.compressedPngBytes);
   const decodedRgbaBytes = hasMeasuredPages ? [...pages.values()].reduce((sum, p) => sum + p.decoded, 0) : byteValue(selection.decodedRgbaBytes);
   const atlasPages = hasMeasuredPages ? pages.size : byteValue(selection.atlasPages);
@@ -83,7 +86,7 @@ function measureHandPaintedBudget(selection = {}) {
   return { compressedPngBytes, decodedRgbaBytes, atlasPages, canvasBytes, jsHeapBytes, gpuBytes,
     frameVariantReserveBytes, compactBytes, standardBytes, withinCompact: !stopped && compactBytes <= compactLimit,
     withinStandard: !stopped && standardBytes <= standardLimit, stopped,
-    stopReason: !hasMeasuredBytes ? 'no valid transparent PNG pages measured; stop batch' : compactBytes > compactLimit ? 'compact budget exceeded; stop batch' : null };
+    stopReason: !hasMeasuredBytes ? 'no valid transparent PNG page or positive measured bytes; stop batch' : compactBytes > compactLimit ? 'compact budget exceeded; stop batch' : null };
 }
 
 function batchEntries(batch) {
