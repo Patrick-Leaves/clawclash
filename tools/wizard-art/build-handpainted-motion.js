@@ -454,7 +454,8 @@ function writePages(result) {
   result.stats.compressedBytes = 0;
   for (const page of result.pages) {
     const png = encodePng(page.width, page.height, page.rgba);
-    fs.writeFileSync(path.join(SPRITE_DIR, page.file), png); result.stats.compressedBytes += png.length;
+    fs.writeFileSync(path.join(SPRITE_DIR, page.file), png);
+    fs.writeFileSync(path.join(SPRITE_DIR, `${page.file}.meta.json`), JSON.stringify({ schemaVersion: 1, file: page.file, provenance: result.manifest.assetRevision, calibration: { sourceSize: result.manifest.sourceSize, rootAnchor: result.manifest.rootAnchor, pixelsPerUnit: result.manifest.pixelsPerUnit }, summary: { width: page.width, height: page.height, decodedBytes: page.width * page.height * 4, compressedBytes: png.length } }, null, 2) + '\n'); result.stats.compressedBytes += png.length;
   }
 }
 
@@ -517,4 +518,6 @@ if (require.main === module) {
   if (report.measuredCombinationUpperBound) console.log(`Mixed match ${(report.measuredCombinationUpperBound.decodedAndVariantBytes / 1024 / 1024).toFixed(2)} MiB`);
 }
 
-module.exports = { build, buildWizardPreview, buildWizard, normalizePose, mirrorFrame, packFrames, wizardPoseSequence, loadSources, alphaBounds, transformFrame, measureCombination };
+function buildHandPaintedBatch(options) { return require('./handpainted-full-catalog').buildHandPaintedBatch(options); }
+
+module.exports = { buildHandPaintedBatch, build, buildWizardPreview, buildWizard, normalizePose, mirrorFrame, packFrames, wizardPoseSequence, loadSources, alphaBounds, transformFrame, measureCombination };

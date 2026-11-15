@@ -21,6 +21,8 @@ let liveArtSummary = '';
 function selectedArtStyle(id) {
   return $(id)?.value === 'handpainted' ? 'handpainted' : 'pixel';
 }
+function runtimeQuality(value) { return value === 'low' ? 'low' : 'high'; }
+
 function artStyleName(style) {
   return style === 'handpainted' ? '手绘样例' : '像素版';
 }
@@ -515,7 +517,7 @@ function showReplay(payload, names, restore = null) {
     if (generation !== replayGeneration || replayPlayer !== player) return;
     if (restore) {
       replayPlayer.setSpeed(restore.speed);
-      replayPlayer.setQuality(restore.quality);
+      replayPlayer.setQuality(runtimeQuality(restore.quality));
       if (restore.playback && typeof replayPlayer.restorePlaybackSnapshot === 'function') replayPlayer.restorePlaybackSnapshot(restore.playback);
       else if (typeof replayPlayer.seekTime === 'function') replayPlayer.seekTime(restore.time);
       else replayPlayer.seek(Math.floor(restore.time / 100));

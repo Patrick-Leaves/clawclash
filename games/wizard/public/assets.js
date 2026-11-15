@@ -101,7 +101,9 @@
     const ImageCtor = options.ImageCtor || root.Image;
     const timeoutMs = Number.isFinite(options.timeoutMs) && options.timeoutMs > 0 ? options.timeoutMs : DEFAULT_TIMEOUT;
     const drawProbe = options.drawProbe || defaultProbe;
-    const limit = (request.quality === 'compact' || request.quality === 'low' ? 64 : 96) * 1024 * 1024;
+    const runtimeQuality = request.quality === 'low' ? 'low' : 'high';
+    const budgetTier = request.quality === 'compact' ? 'compact' : request.quality === 'standard' ? 'standard' : (runtimeQuality === 'low' ? 'compact' : 'standard');
+    const limit = (budgetTier === 'compact' ? 64 : 96) * 1024 * 1024;
     const images = new Map();
     const retained = [];
     let memoryBytes = 0;
@@ -111,7 +113,7 @@
     const handpainted = artStyle === 'handpainted' ? request.handpaintedManifest || root.WizardHandPainted : null;
     const sampleGroups = new Set(['wizard:1', 'guardian:deer', 'spell:fireball', 'spell:shield', 'spell:blast']);
     const selection = {
-      revision: ++revision, assetMode: { scene: 'legacy', wizard: ['legacy', 'legacy'], fireball: 'legacy' },
+      revision: ++revision, runtimeQuality, budgetTier, assetMode: { scene: 'legacy', wizard: ['legacy', 'legacy'], fireball: 'legacy' },
       artStyle, handpainted: { loaded: [], fallback: [] },
       images, actors: {}, spells: {}, guardians: {}, motionManifest: { a: null, b: null }, memoryBytes: 0,
       frameVariants: new Map(), variantMemoryBytes: 0, variantBudgetBytes: 2 * 1024 * 1024,
