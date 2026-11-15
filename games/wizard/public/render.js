@@ -674,8 +674,20 @@
     if (visual && typeof visual.asset === 'function') return visual.asset('wizard', n);
     return { hd: `/games/wizard/sprites/wizard-hd-${id}.png`, legacy: spriteUrl(look) };
   }
+  function renderStatus(w) {
+    const status = { ...(w.visualStatus || w.status || {}) };
+    // Keep the public status object editable for callers/tests while still
+    // honoring a delayed visual overlay when the logical value is unchanged.
+    if (w.logicalStatus && w.status) {
+      for (const key of Object.keys(w.status)) {
+        if (w.status[key] !== w.logicalStatus[key]) status[key] = w.status[key];
+      }
+    }
+    return status;
+  }
+
   function roleState(w, opts) {
-    if (w.hp <= 0) return 'defeated';
+    if ((w.visualHp ?? w.hp) <= 0) return 'defeated';
     if (opts.flash && opts.flash[opts.side] > 0) return 'hit';
     if (w.casting) return 'casting';
     return 'idle';
@@ -771,7 +783,8 @@
     ctx.translate(smooth ? x : Math.round(x), smooth ? y : Math.round(y));
     applyActorTransform(ctx, w);
     if (motion.mirror) ctx.scale(-1, 1);
-    const gray = w.status && w.status.petrify > 0 ? motionFrameVariant(selection, item.image, motion, 'gray') : null;
+    const status = renderStatus(w);
+    const gray = status.petrify > 0 ? motionFrameVariant(selection, item.image, motion, 'gray') : null;
     if (gray) ctx.drawImage(gray, 0, 0, gray.width, gray.height, ...motion.draw);
     else ctx.drawImage(item.image, ...motion.rect, ...motion.draw);
     if (hurt) {
@@ -781,7 +794,7 @@
         ctx.drawImage(white, 0, 0, white.width, white.height, ...motion.draw);
       }
     }
-    if (w.casting && w.hp > 0) {
+    if (w.casting && (w.visualHp ?? w.hp) > 0) {
       ctx.fillStyle = SPELL_COLOR[w.casting.spell] || '#fff';
       ctx.fillRect(9, -34, 2, 2);
     }
@@ -805,7 +818,7 @@
     const item = formalItem || hd || legacy;
     if (!item) return false;
     const [x, y] = w.screen || scenePoint(w.pos[0], w.pos[1]);
-    const hurt = opts.flash && opts.flash[side] > 0, dead = w.hp <= 0;
+    const hurt = opts.flash && opts.flash[side] > 0, dead = (w.visualHp ?? w.hp) <= 0;
     const channel = formalItem ? 'formal' : (hd ? 'hd' : 'legacy');
     const spec = visual && typeof visual.frame === 'function'
       ? (upload ? { index: 0, width: actor?.frameWidth || 32, height: actor?.frameHeight || 48, anchor: actor?.rootAnchor || [16, 46] }
@@ -821,7 +834,8 @@
       ctx.globalAlpha = 1 - 0.6 * p;
       ctx.rotate(look.kind === 'upload' ? Math.PI / 2 * p : -Math.PI / 2 * (1 - p));
     }
-    const spriteImage = w.status && w.status.petrify > 0 ? (grayscaleImage(item) || item.image) : item.image;
+    const status = renderStatus(w);
+    const spriteImage = status.petrify > 0 ? (grayscaleImage(item) || item.image) : item.image;
     ctx.drawImage(spriteImage, spec.index * spec.width, 0, spec.width, spec.height, -spec.anchor[0], -spec.anchor[1], spec.width, spec.height);
     if (hurt) {
       const white = whiteImage(item);
@@ -1021,7 +1035,7 @@
     const flip = side === 'right';
     const pal = PALETTE[side];
     const bob = Math.sin((opts.time + (side === 'left' ? 0 : 300)) / 300) * 1.2;
-    const st = w.status || {};
+    const st = renderStatus(w);
     const hasSprite = drawSprite(ctx, w, side, opts);
     if (!hasSprite) {
     ctx.save();
@@ -1590,8 +1604,8 @@
   function drawHud(ctx, hud, view, time) {
     const game = view.game || {};
     const names = hud.names || {};
-    const hpLeft = Math.max(0, Math.min(1, view.me.hp / 100));
-    const hpRight = Math.max(0, Math.min(1, view.opponent.hp / 100));
+    const hpLeft = Math.max(0, Math.min(1, (view.me.visualHp ?? view.me.hp) / 100));
+    const hpRight = Math.max(0, Math.min(1, (view.opponent.visualHp ?? view.opponent.hp) / 100));
     // 顶部左：名字、血条、10 个专注菱形。
     ctx.font = 'bold 9px monospace';
     ctx.fillStyle = '#e6fbff'; ctx.textAlign = 'left';
@@ -1682,7 +1696,7 @@
     // 八层顺序中的 shadows 与 actors 分离，避免角色覆盖远近阴影。
     for (const a of actors) drawShadow(ctx, a.data.pos[0], a.data.pos[1]);
     for (const a of actors) {
-      if (a.data.hp <= 0) { if (fallen[a.side] == null) fallen[a.side] = time; } else delete fallen[a.side];
+      if ((a.data.visualHp ?? a.data.hp) <= 0) { if (fallen[a.side] == null) fallen[a.side] = time; } else delete fallen[a.side];
       const sideMode = assetMode.wizard && assetMode.wizard[a.side] === 'formal' ? 'formal' : assetMode.wizard && assetMode.wizard[a.side];
       const appearanceSeat = view.display ? view.display[a.side] : (a.side === 'left' ? 'a' : 'b');
       drawWizard(ctx, a.data, a.side, { time, flash, chantFull: 12, assetMode: sideMode,
@@ -1859,6 +1873,7 @@
     let destroyed = false;
     let ended = false;
     let outcomeSent = false;
+    let outcomeMediaMs = null;
     let latest = null;
     let ready;
     let eventCursor = -1;
@@ -1919,7 +1934,14 @@
       if (!selection || !track || !playback || destroyed) return;
       const position = playback.position();
       latest = track.sample(position, selection, playback);
-      const events = track.eventsBetween(eventCursor, position.sceneMs).filter(event => !emitted.has(event.eventId));
+      // Reflections keep several events on one rule boundary but give them
+      // distinct media anchors. Consume each event at its media time instead
+      // of advancing a scene-only cursor past the whole group.
+      const events = track.eventsBetween(Math.max(-1, eventCursor - 0.001), position.sceneMs).filter(event => {
+        if (emitted.has(event.eventId) || event.sceneMs > position.sceneMs) return false;
+        const anchor = playback.eventMediaMs(event.eventId);
+        return !Number.isFinite(anchor) || anchor <= position.mediaMs + 1e-6;
+      });
       eventCursor = position.sceneMs;
       latest.view.game.events = events;
       latest.status = playback.status();
@@ -1951,7 +1973,9 @@
       if (playback && playingIntent) {
         const position = playback.advance(dt);
         playingIntent = playback.playing();
-        if (!outcomeSent && track.outcome() && position.sceneMs >= track.endTick() * 100) {
+        const outcomeReady = outcomeMediaMs == null
+          ? position.sceneMs >= track.endTick() * 100 : position.mediaMs >= outcomeMediaMs;
+        if (!outcomeSent && track.outcome() && outcomeReady) {
           outcomeSent = true;
           if (hooks.onOutcome) hooks.onOutcome({ over: track.outcome(), view: latest?.view,
             display: latest?.display, names: displayNames() });
@@ -1990,6 +2014,8 @@
       selection = assets;
       track = built;
       playback = D.createPlayback({ events: track.events(), endTick: track.endTick(), speed });
+      const outcomeEvent = track.events().findLast(event => event.type === 'outcome');
+      outcomeMediaMs = outcomeEvent ? playback.eventMediaMs(outcomeEvent.eventId) : null;
       if (hooks.onAssets) hooks.onAssets(selection);
       if (hooks.onTick) hooks.onTick(tickInfo(track.sample(playback.position(), selection, playback)));
       if (hooks.onReady) hooks.onReady(api);
@@ -2015,8 +2041,7 @@
       },
       stepFrame() {
         if (!playback) return;
-        const current = Math.floor(playback.position().sceneMs / 100);
-        playback.seekState(Math.min(track.endTick(), current + 1));
+        playback.stepFrame();
         rearmAfterSeek();
         playingIntent = false;
         emitCurrent();
@@ -2123,6 +2148,7 @@
     let raf = 0;
     let latest = null;
     let outcomeSent = false;
+    let outcomeMediaMs = null;
     let ended = false;
     const emitted = new Set();
     const readyPromise = new Promise(resolve => { ready = resolve; });
@@ -2138,6 +2164,8 @@
       const record = E.takePresentationStep(st);
       track.append(record);
       playback.extend({ events: record.events, endTick: track.endTick(), over: st.over });
+      const outcomeEvent = record.events.findLast(event => event.type === 'outcome');
+      if (outcomeEvent) outcomeMediaMs = playback.eventMediaMs(outcomeEvent.eventId);
       return record.events;
     }
     function displayNames() { return { left: names.a, right: names.b }; }
@@ -2157,7 +2185,11 @@
       if (!selection || destroyed) return null;
       const position = playback.position();
       latest = track.sample(position, selection, playback);
-      latest.view.game.events = track.eventsBetween(eventCursor, position.sceneMs).filter(event => !emitted.has(event.eventId));
+      latest.view.game.events = track.eventsBetween(Math.max(-1, eventCursor - 0.001), position.sceneMs).filter(event => {
+        if (emitted.has(event.eventId) || event.sceneMs > position.sceneMs) return false;
+        const anchor = playback.eventMediaMs(event.eventId);
+        return !Number.isFinite(anchor) || anchor <= position.mediaMs + 1e-6;
+      });
       eventCursor = position.sceneMs;
       latest.status = playback.status();
       latest.playing = playback.playing();
@@ -2181,12 +2213,13 @@
           // Rule steps consume complete 100ms units. The view follows at most
           // one step behind so interpolation never needs unknown future state.
           while (!st.over && (st.tick + 1) * 100 <= elapsedMs + 1e-6) appendStep();
-          const targetScene = Math.max(0, elapsedMs - 100);
-          const current = playback.position();
-          const advanceMs = st.over && current.sceneMs >= st.tick * 100
-            ? dt : Math.max(0, targetScene - current.sceneMs);
-          playback.advance(advanceMs);
-          if (st.over && !outcomeSent && playback.position().sceneMs >= st.tick * 100) {
+          // Advance by real frame time. When rule records are ahead during a
+          // reflection/impact hold, consuming the backlog here would make the
+          // media clock jump and skip the incoming/contact/return sequence.
+          playback.advance(dt);
+          const outcomeReady = outcomeMediaMs == null
+            ? playback.position().sceneMs >= st.tick * 100 : playback.position().mediaMs >= outcomeMediaMs;
+          if (st.over && !outcomeSent && outcomeReady) {
             outcomeSent = true;
             if (hooks.onOutcome) hooks.onOutcome({ over: st.over, view: latest?.view,
               display: latest?.display, names: displayNames() });

@@ -246,6 +246,39 @@
     let pauseReason = null;
     let destroyed = false;
     let eventOrder;
+    let reflectionTiming = new Map();
+    let reflectionTicks = new Set();
+
+    function planReflections() {
+      reflectionTiming = new Map();
+      reflectionTicks = new Set();
+      for (const reflected of events.filter(ev => ev.type === 'reflect')) {
+        const sameCast = ev => ev.stepTick === reflected.stepTick && ev.castId === reflected.castId
+          && ev.spell === reflected.spell && (ev.entityId ?? null) === (reflected.entityId ?? null);
+        const blocked = events.find(ev => sameCast(ev) && ev.type === 'blocked' && ev.reason === 'shield'
+          && ev.actorSeat === reflected.targetSeat && ev.targetSeat === reflected.actorSeat);
+        const release = blocked && events.find(ev => sameCast(ev) && ev.type === 'release' && ev.actorSeat === blocked.actorSeat);
+        const hit = events.find(ev => sameCast(ev) && ['hit', 'blocked'].includes(ev.type)
+          && ev.actorSeat === reflected.actorSeat && ev.targetSeat === reflected.targetSeat);
+        if (!release || !blocked || !hit) continue;
+        reflectionTicks.add(reflected.stepTick);
+        reflectionTiming.set(release.eventId, { offset: 0, flightMs: 120, toEventId: blocked.eventId });
+        reflectionTiming.set(blocked.eventId, { offset: 120 });
+        reflectionTiming.set(reflected.eventId, { offset: 180, flightMs: 120,
+          fromEventId: blocked.eventId, toEventId: hit.eventId });
+        reflectionTiming.set(hit.eventId, { offset: 300 });
+        for (const ev of events.filter(ev => ev.stepTick === reflected.stepTick)) {
+          if (ev.type === 'statusChanged' && ev.castId === reflected.castId
+            && ev.actorSeat === reflected.actorSeat && ev.targetSeat === reflected.targetSeat) {
+            reflectionTiming.set(ev.eventId, { offset: 300 });
+          }
+          if (ev.type === 'statusChanged' && ev.targetSeat === reflected.actorSeat && ev.statusDelta?.shield?.after === 0) {
+            reflectionTiming.set(ev.eventId, { offset: 120 });
+          }
+          if (ev.type === 'outcome') reflectionTiming.set(ev.eventId, { offset: 300 });
+        }
+      }
+    }
 
     function validateSpeed(value) {
       if (!SPEEDS.includes(value)) throw new Error('不支持的播放速度');
@@ -262,6 +295,7 @@
         known.add(ev.eventId);
       }
       events.sort((a, b) => a.stepTick - b.stepTick || (Number(a.order) || 0) - (Number(b.order) || 0));
+      if (events.length !== before) planReflections();
       return events.length !== before;
     }
 
@@ -283,6 +317,7 @@
       return {
         sceneMs: segment.sceneStart + (segment.sceneEnd - segment.sceneStart) * elapsed / duration,
         tailMs: segment.tailStart + (segment.kind === 'tail' ? elapsed : 0),
+        ...(segment.kind === 'reflection' ? { reflection: true } : {}),
       };
     }
 
@@ -303,9 +338,13 @@
     }
 
     function rebuild(from, keepHold = false) {
+      const activeReflection = segments.find(segment => segment.kind === 'reflection'
+        && segment.mediaStart <= mediaMs && segment.mediaEnd > mediaMs);
       const activeHold = keepHold && segments.find((segment) => segment.kind === 'hold'
         && segment.mediaStart <= mediaMs && segment.mediaEnd > mediaMs);
-      const holdElapsed = activeHold ? mediaMs - sceneToMedia(from.sceneMs) : 0;
+      const reflectionElapsed = activeReflection ? mediaMs - sceneToMedia(from.sceneMs) : 0;
+      const holdElapsed = activeHold ? mediaMs - sceneToMedia(from.sceneMs)
+        - (reflectionTicks.has(from.sceneMs / TICK_MS - 1) ? 300 : 0) : 0;
       const retained = [];
       for (const segment of segments) {
         if (segment.mediaStart >= mediaMs) break;
@@ -330,6 +369,10 @@
         cursor += duration;
       };
       let scene = from.sceneMs;
+      if (activeReflection) {
+        append('reflection', scene, scene, Math.max(0, 300 - reflectionElapsed));
+        if (speed === 'smart') append('hold', scene, scene, schedule.hold[scene / TICK_MS - 1]);
+      }
       if (activeHold) append('hold', scene, scene, Math.max(0, schedule.hold[scene / TICK_MS - 1] - holdElapsed));
       while (scene < endTick * TICK_MS) {
         const tick = Math.floor(scene / TICK_MS);
@@ -337,6 +380,7 @@
         const rate = speed === 'smart' && schedule.rate[tick] < 1 ? SLOW : 1;
         append('scene', scene, boundary, (boundary - scene) / rate);
         scene = boundary;
+        if (reflectionTicks.has(tick)) append('reflection', scene, scene, 300);
         if (speed === 'smart') append('hold', scene, scene, schedule.hold[tick]);
       }
       if (final) append('tail', scene, scene, TAIL_MS - from.tailMs, from.tailMs);
@@ -344,7 +388,8 @@
       for (const ev of events) {
         if (ev.stepTick >= endTick) continue;
         anchors.set(ev.eventId, pastAnchors.has(ev.eventId)
-          ? pastAnchors.get(ev.eventId) : sceneToMedia((ev.stepTick + 1) * TICK_MS));
+          ? pastAnchors.get(ev.eventId) : sceneToMedia((ev.stepTick + 1) * TICK_MS)
+            + (reflectionTiming.get(ev.eventId)?.offset || 0));
       }
       planRevision++;
     }
@@ -422,6 +467,7 @@
       segments = saved.segments.map(segment => ({ ...segment }));
       anchors = new Map(saved.anchors);
       events = JSON.parse(JSON.stringify(saved.events));
+      planReflections();
       mediaMs = saved.mediaMs;
       eventOrder = saved.eventOrder;
       speed = saved.speed;
@@ -441,6 +487,10 @@
         const tick = Math.max(0, Math.min(endTick, Math.floor(Number(n) || 0)));
         return seekMedia(sceneToMedia(tick * TICK_MS));
       },
+      stepFrame() {
+        if (sample(mediaMs).reflection) return seekMedia(mediaMs + TICK_MS);
+        return this.seekState(Math.floor(sample(mediaMs).sceneMs / TICK_MS) + 1);
+      },
       seekEvent(id) {
         if (destroyed || !anchors.has(id)) return position();
         seekMedia(anchors.get(id));
@@ -448,6 +498,10 @@
         return position();
       },
       eventMediaMs: (id) => anchors.get(id),
+      beamFlight(id) {
+        const timing = reflectionTiming.get(id);
+        return timing?.flightMs ? { ...timing } : null;
+      },
       marks: () => events.filter((ev) => anchors.has(ev.eventId)).map((ev) => ({
         ...ev, sceneMs: (ev.stepTick + 1) * TICK_MS, mediaMs: anchors.get(ev.eventId),
       })),

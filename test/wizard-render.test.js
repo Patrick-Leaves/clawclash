@@ -7,6 +7,60 @@ const vm = require('node:vm');
 const path = require('node:path');
 const { parsePng } = require('../games/wizard/pixel_validate');
 
+test('反射回放逐帧推进媒体阶段并在切速和快照恢复后保持相同返程画面', async () => {
+  const { playerHarness } = require('./helpers/wizard-animation-player');
+  const { makeShowcaseScenario } = require('./helpers/wizard-full-scenarios');
+  const scenario = makeShowcaseScenario('shield');
+  const h = playerHarness();
+  let latest;
+  const player = h.sandbox.WizardRender.createReplay(h.canvas, scenario.replay, { onFrame(frame) { latest = frame; } });
+  await player.ready;
+  player.setSpeed(1);
+  const snapshot = player.playbackSnapshot();
+  const release = snapshot.events.find(mark => mark.type === 'release' && mark.spell === 'stun');
+  release.mediaMs = new Map(snapshot.anchors).get(release.eventId);
+  player.seekEvent(release.eventId);
+  player.stepFrame();
+  assert.equal(player.time(), 3400);
+  assert.equal(player.mediaTime(), release.mediaMs + 100);
+  player.stepFrame();
+  assert.equal(player.time(), 3400);
+  assert.equal(player.mediaTime(), release.mediaMs + 200);
+  const beam = latest.fx.find(effect => effect.type === 'beam');
+  assert.ok(beam);
+  player.setSpeed(.5);
+  const saved = player.playbackSnapshot();
+  const expected = JSON.parse(JSON.stringify(latest.fx));
+  player.seek(0);
+  player.restorePlaybackSnapshot(saved);
+  assert.deepEqual(JSON.parse(JSON.stringify(latest.fx)), expected);
+  assert.equal(player.mediaTime(), release.mediaMs + 200);
+  player.destroy();
+});
+
+test('试玩反射表现停顿按真实帧时长推进且持续追加规则记录', async () => {
+  const { playerHarness, SPELLS } = require('./helpers/wizard-animation-player');
+  const h = playerHarness();
+  const frames = [];
+  const live = h.sandbox.WizardRender.createLive(h.canvas, { mySpells: SPELLS,
+    bot: { spells: SPELLS, make: () => ({ onTurn(me, opponent, game) {
+      return game.tick === 0 ? { cast: { spell: 'stun', aim: opponent.pos } } : {};
+    } }) } }, { onFrame(frame) { frames.push(frame); } });
+  await live.ready;
+  live.cast('shield');
+  live.play();
+  await h.run(1500);
+  assert.ok(frames.some(frame => frame.position.reflection));
+  for (let index = 1; index < frames.length; index++) {
+    assert.ok(frames[index].position.mediaMs - frames[index - 1].position.mediaMs <= 1000 / 60 + 1e-6,
+      '媒体停顿不能使用规则与画面之间的积压差值加速追赶');
+  }
+  assert.equal(live.playing(), true);
+  assert.ok(live.state().simulationTick >= 14);
+  assert.ok(live.state().tick >= 10);
+  live.destroy();
+});
+
 function harness({ broken = false, brokenUrls = [], forbidTime = false, withoutVisual = false } = {}) {
   const calls = [], filters = [], savedFilters = [], fills = [], fillColors = [];
   class Image {

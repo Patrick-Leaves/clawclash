@@ -5,6 +5,8 @@ const P = require('../games/wizard/public/presentation');
 const E = require('../games/wizard/engine/engine');
 const V = require('../games/wizard/public/visual');
 const M = require('../games/wizard/public/motion').presets[1];
+const D = require('../games/wizard/public/director');
+const { makeShowcaseScenario, captureReplay } = require('./helpers/wizard-full-scenarios');
 
 const clone = (value) => JSON.parse(JSON.stringify(value));
 function actor(seat, x) {
@@ -36,19 +38,43 @@ function capturedTrack(decide, options = {}, count = 20) {
   return track;
 }
 
-test('护壁挡下与反射分别重建各自攻击方向的束线', () => {
-  const track = capturedTrack((seat, view, tick) => tick === 0
-    ? { cast: seat === 'a' ? { spell: 'stun', aim: view.opponent.pos } : { spell: 'shield' } } : {}, {}, 5);
-  const frame = track.sample(position(400), motionSelection);
-  const beams = frame.fx.filter(fx => fx.type === 'beam');
-  assert.equal(beams.length, 2);
-  assert.deepEqual(beams.find(fx => fx.side === 'left').to, [15, 3]);
-  assert.deepEqual(beams.find(fx => fx.side === 'right').to, [3, 3]);
-  for (const beam of beams) {
-    const impact = frame.fx.find(fx => fx.type === 'burst' && fx.castId === beam.castId
-      && fx.at[0] === beam.to[0]);
-    assert.deepEqual(beam.toScreen, impact.contactScreen);
-  }
+test('真实护壁样例依次显示来袭、接触、反射返程和命中并共享接触点', () => {
+  const scenario = makeShowcaseScenario('shield');
+  const capture = captureReplay(scenario.replay);
+  const track = P.createTrack(capture.initial, { spellbook: E.publicBook(require('../games/wizard/engine/spellbook').book(2)) });
+  capture.steps.forEach(step => track.append(step));
+  const eventsBefore = JSON.stringify(track.events());
+  const release = track.events().find(event => event.type === 'release' && event.spell === 'stun');
+  const block = track.events().find(event => event.type === 'blocked');
+  const reflect = track.events().find(event => event.type === 'reflect');
+  const hit = track.events().find(event => event.type === 'hit');
+  const timeline = D.createPlayback({ events: track.events(), endTick: track.endTick(), speed: 1 });
+  const start = timeline.eventMediaMs(release.eventId);
+  const sample = offset => track.sample(timeline.seekMedia(start + offset), motionSelection, timeline);
+  const incoming = sample(60);
+  assert.equal(incoming.fx.filter(effect => effect.type === 'beam').length, 1);
+  assert.ok(incoming.fx.some(effect => effect.type === 'beam' && effect.eventId === release.eventId));
+  assert.ok(!incoming.fx.some(effect => effect.eventId === block.eventId || effect.eventId === reflect.eventId || effect.eventId === hit.eventId));
+  assert.notEqual(incoming.actors.b.action.state, 'stun');
+  assert.equal(incoming.actors.b.status.stun, .4, '规则快照已经结算，表现延后不改规则值');
+  const contact = sample(120);
+  const shell = contact.fx.find(effect => effect.spell === 'shield' && effect.stage === 'blocked');
+  assert.ok(shell);
+  assert.ok(contact.captions.some(caption => caption.eventId === block.eventId));
+  assert.ok(!contact.fx.some(effect => effect.type === 'beam'));
+  const returning = sample(240);
+  const beam = returning.fx.find(effect => effect.type === 'beam');
+  assert.equal(beam.eventId, reflect.eventId);
+  assert.deepEqual(beam.flightFromScreen, shell.contactScreen);
+  assert.ok(!returning.fx.some(effect => effect.eventId === reflect.eventId && effect.stage === 'cast'));
+  assert.ok(!returning.fx.some(effect => effect.eventId === hit.eventId));
+  const impact = sample(300);
+  assert.ok(!impact.fx.some(effect => effect.type === 'beam'));
+  assert.ok(impact.fx.some(effect => effect.eventId === hit.eventId && effect.stage === 'impact'));
+  assert.equal(impact.actors.b.action.state, 'stun');
+  assert.ok(impact.captions.some(caption => caption.eventId === hit.eventId));
+  assert.deepEqual(sample(240), returning, '直接跳转同一媒体位置重建同一画面');
+  assert.equal(JSON.stringify(track.events()), eventsBefore);
 });
 
 test('护壁挡下字幕绑定防御者显示侧并保留攻击束线归属', () => {

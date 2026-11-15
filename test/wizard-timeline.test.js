@@ -17,6 +17,79 @@ function advanceFor(playback, ms) {
   return playback.position();
 }
 
+function reflectionEvents(stepTick = 1) {
+  const common = { castId: 7, spell: 'stun', entityId: null };
+  return [
+    event('release', stepTick, 'release', { ...common, actorSeat: 'b', order: 0 }),
+    event('block', stepTick, 'blocked', { ...common, actorSeat: 'b', targetSeat: 'a', reason: 'shield', order: 1 }),
+    event('reflect', stepTick, 'reflect', { ...common, actorSeat: 'a', targetSeat: 'b', order: 2 }),
+    event('hit', stepTick, 'hit', { ...common, actorSeat: 'a', targetSeat: 'b', damage: 3, order: 3 }),
+    event('status', stepTick, 'statusChanged', { ...common, actorSeat: 'a', targetSeat: 'b',
+      statusDelta: { stun: { before: 0, after: 5 } }, order: 4 }),
+  ];
+}
+
+test('护壁反射在全部速度档共享来程、接触、返程和命中媒体锚点', () => {
+  for (const speed of ['smart', .25, .5, 1, 2]) {
+    const events = reflectionEvents();
+    const before = JSON.stringify(events);
+    const p = D.createPlayback({ events, endTick: 4, speed });
+    const start = p.eventMediaMs('release');
+    assert.equal(p.eventMediaMs('block') - start, 120);
+    assert.equal(p.eventMediaMs('reflect') - start, 180);
+    assert.equal(p.eventMediaMs('hit') - start, 300);
+    assert.equal(p.eventMediaMs('status'), p.eventMediaMs('hit'));
+    for (const offset of [1, 119, 120, 179, 180, 299]) {
+      assert.equal(p.seekMedia(start + offset).sceneMs, 200);
+    }
+    assert.equal(p.seekEvent('hit').mediaMs, start + 300);
+    assert.equal(JSON.stringify(events), before);
+  }
+});
+
+test('护壁反射停顿中切速、暂停、追加记录和快照迁移保持同一进度', () => {
+  const p = D.createPlayback({ events: reflectionEvents(), endTick: 2, live: true, speed: 1 });
+  p.seekMedia(350);
+  for (const speed of ['smart', .5, 2, 1]) {
+    p.setSpeed(speed);
+    assert.equal(p.position().mediaMs, 350);
+    assert.equal(p.position().sceneMs, 200);
+    assert.equal(p.eventMediaMs('reflect'), 380);
+    assert.equal(p.eventMediaMs('hit'), 500);
+  }
+  p.play();
+  p.advance(10);
+  p.pause();
+  const frozen = p.position();
+  p.advance(100);
+  assert.deepEqual(p.position(), frozen);
+  p.extend({ endTick: 5 });
+  assert.equal(p.position().mediaMs, 360);
+  assert.equal(p.eventMediaMs('reflect'), 380);
+  assert.equal(p.eventMediaMs('hit'), 500);
+  const restored = D.createPlayback();
+  restored.restore(p.snapshot());
+  assert.deepEqual(restored.position(), p.position());
+  restored.play();
+  restored.advance(100);
+  assert.equal(restored.position().sceneMs, 200);
+  assert.equal(restored.eventMediaMs('hit'), 500);
+  restored.advance(100);
+  assert.equal(restored.position().sceneMs, 260);
+});
+
+test('最后一步反射先完成命中再进入完整1200毫秒终局尾段', () => {
+  const events = reflectionEvents();
+  events.push(event('outcome', 1, 'outcome', { over: { reason: 'ko', winner: 'a' }, order: 5 }));
+  const p = D.createPlayback({ events, endTick: 2, speed: 1 });
+  assert.equal(p.eventMediaMs('outcome'), 500);
+  assert.equal(p.endMediaMs(), 1700);
+  assert.equal(p.seekMedia(499).tailMs, 0);
+  assert.equal(p.seekMedia(500).tailMs, 0);
+  assert.equal(p.seekMedia(501).tailMs, 1);
+  assert.equal(p.seekMedia(1700).tailMs, 1200);
+});
+
 test('播放以显式时间推进并在暂停时冻结位置', () => {
   const p = D.createPlayback({ events: [], endTick: 10, speed: 1 });
   assert.equal(p.status(), 'ready');
