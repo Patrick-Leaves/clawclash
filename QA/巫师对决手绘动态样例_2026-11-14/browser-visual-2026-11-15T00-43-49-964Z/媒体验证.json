@@ -1,0 +1,194 @@
+{
+  "date": "2026-11-15",
+  "completed": true,
+  "browser": "本机Chrome真实HTMLVideoElement播放，开头/中段/末段定位解码",
+  "results": [
+    {
+      "file": "人物步态-实际播放器-v2.webm",
+      "bytes": 1580162,
+      "recordingWallSeconds": null,
+      "durationSeconds": 4.973,
+      "decodedEnding": {
+        "time": 4.973,
+        "duration": 4.973,
+        "buffered": 4.973,
+        "error": null
+      },
+      "time": 0.5052,
+      "width": 960,
+      "height": 540,
+      "error": null,
+      "samples": [
+        {
+          "requested": 0.2,
+          "decoded": 0.2,
+          "sampledColors": 1003,
+          "error": null
+        },
+        {
+          "requested": 2.4865,
+          "decoded": 2.4865,
+          "sampledColors": 994,
+          "error": null
+        },
+        {
+          "requested": 4.673,
+          "decoded": 4.673,
+          "sampledColors": 993,
+          "error": null
+        }
+      ],
+      "sha256": "d983f945ded2c666b9e2c1719922c9f5debbb7378d219324dbb41440e5418021",
+      "note": "首版墙钟时长不用于补录视频，实际编码时长由完整播放到结尾后读取。"
+    },
+    {
+      "file": "fireball-实际播放器.webm",
+      "bytes": 3442394,
+      "recordingWallSeconds": 11.053300000011921,
+      "durationSeconds": 10.877,
+      "decodedEnding": {
+        "time": 10.877,
+        "duration": 10.877,
+        "buffered": 10.877,
+        "error": null
+      },
+      "time": 0.5111,
+      "width": 1063,
+      "height": 598,
+      "error": null,
+      "samples": [
+        {
+          "requested": 0.2,
+          "decoded": 0.2,
+          "sampledColors": 1194,
+          "error": null
+        },
+        {
+          "requested": 5.4385,
+          "decoded": 5.4385,
+          "sampledColors": 1170,
+          "error": null
+        },
+        {
+          "requested": 10.577,
+          "decoded": 10.577,
+          "sampledColors": 1155,
+          "error": null
+        }
+      ],
+      "sha256": "4d13a451c6af3bb29e417305a57f89ca3bd592a46951cba2a1f6c28333e40d04"
+    },
+    {
+      "file": "shield-实际播放器.webm",
+      "bytes": 2064600,
+      "recordingWallSeconds": 6.538599999994039,
+      "durationSeconds": 6.333,
+      "decodedEnding": {
+        "time": 6.333,
+        "duration": 6.333,
+        "buffered": 6.333,
+        "error": null
+      },
+      "time": 0.5127,
+      "width": 1063,
+      "height": 598,
+      "error": null,
+      "samples": [
+        {
+          "requested": 0.2,
+          "decoded": 0.2,
+          "sampledColors": 1195,
+          "error": null
+        },
+        {
+          "requested": 3.1665,
+          "decoded": 3.1665,
+          "sampledColors": 1179,
+          "error": null
+        },
+        {
+          "requested": 6.033,
+          "decoded": 6.033,
+          "sampledColors": 1176,
+          "error": null
+        }
+      ],
+      "sha256": "f2c8bad076c570d89a2f7dee1c785e4817c76af68416df83dd26b442e62852f8"
+    },
+    {
+      "file": "blast-实际播放器.webm",
+      "bytes": 3362818,
+      "recordingWallSeconds": 10.54309999999404,
+      "durationSeconds": 10.345,
+      "decodedEnding": {
+        "time": 10.345,
+        "duration": 10.345,
+        "buffered": 10.345,
+        "error": null
+      },
+      "time": 0.517,
+      "width": 1063,
+      "height": 598,
+      "error": null,
+      "samples": [
+        {
+          "requested": 0.2,
+          "decoded": 0.2,
+          "sampledColors": 1203,
+          "error": null
+        },
+        {
+          "requested": 5.1725,
+          "decoded": 5.1725,
+          "sampledColors": 1165,
+          "error": null
+        },
+        {
+          "requested": 10.045,
+          "decoded": 10.045,
+          "sampledColors": 1157,
+          "error": null
+        }
+      ],
+      "sha256": "3ced212968ec8b81cde15c93e964d09e253dda07128aa0b23d112497bf9a3e44"
+    },
+    {
+      "file": "鹿五阶段-成形护卫冲撞消散.webm",
+      "bytes": 1566330,
+      "recordingWallSeconds": 4.599400000005961,
+      "durationSeconds": 4.433,
+      "decodedEnding": {
+        "time": 4.433,
+        "duration": 4.433,
+        "buffered": 4.433,
+        "error": null
+      },
+      "time": 0.5161,
+      "width": 1063,
+      "height": 598,
+      "error": null,
+      "samples": [
+        {
+          "requested": 0.2,
+          "decoded": 0.2,
+          "sampledColors": 1189,
+          "error": null
+        },
+        {
+          "requested": 2.2165,
+          "decoded": 2.2165,
+          "sampledColors": 1163,
+          "error": null
+        },
+        {
+          "requested": 4.133,
+          "decoded": 4.133,
+          "sampledColors": 1187,
+          "error": null
+        }
+      ],
+      "sha256": "40ed260bbf4ec4f032bca4687d853100324008f8531d24fa4aaa2ff690d4b834"
+    }
+  ],
+  "errors": []
+}

@@ -46,6 +46,7 @@ test('manifest 先载入导播再载入渲染，其它三款游戏不受影响',
     '/games/wizard/visual.js',
     '/games/wizard/motion.js',
     '/games/wizard/effects.js',
+    '/games/wizard/handpainted.js',
     '/games/wizard/assets.js',
     '/games/wizard/presentation.js',
     '/games/wizard/director.js',
@@ -76,6 +77,16 @@ test('面板提供剧场、全屏、逐帧、智能变速、标记层与可折�
     assert.ok(panel.includes(token), `面板缺少 ${token}`);
   }
   assert.doesNotMatch(panel, /width="480"/, '旧 480×300 画布尺寸必须移除');
+});
+
+test('试玩与回放分别提供默认像素美术、样例范围说明与资源状态', () => {
+  const panel = read('games/wizard/public/panel.html');
+  for (const prefix of ['wzPlay', 'wzRp']) {
+    assert.match(panel, new RegExp(`id="${prefix}ArtStyle"[^>]*><option value="pixel" selected>像素版</option><option value="handpainted">手绘样例</option>`));
+    assert.match(panel, new RegExp(`id="${prefix}ArtStatus"[^>]*aria-live="polite"`));
+  }
+  assert.equal((panel.match(/01人物、鹿与炎弹\/护壁\/爆燃/g) || []).length, 2);
+  assert.match(extractRule(read('public/style.css'), '.wz-canvas.wz-handpainted'), /image-rendering:\s*auto/);
 });
 
 test('样式去掉 480 限制、16:9 像素画布、全屏与四种标记形状', () => {
@@ -163,7 +174,7 @@ test('回放用去重事件、时间轴标记与智能/逐帧/全屏控件', () 
   assert.match(show, /setNames\(names\)/, '回放必须把双方名字交给播放器');
   assert.match(show, /integrityOk/, '保留「与记录一致」的完整性判定');
   // 事件的完成步边界和姓名映射由 wizard-animation-page 的实际页面回调验证。
-  assert.doesNotMatch(show, /e\.time/, '规范化事件没有 time 字段，不能读 e.time');
+  assert.doesNotMatch(show, /\be\.time\b/, '规范化事件没有 time 字段，不能读 e.time');
   // 画质勾选框镜像播放器初值，走公开 quality() 而不是调试用的 _debug()。
   assert.match(show, /\.quality\(\)/, '回放画质勾选框要读公开 quality()');
   assert.doesNotMatch(show, /_debug\(\)/, '生产代码不应依赖调试用的 _debug()');

@@ -227,3 +227,113 @@ test('同边界追加更强事件时合并顿帧并扣掉已展示部分', () =>
   assert.equal(p.advance(200).tailMs, 0);
   assert.equal(p.advance(100).tailMs, 50);
 });
+
+test('播放快照保留智能档改四分之一速之前的媒体前缀与事件锚点', () => {
+  const source = D.createPlayback({ events: [event('chant', 1, 'chant'), event('future', 5, 'chant')], endTick: 8 });
+  source.seekMedia(450);
+  source.setSpeed(.25);
+  source.play();
+  const restored = D.createPlayback({ events: [], endTick: 1, speed: 2 });
+  restored.restore(source.snapshot());
+  assert.deepEqual(restored.position(), source.position());
+  assert.equal(restored.position().sceneMs, 350);
+  assert.equal(restored.position().mediaMs, 450);
+  assert.equal(restored.eventMediaMs('chant'), 200);
+  assert.equal(restored.eventMediaMs('future'), 700);
+  assert.equal(restored.endMediaMs(), 2100);
+  assert.deepEqual(restored.advance(100), source.advance(100));
+  assert.equal(restored.position().sceneMs, 375);
+  restored.seekEvent('chant');
+  assert.equal(restored.position().sceneMs, 200);
+  assert.equal(restored.position().mediaMs, 200);
+});
+
+test('播放快照恢复智能顿帧中段并继续剩余停顿', () => {
+  const source = D.createPlayback({ events: [event('chant', 1, 'chant')], endTick: 4 });
+  source.seekMedia(250);
+  source.play();
+  const restored = D.createPlayback();
+  restored.restore(source.snapshot());
+  assert.deepEqual(restored.position(), source.position());
+  assert.equal(restored.playing(), true);
+  assert.deepEqual(restored.advance(25), source.advance(25));
+  assert.equal(restored.position().sceneMs, 200);
+  assert.equal(restored.position().mediaMs, 275);
+  assert.deepEqual(restored.advance(50), source.advance(50));
+  assert.equal(restored.position().sceneMs, 225);
+  assert.equal(restored.position().mediaMs, 325);
+});
+
+test('播放快照恢复终局尾段并在剩余时长结束', () => {
+  const source = D.createPlayback({ events: [], endTick: 2, speed: .25 });
+  source.seekMedia(900);
+  source.play();
+  const restored = D.createPlayback();
+  restored.restore(source.snapshot());
+  assert.deepEqual(restored.position(), source.position());
+  assert.equal(restored.status(), 'ending');
+  assert.equal(restored.position().tailMs, 700);
+  assert.deepEqual(restored.advance(100), source.advance(100));
+  assert.equal(restored.position().tailMs, 725);
+  assert.deepEqual(advanceFor(restored, 1900), advanceFor(source, 1900));
+  assert.equal(restored.status(), 'ended');
+  assert.equal(restored.position().tailMs, 1200);
+});
+
+test('播放快照保留事件顺序、暂停原因和终局状态', () => {
+  const source = D.createPlayback({ events: [event('chant', 1, 'chant', { order: 42 })], endTick: 4 });
+  source.seekEvent('chant');
+  source.pause('hidden');
+  const restored = D.createPlayback();
+  restored.restore(source.snapshot());
+  assert.deepEqual(restored.position(), source.position());
+  assert.equal(restored.position().eventOrder, 42);
+  assert.equal(restored.position().pauseReason, 'hidden');
+  assert.equal(restored.playing(), false);
+  source.seekMedia(source.endMediaMs());
+  source.play();
+  restored.restore(source.snapshot());
+  assert.equal(restored.status(), 'ended');
+  assert.equal(restored.playing(), false);
+});
+
+test('快照导出与恢复双向拷贝播放段、锚点及嵌套事件', () => {
+  const source = D.createPlayback({ events: [event('chant', 1, 'chant', { detail: { pos: [1, 2] } })], endTick: 4 });
+  source.seekMedia(250);
+  const snapshot = source.snapshot();
+  const saved = JSON.parse(JSON.stringify(snapshot));
+  source.setSpeed(1);
+  assert.deepEqual(snapshot, saved);
+  const restored = D.createPlayback();
+  restored.restore(snapshot);
+  snapshot.segments[0].sceneEnd = 9999;
+  snapshot.anchors[0][1] = 9999;
+  snapshot.events[0].detail.pos[0] = 9999;
+  snapshot.mediaMs = 9999;
+  assert.equal(source.eventMediaMs('chant'), 200);
+  assert.equal(source.marks()[0].detail.pos[0], 1);
+  assert.equal(restored.eventMediaMs('chant'), 200);
+  assert.equal(restored.marks()[0].detail.pos[0], 1);
+  assert.equal(restored.position().mediaMs, 250);
+  restored.seekMedia(50);
+  assert.equal(restored.position().sceneMs, 50);
+});
+
+test('试玩快照恢复可延长状态且销毁后拒绝导出与恢复', () => {
+  const source = D.createPlayback({ events: [], endTick: 2, live: true, speed: 1 });
+  source.play();
+  source.advance(150);
+  const snapshot = source.snapshot();
+  const restored = D.createPlayback();
+  restored.restore(snapshot);
+  assert.equal(restored.endMediaMs(), 200);
+  restored.extend({ events: [event('next', 2, 'release')], endTick: 4, over: { winner: 'a' } });
+  assert.equal(restored.endMediaMs(), 1600);
+  assert.equal(restored.advance(150).sceneMs, 300);
+  restored.destroy();
+  const destroyed = restored.position();
+  restored.restore(snapshot);
+  assert.deepEqual(restored.position(), destroyed);
+  assert.equal(restored.snapshot(), null);
+  assert.equal(restored.status(), 'destroyed');
+});

@@ -405,10 +405,38 @@
       return position();
     }
 
+    function snapshot() {
+      if (destroyed) return null;
+      return {
+        segments: segments.map(segment => ({ ...segment })),
+        anchors: Array.from(anchors, entry => entry.slice()),
+        events: JSON.parse(JSON.stringify(events)),
+        mediaMs, speed, endTick, final, state, pauseReason, planRevision,
+        ...(eventOrder === undefined ? {} : { eventOrder }),
+      };
+    }
+
+    function restore(saved) {
+      if (destroyed || !saved) return position();
+      validateSpeed(saved.speed);
+      segments = saved.segments.map(segment => ({ ...segment }));
+      anchors = new Map(saved.anchors);
+      events = JSON.parse(JSON.stringify(saved.events));
+      mediaMs = saved.mediaMs;
+      eventOrder = saved.eventOrder;
+      speed = saved.speed;
+      endTick = saved.endTick;
+      final = saved.final;
+      state = saved.state;
+      pauseReason = saved.pauseReason;
+      planRevision = saved.planRevision;
+      return position();
+    }
+
     addEvents(opts.events);
     rebuild({ sceneMs: 0, tailMs: 0 });
     return {
-      advance, setSpeed, seekMedia, position, extend, endMediaMs, sceneToMedia,
+      advance, setSpeed, seekMedia, position, extend, endMediaMs, sceneToMedia, snapshot, restore,
       seekState(n) {
         const tick = Math.max(0, Math.min(endTick, Math.floor(Number(n) || 0)));
         return seekMedia(sceneToMedia(tick * TICK_MS));

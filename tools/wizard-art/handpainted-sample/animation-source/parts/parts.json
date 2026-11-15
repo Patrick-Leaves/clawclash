@@ -1,0 +1,297 @@
+{
+  "date": "2026-11-15",
+  "tool": "image_gen.imagegen",
+  "purpose": "可编辑部件补充源",
+  "boundsAlphaThreshold": 24,
+  "notes": "边界为原图物理像素中alpha至少24的主体包络，保留原始RGBA供重新裁切和补画。部件按具体姿态重新缩放、设置关节与遮挡。当前运行图集由70个关键姿态和上下身合成生成，本目录部件不计入运行时图片或加载预算。",
+  "sources": [
+    {
+      "file": "wizard-parts-v1.png",
+      "reference": "../../wizard-starlight-v1.png",
+      "sourceOutput": "exec-0360eefd-c8e8-49e1-b2c0-ed43c858fb23.png",
+      "priorOutput": "exec-5c9d3fc7-27d0-4d34-8e61-d8fed413317e.png",
+      "instructionsSummary": "参照已接受星辉学徒，4列3行独立部件，保留蓝金衣袍、头脸与法杖。包含帽、头、躯干、前后袍片、前后上臂/前臂/手/腿及完整法杖。后续编辑去掉全部网格、边框和背景，保留透明间隔与部件。",
+      "parts": [
+        {
+          "name": "hat",
+          "visibleBounds": [
+            52,
+            78,
+            295,
+            222
+          ],
+          "opaquePixels": 37580
+        },
+        {
+          "name": "head",
+          "visibleBounds": [
+            390,
+            80,
+            245,
+            243
+          ],
+          "opaquePixels": 41068
+        },
+        {
+          "name": "torso",
+          "visibleBounds": [
+            776,
+            29,
+            204,
+            179
+          ],
+          "opaquePixels": 25955
+        },
+        {
+          "name": "robeBack",
+          "visibleBounds": [
+            711,
+            207,
+            158,
+            166
+          ],
+          "opaquePixels": 18019
+        },
+        {
+          "name": "robeFront",
+          "visibleBounds": [
+            884,
+            216,
+            157,
+            149
+          ],
+          "opaquePixels": 16161
+        },
+        {
+          "name": "staff",
+          "visibleBounds": [
+            1136,
+            31,
+            247,
+            339
+          ],
+          "opaquePixels": 10621
+        },
+        {
+          "name": "upperArmFar",
+          "visibleBounds": [
+            88,
+            432,
+            198,
+            283
+          ],
+          "opaquePixels": 33570
+        },
+        {
+          "name": "forearmFar",
+          "visibleBounds": [
+            429,
+            439,
+            201,
+            271
+          ],
+          "opaquePixels": 32316
+        },
+        {
+          "name": "handFar",
+          "visibleBounds": [
+            802,
+            478,
+            189,
+            215
+          ],
+          "opaquePixels": 20778
+        },
+        {
+          "name": "legFar",
+          "visibleBounds": [
+            1195,
+            424,
+            130,
+            289
+          ],
+          "opaquePixels": 25143
+        },
+        {
+          "name": "upperArmNear",
+          "visibleBounds": [
+            77,
+            766,
+            228,
+            290
+          ],
+          "opaquePixels": 39464
+        },
+        {
+          "name": "forearmNear",
+          "visibleBounds": [
+            420,
+            770,
+            226,
+            279
+          ],
+          "opaquePixels": 36230
+        },
+        {
+          "name": "handNear",
+          "visibleBounds": [
+            804,
+            828,
+            177,
+            127
+          ],
+          "opaquePixels": 16017
+        },
+        {
+          "name": "legNear",
+          "visibleBounds": [
+            1178,
+            754,
+            160,
+            301
+          ],
+          "opaquePixels": 29311
+        }
+      ],
+      "paintOrder": [
+        "legFar",
+        "upperArmFar",
+        "forearmFar",
+        "handFar",
+        "robeBack",
+        "legNear",
+        "torso",
+        "robeFront",
+        "head",
+        "hat",
+        "upperArmNear",
+        "forearmNear",
+        "staff",
+        "handNear"
+      ],
+      "size": [
+        1448,
+        1086
+      ],
+      "sha256": "db54d380423b45860ecbea67a633bb2a30d0c0825dc2acd95e0d7b9e6a20fdc8",
+      "zeroAlphaFraction": 0.5246621999735458
+    },
+    {
+      "file": "deer-parts-v1.png",
+      "reference": "../../guardian-deer-v1.png",
+      "sourceOutput": "exec-c178437d-ca21-4b9c-8bf1-84e8b8f27b7e.png",
+      "priorOutput": "exec-7413a0de-d582-4d32-bcfc-bc39262be00e.png",
+      "instructionsSummary": "参照已接受银白淡青鹿，4列2行独立头、鹿角、颈胸、躯干、四肢与尾，关节保留遮挡余量。后续编辑移除白灰底、格线和阴影，保持真实alpha透明、毛发主体不透明与细窄淡青边光。",
+      "parts": [
+        {
+          "name": "head",
+          "visibleBounds": [
+            71,
+            97,
+            336,
+            251
+          ],
+          "opaquePixels": 47718
+        },
+        {
+          "name": "antlers",
+          "visibleBounds": [
+            453,
+            89,
+            426,
+            242
+          ],
+          "opaquePixels": 37052
+        },
+        {
+          "name": "neck",
+          "visibleBounds": [
+            953,
+            41,
+            313,
+            383
+          ],
+          "opaquePixels": 77936
+        },
+        {
+          "name": "torso",
+          "visibleBounds": [
+            1345,
+            96,
+            403,
+            259
+          ],
+          "opaquePixels": 79703
+        },
+        {
+          "name": "rearLegFar",
+          "visibleBounds": [
+            97,
+            454,
+            241,
+            422
+          ],
+          "opaquePixels": 31882
+        },
+        {
+          "name": "frontLegFar",
+          "visibleBounds": [
+            597,
+            458,
+            149,
+            415
+          ],
+          "opaquePixels": 26920
+        },
+        {
+          "name": "rearLegNear",
+          "visibleBounds": [
+            1024,
+            456,
+            180,
+            415
+          ],
+          "opaquePixels": 32969
+        },
+        {
+          "name": "frontLegNear",
+          "visibleBounds": [
+            1429,
+            454,
+            122,
+            420
+          ],
+          "opaquePixels": 25903
+        },
+        {
+          "name": "tail",
+          "visibleBounds": [
+            1596,
+            463,
+            136,
+            170
+          ],
+          "opaquePixels": 11948
+        }
+      ],
+      "paintOrder": [
+        "rearLegFar",
+        "frontLegFar",
+        "tail",
+        "torso",
+        "neck",
+        "rearLegNear",
+        "frontLegNear",
+        "head",
+        "antlers"
+      ],
+      "size": [
+        1774,
+        887
+      ],
+      "sha256": "77e546bee676ebb6fb6aa41f147d348bf5a63fe00dc66fb024df7cd1c73ba1a2",
+      "zeroAlphaFraction": 0.6761088705833606
+    }
+  ],
+  "completed": true
+}

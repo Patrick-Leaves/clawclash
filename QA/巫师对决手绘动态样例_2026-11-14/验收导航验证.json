@@ -1,0 +1,16 @@
+{
+  "date": "2026-11-15",
+  "completed": true,
+  "scenes": 27,
+  "checkedScenes": 8,
+  "frameStep": [
+    2100,
+    2200
+  ],
+  "stylePositionPreserved": true,
+  "layout": {
+    "viewport": 375,
+    "scroll": 375
+  },
+  "errors": []
+}

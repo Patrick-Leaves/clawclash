@@ -766,7 +766,9 @@
     const [x, y] = w.screen || scenePoint(w.pos[0], w.pos[1]);
     const hurt = opts.flash && opts.flash[side] > 0;
     ctx.save();
-    ctx.translate(Math.round(x), Math.round(y));
+    const smooth = motion.sampling === 'smooth';
+    ctx.imageSmoothingEnabled = smooth;
+    ctx.translate(smooth ? x : Math.round(x), smooth ? y : Math.round(y));
     applyActorTransform(ctx, w);
     if (motion.mirror) ctx.scale(-1, 1);
     const gray = w.status && w.status.petrify > 0 ? motionFrameVariant(selection, item.image, motion, 'gray') : null;
@@ -1113,10 +1115,54 @@
   function drawSample(ctx, motion, x, y, angle = 0, scale = 1) {
     const item = motion && imageFor(motion.url);
     if (!item) return false;
-    ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(angle);
+    const smooth = motion.sampling === 'smooth';
+    ctx.save(); ctx.translate(smooth ? x : Math.round(x), smooth ? y : Math.round(y)); ctx.rotate(angle);
+    ctx.imageSmoothingEnabled = smooth;
     if (motion.mirror) ctx.scale(-1, 1);
     ctx.scale(scale, scale);
     ctx.drawImage(item.image, ...motion.rect, ...motion.draw);
+    ctx.restore();
+    return true;
+  }
+  function drawHandpaintedLights(ctx, projectiles, effects) {
+    const sources = projectiles.filter(item => item.spell === 'fireball').map(item =>
+      ({ motion: item.motion, screen: item.screen, radius: 42, energy: .8 + Math.sin(item.ageMs / 80) * .1 }));
+    for (const effect of effects) {
+      if (effect.suppressMainEffect || effect.replacedBySpell
+        || !['fireball', 'blast'].includes(effect.spell) || !['cast', 'impact', 'blocked'].includes(effect.stage)) continue;
+      sources.push({ motion: effect.motion, screen: effect.contactScreen || effect.fromScreen,
+        radius: effect.spell === 'blast' ? 100 : 66,
+        energy: Math.max(0, 1 - effect.time / Math.max(1, effect.life)) });
+    }
+    for (const source of sources) {
+      if (source.motion?.artStyle !== 'handpainted' || !source.screen) continue;
+      const [x, y] = source.screen;
+      const gradient = ctx.createRadialGradient(x, y, 0, x, y, source.radius);
+      if (!gradient?.addColorStop) continue;
+      gradient.addColorStop(0, `rgba(255,214,116,${source.energy * .18})`);
+      gradient.addColorStop(.4, `rgba(255,139,40,${source.energy * .08})`);
+      gradient.addColorStop(1, 'rgba(255,115,24,0)');
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      ctx.fillStyle = gradient;
+      ctx.fillRect(x - source.radius, y - source.radius, source.radius * 2, source.radius * 2);
+      ctx.restore();
+    }
+  }
+  function drawFittedSample(ctx, motion, bounds) {
+    const item = motion && imageFor(motion.url);
+    if (!item) return false;
+    const [fitX, fitY, fitWidth, fitHeight] = motion.fitRect || [0, 0, ...motion.sourceSize];
+    const [trimX, trimY, trimWidth, trimHeight] = motion.trim;
+    const scaleX = bounds.width / fitWidth, scaleY = bounds.height / fitHeight;
+    const left = bounds.left + (trimX - fitX) * scaleX;
+    const top = bounds.top + (trimY - fitY) * scaleY;
+    const width = trimWidth * scaleX, height = trimHeight * scaleY;
+    ctx.save();
+    ctx.imageSmoothingEnabled = motion.sampling === 'smooth';
+    ctx.translate(left + (motion.mirror ? width : 0), top);
+    if (motion.mirror) ctx.scale(-1, 1);
+    ctx.drawImage(item.image, ...motion.rect, 0, 0, width, height);
     ctx.restore();
     return true;
   }
@@ -1124,6 +1170,7 @@
     const bounds = e.bodyBounds;
     const width = bounds.right - bounds.left + 14, height = bounds.bottom - bounds.top + 12;
     const left = bounds.left - 7, top = bounds.top - 6;
+    if (e.motion?.artStyle === 'handpainted' && drawFittedSample(ctx, e.motion, { left, top, width, height })) return;
     const item = e.motion && imageFor(e.motion.url);
     if (item) {
       // The 48×56 inner art contains the complete shell/curtain, including its margins.
@@ -1154,6 +1201,7 @@
       const width = Math.max(bodyWidth * 1.85, Math.abs(rim[0] - origin[0]) * 2.4);
       const height = Math.max(bodyHeight * .95, width * .82);
       const left = x - width / 2, top = y - height + 4;
+      if (e.motion?.artStyle === 'handpainted' && drawFittedSample(ctx, e.motion, { left, top, width, height })) return;
       const item = e.motion && imageFor(e.motion.url);
       if (item) {
         ctx.drawImage(item.image, e.motion.rect[0] + 2, e.motion.rect[1] + 2, 60, 60, left, top, width, height);
@@ -1168,6 +1216,8 @@
       drawBodySpell(ctx, e, time);
       return;
     }
+    if (e.spell === 'fireball' && e.stage === 'impact' && e.motion?.artStyle === 'handpainted'
+      && drawSample(ctx, e.motion, x, y, e.angle || 0, size)) return;
     if (e.spell === 'fireball' && e.stage === 'impact' && visual) {
       const frame = optsAssetMode(ctx) === 'formal' ? visual.formalFireballFrame('impact', progress) : visual.fireballFrame('impact', progress);
       const item = imageFor(frame.atlas);
@@ -1224,6 +1274,7 @@
         }
       } else if (e.type === 'fireball-impact') {
         const [x, y] = e.contactScreen || e.fromScreen || scenePoint(e.at[0], e.at[1]);
+        if (e.motion?.artStyle === 'handpainted' && drawSample(ctx, e.motion, x, y)) continue;
         const frame = visual && typeof visual.fireballFrame === 'function'
           ? (optsAssetMode(ctx) === 'formal' ? visual.formalFireballFrame('impact', k) : visual.fireballFrame('impact', k)) : { atlas: '/games/wizard/sprites/impact-fireball-hd.png', index: Math.min(5, Math.floor(k * 6)), pivot: [48, 64] };
         const item = imageFor(frame.atlas);
@@ -1358,6 +1409,7 @@
       const velocity = p.screenVelocity || (activeProject === projectPoint && visual?.projectVector
         ? visual.projectVector([vx, vy]) : [next[0] - origin[0], next[1] - origin[1]]);
       const angle = Number.isFinite(p.flightAngle) ? p.flightAngle : Math.atan2(velocity[1], velocity[0]);
+      if (p.motion?.artStyle === 'handpainted' && drawSample(ctx, p.motion, x, y, angle)) continue;
       if (p.spell !== 'fireball' && p.motion && drawSample(ctx, p.motion, x, y, angle, Math.max(.55, Math.min(1.3, size)))) continue;
       if (p.spell === 'fireball') {
         const progress = Number.isFinite(p.ageMs) ? (p.ageMs % 480) / 480 : fireballProgress(p);
@@ -1643,6 +1695,7 @@
     drawProjectiles(ctx, view.game.projectiles, opts.appearances, time, view.game.guardians);
     drawGuardians(ctx, view.game.guardians, time, view.display);
     drawEffects(ctx, pruneEffects(fx), time);
+    drawHandpaintedLights(ctx, view.game.projectiles, fx);
     drawClash(ctx, view.game.clash, time);
     drawHallFront(ctx, hallMode);
     // 画内 HUD 与命中边缘光永远最后画：叠加在一切之上，且不改变固定镜头。
@@ -1659,9 +1712,11 @@
   function fitCanvas(canvas, opts = {}) {
     const dpr = opts.dpr != null ? opts.dpr : (root.devicePixelRatio || 1);
     const cssWidth = canvas.clientWidth || RAW_W;
-    const k = Math.max(1, Math.min(4, Math.round((cssWidth * dpr) / RAW_W)));
+    const handpainted = opts.artStyle === 'handpainted';
+    const k = handpainted ? Math.max(1, Math.round(cssWidth * dpr)) / RAW_W
+      : Math.max(1, Math.min(4, Math.round((cssWidth * dpr) / RAW_W)));
     // k 不变时不重设画布尺寸：重设 width/height 会清空画布，每次尺寸观察都做会闪一帧黑。
-    const nextW = RAW_W * k, nextH = RAW_H * k;
+    const nextW = Math.round(RAW_W * k), nextH = Math.round(RAW_H * k);
     if (canvas.width !== nextW) canvas.width = nextW;
     if (canvas.height !== nextH) canvas.height = nextH;
     const hudInCanvas = cssWidth >= 720;
@@ -1672,10 +1727,10 @@
     return { k, cssWidth, hudInCanvas };
   }
   // 观察画布尺寸变化重算 k：优先 ResizeObserver，否则退回窗口 resize；destroy 时解除。
-  function watchCanvas(canvas) {
+  function watchCanvas(canvas, opts = {}) {
     const state = { k: 1, hudInCanvas: false, stop: null };
     const apply = () => {
-      const f = fitCanvas(canvas);
+      const f = fitCanvas(canvas, opts);
       state.k = f.k;
       state.hudInCanvas = f.hudInCanvas;
       return f;
@@ -1791,7 +1846,7 @@
     const D = root.WizardDirector;
     const P = root.WizardPresentation;
     const ctx = canvas.getContext('2d');
-    const fit = watchCanvas(canvas);
+    const fit = watchCanvas(canvas, { artStyle: hooks.artStyle });
     const names = { left: DEFAULT_NAMES.left, right: DEFAULT_NAMES.right };
     let selection = null;
     let track = null;
@@ -1926,7 +1981,7 @@
     if (root.document?.addEventListener) root.document.addEventListener('visibilitychange', visibilityChanged);
     Promise.all([
       root.WizardAssets.prepare({
-        appearances: payload.appearances, spells: payload.spells, quality,
+        appearances: payload.appearances, spells: payload.spells, quality, artStyle: hooks.artStyle,
         motionManifest: root.WizardMotion,
       }, { signal: controller && controller.signal }),
       buildTrack(),
@@ -1935,6 +1990,7 @@
       selection = assets;
       track = built;
       playback = D.createPlayback({ events: track.events(), endTick: track.endTick(), speed });
+      if (hooks.onAssets) hooks.onAssets(selection);
       if (hooks.onTick) hooks.onTick(tickInfo(track.sample(playback.position(), selection, playback)));
       if (hooks.onReady) hooks.onReady(api);
       ready(api);
@@ -1974,6 +2030,25 @@
       },
       seekEvent(id) { if (!playback) return; playback.seekEvent(id); rearmAfterSeek(); playingIntent = false; emitCurrent(); },
       seekMedia(ms) { if (!playback) return; playback.seekMedia(ms); rearmAfterSeek(); playingIntent = false; emitCurrent(); },
+      seekTime(sceneMs) {
+        if (!playback) return;
+        playback.seekMedia(playback.sceneToMedia(sceneMs));
+        rearmAfterSeek();
+        playingIntent = false;
+        emitCurrent();
+      },
+      time: () => playback ? playback.position().sceneMs : 0,
+      mediaTime: () => playback ? playback.position().mediaMs : 0,
+      speed: () => speed,
+      playbackSnapshot: () => !destroyed && playback ? playback.snapshot() : null,
+      restorePlaybackSnapshot(snapshot) {
+        if (destroyed || !playback || !snapshot) return;
+        playback.restore(snapshot);
+        speed = snapshot.speed;
+        rearmAfterSeek();
+        playingIntent = playback.playing();
+        emitCurrent();
+      },
       marks: () => playback ? playback.marks().filter(event => ['chant', 'hit', 'interrupt', 'clash', 'clashEnd'].includes(event.type)
         || event.type === 'outcome' && event.over?.reason === 'ko').map(event => ({ ...event, tick: event.stepTick + 1,
         kind: { interrupt: 'hit', clashEnd: 'clash', outcome: 'ko' }[event.type] || event.type, side: event.side })) : [],
@@ -2025,7 +2100,8 @@
     const D = root.WizardDirector;
     const P = root.WizardPresentation;
     const ctx = canvas.getContext('2d');
-    const fit = watchCanvas(canvas);
+    const artStyle = opts?.artStyle || hooks.artStyle;
+    const fit = watchCanvas(canvas, { artStyle });
     const { bot, mySpells, myName, botName, appearances } = opts || {};
     const input = { dir: null, cast: null };
     const st = E.initMatchState({ seed: (Math.random() * 1e9) | 0, leftSeat: 'a',
@@ -2141,10 +2217,11 @@
       if (hooks.onTick && frameData) hooks.onTick(tickInfo(frameData));
     }
     if (root.document?.addEventListener) root.document.addEventListener('visibilitychange', visibilityChanged);
-    root.WizardAssets.prepare({ appearances, spells: { a: mySpells, b: bot.spells }, quality,
+    root.WizardAssets.prepare({ appearances, spells: { a: mySpells, b: bot.spells }, quality, artStyle,
       motionManifest: root.WizardMotion }, { signal: controller && controller.signal }).then(assets => {
       if (destroyed) { assets.release(); return; }
       selection = assets;
+      if (hooks.onAssets) hooks.onAssets(selection);
       ready(api);
       if (pendingPlay) playback.play();
       drawCurrent();

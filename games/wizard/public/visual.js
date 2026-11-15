@@ -85,13 +85,27 @@
     coordinate(point);
     if (point.some((value, axis) => value < 0 || value > size[axis])) throw new Error('point outside source');
   }
+  function motionPixelsPerUnit(manifest) {
+    const density = manifest?.pixelsPerUnit === undefined ? 1 : manifest.pixelsPerUnit;
+    if (!Number.isFinite(density) || density <= 0) throw new Error('invalid pixelsPerUnit');
+    return density;
+  }
   function validateMotionManifest(manifest) {
     const m = manifest;
     if (!m || m.schemaVersion !== 1 || typeof m.assetRevision !== 'string' || !m.assetRevision) {
       throw new Error('invalid motion manifest version');
     }
     positivePair(m.sourceSize, 'sourceSize');
+    motionPixelsPerUnit(m);
     pointInSource(m.rootAnchor, m.sourceSize);
+    if (m.fitRect != null) {
+      const rect = m.fitRect;
+      if (!Array.isArray(rect) || rect.length !== 4 || !rect.every(Number.isFinite)
+        || rect[0] < 0 || rect[1] < 0 || rect[2] <= 0 || rect[3] <= 0
+        || rect[0] + rect[2] > m.sourceSize[0] || rect[1] + rect[3] > m.sourceSize[1]) {
+        throw new Error('invalid fitRect');
+      }
+    }
     if (!Array.isArray(m.pages) || !m.pages.length) throw new Error('missing motion pages');
     const pages = new Map();
     for (const page of m.pages) {
@@ -163,8 +177,10 @@
     const ref = clip.frames[index];
     const frame = manifest.frames[ref.id];
     const page = manifest.pages.find(item => item.id === frame.page);
-    const scale = options.scale == null ? 1 : options.scale;
-    if (!Number.isFinite(scale) || scale <= 0) throw new Error('invalid motion scale');
+    const sceneScale = options.scale == null ? 1 : options.scale;
+    if (!Number.isFinite(sceneScale) || sceneScale <= 0) throw new Error('invalid motion scale');
+    const pixelsPerUnit = motionPixelsPerUnit(manifest);
+    const scale = sceneScale / pixelsPerUnit;
     const sign = options.mirror ? -1 : 1;
     const [rootX, rootY] = manifest.rootAnchor;
     const [x, y, width, height] = frame.trim;
@@ -177,6 +193,8 @@
     return {
       id: ref.id, index, page: frame.page, url: page.url, rect: frame.rect.slice(), trim: frame.trim.slice(),
       durationMs: ref.durationMs, elapsedMs: t - elapsed, sourceSize: manifest.sourceSize.slice(), rootAnchor: manifest.rootAnchor.slice(),
+      pixelsPerUnit, sampling: manifest.sampling, artStyle: manifest.artStyle,
+      ...(manifest.fitRect ? { fitRect: manifest.fitRect.slice() } : {}),
       draw: [imageMirror ? -desiredX - width * scale : desiredX, (y - rootY) * scale, width * scale, height * scale], sockets, mirror: imageMirror,
     };
   }
@@ -274,6 +292,6 @@
   return Object.freeze({
     ARENA, clampLogical, project, asset, frame, layerOrder: () => LAYERS.slice(), fireballFrame,
     formalManifest, formalWizardFrame, formalFireballFrame, sceneAssetGroup,
-    projectWorld, projectVector, validateMotionManifest, sampleMotionFrame,
+    projectWorld, projectVector, validateMotionManifest, sampleMotionFrame, motionPixelsPerUnit,
   });
 }));

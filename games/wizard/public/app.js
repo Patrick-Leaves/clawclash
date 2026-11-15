@@ -14,6 +14,31 @@ let liveGeneration = 0;
 let liveRequestGeneration = 0;
 let replayGeneration = 0;
 let replayRequestGeneration = 0;
+let replayContext = null;
+let liveArtStyle = null;
+let liveArtSummary = '';
+
+function selectedArtStyle(id) {
+  return $(id)?.value === 'handpainted' ? 'handpainted' : 'pixel';
+}
+function artStyleName(style) {
+  return style === 'handpainted' ? '手绘样例' : '像素版';
+}
+function artSummary(style, selection) {
+  const name = artStyleName(style);
+  if (!selection) return name + ' · 正在准备画面…';
+  if (style !== 'handpainted') return name;
+  const status = selection.handpainted || { loaded: [], fallback: [] };
+  if (!status.loaded.length && !status.fallback.length) return name + ' · 本局沿用原有外观';
+  return `${name} · ${status.loaded.length}组手绘${status.fallback.length ? `，${status.fallback.length}组回退` : ''}`;
+}
+function updateLiveArtStatus() {
+  const status = $('wzPlayArtStatus');
+  if (!status) return;
+  const next = selectedArtStyle('wzPlayArtStyle');
+  status.textContent = liveArtStyle ? '当前' + liveArtSummary : '';
+  if (next !== liveArtStyle) status.textContent += `${liveArtStyle ? ' · ' : ''}下局使用${artStyleName(next)}`;
+}
 
 // 巫师创建专用弹窗：昵称与 2:3 外观在同一张卡片中确认，服务端一次性创建并锁定。
 function openWizardCreate() {
@@ -89,6 +114,7 @@ const { show: showWizardPanel } = makeTabs({
 function closeReplay() {
   ++replayGeneration;
   if (replayPlayer) { replayPlayer.destroy(); replayPlayer = null; }
+  replayContext = null;
 }
 
 function showWzTab(name) {
@@ -280,6 +306,7 @@ async function startPlaying() {
   closeReplay();
   const generation = ++liveGeneration;
   const request = ++liveRequestGeneration;
+  const artStyle = selectedArtStyle('wzPlayArtStyle');
   if (live) { live.destroy(); live = null; }
   held.clear();
   let spells = DEMO_SPELLS;
@@ -293,13 +320,23 @@ async function startPlaying() {
   }
   if (generation !== liveGeneration || request !== liveRequestGeneration) return;
   $('wzPlayStatus').textContent = '正在准备画面…';
+  liveArtStyle = artStyle;
+  liveArtSummary = artSummary(artStyle);
+  updateLiveArtStatus();
+  $('wzPlayCanvas').classList.toggle('wz-handpainted', artStyle === 'handpainted');
   if ($('wzPlayResume')) $('wzPlayResume').hidden = true;
   let sampledCaptions = false;
   liveSpells = spells.map((id) => ({ id }));
   renderSpellLegend(spells);
-  live = WizardRender.createLive($('wzPlayCanvas'), { bot: def, mySpells: spells, myName, botName: def.name,
+  live = WizardRender.createLive($('wzPlayCanvas'), { bot: def, mySpells: spells, myName, botName: def.name, artStyle,
     names: { left: myName, right: def.name },
     appearances: { a: myAppearance, b: { kind: 'preset', preset: 2 } } }, {
+    artStyle,
+    onAssets(selection) {
+      if (generation !== liveGeneration) return;
+      liveArtSummary = artSummary(artStyle, selection);
+      updateLiveArtStatus();
+    },
     onFrame(frame) {
       if (generation !== liveGeneration) return;
       sampledCaptions = true;
@@ -332,7 +369,10 @@ async function startPlaying() {
       held.clear();
     },
     onError() {
-      if (generation === liveGeneration) $('wzPlayStatus').textContent = '画面准备失败，请重新开始对局。';
+      if (generation !== liveGeneration) return;
+      $('wzPlayStatus').textContent = '画面准备失败，请重新开始对局。';
+      liveArtSummary = artStyleName(artStyle) + ' · 准备失败';
+      updateLiveArtStatus();
     },
   });
   // 画质初值由播放器决定（窄屏自动低画质）；勾选框只同步显示当前档位，
@@ -380,7 +420,7 @@ async function openReplay(urlId) {
   showReplay(md.replay, { left: md.challengerName || '挑战者', right: md.challengedName || '被挑战者' });
 }
 
-function showReplay(payload, names) {
+function showReplay(payload, names, restore = null) {
   ++liveGeneration;
   ++liveRequestGeneration;
   held.clear();
@@ -388,6 +428,10 @@ function showReplay(payload, names) {
   const generation = ++replayGeneration;
   if (replayPlayer) { replayPlayer.destroy(); replayPlayer = null; }
   showWzTab('wzreplay');
+  replayContext = { payload, names, restore };
+  const artStyle = selectedArtStyle('wzRpArtStyle');
+  $('wzReplayCanvas').classList.toggle('wz-handpainted', artStyle === 'handpainted');
+  if ($('wzRpArtStatus')) $('wzRpArtStatus').textContent = artSummary(artStyle);
   $('wzRpMeName').textContent = names.left;
   $('wzRpOppName').textContent = names.right;
   $('wzRpResult').textContent = '';
@@ -402,6 +446,11 @@ function showReplay(payload, names) {
   let sampledCaptions = false;
   let pauseNotice = false;
   const player = WizardRender.createReplay($('wzReplayCanvas'), payload, {
+    artStyle,
+    onAssets(selection) {
+      if (generation !== replayGeneration) return;
+      if ($('wzRpArtStatus')) $('wzRpArtStatus').textContent = artSummary(artStyle, selection);
+    },
     onFrame(frame) {
       if (generation !== replayGeneration) return;
       sampledCaptions = true;
@@ -456,6 +505,7 @@ function showReplay(payload, names) {
     onError() {
       if (generation !== replayGeneration) return;
       $('wzRpResult').textContent = '回放准备失败，请重新打开回放。';
+      if ($('wzRpArtStatus')) $('wzRpArtStatus').textContent = artStyleName(artStyle) + ' · 准备失败';
       setReplayPlayLabel(false);
     },
   });
@@ -463,17 +513,46 @@ function showReplay(payload, names) {
   replayPlayer.setNames(names);
   const activateReplay = () => {
     if (generation !== replayGeneration || replayPlayer !== player) return;
+    if (restore) {
+      replayPlayer.setSpeed(restore.speed);
+      replayPlayer.setQuality(restore.quality);
+      if (restore.playback && typeof replayPlayer.restorePlaybackSnapshot === 'function') replayPlayer.restorePlaybackSnapshot(restore.playback);
+      else if (typeof replayPlayer.seekTime === 'function') replayPlayer.seekTime(restore.time);
+      else replayPlayer.seek(Math.floor(restore.time / 100));
+      if (restore.playing) replayPlayer.play();
+      else replayPlayer.pause();
+      setReplayPlayLabel(restore.playing);
+      if (restore.endedResult != null) $('wzRpResult').innerHTML = restore.endedResult;
+      document.querySelectorAll('[data-wz-speed]').forEach((b) => b.classList.toggle('active', b.dataset.wzSpeed === String(restore.speed)));
+    }
+    replayContext.restore = null;
     prog.max = String(replayPlayer.endTick());
     renderReplayMarks(replayPlayer.marks(), replayPlayer.endTick());
     if ($('wzRpLow') && typeof replayPlayer.quality === 'function') $('wzRpLow').checked = replayPlayer.quality() === 'low';
   };
   if (replayPlayer.ready && typeof replayPlayer.ready.then === 'function') replayPlayer.ready.then(activateReplay);
   else activateReplay();
-  setReplayPlayLabel(true);
-  replayPlayer.play();
+  setReplayPlayLabel(restore ? restore.playing : true);
+  if (!restore) replayPlayer.play();
+}
+
+function changeReplayArtStyle() {
+  if (!replayPlayer || !replayContext) return;
+  const context = replayContext;
+  const restore = context.restore || {
+    endedResult: typeof replayPlayer.status === 'function' && replayPlayer.status() === 'ended' ? $('wzRpResult').innerHTML : null,
+    playback: typeof replayPlayer.playbackSnapshot === 'function' ? replayPlayer.playbackSnapshot() : null,
+    time: typeof replayPlayer.time === 'function' ? replayPlayer.time() : Number($('wzRpProgress').value) * 100,
+    playing: replayPlayer.playing(),
+    speed: typeof replayPlayer.speed === 'function' ? replayPlayer.speed() : 'smart',
+    quality: typeof replayPlayer.quality === 'function' ? replayPlayer.quality() : 'high',
+  };
+  showReplay(context.payload, context.names, restore);
 }
 
 function bindReplayControls() {
+  if ($('wzPlayArtStyle')) $('wzPlayArtStyle').addEventListener('change', updateLiveArtStatus);
+  if ($('wzRpArtStyle')) $('wzRpArtStyle').addEventListener('change', changeReplayArtStyle);
   if ($('wzPlayResume')) $('wzPlayResume').addEventListener('click', () => {
     if (!live) return;
     held.clear();

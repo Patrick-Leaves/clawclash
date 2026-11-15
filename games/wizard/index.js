@@ -44,6 +44,7 @@ module.exports = {
       '/games/wizard/visual.js',
       '/games/wizard/motion.js',
       '/games/wizard/effects.js',
+      '/games/wizard/handpainted.js',
       '/games/wizard/assets.js',
       '/games/wizard/presentation.js',
       '/games/wizard/director.js',

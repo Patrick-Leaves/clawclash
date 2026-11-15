@@ -107,8 +107,12 @@
     let memoryBytes = 0;
     let released = false;
     let motionAllowed = true;
+    const artStyle = request.artStyle === 'handpainted' ? 'handpainted' : 'pixel';
+    const handpainted = artStyle === 'handpainted' ? request.handpaintedManifest || root.WizardHandPainted : null;
+    const sampleGroups = new Set(['wizard:1', 'guardian:deer', 'spell:fireball', 'spell:shield', 'spell:blast']);
     const selection = {
       revision: ++revision, assetMode: { scene: 'legacy', wizard: ['legacy', 'legacy'], fireball: 'legacy' },
+      artStyle, handpainted: { loaded: [], fallback: [] },
       images, actors: {}, spells: {}, guardians: {}, motionManifest: { a: null, b: null }, memoryBytes: 0,
       frameVariants: new Map(), variantMemoryBytes: 0, variantBudgetBytes: 2 * 1024 * 1024,
       release() {
@@ -179,18 +183,10 @@
         return { kind: 'single', mode: 'legacy', url: appearance.spriteUrl, appearance, sourceSize, rootAnchor: [sourceSize[0] / 2, sourceSize[1] - 2], frameWidth: sourceSize[0], frameHeight: sourceSize[1], frames: 1 };
       }
       const preset = Number.isInteger(appearance.preset) && appearance.preset >= 1 && appearance.preset <= 12 ? appearance.preset : seat === 'a' ? 1 : 2;
-      const motion = motionAllowed ? findMotion(request.motionManifest || root.WizardMotion, preset) : null;
+      const motion = await chooseMotion(`wizard:${preset}`, findMotion(request.motionManifest || root.WizardMotion, preset), motionAllowed);
       if (motion) {
-        try {
-          visual.validateMotionManifest(motion);
-          const firstFrames = new Map();
-          for (const frame of Object.values(motion.frames)) if (!firstFrames.has(frame.page)) firstFrames.set(frame.page, frame.rect);
-          const loaded = await tryGroup(motion.pages.map(page => spec(page.url, page.size[0], page.size[1], { probeRect: firstFrames.get(page.id) })));
-          if (loaded) {
-            selection.motionManifest[seat] = motion;
-            return { kind: 'motion', mode: 'motion', preset, manifest: motion, sourceSize: motion.sourceSize.slice(), rootAnchor: motion.rootAnchor.slice() };
-          }
-        } catch (error) { if (error.name === 'AbortError') throw error; }
+        selection.motionManifest[seat] = motion;
+        return { kind: 'motion', mode: 'motion', preset, manifest: motion, sourceSize: motion.sourceSize.slice(), rootAnchor: motion.rootAnchor.slice() };
       }
       const formal = visual.formalManifest().wizard[preset - 1];
       if (preset <= 2 && await tryGroup([formal])) return { kind: 'atlas', mode: 'formal', preset, url: formal.url, sourceSize: [96, 96], rootAnchor: formal.anchor.slice(), frameWidth: 96, frameHeight: 96, frames: 8 };
@@ -217,13 +213,32 @@
         return !!await tryGroup(manifest.pages.map(page => spec(page.url, page.size[0], page.size[1], { probeRect: probes.get(page.id) })));
       } catch (error) { if (error.name === 'AbortError') throw error; return false; }
     }
+    function paintedManifest(key) {
+      if (!handpainted || !sampleGroups.has(key)) return null;
+      const [type, id] = key.split(':');
+      if (type === 'wizard') return findMotion(handpainted, Number(id));
+      return handpainted[type === 'spell' ? 'spells' : 'guardians']?.[id];
+    }
+    function preferredMotion(key, fallback) {
+      const painted = paintedManifest(key);
+      try { if (painted) return visual.validateMotionManifest(painted); } catch { /* Try the same identity's existing animation. */ }
+      return fallback;
+    }
+    async function chooseMotion(key, fallback, allowed = true) {
+      const painted = paintedManifest(key);
+      if (allowed && painted && await motionGroup(painted)) {
+        if (!selection.handpainted.loaded.includes(key)) selection.handpainted.loaded.push(key);
+        return painted;
+      }
+      if (artStyle === 'handpainted' && sampleGroups.has(key) && !selection.handpainted.fallback.includes(key)) selection.handpainted.fallback.push(key);
+      return allowed && await motionGroup(fallback) ? fallback : null;
+    }
     async function spellGroups() {
       const collection = request.spellEffects || root.WizardSpellEffects;
-      if (!collection) return;
       const ids = new Set(['a', 'b'].flatMap(equippedSpells));
       for (const id of ids) {
-        const manifest = collection.spells && collection.spells[id];
-        if (await motionGroup(manifest)) selection.spells[id] = { manifest };
+        const manifest = await chooseMotion(`spell:${id}`, collection?.spells?.[id]);
+        if (manifest) selection.spells[id] = { manifest };
       }
     }
     async function guardianGroups() {
@@ -233,12 +248,13 @@
         if (equippedSpells(seat).includes('guardian')) ids.add(guardianId(seat));
       }
       for (const id of ids) {
-        const manifest = collection && collection.guardians && collection.guardians[id];
-        if (await motionGroup(manifest)) selection.guardians[id] = { manifest };
+        const manifest = await chooseMotion(`guardian:${id}`, collection?.guardians?.[id]);
+        if (manifest) selection.guardians[id] = { manifest };
         else await tryGroup([spec(`${ROOT}guardian-${id}.png`, 144, 32)]);
       }
     }
     async function fireball() {
+      if (selection.handpainted.loaded.includes('spell:fireball')) return 'legacy';
       const equipped = request.spells;
       if (equipped && !['a', 'b'].some(seat => Array.isArray(equipped[seat]) && equipped[seat].some(spell => spell === 'fireball' || spell && spell.id === 'fireball'))) return 'legacy';
       const formal = Object.values(visual.formalManifest().fireball);
@@ -262,13 +278,17 @@
         const appearance = request.appearances && request.appearances[seat] || {};
         if (appearance.kind !== 'upload') {
           const preset = Number.isInteger(appearance.preset) && appearance.preset >= 1 && appearance.preset <= 12 ? appearance.preset : seat === 'a' ? 1 : 2;
-          addManifest(findMotion(collection, preset));
+          addManifest(preferredMotion(`wizard:${preset}`, findMotion(collection, preset)));
         }
         const spells = equippedSpells(seat);
-        for (const id of spells) addManifest(effects && effects.spells && effects.spells[id]);
-        if (spells.includes('guardian')) addManifest(collection && collection.guardians && collection.guardians[guardianId(seat)]);
+        for (const id of spells) addManifest(preferredMotion(`spell:${id}`, effects?.spells?.[id]));
+        if (spells.includes('guardian')) {
+          const id = guardianId(seat);
+          addManifest(preferredMotion(`guardian:${id}`, collection?.guardians?.[id]));
+        }
       }
-      if (!request.spells || ['a', 'b'].some(seat => equippedSpells(seat).includes('fireball'))) {
+      const paintedFireball = ['a', 'b'].some(seat => equippedSpells(seat).includes('fireball')) && preferredMotion('spell:fireball', null);
+      if (!paintedFireball && (!request.spells || ['a', 'b'].some(seat => equippedSpells(seat).includes('fireball')))) {
         for (const item of Object.values(visual.formalManifest().fireball)) add(item);
       }
       return [...pages.values()].reduce((sum, bytes) => sum + bytes, selection.variantBudgetBytes);

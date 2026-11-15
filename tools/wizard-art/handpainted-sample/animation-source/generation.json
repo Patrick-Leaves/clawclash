@@ -1,0 +1,58 @@
+{
+  "batchDate": "2026-11-14",
+  "reviewDate": "2026-11-15",
+  "tool": "image_gen.imagegen",
+  "purpose": "静态美术已通过后的70个独立手绘关键姿态",
+  "referenceDirectory": "tools/wizard-art/handpainted-sample",
+  "records": [
+    {
+      "file": "wizard-locomotion-v2.png",
+      "sourceOutput": "exec-6aee720d-aa8b-4103-8272-6b0f05e21d7b.png",
+      "instructionsSummary": "4列2行，2张待机与6张走路关键姿态，清除首版浅色底并保留人物与法杖结构",
+      "transparentBackground": true,
+      "sha256": "7aecb6a6f63d3a65d98bdc9f378fc226f500437b581d986c6d31e5e58aa412ea"
+    },
+    {
+      "file": "wizard-casting-v1.png",
+      "sourceOutput": "exec-f97ea3e8-b653-49b3-b98b-db9437ff3001.png",
+      "instructionsSummary": "5列3行，五档瞄准各自的准备、释放与恢复姿态，完整持杖手和法杖",
+      "transparentBackground": true,
+      "sha256": "2d85332632ff3ec1dd0852456154b28d1a9b02da9b7d46ea6107d0dfa3322de8"
+    },
+    {
+      "file": "wizard-reactions-v1.png",
+      "sourceOutput": "exec-f47c07b9-11a7-4f82-977a-4849625cb3fd.png",
+      "instructionsSummary": "4列2行，轻重受击、恢复、跪地、倾倒、倒地、乱舞和正立浮空源姿态",
+      "transparentBackground": true,
+      "sha256": "dfab20f8dd5aba40933fa378f64cbdc62e357e92380d07d40d42b784c275115d"
+    },
+    {
+      "file": "guardian-deer-poses-v2.png",
+      "sourceOutput": "exec-5c1136dc-a028-4486-a0b3-9b40207d192c.png",
+      "instructionsSummary": "3列2行，成形、护卫、拦截、冲撞伸展/收缩与消散，清理背景雾面",
+      "transparentBackground": true,
+      "sha256": "0458cee6a15772a03484078df7aadcf448df678f8fdae670c417cc7f417fceed"
+    },
+    {
+      "file": "fireball-phases-v1.png",
+      "sourceOutput": "exec-1f0d7c8e-ddb0-461e-a5c7-04d5c40b8f69.png",
+      "instructionsSummary": "4列3行，6张向右飞行变化、3张接触与3张烟散阶段",
+      "transparentBackground": true,
+      "sha256": "ed624e4cb63decb2187fd6ca56aca5f958647d1ea58de07781a2f43e4997e45a"
+    },
+    {
+      "file": "shield-phases-v2.png",
+      "sourceOutput": "exec-fdc813e6-aa68-495e-abbb-5b7a10e5c0ab.png",
+      "instructionsSummary": "3列3行，全身壳体成形、维持/受击和解除阶段，清除雾面并保留近乎透明内部",
+      "transparentBackground": true,
+      "sha256": "7f9088d6bbab7fe0f303ddc7fb76e5f99f2bf2ea684396ba3184b964856da603"
+    },
+    {
+      "file": "blast-phases-v2.png",
+      "sourceOutput": "exec-7eddad89-f8e0-40f4-abcd-b06bfa650f24.png",
+      "instructionsSummary": "4列3行，点火至剧烈卷燃再到烟散的12关键阶段，修正格间距与火团接触根点",
+      "transparentBackground": true,
+      "sha256": "af338afd7c833bd630e3c73a31c90911c8d13cea0c6814429725737c32714aa9"
+    }
+  ]
+}

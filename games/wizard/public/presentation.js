@@ -34,7 +34,8 @@
   function actorFallbackBounds(selected) {
     const [width, height] = selected?.sourceSize || [selected?.frameWidth || 32, selected?.frameHeight || 48];
     const [rootX, rootY] = selected?.rootAnchor || [width / 2, height - 2];
-    return { left: -rootX, top: -rootY, right: width - rootX, bottom: height - rootY };
+    const density = Visual.motionPixelsPerUnit(selected?.manifest || selected);
+    return { left: -rootX / density, top: -rootY / density, right: (width - rootX) / density, bottom: (height - rootY) / density };
   }
 
   function sampleBounds(motion, screen, transform) {
@@ -48,12 +49,13 @@
     if (!manifest) return fallback;
     if (!motionBounds.has(manifest)) {
       const points = [];
+      const density = Visual.motionPixelsPerUnit(manifest);
       for (const frame of Object.values(manifest.frames)) {
         const [x, y, width, height] = frame.trim;
         if (width <= 1 && height <= 1) continue;
         const left = x - manifest.rootAnchor[0], top = y - manifest.rootAnchor[1];
         // trim is already in the restored source orientation. Atlas mirroring only changes image storage.
-        points.push([left, top], [left + width, top + height]);
+        points.push([left / density, top / density], [(left + width) / density, (top + height) / density]);
       }
       motionBounds.set(manifest, points.length ? boundsOf(points) : fallback);
     }
@@ -182,12 +184,13 @@
     function actorTransform(seat, sceneMs, tailMs = 0, assetSelection) {
       const selected = assetSelection?.actors?.[seat];
       const manifest = selected?.manifest;
-      let lift = (selected?.rootAnchor?.[1] || 46) + 8;
+      const density = Visual.motionPixelsPerUnit(manifest || selected);
+      let lift = (selected?.rootAnchor?.[1] || 46) / density + 8;
       if (manifest) {
         if (!hangingHeights.has(manifest)) {
           const frames = ['hang.left', 'hang.right'].flatMap(name => manifest.clips[name]?.frames || []);
           const height = frames.length ? Math.max(...frames.map(ref => manifest.rootAnchor[1] - manifest.frames[ref.id].trim[1])) : manifest.rootAnchor[1];
-          hangingHeights.set(manifest, height + 8);
+          hangingHeights.set(manifest, height / density + 8);
         }
         lift = hangingHeights.get(manifest);
       }

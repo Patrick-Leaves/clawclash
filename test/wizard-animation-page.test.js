@@ -46,12 +46,15 @@ function pageHarness() {
     const player = {
       hooks, playingValue: false, end: 10, actions: [],
       ready: new Promise(resolve => { resolveReady = resolve; }),
-      finishReady() { resolveReady(this); },
+      finishReady() { this.readyValue = true; resolveReady(this); },
       play() { this.playingValue = true; this.actions.push('play'); },
       pause() { this.playingValue = false; },
       playing() { return this.playingValue; },
-      status() { return this.playingValue ? 'playing' : 'paused'; },
-      destroy() {}, setNames() {}, setDir() {}, cast() {}, quality() { return 'high'; },
+      status() { return this.readyValue ? this.playingValue ? 'playing' : 'paused' : 'loading'; },
+      destroy() { this.destroyed = true; }, setNames() {}, setDir() {}, cast() {}, quality() { return this.qualityValue || 'high'; },
+      setQuality(value) { this.qualityValue = value; }, speed() { return this.speedValue || 'smart'; },
+      setSpeed(value) { this.speedValue = value; }, time() { return this.timeValue || 0; },
+      seekTime(value) { this.timeValue = value; this.actions.push(['seekTime', value]); this.playingValue = false; },
       endTick() { return this.end; },
       marks() { return [{ eventId: 'hit-3', tick: 4, sceneMs: 400, kind: 'hit', side: 'left' }]; },
       seek(tick) { this.actions.push(['seek', tick]); },
@@ -70,7 +73,7 @@ function pageHarness() {
     WizardRender: {
       SPELL_NAME: { stun: '昏雷咒' },
       createReplay(_canvas, _payload, hooks) { return makePlayer(hooks, replays); },
-      createLive(_canvas, _options, hooks) { return makePlayer(hooks, lives); },
+      createLive(_canvas, options, hooks) { const player = makePlayer(hooks, lives); player.options = options; return player; },
     },
     apiFetch: async (_method, url) => {
       if (url.endsWith('/opponents')) return { ok: true, training: [] };
@@ -81,13 +84,14 @@ function pageHarness() {
     },
   });
   const source = fs.readFileSync(path.join(__dirname, '../games/wizard/public/app.js'), 'utf8');
-  vm.runInContext(source.replace('bindReplayControls();', 'globalThis.openReplayForTest = openReplay;\nbindReplayControls();'), context);
+  vm.runInContext(source.replace('bindReplayControls();', 'globalThis.openReplayForTest = openReplay;\nglobalThis.testShowTab = showWzTab;\nbindReplayControls();'), context);
   return {
     node, replays, lives,
     async openReplay() { await node('wzWatchBtn').click(); return replays.at(-1); },
     async openLive() { await node('wzStartBtn').click(); return lives.at(-1); },
     openPublicReplay(id) { return context.openReplayForTest(id); },
     setApi(fetch) { context.apiFetch = fetch; },
+    showTab(name) { context.testShowTab(name); },
   };
 }
 
@@ -201,4 +205,74 @@ test('试玩自动暂停后显示可操作的继续入口', async () => {
   await h.node('wzPlayResume').click();
   assert.equal(p.actions.at(-1), 'play');
   assert.equal(h.node('wzPlayResume').hidden, true);
+});
+
+test('公开回放美术切换保持位置、暂停、速度和画质并屏蔽旧回调', async () => {
+  const h = pageHarness();
+  h.node('wzRpArtStyle').value = 'pixel';
+  const first = await h.openReplay();
+  assert.equal(first.hooks.artStyle, 'pixel');
+  first.timeValue = 1234.5; first.speedValue = 0.25; first.qualityValue = 'low'; first.pause();
+  h.node('wzRpArtStyle').value = 'handpainted';
+  h.node('wzRpArtStyle').change();
+  const second = h.replays.at(-1);
+  assert.notEqual(second, first); assert.equal(first.destroyed, true);
+  assert.equal(second.hooks.artStyle, 'handpainted');
+  second.finishReady(); await Promise.resolve();
+  assert.equal(second.timeValue, 1234.5); assert.equal(second.playing(), false);
+  assert.equal(second.speed(), 0.25); assert.equal(second.quality(), 'low');
+  second.hooks.onAssets({ artStyle: 'handpainted', handpainted: { loaded: ['wizard:1'], fallback: ['spell:blast'] } });
+  assert.match(h.node('wzRpArtStatus').textContent, /手绘样例.*1组手绘.*1组回退/);
+  const current = h.node('wzRpArtStatus').textContent;
+  first.hooks.onAssets({ artStyle: 'pixel' }); first.finishReady(); await Promise.resolve();
+  assert.equal(h.node('wzRpArtStatus').textContent, current);
+  h.showTab('wzleaderboard'); assert.equal(second.destroyed, true);
+});
+
+test('试玩选择下局美术并持续显示当前画面实际状态', async () => {
+  const h = pageHarness(); h.node('wzPlayArtStyle').value = 'pixel';
+  const first = await h.openLive();
+  assert.equal(first.options.artStyle, 'pixel');
+  first.hooks.onAssets({ artStyle: 'pixel' });
+  h.node('wzPlayArtStyle').value = 'handpainted'; h.node('wzPlayArtStyle').change();
+  assert.equal(h.lives.length, 1);
+  assert.match(h.node('wzPlayArtStatus').textContent, /当前像素版.*下局使用手绘样例/);
+  const second = await h.openLive(); assert.equal(first.destroyed, true);
+  assert.equal(second.options.artStyle, 'handpainted');
+  second.hooks.onAssets({ artStyle: 'handpainted', handpainted: { loaded: [], fallback: ['wizard:1'] } });
+  assert.match(h.node('wzPlayArtStatus').textContent, /手绘样例.*0组手绘.*1组回退/);
+  const current = h.node('wzPlayArtStatus').textContent;
+  first.hooks.onAssets({ artStyle: 'pixel' });
+  assert.equal(h.node('wzPlayArtStatus').textContent, current);
+});
+
+test('连续切换中的旧回放就绪不能复活，试玩导航保持暂停与重开释放', async () => {
+  const h = pageHarness();
+  const first = await h.openReplay(); first.timeValue = 820; first.play();
+  h.node('wzRpArtStyle').value = 'handpainted'; h.node('wzRpArtStyle').change();
+  const second = h.replays.at(-1);
+  h.node('wzRpArtStyle').value = 'pixel'; h.node('wzRpArtStyle').change();
+  const third = h.replays.at(-1);
+  assert.equal(first.destroyed, true); assert.equal(second.destroyed, true);
+  second.finishReady(); first.finishReady(); await Promise.resolve();
+  assert.equal(second.actions.includes('play'), false);
+  assert.equal(third.hooks.artStyle, 'pixel');
+  third.finishReady(); await Promise.resolve();
+  assert.equal(third.timeValue, 820);
+  assert.equal(third.playing(), true);
+  const live = await h.openLive(); assert.equal(third.destroyed, true);
+  h.showTab('wzguide'); assert.equal(live.playing(), false);
+  await h.openLive(); assert.equal(live.destroyed, true);
+  const before = h.node('wzPlayStatus').textContent;
+  live.hooks.onError();
+  assert.equal(h.node('wzPlayStatus').textContent, before);
+});
+
+test('播放器准备失败后美术状态结束等待并保留所选风格', async () => {
+  const h = pageHarness(); h.node('wzPlayArtStyle').value = 'handpainted';
+  const live = await h.openLive(); live.hooks.onError();
+  assert.match(h.node('wzPlayArtStatus').textContent, /手绘样例.*准备失败/);
+  h.node('wzRpArtStyle').value = 'handpainted';
+  const replay = await h.openReplay(); replay.hooks.onError();
+  assert.match(h.node('wzRpArtStatus').textContent, /手绘样例.*准备失败/);
 });

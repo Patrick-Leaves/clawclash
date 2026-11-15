@@ -667,6 +667,11 @@ a.home-game-card, a.gsw-item { text-decoration:none; color:var(--ink); }
 /* 巫师对决 · 画布 / HUD / 试玩与回放（阶段 3；阶段 5 改为满宽 16:9 剧场） */
 .panel-page.wz-theater { max-width: 1280px; }
 .wz-controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+.wz-art-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin: 8px 0; font-size: 12px; color: var(--ink, #1f2a44); }
+.wz-art-controls label { display: inline-flex; align-items: center; gap: 6px; }
+.wz-art-controls select { min-height: 44px; }
+.wz-art-scope, .wz-art-status { color: var(--muted, #65718a); overflow-wrap: anywhere; }
+.wz-canvas.wz-handpainted { image-rendering: auto; }
 .wz-stage-wrap { position: relative; margin: 8px 0; min-width: 0; }
 .wz-canvas {
   width: 100%; aspect-ratio: 16 / 9; max-width: none; display: block;

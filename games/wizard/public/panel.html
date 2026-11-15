@@ -15,6 +15,11 @@
         <label class="wz-quality"><input type="checkbox" id="wzPlayLow" /> 简化特效</label>
         <span id="wzPlayStatus" class="status-line"></span>
       </div>
+      <div class="wz-art-controls">
+        <label>美术 <select id="wzPlayArtStyle"><option value="pixel" selected>像素版</option><option value="handpainted">手绘样例</option></select></label>
+        <span class="wz-art-scope">01人物、鹿与炎弹/护壁/爆燃</span>
+        <span id="wzPlayArtStatus" class="wz-art-status" aria-live="polite"></span>
+      </div>
       <div class="wz-stage-wrap">
         <canvas id="wzPlayCanvas" class="wz-canvas" width="640" height="360"></canvas>
         <button id="wzPlayFull" class="wz-full-btn" type="button" aria-label="全屏观看试玩">⛶ 全屏</button>
@@ -37,6 +42,11 @@
   <div id="wztab-wzreplay" class="wz-panel">
     <div class="panel-page wz-theater">
       <h3>对局回放</h3>
+      <div class="wz-art-controls">
+        <label>美术 <select id="wzRpArtStyle"><option value="pixel" selected>像素版</option><option value="handpainted">手绘样例</option></select></label>
+        <span class="wz-art-scope">01人物、鹿与炎弹/护壁/爆燃</span>
+        <span id="wzRpArtStatus" class="wz-art-status" aria-live="polite"></span>
+      </div>
       <div class="wz-stage-wrap">
         <canvas id="wzReplayCanvas" class="wz-canvas" width="640" height="360"></canvas>
         <button id="wzRpFull" class="wz-full-btn" type="button" aria-label="全屏观看回放">⛶ 全屏</button>
