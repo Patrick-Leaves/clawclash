@@ -96,6 +96,13 @@
     return collection[preset] || collection[String(preset).padStart(2, '0')];
   }
   async function prepare(request = {}, options = {}) {
+    // Explicit schema1 manifests retain the historical loader. Production v2 opts in with the small index.
+    const streamedIndex = request.resourceIndex || (!(request.motionManifest || request.spellEffects || request.handpaintedManifest) && root.WizardResourceIndex);
+    if (streamedIndex) {
+      const streamed = typeof module === 'object' && module.exports ? require('./streamed-assets') : root.WizardStreamedAssets;
+      if (!streamed) throw new Error('Streamed assets module unavailable');
+      return streamed.prepare({ ...request, resourceIndex: streamedIndex }, options);
+    }
     const signal = options.signal;
     checkAbort(signal);
     const ImageCtor = options.ImageCtor || root.Image;

@@ -1,0 +1,59 @@
+(function(r,f){if(typeof module==='object'&&module.exports)module.exports=f(globalThis);else r.WizardBoundedTransport=f(r);})(typeof globalThis!=='undefined'?globalThis:this,function(root){
+ 'use strict';
+ const CAP=2097152;
+ function aborted(){return Object.assign(new Error('Resource request aborted'),{name:'AbortError'});}
+ function createTransport(options={}){
+  const fetcher=options.fetch||root.fetch?.bind(root),bitmap=options.createImageBitmap||root.createImageBitmap?.bind(root);
+  const queue=[],running=new Set();let inputBytes=0,peakInputBytes=0,peakActive=0,destroyed=false,receivedBytes=0,overruns=0;
+  function snapshot(){return {destroyed,inputBytes,peakInputBytes,activeLoads:running.size,peakActive,queued:queue.length,receivedBytes,overruns,maxInputBytes:CAP,maxConcurrent:2};}
+  function pump(){
+   if(destroyed)return;
+   for(let i=0;i<queue.length&&running.size<2;){const job=queue[i];if(inputBytes+job.bound>CAP){i++;continue;}queue.splice(i,1);running.add(job);inputBytes+=job.bound;peakInputBytes=Math.max(peakInputBytes,inputBytes);peakActive=Math.max(peakActive,running.size);
+    job.timer=setTimeout(()=>job.controller.abort(),options.timeoutMs||15000);
+    Promise.resolve().then(()=>job.run(job.controller.signal)).then(job.resolve,job.reject).finally(()=>{clearTimeout(job.timer);job.external?.removeEventListener('abort',job.abort);running.delete(job);inputBytes-=job.bound;pump();});
+   }
+  }
+  function schedule(spec,external,run){
+   if(destroyed||external?.aborted)return Promise.reject(aborted());
+   const bound=spec.inputBound??spec.compressedBytes;
+   if(!Number.isSafeInteger(spec.fileBytes)||spec.fileBytes<1||!Number.isSafeInteger(bound)||bound<spec.fileBytes*3+65536||bound>CAP)return Promise.reject(Error('Invalid/oversized transport input bound'));
+   return new Promise((resolve,reject)=>{const job={spec,bound,run,resolve,reject,external,controller:new AbortController()};job.abort=()=>{job.controller.abort();const i=queue.indexOf(job);if(i>=0){queue.splice(i,1);external?.removeEventListener('abort',job.abort);reject(aborted());}};external?.addEventListener('abort',job.abort,{once:true});queue.push(job);pump();});
+  }
+  async function read(spec,signal){
+   if(signal.aborted)throw aborted();if(typeof fetcher!=='function')throw Error('Fetch unavailable');
+   let response,reader,bytes=new Uint8Array(spec.fileBytes),chunk=null;let used=0,complete=false;
+   try{
+    response=await fetcher(spec.url,{signal,cache:'no-store',credentials:'same-origin'});if(signal.aborted)throw aborted();if(!response.ok)throw Error('Resource HTTP '+response.status+': '+spec.url);
+    const length=response.headers.get('content-length');if(length!==null&&(!/^\d+$/.test(length)||Number(length)>spec.fileBytes))throw Error('Response length exceeds file bound');
+    if(!response.body?.getReader)throw Error('Bounded readable stream required');reader=response.body.getReader();
+    for(;;){const item=await reader.read();if(item.done){complete=true;break;}chunk=item.value;if(!(chunk instanceof Uint8Array))throw Error('Invalid response chunk');receivedBytes+=chunk.byteLength;
+     if(chunk.byteLength>spec.fileBytes-used){overruns++;throw Error('Response exceeds file bound');}if(signal.aborted)throw aborted();bytes.set(chunk,used);used+=chunk.byteLength;chunk=null;
+    }
+    if(!spec.allowShort&&used!==spec.fileBytes)throw Error('Response file length mismatch');
+    if(spec.sha256){if(!root.crypto?.subtle)throw Error('SHA256 verification unavailable');const digest=await root.crypto.subtle.digest('SHA-256',bytes.subarray(0,used));const actual=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');if(actual!==spec.sha256)throw Error('Resource SHA256 mismatch');}
+    const result={bytes,used};bytes=null;return result;
+   }finally{chunk=null;bytes=null;if(reader){try{if(!complete)await reader.cancel();}finally{reader.releaseLock();}}else if(response?.body){await response.body.cancel();}response=null;}
+  }
+  async function loadImage(spec,{signal}={}){
+   return schedule(spec,signal,async signal=>{
+    let bytes=null,blob=null,image=null;
+    try{
+     const result=await read(spec,signal);bytes=result.bytes;
+     if(result.used<33||![137,80,78,71,13,10,26,10].every((v,i)=>bytes[i]===v)||new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength).getUint32(8)!==13||String.fromCharCode(...bytes.subarray(12,16))!=='IHDR')throw Error('Invalid PNG header');
+     const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),width=view.getUint32(16),height=view.getUint32(20);
+     if(width!==spec.size[0]||height!==spec.size[1])throw Object.assign(Error('PNG dimensions differ before decode'),{imageSize:[width,height]});
+     if(typeof bitmap!=='function')throw Error('createImageBitmap unavailable');
+     blob=new Blob([bytes.subarray(0,result.used)],{type:'image/png'});bytes=null;result.bytes=null;
+     image=await bitmap(blob);blob=null;if(signal.aborted)throw aborted();
+     if(image.width!==width||image.height!==height)throw Error('Decoded dimensions differ');const output=image;image=null;return output;
+    }finally{bytes=null;blob=null;if(image)image.close();}
+   });
+  }
+  async function loadJson(spec,{signal}={}){
+   return schedule(spec,signal,async signal=>{let bytes=null,text=null;try{const result=await read(spec,signal);bytes=result.bytes;text=new TextDecoder('utf-8',{fatal:true}).decode(bytes.subarray(0,result.used));bytes=null;result.bytes=null;if(signal.aborted)throw aborted();return JSON.parse(text);}finally{bytes=null;text=null;}});
+  }
+  function destroy(){if(destroyed)return;destroyed=true;for(const job of queue.splice(0)){job.external?.removeEventListener('abort',job.abort);job.reject(aborted());}for(const job of running)job.controller.abort();}
+  return Object.freeze({loadImage,loadJson,snapshot,destroy});
+ }
+ return Object.freeze({createTransport});
+});

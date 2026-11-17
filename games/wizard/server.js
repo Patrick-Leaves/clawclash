@@ -385,6 +385,7 @@ const challenge = {
 
 // ---- 游戏专属路由 ----
 function extraRoutes({ route, sendJson, rl, rateLimited, clientIp, requireSession, saveAvatarFile }) {
+  require('./resource-routes').mountResourceRoutes(route);
   const parseAvatarDataUrl = (dataUrl) => {
     try {
       if (typeof dataUrl !== 'string' || !/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(dataUrl)) throw Error('格式');

@@ -92,7 +92,7 @@
   }
   function validateMotionManifest(manifest) {
     const m = manifest;
-    if (!m || m.schemaVersion !== 1 || typeof m.assetRevision !== 'string' || !m.assetRevision) {
+    if (!m || ![1, 2].includes(m.schemaVersion) || (m.schemaVersion === 2 && m.storage !== 'frame-dictionary-v1') || typeof m.assetRevision !== 'string' || !m.assetRevision) {
       throw new Error('invalid motion manifest version');
     }
     positivePair(m.sourceSize, 'sourceSize');
@@ -114,6 +114,8 @@
         throw new Error('invalid or duplicate motion page');
       }
       positivePair(page.size, 'page size');
+      if (m.schemaVersion === 2 && (!/^[a-f0-9]{64}$/.test(page.sha256) || !Number.isSafeInteger(page.fileBytes ?? page.compressedBytes) || (page.fileBytes ?? page.compressedBytes) <= 0
+        || !Number.isSafeInteger(page.compressedBytes) || page.compressedBytes <= 0 || page.size.some(edge => edge > 1024) || page.size[0] * page.size[1] * 4 > 1048576 || (page.inputBound !== undefined && (!Number.isSafeInteger(page.inputBound) || page.inputBound < (page.fileBytes ?? page.compressedBytes) * 3 + 65536)) || page.decodedBytes !== page.size[0] * page.size[1] * 4)) throw new Error('invalid dictionary page size/hash/bytes');
       pages.set(page.id, page);
     }
     if (!m.frames || !Object.keys(m.frames).length || !m.clips || !Object.keys(m.clips).length) throw new Error('missing motion frames or clips');
@@ -121,6 +123,8 @@
       if (!frame || frame.rotated) throw new Error('rotated atlas frames are unsupported');
       const page = pages.get(frame.page);
       if (!page) throw new Error('missing frame page');
+      if (m.schemaVersion === 2 && (frame.rect?.[0] !== 0 || frame.rect?.[1] !== 0 || frame.rect?.[2] !== page.size[0] || frame.rect?.[3] !== page.size[1]
+        || (frame.mirror !== undefined && typeof frame.mirror !== 'boolean'))) throw new Error('invalid dictionary frame geometry/mirror');
       for (const [rect, size] of [[frame.rect, page.size], [frame.trim, m.sourceSize]]) {
         if (!Array.isArray(rect) || rect.length !== 4 || !rect.every(Number.isInteger)) {
           throw new Error('invalid frame rectangle');
