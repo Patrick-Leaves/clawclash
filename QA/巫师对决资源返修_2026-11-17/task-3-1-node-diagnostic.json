@@ -1,0 +1,418 @@
+{
+  "diagnosticOnly": true,
+  "base": "b4d943b",
+  "note": "Isolated Node retained replay+track+Director after forced GC. Excludes browser, module load, runtime metadata, candidates, transient peak and graphics. Does not establish final 6MiB gate.",
+  "summary": [
+    {
+      "scenario": "idle900",
+      "originalBytes": 8863856,
+      "currentBytes": 1251408,
+      "originalBuildMs": 38.3856,
+      "currentBuildMs": 34.602700000000006
+    },
+    {
+      "scenario": "knock900",
+      "originalBytes": 10298880,
+      "currentBytes": 3075416,
+      "originalBuildMs": 44.748099999999994,
+      "currentBuildMs": 42.8884
+    },
+    {
+      "scenario": "dense900",
+      "originalBytes": 15814368,
+      "currentBytes": 3318504,
+      "originalBuildMs": 64.33129999999998,
+      "currentBuildMs": 63.16000000000001
+    }
+  ],
+  "measurements": [
+    {
+      "run": 1,
+      "mode": "original",
+      "scenario": "idle900",
+      "leftSeat": "a",
+      "sourceSha256": "ac72548e48f05864d44cbca44dcb9e8390c1af242b2cbea16e489be6587611e1",
+      "node": "v26.4.0",
+      "ticks": 900,
+      "replayJsonBytes": 13492,
+      "replayTrackBytes": 8744560,
+      "replayTrackDirectorBytes": 8863856,
+      "buildMs": 38.30730000000001,
+      "endMediaMs": 91200
+    },
+    {
+      "run": 2,
+      "mode": "original",
+      "scenario": "idle900",
+      "leftSeat": "a",
+      "sourceSha256": "ac72548e48f05864d44cbca44dcb9e8390c1af242b2cbea16e489be6587611e1",
+      "node": "v26.4.0",
+      "ticks": 900,
+      "replayJsonBytes": 13492,
+      "replayTrackBytes": 8746608,
+      "replayTrackDirectorBytes": 8866160,
+      "buildMs": 46.49810000000001,
+      "endMediaMs": 91200
+    },
+    {
+      "run": 3,
+      "mode": "original",
+      "scenario": "idle900",
+      "leftSeat": "a",
+      "sourceSha256": "ac72548e48f05864d44cbca44dcb9e8390c1af242b2cbea16e489be6587611e1",
+      "node": "v26.4.0",
+      "ticks": 900,
+      "replayJsonBytes": 13492,
+      "replayTrackBytes": 8744560,
+      "replayTrackDirectorBytes": 8863856,
+      "buildMs": 38.3856,
+      "endMediaMs": 91200
+    },
+    {
+      "run": 1,
+      "mode": "current",
+      "scenario": "idle900",
+      "leftSeat": "a",
+      "sourceSha256": "31041173964a8926fb40b5f6e28095e5722e6968d690fa55792638480f4b4159",
+      "node": "v26.4.0",
+      "ticks": 900,
+      "replayJsonBytes": 13492,
+      "replayTrackBytes": 1132480,
+      "replayTrackDirectorBytes": 1251664,
+      "buildMs": 35.0413,
+      "endMediaMs": 91200
+    },
+    {
+      "run": 2,
+      "mode": "current",
+      "scenario": "idle900",
+      "leftSeat": "a",
+      "sourceSha256": "31041173964a8926fb40b5f6e28095e5722e6968d690fa55792638480f4b4159",
+      "node": "v26.4.0",
+      "ticks": 900,
+      "replayJsonBytes": 13492,
+      "replayTrackBytes": 1132480,
+      "replayTrackDirectorBytes": 1251408,
+      "buildMs": 34.1454,
+      "endMediaMs": 91200
+    },
+    {
+      "run": 3,
+      "mode": "current",
+      "scenario": "idle900",
+      "leftSeat": "a",
+      "sourceSha256": "31041173964a8926fb40b5f6e28095e5722e6968d690fa55792638480f4b4159",
+      "node": "v26.4.0",
+      "ticks": 900,
+      "replayJsonBytes": 13492,
+      "replayTrackBytes": 1131520,
+      "replayTrackDirectorBytes": 1250416,
+      "buildMs": 34.602700000000006,
+      "endMediaMs": 91200
+    },
+    {
+      "run": 1,
+      "mode": "original",
+      "scenario": "knock900",
+      "leftSeat": "a",
+      "sourceSha256": "ac72548e48f05864d44cbca44dcb9e8390c1af242b2cbea16e489be6587611e1",
+      "node": "v26.4.0",
+      "ticks": 900,
+      "replayJsonBytes": 15915,
+      "replayTrackBytes": 9428760,
+      "replayTrackDirectorBytes": 10298880,
+      "buildMs": 43.57689999999998,
+      "endMediaMs": 92050
+    },
+    {
+      "run": 2,
+      "mode": "original",
+      "scenario": "knock900",
+      "leftSeat": "a",
+      "sourceSha256": "ac72548e48f05864d44cbca44dcb9e8390c1af242b2cbea16e489be6587611e1",
+      "node": "v26.4.0",
+      "ticks": 900,
+      "replayJsonBytes": 15915,
+      "replayTrackBytes": 9428760,
+      "replayTrackDirectorBytes": 10299120,
+      "buildMs": 44.748099999999994,
+      "endMediaMs": 92050
+    },
+    {
+      "run": 3,
+      "mode": "original",
+      "scenario": "knock900",
+      "leftSeat": "a",
+      "sourceSha256": "ac72548e48f05864d44cbca44dcb9e8390c1af242b2cbea16e489be6587611e1",
+      "node": "v26.4.0",
+      "ticks": 900,
+      "replayJsonBytes": 15915,
+      "replayTrackBytes": 9428672,
+      "replayTrackDirectorBytes": 10298360,
+      "buildMs": 47.60170000000001,
+      "endMediaMs": 92050
+    },
+    {
+      "run": 1,
+      "mode": "current",
+      "scenario": "knock900",
+      "leftSeat": "a",
+      "sourceSha256": "31041173964a8926fb40b5f6e28095e5722e6968d690fa55792638480f4b4159",
+      "node": "v26.4.0",
+      "ticks": 900,
+      "replayJsonBytes": 15915,
+      "replayTrackBytes": 2204144,
+      "replayTrackDirectorBytes": 3075008,
+      "buildMs": 42.8884,
+      "endMediaMs": 92050
+    },
+    {
+      "run": 2,
+      "mode": "current",
+      "scenario": "knock900",
+      "leftSeat": "a",
+      "sourceSha256": "31041173964a8926fb40b5f6e28095e5722e6968d690fa55792638480f4b4159",
+      "node": "v26.4.0",
+      "ticks": 900,
+      "replayJsonBytes": 15915,
+      "replayTrackBytes": 2204552,
+      "replayTrackDirectorBytes": 3075960,
+      "buildMs": 41.188,
+      "endMediaMs": 92050
+    },
+    {
+      "run": 3,
+      "mode": "current",
+      "scenario": "knock900",
+      "leftSeat": "a",
+      "sourceSha256": "31041173964a8926fb40b5f6e28095e5722e6968d690fa55792638480f4b4159",
+      "node": "v26.4.0",
+      "ticks": 900,
+      "replayJsonBytes": 15915,
+      "replayTrackBytes": 2203352,
+      "replayTrackDirectorBytes": 3075416,
+      "buildMs": 44.2613,
+      "endMediaMs": 92050
+    },
+    {
+      "run": 1,
+      "mode": "original",
+      "scenario": "dense900",
+      "leftSeat": "a",
+      "sourceSha256": "ac72548e48f05864d44cbca44dcb9e8390c1af242b2cbea16e489be6587611e1",
+      "node": "v26.4.0",
+      "ticks": 900,
+      "replayJsonBytes": 16611,
+      "replayTrackBytes": 15164368,
+      "replayTrackDirectorBytes": 15823472,
+      "buildMs": 62.86859999999999,
+      "endMediaMs": 99400
+    },
+    {
+      "run": 2,
+      "mode": "original",
+      "scenario": "dense900",
+      "leftSeat": "a",
+      "sourceSha256": "ac72548e48f05864d44cbca44dcb9e8390c1af242b2cbea16e489be6587611e1",
+      "node": "v26.4.0",
+      "ticks": 900,
+      "replayJsonBytes": 16611,
+      "replayTrackBytes": 15155280,
+      "replayTrackDirectorBytes": 15814368,
+      "buildMs": 64.33129999999998,
+      "endMediaMs": 99400
+    },
+    {
+      "run": 3,
+      "mode": "original",
+      "scenario": "dense900",
+      "leftSeat": "a",
+      "sourceSha256": "ac72548e48f05864d44cbca44dcb9e8390c1af242b2cbea16e489be6587611e1",
+      "node": "v26.4.0",
+      "ticks": 900,
+      "replayJsonBytes": 16611,
+      "replayTrackBytes": 15155272,
+      "replayTrackDirectorBytes": 15814296,
+      "buildMs": 65.71529999999998,
+      "endMediaMs": 99400
+    },
+    {
+      "run": 1,
+      "mode": "current",
+      "scenario": "dense900",
+      "leftSeat": "a",
+      "sourceSha256": "31041173964a8926fb40b5f6e28095e5722e6968d690fa55792638480f4b4159",
+      "node": "v26.4.0",
+      "ticks": 900,
+      "replayJsonBytes": 16611,
+      "replayTrackBytes": 2660216,
+      "replayTrackDirectorBytes": 3319328,
+      "buildMs": 65.43199999999999,
+      "endMediaMs": 99400
+    },
+    {
+      "run": 2,
+      "mode": "current",
+      "scenario": "dense900",
+      "leftSeat": "a",
+      "sourceSha256": "31041173964a8926fb40b5f6e28095e5722e6968d690fa55792638480f4b4159",
+      "node": "v26.4.0",
+      "ticks": 900,
+      "replayJsonBytes": 16611,
+      "replayTrackBytes": 2656240,
+      "replayTrackDirectorBytes": 3315352,
+      "buildMs": 63.16000000000001,
+      "endMediaMs": 99400
+    },
+    {
+      "run": 3,
+      "mode": "current",
+      "scenario": "dense900",
+      "leftSeat": "a",
+      "sourceSha256": "31041173964a8926fb40b5f6e28095e5722e6968d690fa55792638480f4b4159",
+      "node": "v26.4.0",
+      "ticks": 900,
+      "replayJsonBytes": 16611,
+      "replayTrackBytes": 2658432,
+      "replayTrackDirectorBytes": 3318504,
+      "buildMs": 61.63620000000002,
+      "endMediaMs": 99400
+    }
+  ],
+  "verification": [
+    {
+      "name": "idle900",
+      "leftSeat": "a",
+      "digest": "fcd7df284e27b38816a9b30fa7fdc3f32e554710a8a3b7081f9a5e3aae6f2c54",
+      "ticks": 900,
+      "appendSamples": 2700,
+      "mediaSamples": 2738,
+      "eventSamples": 3,
+      "endMediaMs": 91200,
+      "outcome": {
+        "winner": "draw",
+        "reason": "draw"
+      },
+      "events": {
+        "outcome": 1
+      },
+      "knockbackHits": 0
+    },
+    {
+      "name": "knock900",
+      "leftSeat": "a",
+      "digest": "e40f5d8e98a87810aa5e6627eb3b2deb9a1bc5b2a116579e243d5ead5489a804",
+      "ticks": 900,
+      "appendSamples": 2700,
+      "mediaSamples": 2763,
+      "eventSamples": 4905,
+      "endMediaMs": 92050,
+      "outcome": {
+        "winner": "a",
+        "reason": "time"
+      },
+      "events": {
+        "move": 1608,
+        "chant": 1,
+        "release": 1,
+        "entitySpawn": 1,
+        "hit": 1,
+        "statusChanged": 21,
+        "entityEnd": 1,
+        "outcome": 1
+      },
+      "knockbackHits": 1
+    },
+    {
+      "name": "dense900",
+      "leftSeat": "a",
+      "digest": "b28386e5d6320b1414b74c5e1f5fa3deb74919bd656ae21cbbc878924c75bdd1",
+      "ticks": 900,
+      "appendSamples": 2700,
+      "mediaSamples": 2984,
+      "eventSamples": 2685,
+      "endMediaMs": 99400,
+      "outcome": {
+        "winner": "draw",
+        "reason": "draw"
+      },
+      "events": {
+        "chant": 164,
+        "release": 184,
+        "entitySpawn": 144,
+        "statusChanged": 220,
+        "entityEnd": 142,
+        "entityMove": 40,
+        "outcome": 1
+      },
+      "knockbackHits": 0
+    },
+    {
+      "name": "idle900",
+      "leftSeat": "b",
+      "digest": "9961a9b38e020c43ad1d02acff5edadeebcca1d4ea823a9920461c65740698ce",
+      "ticks": 900,
+      "appendSamples": 2700,
+      "mediaSamples": 2738,
+      "eventSamples": 3,
+      "endMediaMs": 91200,
+      "outcome": {
+        "winner": "draw",
+        "reason": "draw"
+      },
+      "events": {
+        "outcome": 1
+      },
+      "knockbackHits": 0
+    },
+    {
+      "name": "knock900",
+      "leftSeat": "b",
+      "digest": "c4582c551602ce001c67d3cf76466dd1c844c1c0bf63a98dd1b45fced1b7bdda",
+      "ticks": 900,
+      "appendSamples": 2700,
+      "mediaSamples": 2763,
+      "eventSamples": 4905,
+      "endMediaMs": 92050,
+      "outcome": {
+        "winner": "a",
+        "reason": "time"
+      },
+      "events": {
+        "move": 1608,
+        "chant": 1,
+        "release": 1,
+        "entitySpawn": 1,
+        "hit": 1,
+        "statusChanged": 21,
+        "entityEnd": 1,
+        "outcome": 1
+      },
+      "knockbackHits": 1
+    },
+    {
+      "name": "dense900",
+      "leftSeat": "b",
+      "digest": "51324b443a58639d9a737386e17de2aedf0e946b74efae1f92538c3e0fa9adc9",
+      "ticks": 900,
+      "appendSamples": 2700,
+      "mediaSamples": 2984,
+      "eventSamples": 2685,
+      "endMediaMs": 99400,
+      "outcome": {
+        "winner": "draw",
+        "reason": "draw"
+      },
+      "events": {
+        "chant": 164,
+        "release": 184,
+        "entitySpawn": 144,
+        "statusChanged": 220,
+        "entityEnd": 142,
+        "entityMove": 40,
+        "outcome": 1
+      },
+      "knockbackHits": 0
+    }
+  ]
+}

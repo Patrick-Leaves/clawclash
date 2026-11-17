@@ -1,0 +1,24 @@
+{
+  "phase": "red-before-production-edit",
+  "base": "b4d943b",
+  "command": "node --test --test-concurrency=1 test/wizard-presentation-storage.test.js",
+  "exitCode": 1,
+  "tests": 9,
+  "pass": 8,
+  "fail": 1,
+  "failure": "Real dense900 replay+track+Director retained heap exceeds 6MiB",
+  "measurement": {
+    "mode": "current",
+    "scenario": "dense900",
+    "leftSeat": "a",
+    "sourceSha256": "ac72548e48f05864d44cbca44dcb9e8390c1af242b2cbea16e489be6587611e1",
+    "node": "v26.4.0",
+    "ticks": 900,
+    "replayJsonBytes": 16611,
+    "replayTrackBytes": 15159336,
+    "replayTrackDirectorBytes": 15818288,
+    "buildMs": 65.2186,
+    "endMediaMs": 99400
+  },
+  "scope": "Isolated Node forced-GC diagnostic only; not final Chrome 6MiB acceptance"
+}

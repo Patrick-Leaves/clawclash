@@ -1,0 +1,142 @@
+{
+  "base": "b4d943b",
+  "sourceSha256": "ac72548e48f05864d44cbca44dcb9e8390c1af242b2cbea16e489be6587611e1",
+  "node": "v26.4.0",
+  "note": "Frozen original JSON value summaries; generated before production edit. Null asset selection; actual assets covered by existing tests.",
+  "scenarios": [
+    {
+      "name": "idle900",
+      "leftSeat": "a",
+      "digest": "fcd7df284e27b38816a9b30fa7fdc3f32e554710a8a3b7081f9a5e3aae6f2c54",
+      "ticks": 900,
+      "appendSamples": 2700,
+      "mediaSamples": 2738,
+      "eventSamples": 3,
+      "endMediaMs": 91200,
+      "outcome": {
+        "winner": "draw",
+        "reason": "draw"
+      },
+      "events": {
+        "outcome": 1
+      },
+      "knockbackHits": 0
+    },
+    {
+      "name": "knock900",
+      "leftSeat": "a",
+      "digest": "e40f5d8e98a87810aa5e6627eb3b2deb9a1bc5b2a116579e243d5ead5489a804",
+      "ticks": 900,
+      "appendSamples": 2700,
+      "mediaSamples": 2763,
+      "eventSamples": 4905,
+      "endMediaMs": 92050,
+      "outcome": {
+        "winner": "a",
+        "reason": "time"
+      },
+      "events": {
+        "move": 1608,
+        "chant": 1,
+        "release": 1,
+        "entitySpawn": 1,
+        "hit": 1,
+        "statusChanged": 21,
+        "entityEnd": 1,
+        "outcome": 1
+      },
+      "knockbackHits": 1
+    },
+    {
+      "name": "dense900",
+      "leftSeat": "a",
+      "digest": "b28386e5d6320b1414b74c5e1f5fa3deb74919bd656ae21cbbc878924c75bdd1",
+      "ticks": 900,
+      "appendSamples": 2700,
+      "mediaSamples": 2984,
+      "eventSamples": 2685,
+      "endMediaMs": 99400,
+      "outcome": {
+        "winner": "draw",
+        "reason": "draw"
+      },
+      "events": {
+        "chant": 164,
+        "release": 184,
+        "entitySpawn": 144,
+        "statusChanged": 220,
+        "entityEnd": 142,
+        "entityMove": 40,
+        "outcome": 1
+      },
+      "knockbackHits": 0
+    },
+    {
+      "name": "idle900",
+      "leftSeat": "b",
+      "digest": "9961a9b38e020c43ad1d02acff5edadeebcca1d4ea823a9920461c65740698ce",
+      "ticks": 900,
+      "appendSamples": 2700,
+      "mediaSamples": 2738,
+      "eventSamples": 3,
+      "endMediaMs": 91200,
+      "outcome": {
+        "winner": "draw",
+        "reason": "draw"
+      },
+      "events": {
+        "outcome": 1
+      },
+      "knockbackHits": 0
+    },
+    {
+      "name": "knock900",
+      "leftSeat": "b",
+      "digest": "c4582c551602ce001c67d3cf76466dd1c844c1c0bf63a98dd1b45fced1b7bdda",
+      "ticks": 900,
+      "appendSamples": 2700,
+      "mediaSamples": 2763,
+      "eventSamples": 4905,
+      "endMediaMs": 92050,
+      "outcome": {
+        "winner": "a",
+        "reason": "time"
+      },
+      "events": {
+        "move": 1608,
+        "chant": 1,
+        "release": 1,
+        "entitySpawn": 1,
+        "hit": 1,
+        "statusChanged": 21,
+        "entityEnd": 1,
+        "outcome": 1
+      },
+      "knockbackHits": 1
+    },
+    {
+      "name": "dense900",
+      "leftSeat": "b",
+      "digest": "51324b443a58639d9a737386e17de2aedf0e946b74efae1f92538c3e0fa9adc9",
+      "ticks": 900,
+      "appendSamples": 2700,
+      "mediaSamples": 2984,
+      "eventSamples": 2685,
+      "endMediaMs": 99400,
+      "outcome": {
+        "winner": "draw",
+        "reason": "draw"
+      },
+      "events": {
+        "chant": 164,
+        "release": 184,
+        "entitySpawn": 144,
+        "statusChanged": 220,
+        "entityEnd": 142,
+        "entityMove": 40,
+        "outcome": 1
+      },
+      "knockbackHits": 0
+    }
+  ]
+}

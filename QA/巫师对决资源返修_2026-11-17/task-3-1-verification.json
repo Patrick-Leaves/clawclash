@@ -1,0 +1,36 @@
+{
+  "date": "2026-11-17",
+  "node": "v26.4.0",
+  "scope": "Task3.1 private presentation storage only; local automated checks, no Chrome or final resource acceptance",
+  "runs": [
+    {
+      "command": "node --test --test-concurrency=1 test/wizard-presentation-storage.test.js test/wizard-presentation.test.js test/wizard-presentation-capture.test.js",
+      "exitCode": 0,
+      "tests": 43,
+      "pass": 43,
+      "fail": 0,
+      "durationMs": 11098.5685,
+      "note": "Final run includes recursive caller input/sample/events mutation isolation in both physical seat mappings"
+    },
+    {
+      "command": "node --test --test-concurrency=1 test/wizard-animation-player.test.js test/wizard-director.test.js test/wizard-full-motion.test.js test/wizard-motion-assets.test.js test/wizard-handpainted-assets.test.js test/wizard-handpainted-render.test.js test/wizard-handpainted-spell-render.test.js test/wizard-handpainted-scenarios.test.js test/wizard-handpainted-beam-compat.test.js",
+      "exitCode": 0,
+      "tests": 98,
+      "pass": 98,
+      "fail": 0,
+      "durationMs": 17918.2331
+    }
+  ],
+  "valueComparison": {
+    "scenarios": 6,
+    "appendSamples": 16200,
+    "mediaSamples": 16970,
+    "eventSamples": 15186,
+    "sampleTotal": 48356,
+    "allOriginalDigestsEqual": true,
+    "exactTailSampleIncluded": true,
+    "knockbackHitsPerKnockScenario": 1,
+    "nullAssetSelection": true
+  },
+  "notRun": ["final repository suite", "independent rules suite", "Chrome total heap and transient peak", "visual acceptance", "push", "deployment"]
+}

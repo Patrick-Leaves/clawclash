@@ -70,12 +70,29 @@
     return [x * cos - y * sin + transform.offset[0], x * sin + y * cos + transform.offset[1]];
   }
 
+  // Both trees are already owned by this track. Reuse only exactly equal
+  // subtrees, without a long-lived dictionary or retaining serialization keys.
+  // Never use this for events: append normalizes their fields afterwards.
+  function shareSnapshot(value, previous) {
+    if (Object.is(value, previous)) return previous;
+    if (!value || !previous || typeof value !== 'object' || typeof previous !== 'object'
+      || Array.isArray(value) !== Array.isArray(previous)) return value;
+    const keys = Object.keys(value), previousKeys = Object.keys(previous);
+    let equal = keys.length === previousKeys.length;
+    for (let index = 0; index < keys.length; index++) {
+      const key = keys[index];
+      value[key] = shareSnapshot(value[key], previous[key]);
+      if (key !== previousKeys[index] || !Object.is(value[key], previous[key])) equal = false;
+    }
+    return equal ? previous : value;
+  }
+
   // The track owns immutable value copies. Sampling only reads these indices and explicit clocks.
   function createTrack(initialRecord, options = {}) {
     if (!initialRecord || initialRecord.kind !== 'initial' || !initialRecord.finalSnapshot?.actors) {
       throw new Error('表现轨迹缺少初始状态');
     }
-    const initial = clone(initialRecord);
+    const initial = clone({ leftSeat: initialRecord.leftSeat, finalSnapshot: initialRecord.finalSnapshot });
     const leftSeat = initial.leftSeat === 'b' ? 'b' : 'a';
     const display = { left: leftSeat, right: leftSeat === 'a' ? 'b' : 'a' };
     const sideOf = seat => seat === display.left ? 'left' : 'right';
@@ -97,8 +114,7 @@
     function movementAt(index, seat) {
       const record = steps[index];
       if (!record) return snapshots[index].actors[seat].pos;
-      const movement = record.phases?.find(phase => phase.phase === 'movement');
-      if (movement?.actors?.[seat]) return movement.actors[seat].pos;
+      if (record.movement?.[seat]) return record.movement[seat].pos;
       const contact = record.events.find(event => event.targetSeat === seat && Array.isArray(event.beforePos));
       return contact?.beforePos || record.finalSnapshot.actors[seat].pos;
     }
@@ -125,9 +141,16 @@
         throw new Error('表现记录必须按连续顺序追加');
       }
       if (!record.finalSnapshot?.actors) throw new Error('表现记录缺少最终状态');
-      const owned = clone(record);
-      owned.events = owned.events || [];
-      owned.phases = owned.phases || [];
+      // Capture still contains every engine phase. The private playback index
+      // only needs movement roots, final state, events and consecutive clocks.
+      const movementPhase = record.phases?.find(phase => phase.phase === 'movement');
+      const owned = {
+        stepTick: record.stepTick, completedSteps: record.completedSteps,
+        finalSnapshot: shareSnapshot(clone(record.finalSnapshot), snapshots[snapshots.length - 1]),
+        movement: clone(Object.fromEntries(SEATS.filter(seat => movementPhase?.actors?.[seat])
+          .map(seat => [seat, { pos: movementPhase.actors[seat].pos }]))),
+        events: clone(record.events || []),
+      };
       const boundary = owned.completedSteps;
       steps.push(owned);
       snapshots.push(owned.finalSnapshot);
