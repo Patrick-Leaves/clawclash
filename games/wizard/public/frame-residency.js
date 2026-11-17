@@ -1,0 +1,276 @@
+(function (root, factory) {
+  'use strict';
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.WizardFrameResidency = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+  const MiB = 1048576;
+  const integer = n => Number.isSafeInteger(n) && n >= 0;
+  function normalize(spec) {
+    if (!spec || typeof spec.url !== 'string' || !spec.url) throw new Error('image URL required');
+    if (!Array.isArray(spec.size) || spec.size.length !== 2 || !spec.size.every(n => integer(n) && n > 0)) {
+      throw new Error(`known image size required: ${spec.url}`);
+    }
+    const decodedBytes = spec.size[0] * spec.size[1] * 4;
+    if (!integer(decodedBytes) || (spec.decodedBytes !== undefined && spec.decodedBytes !== decodedBytes)) {
+      throw new Error(`invalid decoded size: ${spec.url}`);
+    }
+    if (!integer(spec.compressedBytes) || spec.compressedBytes <= 0) throw new Error(`known input bound required: ${spec.url}`);
+    return Object.freeze({ ...spec, size: Object.freeze(spec.size.slice()), decodedBytes });
+  }
+  function same(a, b) {
+    return a.size[0] === b.size[0] && a.size[1] === b.size[1] && a.compressedBytes === b.compressedBytes
+      && a.sha256 === b.sha256;
+  }
+  function unique(specs) {
+    if (!Array.isArray(specs)) throw new Error('image specs must be an array');
+    const result = new Map();
+    for (const input of specs) {
+      const s = normalize(input), old = result.get(s.url);
+      if (old && !same(old, s)) throw new Error(`conflicting image metadata: ${s.url}`);
+      result.set(s.url, s);
+    }
+    return [...result.values()];
+  }
+
+  // loadImage(spec, {signal,inputLimitBytes}) must bound *all* retained compressed
+  // input by inputLimitBytes, validate headers before decode, and settle only after
+  // transport/blob/decode input cleanup. Abort alone is not cleanup acknowledgement.
+  // Resolve an image or {image,dispose}; dimensions are checked here. Rejection must
+  // dispose any unreturned image. No DOM loader is implicit; Task3 supplies transport.
+  function createPool({ maxBytes = 8 * MiB, maxConcurrent = 2, maxResponseBytes = 2 * MiB,
+    timeoutMs = 15000, loadImage, onState } = {}) {
+    if (!integer(maxBytes) || maxBytes <= 0 || maxBytes > 8 * MiB
+      || !integer(maxConcurrent) || maxConcurrent < 1 || maxConcurrent > 2
+      || !integer(maxResponseBytes) || maxResponseBytes <= 0 || maxResponseBytes > 2 * MiB
+      || !integer(timeoutMs) || timeoutMs <= 0) throw new Error('invalid pool limits');
+    if (typeof loadImage !== 'function') throw new Error('bounded loadImage adapter required');
+    const entries = new Map(), requests = new Set(), leases = new Map();
+    let destroyed = false, clock = 0, activeLoads = 0, responseBytes = 0;
+    let peakImageBytes = 0, peakResponseBytes = 0;
+    function snapshot() {
+      let imageBytes = 0, pendingBytes = 0, readyBytes = 0, coldBytes = 0, leasedBytes = 0;
+      const images = [];
+      for (const e of entries.values()) {
+        const bytes = e.spec.decodedBytes; imageBytes += bytes;
+        if (e.status !== 'ready') pendingBytes += bytes;
+        else { readyBytes += bytes; if (!e.refs && !e.users.size) coldBytes += bytes; }
+        if (e.refs) leasedBytes += bytes;
+        images.push({ url: e.spec.url, size: e.spec.size.slice(), decodedBytes: bytes,
+          compressedBytes: e.spec.compressedBytes, status: e.status, abandoned: e.abandoned,
+          leaseCount: e.refs, waiterCount: e.users.size });
+      }
+      peakImageBytes = Math.max(peakImageBytes, imageBytes);
+      peakResponseBytes = Math.max(peakResponseBytes, responseBytes);
+      return { destroyed, imageBytes, readyBytes, pendingBytes, coldBytes, leasedBytes, responseBytes,
+        activeLoads, leaseCount: leases.size, requestCount: requests.size, peakImageBytes, peakResponseBytes,
+        maxBytes, maxConcurrent, maxResponseBytes, images };
+    }
+    function emit() {
+      const state = snapshot();
+      if (typeof onState === 'function') { try { onState(state); } catch (_) { /* observers cannot own allocations */ } }
+    }
+    function dispose(result) {
+      if (!result) return true;
+      try {
+        if (result.image && typeof result.dispose === 'function') result.dispose();
+        else {
+          const img = result.image || result;
+          if (typeof img.close === 'function') img.close();
+          else if ('src' in img) { img.onload = null; img.onerror = null; img.src = ''; }
+        }
+        return true;
+      } catch (_) { return false; }
+    }
+    function remove(e) {
+      clearTimeout(e.timer);
+      if (!dispose(e.result)) { e.status = 'release-failed'; return false; }
+      if (entries.get(e.spec.url) === e) entries.delete(e.spec.url);
+      e.result = null; e.image = null;
+      return true;
+    }
+    function orphan(e) {
+      if (e.users.size || e.refs) return;
+      if (e.status === 'queued') remove(e);
+      else if (e.status === 'loading') {
+        e.abandoned = true; clearTimeout(e.timer); e.controller.abort();
+      } else if (destroyed) remove(e);
+    }
+    function detach(r) {
+      requests.delete(r); r.signal?.removeEventListener('abort', r.abort);
+      for (const e of r.entries) e.users.delete(r);
+      for (const e of r.entries) orphan(e);
+    }
+    function reject(r, error) { detach(r); r.reject(error); }
+    function hold(list, generation) {
+      const lease = Object.freeze({});
+      const images = new Map();
+      for (const e of list) { e.refs++; e.used = ++clock; images.set(e.spec.url, e.image); }
+      leases.set(lease, { entries: list, generation });
+      return { images, lease };
+    }
+    function readyRequests() {
+      for (const r of [...requests]) {
+        if (r.entries.every(e => e.status === 'ready')) {
+          const result = hold(r.entries, r.generation); detach(r); r.resolve(result);
+        }
+      }
+    }
+    function failEntry(e, error) {
+      // A caller may leave immediately; a running loader still owns its reservation.
+      for (const r of [...e.users]) reject(r, error);
+    }
+    function settled(e, result, error) {
+      clearTimeout(e.timer); activeLoads--; responseBytes -= e.spec.compressedBytes;
+      if (!error && !e.abandoned && !destroyed) {
+        const img = result?.image || result;
+        const w = img?.naturalWidth ?? img?.width, h = img?.naturalHeight ?? img?.height;
+        if (w !== e.spec.size[0] || h !== e.spec.size[1]) error = new Error(`image dimensions mismatch: ${e.spec.url}`);
+        else { e.result = result; e.image = img; e.status = 'ready'; e.used = ++clock; }
+      }
+      if (error || e.abandoned || destroyed) {
+        e.result = result; failEntry(e, error || new Error('image load cancelled')); remove(e);
+      } else readyRequests();
+      emit(); pump();
+    }
+    function pump() {
+      if (destroyed) return;
+      for (const e of entries.values()) {
+        if (activeLoads >= maxConcurrent) break;
+        if (e.status !== 'queued' || responseBytes + e.spec.compressedBytes > maxResponseBytes) continue;
+        e.status = 'loading'; activeLoads++; responseBytes += e.spec.compressedBytes;
+        e.controller = new AbortController();
+        e.timer = setTimeout(() => { failEntry(e, new Error(`image timeout: ${e.spec.url}`)); emit(); pump(); }, timeoutMs);
+        emit();
+        let operation;
+        try { operation = loadImage(e.spec, { signal: e.controller.signal, inputLimitBytes: e.spec.compressedBytes }); }
+        catch (error) { operation = Promise.reject(error); }
+        Promise.resolve(operation).then(result => settled(e, result), error => settled(e, null, error));
+      }
+    }
+    function validate(specs) {
+      if (destroyed) throw new Error('pool destroyed');
+      const list = unique(specs);
+      for (const s of list) {
+        if (s.compressedBytes > maxResponseBytes) throw new Error(`input capacity exceeded: ${s.url}`);
+        const e = entries.get(s.url);
+        if (e && (!same(e.spec, s) || e.abandoned || e.status === 'release-failed')) {
+          throw new Error(`conflicting, cancelled or failed cleanup image metadata: ${s.url}`);
+        }
+      }
+      return list;
+    }
+    function acquireReady(specs, { generation, signal } = {}) {
+      const list = validate(specs);
+      if (signal?.aborted) return null;
+      const found = list.map(s => entries.get(s.url));
+      if (found.some(e => !e || e.status !== 'ready')) return null;
+      const result = hold(found, generation); emit(); return result;
+    }
+    function prepare(specs, { signal, generation } = {}) {
+      try {
+        const list = validate(specs);
+        if (signal?.aborted) throw new Error('image request aborted');
+        const wanted = new Set(list.map(s => s.url));
+        const extra = list.reduce((sum, s) => sum + (entries.has(s.url) ? 0 : s.decodedBytes), 0);
+        const cold = [...entries.values()].filter(e => e.status === 'ready' && !e.refs && !e.users.size && !wanted.has(e.spec.url))
+          .sort((a, b) => a.used - b.used);
+        let required = snapshot().imageBytes + extra - maxBytes;
+        if (required > cold.reduce((sum, e) => sum + e.spec.decodedBytes, 0)) throw new Error('image capacity exceeded');
+        for (const e of cold) { if (required <= 0) break; required -= e.spec.decodedBytes; remove(e); }
+        if (snapshot().imageBytes + extra > maxBytes) throw new Error('image capacity exceeded after failed cleanup');
+        const frameEntries = list.map(s => {
+          let e = entries.get(s.url);
+          if (!e) {
+            e = { spec: s, status: 'queued', users: new Set(), refs: 0, used: ++clock, abandoned: false };
+            entries.set(s.url, e);
+          }
+          return e;
+        });
+        return new Promise((resolve, rejectPromise) => {
+          const r = { entries: frameEntries, signal, generation, resolve, reject: rejectPromise };
+          r.abort = () => { reject(r, new Error('image request aborted')); emit(); pump(); };
+          requests.add(r); frameEntries.forEach(e => e.users.add(r));
+          signal?.addEventListener('abort', r.abort, { once: true });
+          readyRequests(); emit(); pump();
+        });
+      } catch (error) { return Promise.reject(error); }
+    }
+    function releaseLease(lease) {
+      const record = leases.get(lease); if (!record) return;
+      leases.delete(lease);
+      for (const e of record.entries) { e.refs--; e.used = ++clock; orphan(e); }
+      emit();
+    }
+    function cancel(generation) {
+      for (const r of [...requests]) if (r.generation === generation) reject(r, new Error('image generation cancelled'));
+      for (const [lease, r] of leases) if (r.generation === generation) releaseLease(lease);
+      emit(); pump();
+    }
+    function destroy() {
+      if (destroyed) return;
+      destroyed = true;
+      for (const r of [...requests]) reject(r, new Error('pool destroyed'));
+      for (const lease of [...leases.keys()]) releaseLease(lease);
+      for (const e of [...entries.values()]) orphan(e);
+      emit();
+    }
+    emit();
+    return { prepare, acquireReady, releaseLease, cancel, snapshot, destroy };
+  }
+
+  // resources is a bounded URL->page-metadata Map or descriptor array supplied by
+  // the caller's selected groups. Static/fallback/upload/compatibility branches
+  // must be passed explicitly; the collector neither guesses sizes nor scans a library.
+  function collectFrameImages(frame, { resources = [], staticImages = [], compatibilityImages = [] } = {}) {
+    const metadata = resources instanceof Map ? resources : new Map(resources.map(s => [s.url, s]));
+    const selected = [], seen = new Set();
+    function motion(item) {
+      const m = item?.motion;
+      if (!m || seen.has(m)) return;
+      seen.add(m);
+      const descriptor = metadata.get(m.url);
+      if (!descriptor) throw new Error(`missing image metadata: ${m.url}`);
+      selected.push(descriptor);
+    }
+    motion(frame?.actors?.a); motion(frame?.actors?.b);
+    motion(frame?.view?.me); motion(frame?.view?.opponent);
+    for (const name of ['projectiles', 'zones', 'guardians']) for (const item of frame?.view?.game?.[name] || []) motion(item);
+    for (const item of frame?.fx || []) motion(item);
+    return unique([...selected, ...staticImages, ...compatibilityImages]);
+  }
+  function measureResidencyBudget({ imageBytes, variantBytes, canvasPixels, metadataBytes, responseBytes, profile = 'compact' } = {}) {
+    const values = { imageBytes, variantBytes, canvasPixels, metadataBytes, responseBytes };
+    const issues = [];
+    for (const [name, value] of Object.entries(values)) {
+      if (!integer(value) || (name === 'canvasPixels' && value === 0)) { issues.push(`unknown or invalid ${name}`); values[name] = null; }
+    }
+    const items = { imageBytes: values.imageBytes, variantBytes: values.variantBytes,
+      canvasBytes: values.canvasPixels === null ? null : values.canvasPixels * 4,
+      metadataBytes: values.metadataBytes, responseBytes: values.responseBytes };
+    // The existing variant cache always owns a two-MiB budget reservation,
+    // including when currently empty; its modeled graphics copy reserves the same.
+    const reservations = { variantBytes: 2 * MiB };
+    const graphicsCopies = { imageBytes: items.imageBytes, canvasBytes: items.canvasBytes, variantBytes: reservations.variantBytes };
+    const known = !Object.values(items).includes(null);
+    const totalBytes = known ? Object.values(items).reduce((a, b) => a + b, 0) - items.variantBytes + reservations.variantBytes
+      + Object.values(graphicsCopies).reduce((a, b) => a + b, 0) : null;
+    for (const [name, limit] of Object.entries({ imageBytes: 8 * MiB, variantBytes: 2 * MiB, metadataBytes: 6 * MiB, responseBytes: 2 * MiB })) {
+      if (values[name] !== null && values[name] > limit) issues.push(`${name} exceeds ${limit}`);
+    }
+    const profiles = {};
+    for (const [name, limits] of Object.entries({ compact: [64 * MiB, 3686400], standard: [96 * MiB, 8294400] })) {
+      const reasons = issues.slice();
+      if (values.canvasPixels !== null && values.canvasPixels > limits[1]) reasons.push('canvasPixels exceeds profile');
+      if (totalBytes !== null && totalBytes > limits[0]) reasons.push('total exceeds profile');
+      profiles[name] = { limitBytes: limits[0], maxCanvasPixels: limits[1], pass: reasons.length === 0,
+        headroomBytes: totalBytes === null ? null : limits[0] - totalBytes, issues: reasons };
+    }
+    const selected = profiles[profile];
+    if (!selected) issues.push('unknown profile');
+    return { profile, items, reservations, graphicsCopies, totalBytes, profiles, pass: !!selected?.pass,
+      headroomBytes: selected?.headroomBytes ?? null, issues: selected ? selected.issues : issues };
+  }
+  return { createPool, collectFrameImages, measureResidencyBudget };
+});
