@@ -1,4 +1,13 @@
 {
+  "review_2026_11_17": {
+    "status": "not_accepted_budget_gate_stopped",
+    "record": "复核_2026-11-17/README.md",
+    "originalNumbersScope": "以下原报告数据为64像素草稿的图片构建统计，不证明美术或完整内存预算通过",
+    "knownMixedRgbaCanvasReserveBytesAt960Dpr2": 70299648,
+    "compactLimitBytes": 67108864,
+    "jsHeapAndGpu": "unmeasured; do not substitute zero",
+    "art": "单张静态图变体和128到64最近邻降采样不满足已通过手绘样例标准"
+  },
   "schemaVersion": 1,
   "task": "Task 1 第一批14个技能",
   "date": "2026-11-15",

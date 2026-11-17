@@ -1,0 +1,3623 @@
+{
+  "date": "2026-11-17T00:54:06.166Z",
+  "scratch": "E:\\github\\clawclash\\QA\\巫师对决全量手绘扩展_2026-11-15\\复核_2026-11-17\\budget\\scratch-2026-11-17T00-54-03-098Z-285983d9",
+  "method": {
+    "loadoutsPerSeat": 3375,
+    "unorderedPairsIncludingSame": 5697000,
+    "stageCount": 98,
+    "original128VerifiedByExact64NearestNeighbor": true,
+    "allPagesDeduplicateByUrl": true,
+    "crossGroupUrlAliasesCheckedAndAbsent": true,
+    "productFilesWritten": false,
+    "browserJsHeapMeasured": false,
+    "browserGpuMeasured": false,
+    "canvasFormula": "actual render.fitCanvas, one backing canvas, RGBA only; no extra compositor copies"
+  },
+  "baselineSpecification": {
+    "approvedSampleDecodedBytes": 37107712,
+    "measuredSample": {
+      "compressed": 13055564,
+      "decoded": 37107712,
+      "pageCount": 12
+    },
+    "frameVariantReserveBytes": 2097152,
+    "compactLimitBytes": 67108864,
+    "standardLimitBytes": 100663296
+  },
+  "sourceInventory": [
+    {
+      "id": "stun",
+      "stage": "cast",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "b455315e7653b7ca138e1062376918545b0c1a3720b8e90b95419b5bf13f8d18",
+      "reconstructedSha256": "ed15125547624559387391ecd9dfc1487e5e7f127c8969a067b616fc86aadf3e"
+    },
+    {
+      "id": "stun",
+      "stage": "flight",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "02135700fd6736dd0bc3270491eb7c871e150324c9d9cac1029636dffd6942d4",
+      "reconstructedSha256": "3d6df0a1783426245493470c3f9de1997816a20395ea4ca9164c22e1758a440f"
+    },
+    {
+      "id": "stun",
+      "stage": "impact",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "22b1f4cf1ecd6ff6b4d6f3f541eba0dd5c5a4eb75982d3e44819c3d755760172",
+      "reconstructedSha256": "ac8ea72da95763c3c6506676c6cc48fb0770b358114eeafd6b656b09bb4ee6bc"
+    },
+    {
+      "id": "stun",
+      "stage": "blocked",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "b5c06b627afce788032165aa8792fd653bcde80fc5ffff6994962d42710cb91b",
+      "reconstructedSha256": "16c2ffe41df43e8433564e46f917ba26c04aadaebfb173258e89e715724e13ec"
+    },
+    {
+      "id": "stun",
+      "stage": "end",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "620b2eb4f78ed6d4e72b251fc3aad17f12a84d07b424d52e70031a87a92da8cb",
+      "reconstructedSha256": "166bc5beb0c5a437b04c65748b194bd8c872dde5854c5e2ff129eb99474ddee9"
+    },
+    {
+      "id": "stun",
+      "stage": "status",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "db1a8d3f910d4b495fb8eca016d2cc5eae6378aac7d98667151a61092a32e77b",
+      "reconstructedSha256": "9bad8c60e19d710e68f7ba89a080542bcfdc877abe04d6f8130518fdee67911d"
+    },
+    {
+      "id": "stun",
+      "stage": "expire",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "0b8524f8bb8be8c8160582bfbd10d6c2ee779d746a2e309fa7e96a6997fca3ce",
+      "reconstructedSha256": "ce68c8ffa97b3083b864ac77b2f509872b8f66e5c7c53eb6596845b8de562153"
+    },
+    {
+      "id": "disarm",
+      "stage": "cast",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "2cb22a024ff79d27e234b7e1061ab80002832f49d078c01cf1855862f812fa1d",
+      "reconstructedSha256": "1789853394f68470fff100f04d72aa5a4060cca2e9e5e26e2b16529ceee20f33"
+    },
+    {
+      "id": "disarm",
+      "stage": "flight",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "b4e30fc58b13f13b21086c38291e290bfdaa0c112a24007853cdc497cba0b43d",
+      "reconstructedSha256": "985da573343aa3096557bcb55b8f4c367c66223579030fe5522ef51ab444841e"
+    },
+    {
+      "id": "disarm",
+      "stage": "impact",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "187e0657588faade853e57e7bbc28b1a8361db1ee01deb8480ba55330c7bcbd2",
+      "reconstructedSha256": "bf583f8f4cbe0230756f26997d50624f62cded899d623d8661d3c84ee16ceefd"
+    },
+    {
+      "id": "disarm",
+      "stage": "blocked",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "f3b52797fa383f058eb6e5996b57b8f69218a60a75f6784f104f7b838428ee4e",
+      "reconstructedSha256": "90daf13205673fc02f741b5fa611cc5d59547647c061e02aaf68a9e5facfd931"
+    },
+    {
+      "id": "disarm",
+      "stage": "end",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "bc43561c1227e712dd01d95af09bfe728b0d973ece0641802951bb0005b4e1d5",
+      "reconstructedSha256": "9bfcdca39268f3b2edd85c6ffbdc8429471ad0f0ef853f63eef0be2d77f7e037"
+    },
+    {
+      "id": "disarm",
+      "stage": "status",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "fd8770403652326297cad7782e72b7aaff7635c92bc183dbe5bad445f18d4c23",
+      "reconstructedSha256": "e11b6a9b5a2174c54f8be2f68b5c874730146471c772deab50ace84f6aaf4bcf"
+    },
+    {
+      "id": "disarm",
+      "stage": "expire",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "2cc2eb3cad83b57921cd3abbad9229a87bcb3876de4e5db6239a18fefdffd578",
+      "reconstructedSha256": "b4df8521c3bc2f1337dff8cb51ced8b1a3cf9519215014daa9c313ea495f9f8b"
+    },
+    {
+      "id": "tickle",
+      "stage": "cast",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "5c87e4e3b67d8c56c18c1a9ac6fe524df23dff591ae4b96b03593854a0cb8cd3",
+      "reconstructedSha256": "fd89933b641593d74a5221ef518b4c7d331db57e4407064872a817e12e513a7b"
+    },
+    {
+      "id": "tickle",
+      "stage": "flight",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "d1960b013e2b9842375ecca5194f42529313f70d6e315d72b86e3e0017846b6b",
+      "reconstructedSha256": "d53d2bb395c5137c92ef6cbe36cf2022fe2605a3f1f1dbd7427a6284e0baa140"
+    },
+    {
+      "id": "tickle",
+      "stage": "impact",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "2696bb73ab64ff772612839dc1ed631a7a8205bfe40faf271fe7f92777bf4b04",
+      "reconstructedSha256": "73be8c51f11179ed237374d59ad9ceed0e748fba38dae2891bbc2f43f9e373d7"
+    },
+    {
+      "id": "tickle",
+      "stage": "blocked",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "44f1e1acc4f3c242a74e49c665db4b30e2c6829c29e232bdfc0cc1641bdcee86",
+      "reconstructedSha256": "c591bc5aa621f66bd8054cc0c8b76c90fa0b2ed6cda99fa48dcdd013232812ff"
+    },
+    {
+      "id": "tickle",
+      "stage": "end",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "50a8fe79b23b857b75e6ea2fbf9e9be76b4a84229eb770add7472071eacfb6c3",
+      "reconstructedSha256": "7f104e3bd684f0177260cd8fc4d6c95a7a98f6249f4fe128404490152c4f5478"
+    },
+    {
+      "id": "tickle",
+      "stage": "status",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "fba8ef1c14944443cbe2a60c1e6636b3842b26d6a321efdfb3d16a01c8412958",
+      "reconstructedSha256": "0973ddd703e9bb776d4a8307e61b169bf341be47e4ebf3df0934d481afdccb68"
+    },
+    {
+      "id": "tickle",
+      "stage": "expire",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "39d48b078cbed7c9488f8ef4dffa5c669c07738b49b486a89050ecdb5f23672b",
+      "reconstructedSha256": "7f632168c9c00abee2951b19f4103a09a95560558a36813cc40750a9ef7d3ebf"
+    },
+    {
+      "id": "frost",
+      "stage": "cast",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "2e31fe90f113ce38bbf3c60541ccade6f443f2ed6244de2ed087be9392bb401d",
+      "reconstructedSha256": "b4e80880678a457a4ec3d914115230533b2a14ec71deb198fe5e392fc963de8d"
+    },
+    {
+      "id": "frost",
+      "stage": "flight",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "cea491294229e8260def65573247daf0b20519dada44f6fc9f42ee507652aa9d",
+      "reconstructedSha256": "52389dabae7ff3672dc9e236a411e6666280da2f9e7208d98b30a5799bb05ee9"
+    },
+    {
+      "id": "frost",
+      "stage": "impact",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "a530e0c7f4454f5a007447284af85efb093e7e64c2be37859ac824d661afe249",
+      "reconstructedSha256": "bd2118004163bfeaef79d3befbcffb5daf9155b41c172f85c92b167147ed4c45"
+    },
+    {
+      "id": "frost",
+      "stage": "blocked",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "81a26e0dcdc3dd77fad691cda01fd5f218f9881e8f7b1b35df69ceeba8e2a1f1",
+      "reconstructedSha256": "097203699d7079fdef9e617cd620db7df497fb4df4a5ccee751cdcbca4a248e1"
+    },
+    {
+      "id": "frost",
+      "stage": "end",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "1817b7b786b75f0aa6a06b5c44477e9c9c0365ac6d8717638cad38441ee11bc4",
+      "reconstructedSha256": "8c157239ff3ff12f8c5c7bc5fe8520751a6669d3cc141b535db729f2d72d298c"
+    },
+    {
+      "id": "frost",
+      "stage": "status",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "9745a81bbb9f5ee0270af6b74fd7229acaf7f11f72230551f5ae7e591cfbcdfc",
+      "reconstructedSha256": "103b55d6e6fed8dcb18f6d9898c2200b1812619bfe655545b7e5fb18f3b72b8a"
+    },
+    {
+      "id": "frost",
+      "stage": "expire",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "fa6218c3a21d19d27f33fa95d93cdc1388b1f426e0a0f3a83bef046671e04ee6",
+      "reconstructedSha256": "b09988dea4c5ad3989981eac7e959256464673a05e360615e5ab73143bbb59de"
+    },
+    {
+      "id": "cleave",
+      "stage": "cast",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "b956ef5f742579931f64c7d3197519d0773d05a8c6a209b754d690ff6777cc35",
+      "reconstructedSha256": "ddf49d65f0c4707887c807248432aab454de536991ecd6b40bdc831779876d46"
+    },
+    {
+      "id": "cleave",
+      "stage": "flight",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "b5b4699bb67cae924971ff1de4e5265b3fecf349ebc0a1d0650a5a7c039ecb7b",
+      "reconstructedSha256": "cb77c410625a05c4976e4466a6151a58ee44612d13b3bd7ba38fe9662c886da3"
+    },
+    {
+      "id": "cleave",
+      "stage": "impact",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "0cc5e4c839834955d747a82f99638e688ebe838d5942ee384bfbb8b60f30e04f",
+      "reconstructedSha256": "c254d0ecfa743ea82e1125624ba23e781c53466ed7a05aa345423c0882cc769b"
+    },
+    {
+      "id": "cleave",
+      "stage": "blocked",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "160cbe540584ed6cd0259d649c2a072381b7f65c0b39b9dbca93c03aed0d586a",
+      "reconstructedSha256": "dbf33656db94c213d9fde89c36d10d392445f0bf78a4666adceaf27d9cc9f805"
+    },
+    {
+      "id": "cleave",
+      "stage": "end",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "99fe70ae81e43d493e0a362cd4d2528f5afa85fb2f98a31dd78882f72119fde4",
+      "reconstructedSha256": "fdc28fdd8b994c8905c9a723baa55e5eafd08894aea5e1aad44a644b4907bee2"
+    },
+    {
+      "id": "cleave",
+      "stage": "status",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "64233b7ddb634011b4d815ad2b8fa37939508a477581bf9e923c3418ddc7d7ea",
+      "reconstructedSha256": "c6627e4ae93e7bbcbc7ab7c784ae013b052b8770e51d4542f6dfe54836524f4d"
+    },
+    {
+      "id": "cleave",
+      "stage": "expire",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "d2ad823dd7f884ac6981d1228a08276b854b6dd2f9dfc1d43c4f42fc8bbae2e9",
+      "reconstructedSha256": "3aa9d10f000eb357e5424d81aef228b3b974bd00d66722b09622380c34717064"
+    },
+    {
+      "id": "petrify",
+      "stage": "cast",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "c600b0a7518811aa9f6dd7927856310bd0f431d9dec2937d6b75b105438062e9",
+      "reconstructedSha256": "54cfccc610d6cf550844ec23511a54a3860fb9ccc64e3b2e76924feb5d8b7bb1"
+    },
+    {
+      "id": "petrify",
+      "stage": "flight",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "8ed5852a52fe6e9cb229bc4b64d6f087545bd961e828cfb2d67179a7ee869926",
+      "reconstructedSha256": "a20df8fdb8813b75b3869c4f56ebdecb90fe886f2118b0d72543c034b1d57532"
+    },
+    {
+      "id": "petrify",
+      "stage": "impact",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "3ca35172218f3e3fddf1f106163fb9d030dfbad71c272a3a73f148d139e602e1",
+      "reconstructedSha256": "ccd3cb8fe92a9992d2871e42e3b29c3d6d5f3231687d58827ea59adca4a311fd"
+    },
+    {
+      "id": "petrify",
+      "stage": "blocked",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "fd47e791d6442e55389eaa7470088248c8dede12b00617431eb83b0aeb038254",
+      "reconstructedSha256": "f1b8b3c0aea300c7be3cd666df10fbe28c4b7cde688b932c3e406b17f01e09a2"
+    },
+    {
+      "id": "petrify",
+      "stage": "end",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "ce0726d09b8b3b8c2c2cea291c67d80900dd2c6b6252b7c1e287aa49dc490e4c",
+      "reconstructedSha256": "5caac9b3988fa434215b5da553a0381b7ca82169239be80f10996cf409cb3f78"
+    },
+    {
+      "id": "petrify",
+      "stage": "status",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "dab514c5c3c2eafe99c7e533dae3e67952babe85b04a0c3762ef33fe435d3a63",
+      "reconstructedSha256": "891379948a58a89509ef2d140b2dec77c1d654888216fa10de5ca9839f849326"
+    },
+    {
+      "id": "petrify",
+      "stage": "expire",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "e65417d30c996ad148a1b83cfc78c173ca35990286d6219c6adb3cb29a1a4991",
+      "reconstructedSha256": "bc0877ff4eba50248742cc074397ce1b1d35b8807b2cbf9a9a6b3fe0eb1b1da9"
+    },
+    {
+      "id": "impede",
+      "stage": "cast",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "1b4bb67e3e424ec2b667c8e44b95d684d37869ff08db95cc56e6c11f7c4281e1",
+      "reconstructedSha256": "16f1253b33a85d4e0161ba073cd27d006d24c5de5e2bbb472317f13aed6d5988"
+    },
+    {
+      "id": "impede",
+      "stage": "flight",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "863178bf65de6c37903b16fb25f02e1fa647df8d67ac0a550591c99f8f12f504",
+      "reconstructedSha256": "8da2350d78b5434e6818106c106dfa4456b4e27ff5d71d711e02cbe518b1f047"
+    },
+    {
+      "id": "impede",
+      "stage": "impact",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "a357e8e4f7b630a1cc3cef787b817bce9483e1f5659d5ed4624ad02e3f89f0db",
+      "reconstructedSha256": "2a43c48a00b5faa4246fc9a8add27882244b46747e97ba930cd7a48688ebee1c"
+    },
+    {
+      "id": "impede",
+      "stage": "blocked",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "10dda3eb4cc6312e56fd59d8b72582fa6a701b11fe9ba1fd53623213a327cb1d",
+      "reconstructedSha256": "90200087accbacf5bac9ec0928046b26e01a9a96db28f57ad9670b22603b8886"
+    },
+    {
+      "id": "impede",
+      "stage": "end",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "81bcc3826b4099a029c9af0c3734ccfacbb50f3f4e6506a0f45bd0f8c87fa1e9",
+      "reconstructedSha256": "c77876e86a75001d4adc9a8d38eba0039e801ef47a39fcb15b477067d41f1c1e"
+    },
+    {
+      "id": "impede",
+      "stage": "status",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "b46111785f93211d3dd5deb1fb5e947e6d55ad152107aa40118bc0b20b6e613c",
+      "reconstructedSha256": "6046098c30360a1d68dc1c5b4b790c88947c3b86d1aeb583c8156e32bd5d40db"
+    },
+    {
+      "id": "impede",
+      "stage": "expire",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "7837b8095e8bfbe25470d69269de9f15f96c05a030d04c63a67ae37a488782b2",
+      "reconstructedSha256": "323e82868045078d0540ab146e5fcf9bdc689a176fbe76185f8393262aaeb107"
+    },
+    {
+      "id": "silence",
+      "stage": "cast",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "58f26a7620ac959616d18909a058fb8a9197a38162613004c8697afa8a568f3a",
+      "reconstructedSha256": "6435d10042640c8f9a95e7526e7eeacfe1484c1a35aeb02656af7737370e5d86"
+    },
+    {
+      "id": "silence",
+      "stage": "flight",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "c7e4c02754a76d351a1bcf5d27c232d2c71f6ccad3c5ab487f60e4406cba442f",
+      "reconstructedSha256": "e92051fa36939d724460f4cd08a67b65a93708709547059815531f9cff618c35"
+    },
+    {
+      "id": "silence",
+      "stage": "impact",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "7eafbde54a4106f40619c43dfabe80c139f58b260bfe522cc6781bf293b5dd67",
+      "reconstructedSha256": "dbdf4270d4c97e3e9166edc862f802fcaf4343547a03311dc97bf0d775c975f7"
+    },
+    {
+      "id": "silence",
+      "stage": "blocked",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "f7cd26f41d56f205bbe03e38728ff9315d8333feb3cf7270701b06b0f1358152",
+      "reconstructedSha256": "9798fececb53c4f2c6c8f0bb3d0c6c4a19ebf42691b39453c8f66cac7fb35908"
+    },
+    {
+      "id": "silence",
+      "stage": "end",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "2e70ef13432c2a1ab366c4e4f878f63e72c319d0eaa597f52230c9e24acb8dc7",
+      "reconstructedSha256": "b254d9f2c381e387d6d39e4afb91505b3930c0002a39246cbff20ba381ef0d12"
+    },
+    {
+      "id": "silence",
+      "stage": "status",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "c9359886458a389735c2598ce19345c7bdbe5cb540b0f9b2d59a0ff15103418b",
+      "reconstructedSha256": "c9a4227c65e0962ee5b1986fa75fe742909e8344454ed291ca2c7ac4eed71f24"
+    },
+    {
+      "id": "silence",
+      "stage": "expire",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "0e4a58f98ededde08603d34bcd1a134d2f468bb823f1902671a6e43f3425ec13",
+      "reconstructedSha256": "f4ffd8f7e4c6d606639348c0776feda796bc76a980b01a9a378d2815ce4b911c"
+    },
+    {
+      "id": "dispel",
+      "stage": "cast",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "792e4ba234ca0993eda4d576623154f8c9ae00551c7c0ac09c3b3e64a8dfeb37",
+      "reconstructedSha256": "a6d5a8867fcaec20438114369d234fb9abb6d3d1815cd1a5acce7372d4f5d43e"
+    },
+    {
+      "id": "dispel",
+      "stage": "flight",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "0b1d80e6d4ab0dc8bced02c2c2d41dfbe1f0a65743bd40cbc39151461aebf11c",
+      "reconstructedSha256": "f2b0d07c9522a4439586ed5d634132fe8a1cf71a2a768bbf97effe0448e910d0"
+    },
+    {
+      "id": "dispel",
+      "stage": "impact",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "5ef0dc270dd96c422a0ee448d270ca93ca7bf8fc10e6c06900ac6cc9b44faa9c",
+      "reconstructedSha256": "f6c81e5521efe0b607bc904202c1d455aa73e023d3a5fc31675920f6eeb854e5"
+    },
+    {
+      "id": "dispel",
+      "stage": "blocked",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "c67a26d0df4257158b0a64350bc70bcb1831ba4c1b9d1608627a777c4b490d45",
+      "reconstructedSha256": "ee0cde8be5b700a1b624b4053a1294e2fd097c568f2c0bc01be6eaab0bed5bca"
+    },
+    {
+      "id": "dispel",
+      "stage": "end",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "2290a91ae8e027c7127c3a8f334e7382f7633a5d426a584905dfaff7180804f3",
+      "reconstructedSha256": "a3a2414b718da990ae8cedd19ff4c09a7b8284b28e5b46891da3973caba0d776"
+    },
+    {
+      "id": "dispel",
+      "stage": "status",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "ea74193f237e27e8d8636fe3631df50696ad80e7e39dbda765dd91a263cbf193",
+      "reconstructedSha256": "4dbbd0e03783b4616ff5d6089970633958ade4be0610092f19ddb590a40750cc"
+    },
+    {
+      "id": "dispel",
+      "stage": "expire",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "75619535769f49208b3f28d2ad003aa8c45b1342cc29e3c76ea1a18fca537ab6",
+      "reconstructedSha256": "819fdfb55a53fc65f221345c24f5db4534f581c21de1641f96d5ec213045a5ef"
+    },
+    {
+      "id": "dance",
+      "stage": "cast",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "4143870bdfc9e762a1a2c408cb478fc371ff11f8595767a88ff83f5c29258d6d",
+      "reconstructedSha256": "cd6e8c6941c57fabe3fcf2061fb87a386521c57efefd4ebbfcf0f377bd622ad4"
+    },
+    {
+      "id": "dance",
+      "stage": "flight",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "3b75dd577e4395c0de2d0e4d4e96dc315e228b319dc12488ca2c7387851e908f",
+      "reconstructedSha256": "eed38d578cbacda7312577ec44b8f22268e9745b8e6632125e593a0fb5915c01"
+    },
+    {
+      "id": "dance",
+      "stage": "impact",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "588fb7e754b78388ec040d248e3d09186a12a408e090fd1db25394a63544cc66",
+      "reconstructedSha256": "85303444c90408fb02bfb5158f67eb959f017de353e25e07d961e6d59dfa570f"
+    },
+    {
+      "id": "dance",
+      "stage": "blocked",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "3809e3ef313c7c7129d17df270743f42a3c711e04b3a19c533decefeae1c2d2f",
+      "reconstructedSha256": "e446646adbb3522d61b54948a8e3c8ff501cf0caead12abdec87dc9416add3f0"
+    },
+    {
+      "id": "dance",
+      "stage": "end",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "5b324abc3ea1eccccec597c1cce027c803b7cddadf9f5211bd0fb88e40de3a9d",
+      "reconstructedSha256": "3bcb0a6aa9173c4ba493b44405b7dfd2879450f65be0772fb9fe7ba1f5e537dc"
+    },
+    {
+      "id": "dance",
+      "stage": "status",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "ff32e37c1668a009a1ee77ef9d4b799c74552293d3f700bedd04ee0e888f46c2",
+      "reconstructedSha256": "42c64980fa9a0c5645f3de023da39d7c87a82af73fbfb2d39092776fc265c05a"
+    },
+    {
+      "id": "dance",
+      "stage": "expire",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "94ccf9aa95bc118005d008320b98da1fc7cf9e545512898e345e4d3767743789",
+      "reconstructedSha256": "40a06fe364915ebcfe99ed6c5d7d1db0645129b89ae7838af432ee82c48b60a6"
+    },
+    {
+      "id": "shatter",
+      "stage": "cast",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "f8328e5330c580c5c2e9e326308b26fa195a540bc527eb4cbdb5ef3a10456277",
+      "reconstructedSha256": "da4f510b08b0b333029a22c3db785c627e5c49f55ff4feac5d3addf199a13824"
+    },
+    {
+      "id": "shatter",
+      "stage": "flight",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "9c6e37c2bf0ea4ff7dd3b13de3ad51d069d7d6a86ca1ff1f6ec7eee0d8c91c1a",
+      "reconstructedSha256": "b38edb5bb608aa4828f681fe1303b03aedddc480abb5850bf8624c465d6e222d"
+    },
+    {
+      "id": "shatter",
+      "stage": "impact",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "b63705292b11646ecdb74c90164cb6ff856a91b59eb5fbe6f83c9f8a296de125",
+      "reconstructedSha256": "5bce45e8e34e41fe26663e7a697cf6dd4b1271724b87dc9c5d49d4ecace5b318"
+    },
+    {
+      "id": "shatter",
+      "stage": "blocked",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "f078b843f9b81ae8be4b91c362f0a76d92904ad846fd6ddbb9bd41073552d685",
+      "reconstructedSha256": "9b40c1183d06e9c95d8acc889eae7802e0dda4de88b1db11b5b772368b465361"
+    },
+    {
+      "id": "shatter",
+      "stage": "end",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "a46281c80336862acb935551c8e37ab56d1105234d5e2ef1eb069a65905a9306",
+      "reconstructedSha256": "bbac1e57506f877d0131c44a2451f9cdd02ec5633ec29de29cf5ad576dccffad"
+    },
+    {
+      "id": "shatter",
+      "stage": "status",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "fbcdfe2a4c95fcc4d716034abe00157bf84283488c36a3f4050eccf280e381cb",
+      "reconstructedSha256": "7d41d6b8568eecfd4ac181a7b8a3db4670442e6f6746c883250f91a21cf2208a"
+    },
+    {
+      "id": "shatter",
+      "stage": "expire",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "a9c738f74c15187f6e1e10fc1df2853ce11b11930a2d150ff14ce8d1fd67f7a9",
+      "reconstructedSha256": "b63a0f38cfa8b1a9b526bb3f80015dc26d0f6c175ae6c6cdd9af719aaa93ca71"
+    },
+    {
+      "id": "shadowblade",
+      "stage": "cast",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "53804dbeb929ce1ca4b15930c330180e32b836b71a1c73a15ddb5beaf0b362a1",
+      "reconstructedSha256": "b461c8c2093eb8e87f79ab411db46553d4f93d82fe3de440813751033133890a"
+    },
+    {
+      "id": "shadowblade",
+      "stage": "flight",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "dd58dab574eae125d8bb96a0af8187fb5cefe7be544c8700aabf6bb3f48f17b5",
+      "reconstructedSha256": "f65df2ce24129fb1e0afd9af7843a4c1dcc6bd16a30ff6fee591ecc6221efbb5"
+    },
+    {
+      "id": "shadowblade",
+      "stage": "impact",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "421b2aa437267971a0a4ccee5e9261ecc8591105ca18c3434dd9ed91c80b45b8",
+      "reconstructedSha256": "079c0719416baad5d2b5ea6e2593f062ccbdcea62e495ac2c310d3e1316cc201"
+    },
+    {
+      "id": "shadowblade",
+      "stage": "blocked",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "4bd982fe4eddf8c043e18d3682ed07a4554175c241b835fe77e3fb48f4ba41d9",
+      "reconstructedSha256": "93d45f5e298d1b550ffe5016b26cbc78391b7f29b3824678c0052c56a6fabe95"
+    },
+    {
+      "id": "shadowblade",
+      "stage": "end",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "7594f4d72f9edc3394325bc2d3093699a50c219b5a854ad5e43fc9005407fc65",
+      "reconstructedSha256": "cba426c7b8b34c1db6b3608c90c2060ac256f0584c1c29cfc267bf9701ddbab6"
+    },
+    {
+      "id": "shadowblade",
+      "stage": "status",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "b3753bcc35d0446b6f1eebbb704816a970bcf8c513f329ff9dfc5e8a5d786d8e",
+      "reconstructedSha256": "a2c7dd722899c3b47562b240c0e50e54c7d76efe576a496ef635907e1b149511"
+    },
+    {
+      "id": "shadowblade",
+      "stage": "expire",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "bca5ef124a7dd1754b402532cd3036f4eb6b5c86a55081db6f70c89982149fa3",
+      "reconstructedSha256": "d45d5fd2571b90c9eccfad5e682b9fe4a7a4f21f1287456e5bb2f2ef9343ca42"
+    },
+    {
+      "id": "hang",
+      "stage": "cast",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "819fb8ad6658c2ce42e756df0fee3d346cf5a35d8517f03919494bc0dd0db506",
+      "reconstructedSha256": "a2c55febc06ff42c0996e30de7caabff49efba2b9a10eaf035ce7c95a5628946"
+    },
+    {
+      "id": "hang",
+      "stage": "flight",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "562f9fe67a62269fbed04858ff3c27b91551a69f5d67537af36198fdbe378b76",
+      "reconstructedSha256": "39a7235659f734dbc354fc608de0857eceb27ecec4dcb4785a75c8023e035894"
+    },
+    {
+      "id": "hang",
+      "stage": "impact",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "9b7d9c93dbad38a2d909ea21c8c25caa925b464276ff95e2d43d0d9c55d04283",
+      "reconstructedSha256": "b9076de6fe2f22449ac9c33adad14e94fe6c2ee09e2acb52e55899f6cf2d1ade"
+    },
+    {
+      "id": "hang",
+      "stage": "blocked",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "e09eb2424366903d68c942741d6071f1beadc13b1db4635bd07dd3ab2afe504c",
+      "reconstructedSha256": "782176dd42faf87ec67341240cd031e7049447eddfb185c659dc84ec2be09286"
+    },
+    {
+      "id": "hang",
+      "stage": "end",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "cab31be2b03877e9f51e0c93e9592c115df49ea866a7f694fbb2e7e747e8646a",
+      "reconstructedSha256": "d617768dc534710305e43599744205185d539ab3d1974a09ff30ac973aaea99b"
+    },
+    {
+      "id": "hang",
+      "stage": "status",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "cdbf33953a6c61790eacb1ffe77738d0fc5df49ec6061eb8ab9d0af904412045",
+      "reconstructedSha256": "27599050d8dc274fac87d20555bfdbe1d46aa49f1b292eb58df537f6d02da62d"
+    },
+    {
+      "id": "hang",
+      "stage": "expire",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "6fc3ca6c532e112647b740d5020cbab865dde67faa34f5e94f93f5c6b81d6df2",
+      "reconstructedSha256": "a2c04f09a14f95f86a661ec20e18f9ea1f2a0252b66b5fe5774e54054957a563"
+    },
+    {
+      "id": "hellfire",
+      "stage": "cast",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "fc1a9046850741ca6bde8e08bece184cdaa463346629895d9a5733615f4ef57d",
+      "reconstructedSha256": "df2bb44ecaf4ddd5c0ab51bf6abbf7ba5bbaac737cf10c77986e7427b12edd4b"
+    },
+    {
+      "id": "hellfire",
+      "stage": "flight",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "1331bba93434d160bc3a0ecda29f4dda4ee50e71179ba13263f861067934bd79",
+      "reconstructedSha256": "85f89b1ddb791de758c1d511a3e1f8c56bfc53ada2772460ecc48b27af44c7b5"
+    },
+    {
+      "id": "hellfire",
+      "stage": "impact",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "6e046876879f46a296463cbf58fc45e2bf90044bd894d4c861b94beffcbda5ad",
+      "reconstructedSha256": "fec477f3cfd14f7c449c7ecdf4e675c1ae960a8fe3f9921bdea9b8a8df37d6b8"
+    },
+    {
+      "id": "hellfire",
+      "stage": "blocked",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "339f18786b83e220878ab7e899a2aa069412bff50d1bcdd8cc39ef1050dffd83",
+      "reconstructedSha256": "a36e46d9acaab24334e8470d0be79ff5f6a742c12a7f369e23ad139662f687b5"
+    },
+    {
+      "id": "hellfire",
+      "stage": "end",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "8963c1dc5fd8fe237b66024942bc135f2dd7ac21224abe573ded4693858b5351",
+      "reconstructedSha256": "797f9bc36f851f1e1878a9bb61f4315042ab29a4c3a1d6299af9d50fb4e408fd"
+    },
+    {
+      "id": "hellfire",
+      "stage": "status",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "c4b9f306b6f6fa486db92f965e07f101c87e11ce29f233ca29457ad0307b4ac2",
+      "reconstructedSha256": "8a8d6ed7104f9a1bab4b955b234faf88fc84244d451ed6c0a1013a33d0524aa2"
+    },
+    {
+      "id": "hellfire",
+      "stage": "expire",
+      "liveSize": [
+        64,
+        64
+      ],
+      "originalSize": [
+        128,
+        128
+      ],
+      "exactNearestNeighborMatch": true,
+      "liveSha256": "32cfae4d16ad95091c6b3e105425740e3cd84e38ce66c8d46f590d82a981c811",
+      "reconstructedSha256": "536215c66fa6257d7fd23b9622ff6599d4b480b3330c6f8f052de94d63893549"
+    }
+  ],
+  "batchAggregate": {
+    "current64": {
+      "compressed": 402314,
+      "decoded": 5913600,
+      "pageCount": 14
+    },
+    "original128": {
+      "compressed": 801409,
+      "decoded": 15229952,
+      "pageCount": 14
+    }
+  },
+  "scene": {
+    "compressed": 384982,
+    "decoded": 3686400,
+    "pageCount": 4,
+    "pages": [
+      {
+        "url": "/games/wizard/sprites/hall-formal-back.png",
+        "width": 640,
+        "height": 360,
+        "compressed": 131641,
+        "decoded": 921600,
+        "sha256": "4856f6022553f0d7616feb8f05e02263d17e2c22762007bb4c1056068f65037f"
+      },
+      {
+        "url": "/games/wizard/sprites/hall-formal-arena.png",
+        "width": 640,
+        "height": 360,
+        "compressed": 101734,
+        "decoded": 921600,
+        "sha256": "8dcdc15c661a948ab6a709c0e7608ff300bb8aa789c6f925012ff412d2dcabba"
+      },
+      {
+        "url": "/games/wizard/sprites/hall-formal-environment.png",
+        "width": 640,
+        "height": 360,
+        "compressed": 104928,
+        "decoded": 921600,
+        "sha256": "884a4e2d7a6156e3e7e4e356c52906b7ffd94c7fae02cd2d64aa4d3b0db1be62"
+      },
+      {
+        "url": "/games/wizard/sprites/hall-formal-front.png",
+        "width": 640,
+        "height": 360,
+        "compressed": 46679,
+        "decoded": 921600,
+        "sha256": "028ac7d4962694b0aaa0e5506d4ffd3c562b14f5b46292264a83dbc046a3b048"
+      }
+    ]
+  },
+  "wizards": {
+    "1": {
+      "compressed": 6026481,
+      "decoded": 20484096,
+      "pageCount": 6,
+      "pages": [
+        {
+          "url": "/games/wizard/sprites/handpainted-wizard-01-motion-v1-p0.png?v=wizard-handpainted-motion-2026-11-14-v1-722891a7785a",
+          "width": 1024,
+          "height": 960,
+          "compressed": 981213,
+          "decoded": 3932160,
+          "sha256": "84a88733ccae959897821cdbf73c4770542ba00ec9136a21cdfa039e00ba2d42"
+        },
+        {
+          "url": "/games/wizard/sprites/handpainted-wizard-01-motion-v1-p1.png?v=wizard-handpainted-motion-2026-11-14-v1-889a92d70c6f",
+          "width": 1024,
+          "height": 928,
+          "compressed": 1267689,
+          "decoded": 3801088,
+          "sha256": "3748b8db8922319bb675570d18f8c27997a8bd8a7a392e721d007d0c10671b7c"
+        },
+        {
+          "url": "/games/wizard/sprites/handpainted-wizard-01-motion-v1-p2.png?v=wizard-handpainted-motion-2026-11-14-v1-80485502209a",
+          "width": 1024,
+          "height": 912,
+          "compressed": 1122340,
+          "decoded": 3735552,
+          "sha256": "668fe993cee745e7769955e89f00a55aa78d24fc4771642ba1b9859a763d9b11"
+        },
+        {
+          "url": "/games/wizard/sprites/handpainted-wizard-01-motion-v1-p3.png?v=wizard-handpainted-motion-2026-11-14-v1-c24b7c0748ea",
+          "width": 992,
+          "height": 1024,
+          "compressed": 1269886,
+          "decoded": 4063232,
+          "sha256": "1c472cdbf1cc07354426181677a8fbba8fbb0360522ade9fa81241cd3013379e"
+        },
+        {
+          "url": "/games/wizard/sprites/handpainted-wizard-01-motion-v1-p4.png?v=wizard-handpainted-motion-2026-11-14-v1-4c45fbab4588",
+          "width": 992,
+          "height": 896,
+          "compressed": 986887,
+          "decoded": 3555328,
+          "sha256": "7dbf624c203330e55715b937ddb68144dbfdc1804c886891a80c64116999e010"
+        },
+        {
+          "url": "/games/wizard/sprites/handpainted-wizard-01-motion-v1-p5.png?v=wizard-handpainted-motion-2026-11-14-v1-2d9996535a91",
+          "width": 992,
+          "height": 352,
+          "compressed": 398466,
+          "decoded": 1396736,
+          "sha256": "6afdf2cb16f00651508ba2e8f417e55dc0736a91e72e1bb7be5b5ba11ec7e686"
+        }
+      ]
+    },
+    "2": {
+      "compressed": 817902,
+      "decoded": 14483456,
+      "pageCount": 4,
+      "pages": [
+        {
+          "url": "/games/wizard/sprites/wizard-02-motion-v2-p0.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 1024,
+          "compressed": 228525,
+          "decoded": 4194304,
+          "sha256": "8821da3a49ff917cffb645d510c1f23e2ce693798ed63871289c80d5ea7eb194"
+        },
+        {
+          "url": "/games/wizard/sprites/wizard-02-motion-v2-p1.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 1024,
+          "compressed": 249085,
+          "decoded": 4194304,
+          "sha256": "3681c788adc3d883f35ce7308a82d703acb6662b367cb38d72495cdec5bccb22"
+        },
+        {
+          "url": "/games/wizard/sprites/wizard-02-motion-v2-p2.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 1024,
+          "compressed": 241280,
+          "decoded": 4194304,
+          "sha256": "d533ce9fb0cff7874750c4cc39c8a8cf143c5b883b19851adfed72a2915d5df0"
+        },
+        {
+          "url": "/games/wizard/sprites/wizard-02-motion-v2-p3.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 464,
+          "compressed": 99012,
+          "decoded": 1900544,
+          "sha256": "8120ed5db08787b835b1f593ea157c64aefe64d00a15d0511405bb23782bb0bc"
+        }
+      ]
+    },
+    "3": {
+      "compressed": 264605,
+      "decoded": 14221312,
+      "pageCount": 4,
+      "pages": [
+        {
+          "url": "/games/wizard/sprites/wizard-03-motion-v2-p0.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 1008,
+          "compressed": 72921,
+          "decoded": 4128768,
+          "sha256": "2a931196ec6522882598f753ed80c28b902bb71859ece1e2357236f241399e01"
+        },
+        {
+          "url": "/games/wizard/sprites/wizard-03-motion-v2-p1.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 1024,
+          "compressed": 78263,
+          "decoded": 4194304,
+          "sha256": "9ef81938f355f08c0d1d9b78e41bf379376096cd2d74ba8eb864faa417c236fd"
+        },
+        {
+          "url": "/games/wizard/sprites/wizard-03-motion-v2-p2.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 1024,
+          "compressed": 80735,
+          "decoded": 4194304,
+          "sha256": "889556f0ab6487700099be4e8847c13c1571bd4da3f3917937d7660fc302d8ae"
+        },
+        {
+          "url": "/games/wizard/sprites/wizard-03-motion-v2-p3.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 416,
+          "compressed": 32686,
+          "decoded": 1703936,
+          "sha256": "5a0e16548a295436ea5ed7c2d12524abe62203e13940741e72acb1cee7f2049f"
+        }
+      ]
+    },
+    "4": {
+      "compressed": 231487,
+      "decoded": 13697024,
+      "pageCount": 4,
+      "pages": [
+        {
+          "url": "/games/wizard/sprites/wizard-04-motion-v2-p0.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 1024,
+          "compressed": 71377,
+          "decoded": 4194304,
+          "sha256": "ce208a303bc75ba0be6381c9400748ce4e4283196d6fa506058e7efa00b5cb6d"
+        },
+        {
+          "url": "/games/wizard/sprites/wizard-04-motion-v2-p1.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 1024,
+          "compressed": 74355,
+          "decoded": 4194304,
+          "sha256": "a0aef1edc9940693325402caa5ee7872535fd7bd911b42cee80a01ea5222e1ec"
+        },
+        {
+          "url": "/games/wizard/sprites/wizard-04-motion-v2-p2.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 1024,
+          "compressed": 69025,
+          "decoded": 4194304,
+          "sha256": "4b098d354f8f2718a2fe93f26297e575e230e66272c916a8cbc1cfbf0bc2ac64"
+        },
+        {
+          "url": "/games/wizard/sprites/wizard-04-motion-v2-p3.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 272,
+          "compressed": 16730,
+          "decoded": 1114112,
+          "sha256": "e714ac7a1d0acb19b05e78b37d792a49eb97df772a69b2b9ff4a33627d1a6a8a"
+        }
+      ]
+    },
+    "5": {
+      "compressed": 231790,
+      "decoded": 12255232,
+      "pageCount": 3,
+      "pages": [
+        {
+          "url": "/games/wizard/sprites/wizard-05-motion-v2-p0.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 1024,
+          "compressed": 77597,
+          "decoded": 4194304,
+          "sha256": "b53f890effe54536096928c590e20cd6793a1f248b22bf50856102eab7fc380d"
+        },
+        {
+          "url": "/games/wizard/sprites/wizard-05-motion-v2-p1.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 1024,
+          "compressed": 84780,
+          "decoded": 4194304,
+          "sha256": "a05d8e8a542131c55b57634488f42c2ae70bf09d31de3ff732b7c71a8c42d02a"
+        },
+        {
+          "url": "/games/wizard/sprites/wizard-05-motion-v2-p2.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 944,
+          "compressed": 69413,
+          "decoded": 3866624,
+          "sha256": "00d5bc9a9e4401a326afde174b76c2a4838a662d5bc95e08015192fca5fdc3e8"
+        }
+      ]
+    },
+    "6": {
+      "compressed": 222993,
+      "decoded": 11927552,
+      "pageCount": 3,
+      "pages": [
+        {
+          "url": "/games/wizard/sprites/wizard-06-motion-v2-p0.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 976,
+          "compressed": 74940,
+          "decoded": 3997696,
+          "sha256": "4af20dfef3ef7818e18d8ab12b69938f55bb697dd81ff74ee99c69e3da2c60e4"
+        },
+        {
+          "url": "/games/wizard/sprites/wizard-06-motion-v2-p1.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 976,
+          "compressed": 74684,
+          "decoded": 3997696,
+          "sha256": "b95297744f829670519aed5fe58903773a71b5fbfad50e972221b11889b0c73b"
+        },
+        {
+          "url": "/games/wizard/sprites/wizard-06-motion-v2-p2.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 960,
+          "compressed": 73369,
+          "decoded": 3932160,
+          "sha256": "6a3cdfd2c68189514e43d7ecb3a48eba45c30b0781f2707f96ca8df43ecce674"
+        }
+      ]
+    },
+    "7": {
+      "compressed": 221851,
+      "decoded": 11927552,
+      "pageCount": 3,
+      "pages": [
+        {
+          "url": "/games/wizard/sprites/wizard-07-motion-v2-p0.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 976,
+          "compressed": 73511,
+          "decoded": 3997696,
+          "sha256": "3ab9a546a0d7506aa3a7fc012a931c5bc021417fa6e42aa7961fb1f6e62ecd30"
+        },
+        {
+          "url": "/games/wizard/sprites/wizard-07-motion-v2-p1.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 976,
+          "compressed": 75253,
+          "decoded": 3997696,
+          "sha256": "ba30896a613b9570e1018bd43f39b6ad65667e9a0cf207556ea68d09e03a8357"
+        },
+        {
+          "url": "/games/wizard/sprites/wizard-07-motion-v2-p2.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 960,
+          "compressed": 73087,
+          "decoded": 3932160,
+          "sha256": "50059f917ac0ceca2134aedecacb6d6343ad2918d84d7903491daf98ca4ab1ed"
+        }
+      ]
+    },
+    "8": {
+      "compressed": 247075,
+      "decoded": 13565952,
+      "pageCount": 4,
+      "pages": [
+        {
+          "url": "/games/wizard/sprites/wizard-08-motion-v2-p0.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 1024,
+          "compressed": 73873,
+          "decoded": 4194304,
+          "sha256": "3bf87402a8f499ed86b551d712da2a225c8972fa8a94d6799238737d84b1c5d7"
+        },
+        {
+          "url": "/games/wizard/sprites/wizard-08-motion-v2-p1.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 1024,
+          "compressed": 80520,
+          "decoded": 4194304,
+          "sha256": "c100f70383a29604a54a0ce5b69b2b6163a1ad0e72117bd590ad92a5f4696d85"
+        },
+        {
+          "url": "/games/wizard/sprites/wizard-08-motion-v2-p2.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 1008,
+          "compressed": 73136,
+          "decoded": 4128768,
+          "sha256": "7e459349a75eb340d5818bddee8d4b9109cbda40cf589abd70535b311dc3a039"
+        },
+        {
+          "url": "/games/wizard/sprites/wizard-08-motion-v2-p3.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 256,
+          "compressed": 19546,
+          "decoded": 1048576,
+          "sha256": "608880473c8b93a8dc9c6055505fd89dd274ecaa135367654d3e71e3a9633d13"
+        }
+      ]
+    },
+    "9": {
+      "compressed": 223295,
+      "decoded": 11993088,
+      "pageCount": 3,
+      "pages": [
+        {
+          "url": "/games/wizard/sprites/wizard-09-motion-v2-p0.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 992,
+          "compressed": 73499,
+          "decoded": 4063232,
+          "sha256": "6fcd270d580f8dc1ae480e645e7ce9cd4eca31d98eb1592d74475d3e626361b4"
+        },
+        {
+          "url": "/games/wizard/sprites/wizard-09-motion-v2-p1.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 976,
+          "compressed": 74777,
+          "decoded": 3997696,
+          "sha256": "ba53d80ae565a1bbff327cd5ef723f7c67f221867b5573757a517ff446fa0b58"
+        },
+        {
+          "url": "/games/wizard/sprites/wizard-09-motion-v2-p2.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 960,
+          "compressed": 75019,
+          "decoded": 3932160,
+          "sha256": "af70cfb04aa2e73feec9f3fc3373b56efec04aa093c7a793f25af229f5763e10"
+        }
+      ]
+    },
+    "10": {
+      "compressed": 224534,
+      "decoded": 11993088,
+      "pageCount": 3,
+      "pages": [
+        {
+          "url": "/games/wizard/sprites/wizard-10-motion-v2-p0.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 1024,
+          "compressed": 81768,
+          "decoded": 4194304,
+          "sha256": "855e09ca20189f4e44b7a987c0c7e306b033644ca7349baed2803bb841bc0e38"
+        },
+        {
+          "url": "/games/wizard/sprites/wizard-10-motion-v2-p1.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 1024,
+          "compressed": 80645,
+          "decoded": 4194304,
+          "sha256": "29240f45a39dbc01111449dbc7b99b78163d7703f410fd28105e863f0d5983a3"
+        },
+        {
+          "url": "/games/wizard/sprites/wizard-10-motion-v2-p2.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 880,
+          "compressed": 62121,
+          "decoded": 3604480,
+          "sha256": "235de21c84d70c559be2004b2ae0b1d802a5fef16c3c06f2f06636f92a1bc05c"
+        }
+      ]
+    },
+    "11": {
+      "compressed": 248248,
+      "decoded": 14155776,
+      "pageCount": 4,
+      "pages": [
+        {
+          "url": "/games/wizard/sprites/wizard-11-motion-v2-p0.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 976,
+          "compressed": 72550,
+          "decoded": 3997696,
+          "sha256": "501ba2e226981c2064820a7f594c7dea3b7037e1a202a7f62fe4307afc78791d"
+        },
+        {
+          "url": "/games/wizard/sprites/wizard-11-motion-v2-p1.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 1024,
+          "compressed": 74146,
+          "decoded": 4194304,
+          "sha256": "b5bd1b20c722c346f56d77c0355c54d40f693de57f2c9330941c4ddfaa550cf5"
+        },
+        {
+          "url": "/games/wizard/sprites/wizard-11-motion-v2-p2.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 1024,
+          "compressed": 69757,
+          "decoded": 4194304,
+          "sha256": "91b786e60f7df7b6d640b9c29b3aa21ad51a4f8b3a2053494c390972040a61b4"
+        },
+        {
+          "url": "/games/wizard/sprites/wizard-11-motion-v2-p3.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 432,
+          "compressed": 31795,
+          "decoded": 1769472,
+          "sha256": "f82f32c13db2590ef7e07c875a6bf098e8d9097c9ad6c206b7d7fbe2e6cf4963"
+        }
+      ]
+    },
+    "12": {
+      "compressed": 233572,
+      "decoded": 12505088,
+      "pageCount": 4,
+      "pages": [
+        {
+          "url": "/games/wizard/sprites/wizard-12-motion-v2-p0.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 1008,
+          "compressed": 75930,
+          "decoded": 4128768,
+          "sha256": "0fb1af25700d1ac10c39df7b1fade7a4b7a09d6abaefc85447edf6b24f2440b9"
+        },
+        {
+          "url": "/games/wizard/sprites/wizard-12-motion-v2-p1.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 1008,
+          "compressed": 78796,
+          "decoded": 4128768,
+          "sha256": "8919fb19738674fa9178d42a5e203da8ea0dcbacce6675eb6119ec4d6ce743f0"
+        },
+        {
+          "url": "/games/wizard/sprites/wizard-12-motion-v2-p2.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 992,
+          "compressed": 74322,
+          "decoded": 4063232,
+          "sha256": "260a8b546c0e77bced02561f3a6d7409c497f51a30bb776a0e3708ec66b7e88f"
+        },
+        {
+          "url": "/games/wizard/sprites/wizard-12-motion-v2-p3.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 480,
+          "height": 96,
+          "compressed": 4524,
+          "decoded": 184320,
+          "sha256": "5c95f1fc0f9aa95514038f689b5ca30e8baac45162773aa87ec70f067d5e1666"
+        }
+      ]
+    }
+  },
+  "guardians": {
+    "deer": {
+      "compressed": 567736,
+      "decoded": 1769472,
+      "pageCount": 1,
+      "pages": [
+        {
+          "url": "/games/wizard/sprites/handpainted-guardian-deer-motion-v1-p0.png?v=wizard-handpainted-motion-2026-11-14-v1-2e9ab18fbc6b",
+          "width": 1024,
+          "height": 432,
+          "compressed": 567736,
+          "decoded": 1769472,
+          "sha256": "6e45ba9b9999b44c49d60d139cf08fd7eca2172c4a1c7d70c95e6cd199b47772"
+        }
+      ]
+    },
+    "wolf": {
+      "compressed": 5869,
+      "decoded": 327680,
+      "pageCount": 1,
+      "pages": [
+        {
+          "url": "/games/wizard/sprites/guardian-wolf-motion-v2-p0.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 80,
+          "compressed": 5869,
+          "decoded": 327680,
+          "sha256": "cf666bf4c3f9a82685d1c2f218042e227de6cf6bc2f9665dda6f47b13121e125"
+        }
+      ]
+    },
+    "fox": {
+      "compressed": 6520,
+      "decoded": 262144,
+      "pageCount": 1,
+      "pages": [
+        {
+          "url": "/games/wizard/sprites/guardian-fox-motion-v2-p0.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 64,
+          "compressed": 6520,
+          "decoded": 262144,
+          "sha256": "9536fcdcb287fa4120d67b82a9e8194a19b9989e77fc348d31217ef8e876f7eb"
+        }
+      ]
+    },
+    "owl": {
+      "compressed": 5354,
+      "decoded": 196608,
+      "pageCount": 1,
+      "pages": [
+        {
+          "url": "/games/wizard/sprites/guardian-owl-motion-v2-p0.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 48,
+          "compressed": 5354,
+          "decoded": 196608,
+          "sha256": "935947cfeeeae0cca5817968b3c22b7fca911f660c14faea2b7d7f9ccebc33da"
+        }
+      ]
+    },
+    "hare": {
+      "compressed": 6364,
+      "decoded": 327680,
+      "pageCount": 1,
+      "pages": [
+        {
+          "url": "/games/wizard/sprites/guardian-hare-motion-v2-p0.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 80,
+          "compressed": 6364,
+          "decoded": 327680,
+          "sha256": "042e6b74286f1a48c3c67697785cd519baf6d9dbdf8a5ebab750b660ff95b8a1"
+        }
+      ]
+    },
+    "otter": {
+      "compressed": 5993,
+      "decoded": 262144,
+      "pageCount": 1,
+      "pages": [
+        {
+          "url": "/games/wizard/sprites/guardian-otter-motion-v2-p0.png?v=wizard-full-motion-2026-11-13-v1",
+          "width": 1024,
+          "height": 64,
+          "compressed": 5993,
+          "decoded": 262144,
+          "sha256": "962c037091b0a6b047533d9d29d8f4742d0cec4c702794d48a6bc234bf0b2073"
+        }
+      ]
+    }
+  },
+  "current": {
+    "spellStats": {
+      "stun": {
+        "compressed": 18064,
+        "decoded": 327680,
+        "pageCount": 1,
+        "pages": [
+          {
+            "url": "/games/wizard/sprites/handpainted-spell-stun-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-stun-v1-803b696804bc",
+            "width": 1024,
+            "height": 80,
+            "compressed": 18064,
+            "decoded": 327680,
+            "sha256": "b2f3ae3093e01f97875f4658c9ca01e03eb58a11aa37320f64eddbac1cb17389"
+          }
+        ]
+      },
+      "disarm": {
+        "compressed": 14881,
+        "decoded": 580608,
+        "pageCount": 1,
+        "pages": [
+          {
+            "url": "/games/wizard/sprites/handpainted-spell-disarm-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-disarm-v1-984b1ccf1840",
+            "width": 1008,
+            "height": 144,
+            "compressed": 14881,
+            "decoded": 580608,
+            "sha256": "cca79aafc49041ccf9412d4d07d28d63888fde9165bcb69e2ac5f56c4a432ebe"
+          }
+        ]
+      },
+      "tickle": {
+        "compressed": 22852,
+        "decoded": 458752,
+        "pageCount": 1,
+        "pages": [
+          {
+            "url": "/games/wizard/sprites/handpainted-spell-tickle-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-tickle-v1-11588d1c2e0f",
+            "width": 1024,
+            "height": 112,
+            "compressed": 22852,
+            "decoded": 458752,
+            "sha256": "913442ff21ee73355f3bec8194e14383328a00dcab36cd99e34213c55442e485"
+          }
+        ]
+      },
+      "fireball": {
+        "compressed": 649523,
+        "decoded": 1703936,
+        "pageCount": 1,
+        "pages": [
+          {
+            "url": "/games/wizard/sprites/handpainted-spell-fireball-v1-p0.png?v=wizard-handpainted-motion-2026-11-14-v1-c0ae81613f04",
+            "width": 1024,
+            "height": 416,
+            "compressed": 649523,
+            "decoded": 1703936,
+            "sha256": "a457e0524eb225c2ace08ed50b0b9cd669182c18b166dfdbbaced683997ee370"
+          }
+        ]
+      },
+      "frost": {
+        "compressed": 18922,
+        "decoded": 262144,
+        "pageCount": 1,
+        "pages": [
+          {
+            "url": "/games/wizard/sprites/handpainted-spell-frost-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-frost-v1-f46110ca033e",
+            "width": 1024,
+            "height": 64,
+            "compressed": 18922,
+            "decoded": 262144,
+            "sha256": "435a4da28a140872befb9e069ce09ed99ccb52b697c2354c09a0414deb2047f8"
+          }
+        ]
+      },
+      "cleave": {
+        "compressed": 31370,
+        "decoded": 458752,
+        "pageCount": 1,
+        "pages": [
+          {
+            "url": "/games/wizard/sprites/handpainted-spell-cleave-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-cleave-v1-113aeffe19a6",
+            "width": 1024,
+            "height": 112,
+            "compressed": 31370,
+            "decoded": 458752,
+            "sha256": "3a5e3b61e73f5b4015cfd5c79c445c6e100eefb03ccb0090bff3d4bd28d85663"
+          }
+        ]
+      },
+      "shield": {
+        "compressed": 2386986,
+        "decoded": 6531072,
+        "pageCount": 2,
+        "pages": [
+          {
+            "url": "/games/wizard/sprites/handpainted-spell-shield-v1-p0.png?v=wizard-handpainted-motion-2026-11-14-v1-8f87000fc499",
+            "width": 1024,
+            "height": 928,
+            "compressed": 1614452,
+            "decoded": 3801088,
+            "sha256": "355bffd7e00a0e49ec7b37e63eeb13921c4b6bb467c8a59ec5fa9e820cd2366b"
+          },
+          {
+            "url": "/games/wizard/sprites/handpainted-spell-shield-v1-p1.png?v=wizard-handpainted-motion-2026-11-14-v1-bef577dc9cf1",
+            "width": 992,
+            "height": 688,
+            "compressed": 772534,
+            "decoded": 2729984,
+            "sha256": "64255c057472600674d7cd141cbddacb2abdc67bfecc01f90d7567a16a7e4ff0"
+          }
+        ]
+      },
+      "petrify": {
+        "compressed": 18935,
+        "decoded": 327680,
+        "pageCount": 1,
+        "pages": [
+          {
+            "url": "/games/wizard/sprites/handpainted-spell-petrify-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-petrify-v1-0ddc4e1ff1d0",
+            "width": 1024,
+            "height": 80,
+            "compressed": 18935,
+            "decoded": 327680,
+            "sha256": "8db44b10f7b132d58db6ec9c4723787e4e22637b45a84ae0f4b4b5fde5fe711e"
+          }
+        ]
+      },
+      "impede": {
+        "compressed": 83281,
+        "decoded": 322560,
+        "pageCount": 1,
+        "pages": [
+          {
+            "url": "/games/wizard/sprites/handpainted-spell-impede-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-impede-v1-94da6d8628d2",
+            "width": 1008,
+            "height": 80,
+            "compressed": 83281,
+            "decoded": 322560,
+            "sha256": "14b7165e6ed46586777bef025baaf15115a55e0ce0f7b87f7f62bf67d8b277ab"
+          }
+        ]
+      },
+      "silence": {
+        "compressed": 15758,
+        "decoded": 253952,
+        "pageCount": 1,
+        "pages": [
+          {
+            "url": "/games/wizard/sprites/handpainted-spell-silence-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-silence-v1-972edad5f7a3",
+            "width": 992,
+            "height": 64,
+            "compressed": 15758,
+            "decoded": 253952,
+            "sha256": "8a59c147fdb9ed7e83a01e00e8fa4cc82c1257704fee1051cd6e7ac2dd9e407a"
+          }
+        ]
+      },
+      "dispel": {
+        "compressed": 61996,
+        "decoded": 451584,
+        "pageCount": 1,
+        "pages": [
+          {
+            "url": "/games/wizard/sprites/handpainted-spell-dispel-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-dispel-v1-c9e66b9edf11",
+            "width": 1008,
+            "height": 112,
+            "compressed": 61996,
+            "decoded": 451584,
+            "sha256": "2f30003b3d1a2d85d265259b9f7fcdf5c4d13c0afb9f7daff090da390afee6f3"
+          }
+        ]
+      },
+      "dance": {
+        "compressed": 32728,
+        "decoded": 387072,
+        "pageCount": 1,
+        "pages": [
+          {
+            "url": "/games/wizard/sprites/handpainted-spell-dance-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-dance-v1-a583981e80fb",
+            "width": 1008,
+            "height": 96,
+            "compressed": 32728,
+            "decoded": 387072,
+            "sha256": "cf1e38ba97ea5842497eb37f871a24d0a4f5cc20671018358f64695a72c39794"
+          }
+        ]
+      },
+      "shatter": {
+        "compressed": 25717,
+        "decoded": 516096,
+        "pageCount": 1,
+        "pages": [
+          {
+            "url": "/games/wizard/sprites/handpainted-spell-shatter-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-shatter-v1-3e44dd70d993",
+            "width": 1008,
+            "height": 128,
+            "compressed": 25717,
+            "decoded": 516096,
+            "sha256": "e851752cacee8bb57f02d9fbc51c826e39352e769f35f4cbb5ef3130536ef308"
+          }
+        ]
+      },
+      "blast": {
+        "compressed": 3424838,
+        "decoded": 6619136,
+        "pageCount": 2,
+        "pages": [
+          {
+            "url": "/games/wizard/sprites/handpainted-spell-blast-v1-p0.png?v=wizard-handpainted-motion-2026-11-14-v1-aaa5e312e87b",
+            "width": 1024,
+            "height": 992,
+            "compressed": 2241041,
+            "decoded": 4063232,
+            "sha256": "5fa4b522531d75ab98850278f9e91fb2955db58a8ad133163b5e983b0aee97ae"
+          },
+          {
+            "url": "/games/wizard/sprites/handpainted-spell-blast-v1-p1.png?v=wizard-handpainted-motion-2026-11-14-v1-7bc3b59c158e",
+            "width": 1024,
+            "height": 624,
+            "compressed": 1183797,
+            "decoded": 2555904,
+            "sha256": "742428e962be1833286913f682d59315d1370e294a4b9c38d0b13586f1c1150a"
+          }
+        ]
+      },
+      "shadowblade": {
+        "compressed": 22662,
+        "decoded": 655360,
+        "pageCount": 1,
+        "pages": [
+          {
+            "url": "/games/wizard/sprites/handpainted-spell-shadowblade-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-shadowblade-v1-3812a9014673",
+            "width": 1024,
+            "height": 160,
+            "compressed": 22662,
+            "decoded": 655360,
+            "sha256": "8f38c88423440cd12e98b2417dfa443db80a2c8abf2ade08fd4893670cbc8310"
+          }
+        ]
+      },
+      "guardian": {
+        "compressed": 10524,
+        "decoded": 786432,
+        "pageCount": 1,
+        "pages": [
+          {
+            "url": "/games/wizard/sprites/spell-guardian-lifecycle-v1.png?v=spell-lifecycle-2",
+            "width": 512,
+            "height": 384,
+            "compressed": 10524,
+            "decoded": 786432,
+            "sha256": "d8e3bda409567172e0e7136a23960dfa56cdc389f62be4d1ea0baa026101f2d9"
+          }
+        ]
+      },
+      "hang": {
+        "compressed": 16794,
+        "decoded": 387072,
+        "pageCount": 1,
+        "pages": [
+          {
+            "url": "/games/wizard/sprites/handpainted-spell-hang-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-hang-v1-bcec7b209eed",
+            "width": 1008,
+            "height": 96,
+            "compressed": 16794,
+            "decoded": 387072,
+            "sha256": "90aa6077980cdba949d5b88e5721ea12a2ce62da324dbdac0d2672434e2b00c1"
+          }
+        ]
+      },
+      "hellfire": {
+        "compressed": 18354,
+        "decoded": 524288,
+        "pageCount": 1,
+        "pages": [
+          {
+            "url": "/games/wizard/sprites/handpainted-spell-hellfire-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-hellfire-v1-4a464cc0d7e2",
+            "width": 1024,
+            "height": 128,
+            "compressed": 18354,
+            "decoded": 524288,
+            "sha256": "d5037f86bc136161fa373576bd491f1e2b4e32199ddec75eb8a1a6f611cec439"
+          }
+        ]
+      }
+    },
+    "legacyMeasureCombination": {
+      "wizardBytes": 20484096,
+      "otherWizardBytes": 14483456,
+      "spellBytes": 19673088,
+      "guardianBytes": 2097152,
+      "sceneBytes": 3686400,
+      "variantReserveBytes": 2097152,
+      "decodedAndVariantBytes": 62521344,
+      "compactBytes": 67108864,
+      "standardBytes": 100663296
+    },
+    "results": {
+      "rgba": {
+        "worst": {
+          "loadouts": {
+            "a": [
+              "disarm",
+              "tickle",
+              "shield",
+              "petrify",
+              "blast",
+              "shadowblade"
+            ],
+            "b": [
+              "fireball",
+              "cleave",
+              "dispel",
+              "dance",
+              "guardian",
+              "hellfire"
+            ]
+          },
+          "wizards": [
+            "1",
+            "2"
+          ],
+          "guardians": [
+            "deer"
+          ],
+          "guardianSeats": 1,
+          "spells": [
+            "disarm",
+            "tickle",
+            "fireball",
+            "cleave",
+            "shield",
+            "petrify",
+            "dispel",
+            "dance",
+            "blast",
+            "shadowblade",
+            "guardian",
+            "hellfire"
+          ],
+          "compressed": 14492750,
+          "decoded": 59908096,
+          "pageCount": 29,
+          "rgbaPlusReserve": 62005248,
+          "compressedRgbaPlusReserve": 76497998,
+          "rgbaCompactRemaining": 5103616,
+          "aggregateCompactRemainingBeforeCanvas": -9389134,
+          "within96BeforeCanvas": true
+        },
+        "worstTwoGuardianSeats": {
+          "loadouts": {
+            "a": [
+              "disarm",
+              "tickle",
+              "shield",
+              "petrify",
+              "blast",
+              "guardian"
+            ],
+            "b": [
+              "fireball",
+              "cleave",
+              "dispel",
+              "dance",
+              "shadowblade",
+              "guardian"
+            ]
+          },
+          "wizards": [
+            "1",
+            "2"
+          ],
+          "guardians": [
+            "deer",
+            "wolf"
+          ],
+          "guardianSeats": 2,
+          "spells": [
+            "disarm",
+            "tickle",
+            "fireball",
+            "cleave",
+            "shield",
+            "petrify",
+            "dispel",
+            "dance",
+            "blast",
+            "shadowblade",
+            "guardian"
+          ],
+          "compressed": 14480265,
+          "decoded": 59711488,
+          "pageCount": 29,
+          "rgbaPlusReserve": 61808640,
+          "compressedRgbaPlusReserve": 76288905,
+          "rgbaCompactRemaining": 5300224,
+          "aggregateCompactRemainingBeforeCanvas": -9180041,
+          "within96BeforeCanvas": true
+        },
+        "worstOnlyBatchSpells": {
+          "loadouts": {
+            "a": [
+              "stun",
+              "disarm",
+              "petrify",
+              "impede",
+              "shatter",
+              "shadowblade"
+            ],
+            "b": [
+              "tickle",
+              "cleave",
+              "dispel",
+              "dance",
+              "hang",
+              "hellfire"
+            ]
+          },
+          "wizards": [
+            "1",
+            "2"
+          ],
+          "guardians": [],
+          "guardianSeats": 0,
+          "spells": [
+            "stun",
+            "disarm",
+            "tickle",
+            "cleave",
+            "petrify",
+            "impede",
+            "dispel",
+            "dance",
+            "shatter",
+            "shadowblade",
+            "hang",
+            "hellfire"
+          ],
+          "compressed": 7596999,
+          "decoded": 44051456,
+          "pageCount": 26,
+          "rgbaPlusReserve": 46148608,
+          "compressedRgbaPlusReserve": 53745607,
+          "rgbaCompactRemaining": 20960256,
+          "aggregateCompactRemainingBeforeCanvas": 13363257,
+          "within96BeforeCanvas": true
+        }
+      },
+      "all": {
+        "worst": {
+          "loadouts": {
+            "a": [
+              "disarm",
+              "tickle",
+              "shield",
+              "impede",
+              "blast",
+              "shadowblade"
+            ],
+            "b": [
+              "fireball",
+              "cleave",
+              "dispel",
+              "dance",
+              "guardian",
+              "hellfire"
+            ]
+          },
+          "wizards": [
+            "1",
+            "2"
+          ],
+          "guardians": [
+            "deer"
+          ],
+          "guardianSeats": 1,
+          "spells": [
+            "disarm",
+            "tickle",
+            "fireball",
+            "cleave",
+            "shield",
+            "impede",
+            "dispel",
+            "dance",
+            "blast",
+            "shadowblade",
+            "guardian",
+            "hellfire"
+          ],
+          "compressed": 14557096,
+          "decoded": 59902976,
+          "pageCount": 29,
+          "rgbaPlusReserve": 62000128,
+          "compressedRgbaPlusReserve": 76557224,
+          "rgbaCompactRemaining": 5108736,
+          "aggregateCompactRemainingBeforeCanvas": -9448360,
+          "within96BeforeCanvas": true
+        },
+        "worstTwoGuardianSeats": {
+          "loadouts": {
+            "a": [
+              "disarm",
+              "tickle",
+              "shield",
+              "impede",
+              "blast",
+              "guardian"
+            ],
+            "b": [
+              "fireball",
+              "cleave",
+              "dispel",
+              "dance",
+              "shadowblade",
+              "guardian"
+            ]
+          },
+          "wizards": [
+            "1",
+            "2"
+          ],
+          "guardians": [
+            "deer",
+            "hare"
+          ],
+          "guardianSeats": 2,
+          "spells": [
+            "disarm",
+            "tickle",
+            "fireball",
+            "cleave",
+            "shield",
+            "impede",
+            "dispel",
+            "dance",
+            "blast",
+            "shadowblade",
+            "guardian"
+          ],
+          "compressed": 14545106,
+          "decoded": 59706368,
+          "pageCount": 29,
+          "rgbaPlusReserve": 61803520,
+          "compressedRgbaPlusReserve": 76348626,
+          "rgbaCompactRemaining": 5305344,
+          "aggregateCompactRemainingBeforeCanvas": -9239762,
+          "within96BeforeCanvas": true
+        },
+        "worstOnlyBatchSpells": {
+          "loadouts": {
+            "a": [
+              "stun",
+              "disarm",
+              "petrify",
+              "impede",
+              "shatter",
+              "shadowblade"
+            ],
+            "b": [
+              "tickle",
+              "cleave",
+              "dispel",
+              "dance",
+              "hang",
+              "hellfire"
+            ]
+          },
+          "wizards": [
+            "1",
+            "2"
+          ],
+          "guardians": [],
+          "guardianSeats": 0,
+          "spells": [
+            "stun",
+            "disarm",
+            "tickle",
+            "cleave",
+            "petrify",
+            "impede",
+            "dispel",
+            "dance",
+            "shatter",
+            "shadowblade",
+            "hang",
+            "hellfire"
+          ],
+          "compressed": 7596999,
+          "decoded": 44051456,
+          "pageCount": 26,
+          "rgbaPlusReserve": 46148608,
+          "compressedRgbaPlusReserve": 53745607,
+          "rgbaCompactRemaining": 20960256,
+          "aggregateCompactRemainingBeforeCanvas": 13363257,
+          "within96BeforeCanvas": true
+        }
+      }
+    },
+    "loader": {
+      "compact": {
+        "plannedBytes": 62005248,
+        "limitBytes": 67108864,
+        "motionAllowed": true,
+        "memoryBytes": 59908096,
+        "loaded": [
+          "wizard:1",
+          "spell:disarm",
+          "spell:tickle",
+          "spell:shield",
+          "spell:petrify",
+          "spell:blast",
+          "spell:shadowblade",
+          "spell:fireball",
+          "spell:cleave",
+          "spell:dispel",
+          "spell:dance",
+          "spell:hellfire",
+          "guardian:deer"
+        ],
+        "fallback": [],
+        "pages": 29
+      },
+      "standard": {
+        "plannedBytes": 62005248,
+        "limitBytes": 100663296,
+        "motionAllowed": true,
+        "memoryBytes": 59908096,
+        "loaded": [
+          "wizard:1",
+          "spell:disarm",
+          "spell:tickle",
+          "spell:shield",
+          "spell:petrify",
+          "spell:blast",
+          "spell:shadowblade",
+          "spell:fireball",
+          "spell:cleave",
+          "spell:dispel",
+          "spell:dance",
+          "spell:hellfire",
+          "guardian:deer"
+        ],
+        "fallback": [],
+        "pages": 29
+      }
+    }
+  },
+  "original128": {
+    "spellStats": {
+      "stun": {
+        "compressed": 40304,
+        "decoded": 1015808,
+        "pageCount": 1,
+        "pages": [
+          {
+            "url": "/games/wizard/sprites/handpainted-spell-stun-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-stun-v1-4049d7e2e4b2",
+            "width": 992,
+            "height": 256,
+            "compressed": 40304,
+            "decoded": 1015808,
+            "sha256": "287ef0b9b674cfa80fc17b6c703bebf2f7bb5cdcff14d3961bca2f748cb2644e"
+          }
+        ]
+      },
+      "disarm": {
+        "compressed": 26152,
+        "decoded": 1096704,
+        "pageCount": 1,
+        "pages": [
+          {
+            "url": "/games/wizard/sprites/handpainted-spell-disarm-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-disarm-v1-f37861858020",
+            "width": 1008,
+            "height": 272,
+            "compressed": 26152,
+            "decoded": 1096704,
+            "sha256": "aa6635e5254bf9e21a5edbe987540e19cdb0dd0dc4108c3bb5bb8fc4f1ec91ab"
+          }
+        ]
+      },
+      "tickle": {
+        "compressed": 42289,
+        "decoded": 1015808,
+        "pageCount": 1,
+        "pages": [
+          {
+            "url": "/games/wizard/sprites/handpainted-spell-tickle-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-tickle-v1-e5ed53e95535",
+            "width": 992,
+            "height": 256,
+            "compressed": 42289,
+            "decoded": 1015808,
+            "sha256": "9a74bec225168c8b909fa6c687f60e0aecbe7dc9f6e80252f12dd63fa4d7280b"
+          }
+        ]
+      },
+      "fireball": {
+        "compressed": 649523,
+        "decoded": 1703936,
+        "pageCount": 1,
+        "pages": [
+          {
+            "url": "/games/wizard/sprites/handpainted-spell-fireball-v1-p0.png?v=wizard-handpainted-motion-2026-11-14-v1-c0ae81613f04",
+            "width": 1024,
+            "height": 416,
+            "compressed": 649523,
+            "decoded": 1703936,
+            "sha256": "a457e0524eb225c2ace08ed50b0b9cd669182c18b166dfdbbaced683997ee370"
+          }
+        ]
+      },
+      "frost": {
+        "compressed": 23256,
+        "decoded": 562176,
+        "pageCount": 1,
+        "pages": [
+          {
+            "url": "/games/wizard/sprites/handpainted-spell-frost-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-frost-v1-806cbaa95ae8",
+            "width": 976,
+            "height": 144,
+            "compressed": 23256,
+            "decoded": 562176,
+            "sha256": "d487d0d566c3a28ea149e265fe89cfee2648c5e0dc265b5f89437c3bd768678d"
+          }
+        ]
+      },
+      "cleave": {
+        "compressed": 65811,
+        "decoded": 1441792,
+        "pageCount": 1,
+        "pages": [
+          {
+            "url": "/games/wizard/sprites/handpainted-spell-cleave-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-cleave-v1-135d47140f3b",
+            "width": 1024,
+            "height": 352,
+            "compressed": 65811,
+            "decoded": 1441792,
+            "sha256": "5adf32bd82f90bc2582bca30a9d17f4cb6716aef8cd1fcac25950e43152556d3"
+          }
+        ]
+      },
+      "shield": {
+        "compressed": 2386986,
+        "decoded": 6531072,
+        "pageCount": 2,
+        "pages": [
+          {
+            "url": "/games/wizard/sprites/handpainted-spell-shield-v1-p0.png?v=wizard-handpainted-motion-2026-11-14-v1-8f87000fc499",
+            "width": 1024,
+            "height": 928,
+            "compressed": 1614452,
+            "decoded": 3801088,
+            "sha256": "355bffd7e00a0e49ec7b37e63eeb13921c4b6bb467c8a59ec5fa9e820cd2366b"
+          },
+          {
+            "url": "/games/wizard/sprites/handpainted-spell-shield-v1-p1.png?v=wizard-handpainted-motion-2026-11-14-v1-bef577dc9cf1",
+            "width": 992,
+            "height": 688,
+            "compressed": 772534,
+            "decoded": 2729984,
+            "sha256": "64255c057472600674d7cd141cbddacb2abdc67bfecc01f90d7567a16a7e4ff0"
+          }
+        ]
+      },
+      "petrify": {
+        "compressed": 19562,
+        "decoded": 812032,
+        "pageCount": 1,
+        "pages": [
+          {
+            "url": "/games/wizard/sprites/handpainted-spell-petrify-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-petrify-v1-d60311c6e9c5",
+            "width": 976,
+            "height": 208,
+            "compressed": 19562,
+            "decoded": 812032,
+            "sha256": "0223d318f47b2247d2e8bbfb267f79ed237a0377620568ea435ffb3e511f5dae"
+          }
+        ]
+      },
+      "impede": {
+        "compressed": 146442,
+        "decoded": 786432,
+        "pageCount": 1,
+        "pages": [
+          {
+            "url": "/games/wizard/sprites/handpainted-spell-impede-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-impede-v1-663d480347b2",
+            "width": 1024,
+            "height": 192,
+            "compressed": 146442,
+            "decoded": 786432,
+            "sha256": "ebac01c24291c9e6dc46aefcc51bc8101f57305bc9119cf74a6751571f9d3e27"
+          }
+        ]
+      },
+      "silence": {
+        "compressed": 25566,
+        "decoded": 552960,
+        "pageCount": 1,
+        "pages": [
+          {
+            "url": "/games/wizard/sprites/handpainted-spell-silence-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-silence-v1-a379c63c814f",
+            "width": 960,
+            "height": 144,
+            "compressed": 25566,
+            "decoded": 552960,
+            "sha256": "2796ae96abc983188ae3c7c3221acb74507cac63df7a7409313b0839564eed98"
+          }
+        ]
+      },
+      "dispel": {
+        "compressed": 179068,
+        "decoded": 1396736,
+        "pageCount": 1,
+        "pages": [
+          {
+            "url": "/games/wizard/sprites/handpainted-spell-dispel-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-dispel-v1-acfff8507c41",
+            "width": 992,
+            "height": 352,
+            "compressed": 179068,
+            "decoded": 1396736,
+            "sha256": "b7a11cea2ef9ce101422e48f48c7351d3669e85ea08a4435bc8038a134f34ffe"
+          }
+        ]
+      },
+      "dance": {
+        "compressed": 82396,
+        "decoded": 1376256,
+        "pageCount": 1,
+        "pages": [
+          {
+            "url": "/games/wizard/sprites/handpainted-spell-dance-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-dance-v1-cbc74844b1c6",
+            "width": 1024,
+            "height": 336,
+            "compressed": 82396,
+            "decoded": 1376256,
+            "sha256": "91f4c4bb65cfc27d7a85274947cb1dd536e8dbd0baaade803c0009c5c37515ad"
+          }
+        ]
+      },
+      "shatter": {
+        "compressed": 58767,
+        "decoded": 1769472,
+        "pageCount": 1,
+        "pages": [
+          {
+            "url": "/games/wizard/sprites/handpainted-spell-shatter-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-shatter-v1-8e86e758a28f",
+            "width": 1024,
+            "height": 432,
+            "compressed": 58767,
+            "decoded": 1769472,
+            "sha256": "7dc0675a34a709c17dc699f0ac147d832d4aea625e302a4b7fd343cb996c56b8"
+          }
+        ]
+      },
+      "blast": {
+        "compressed": 3424838,
+        "decoded": 6619136,
+        "pageCount": 2,
+        "pages": [
+          {
+            "url": "/games/wizard/sprites/handpainted-spell-blast-v1-p0.png?v=wizard-handpainted-motion-2026-11-14-v1-aaa5e312e87b",
+            "width": 1024,
+            "height": 992,
+            "compressed": 2241041,
+            "decoded": 4063232,
+            "sha256": "5fa4b522531d75ab98850278f9e91fb2955db58a8ad133163b5e983b0aee97ae"
+          },
+          {
+            "url": "/games/wizard/sprites/handpainted-spell-blast-v1-p1.png?v=wizard-handpainted-motion-2026-11-14-v1-7bc3b59c158e",
+            "width": 1024,
+            "height": 624,
+            "compressed": 1183797,
+            "decoded": 2555904,
+            "sha256": "742428e962be1833286913f682d59315d1370e294a4b9c38d0b13586f1c1150a"
+          }
+        ]
+      },
+      "shadowblade": {
+        "compressed": 37387,
+        "decoded": 1499136,
+        "pageCount": 1,
+        "pages": [
+          {
+            "url": "/games/wizard/sprites/handpainted-spell-shadowblade-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-shadowblade-v1-2f8d060b5a3f",
+            "width": 976,
+            "height": 384,
+            "compressed": 37387,
+            "decoded": 1499136,
+            "sha256": "1b94a920d1de2ca7c4b240d18bc4728d27b038c70c7df70ce85be5a983789a20"
+          }
+        ]
+      },
+      "guardian": {
+        "compressed": 10524,
+        "decoded": 786432,
+        "pageCount": 1,
+        "pages": [
+          {
+            "url": "/games/wizard/sprites/spell-guardian-lifecycle-v1.png?v=spell-lifecycle-2",
+            "width": 512,
+            "height": 384,
+            "compressed": 10524,
+            "decoded": 786432,
+            "sha256": "d8e3bda409567172e0e7136a23960dfa56cdc389f62be4d1ea0baa026101f2d9"
+          }
+        ]
+      },
+      "hang": {
+        "compressed": 25516,
+        "decoded": 1015808,
+        "pageCount": 1,
+        "pages": [
+          {
+            "url": "/games/wizard/sprites/handpainted-spell-hang-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-hang-v1-b116d3a50fab",
+            "width": 992,
+            "height": 256,
+            "compressed": 25516,
+            "decoded": 1015808,
+            "sha256": "4b1e85fd0548fc1010ff5767e008c70651ee9c3fd545a448f915e7683f8e5849"
+          }
+        ]
+      },
+      "hellfire": {
+        "compressed": 28893,
+        "decoded": 888832,
+        "pageCount": 1,
+        "pages": [
+          {
+            "url": "/games/wizard/sprites/handpainted-spell-hellfire-full-v1-p0.png?v=wizard-handpainted-full-2026-11-15-hellfire-v1-d00257690c50",
+            "width": 992,
+            "height": 224,
+            "compressed": 28893,
+            "decoded": 888832,
+            "sha256": "48c35247420a3e3a8a429b51ae3a82488b477ce858a89eba45769765a16f2a98"
+          }
+        ]
+      }
+    },
+    "legacyMeasureCombination": {
+      "wizardBytes": 20484096,
+      "otherWizardBytes": 14483456,
+      "spellBytes": 26481664,
+      "guardianBytes": 2097152,
+      "sceneBytes": 3686400,
+      "variantReserveBytes": 2097152,
+      "decodedAndVariantBytes": 69329920,
+      "compactBytes": 67108864,
+      "standardBytes": 100663296
+    },
+    "results": {
+      "rgba": {
+        "worst": {
+          "loadouts": {
+            "a": [
+              "stun",
+              "disarm",
+              "shield",
+              "petrify",
+              "shatter",
+              "blast"
+            ],
+            "b": [
+              "fireball",
+              "cleave",
+              "dispel",
+              "dance",
+              "shadowblade",
+              "guardian"
+            ]
+          },
+          "wizards": [
+            "1",
+            "2"
+          ],
+          "guardians": [
+            "deer"
+          ],
+          "guardianSeats": 1,
+          "spells": [
+            "stun",
+            "disarm",
+            "fireball",
+            "cleave",
+            "shield",
+            "petrify",
+            "dispel",
+            "dance",
+            "shatter",
+            "blast",
+            "shadowblade",
+            "guardian"
+          ],
+          "compressed": 14778419,
+          "decoded": 66471936,
+          "pageCount": 29,
+          "rgbaPlusReserve": 68569088,
+          "compressedRgbaPlusReserve": 83347507,
+          "rgbaCompactRemaining": -1460224,
+          "aggregateCompactRemainingBeforeCanvas": -16238643,
+          "within96BeforeCanvas": true
+        },
+        "worstTwoGuardianSeats": {
+          "loadouts": {
+            "a": [
+              "stun",
+              "disarm",
+              "shield",
+              "petrify",
+              "shatter",
+              "guardian"
+            ],
+            "b": [
+              "fireball",
+              "cleave",
+              "dispel",
+              "dance",
+              "blast",
+              "guardian"
+            ]
+          },
+          "wizards": [
+            "1",
+            "2"
+          ],
+          "guardians": [
+            "deer",
+            "wolf"
+          ],
+          "guardianSeats": 2,
+          "spells": [
+            "stun",
+            "disarm",
+            "fireball",
+            "cleave",
+            "shield",
+            "petrify",
+            "dispel",
+            "dance",
+            "shatter",
+            "blast",
+            "guardian"
+          ],
+          "compressed": 14746901,
+          "decoded": 65300480,
+          "pageCount": 29,
+          "rgbaPlusReserve": 67397632,
+          "compressedRgbaPlusReserve": 82144533,
+          "rgbaCompactRemaining": -288768,
+          "aggregateCompactRemainingBeforeCanvas": -15035669,
+          "within96BeforeCanvas": true
+        },
+        "worstOnlyBatchSpells": {
+          "loadouts": {
+            "a": [
+              "stun",
+              "disarm",
+              "petrify",
+              "impede",
+              "shatter",
+              "shadowblade"
+            ],
+            "b": [
+              "tickle",
+              "cleave",
+              "dispel",
+              "dance",
+              "hang",
+              "hellfire"
+            ]
+          },
+          "wizards": [
+            "1",
+            "2"
+          ],
+          "guardians": [],
+          "guardianSeats": 0,
+          "spells": [
+            "stun",
+            "disarm",
+            "tickle",
+            "cleave",
+            "petrify",
+            "impede",
+            "dispel",
+            "dance",
+            "shatter",
+            "shadowblade",
+            "hang",
+            "hellfire"
+          ],
+          "compressed": 7981952,
+          "decoded": 52768768,
+          "pageCount": 26,
+          "rgbaPlusReserve": 54865920,
+          "compressedRgbaPlusReserve": 62847872,
+          "rgbaCompactRemaining": 12242944,
+          "aggregateCompactRemainingBeforeCanvas": 4260992,
+          "within96BeforeCanvas": true
+        }
+      },
+      "all": {
+        "worst": {
+          "loadouts": {
+            "a": [
+              "disarm",
+              "tickle",
+              "shield",
+              "impede",
+              "shatter",
+              "blast"
+            ],
+            "b": [
+              "fireball",
+              "cleave",
+              "dispel",
+              "dance",
+              "shadowblade",
+              "guardian"
+            ]
+          },
+          "wizards": [
+            "1",
+            "2"
+          ],
+          "guardians": [
+            "deer"
+          ],
+          "guardianSeats": 1,
+          "spells": [
+            "disarm",
+            "tickle",
+            "fireball",
+            "cleave",
+            "shield",
+            "impede",
+            "dispel",
+            "dance",
+            "shatter",
+            "blast",
+            "shadowblade",
+            "guardian"
+          ],
+          "compressed": 14907284,
+          "decoded": 66446336,
+          "pageCount": 29,
+          "rgbaPlusReserve": 68543488,
+          "compressedRgbaPlusReserve": 83450772,
+          "rgbaCompactRemaining": -1434624,
+          "aggregateCompactRemainingBeforeCanvas": -16341908,
+          "within96BeforeCanvas": true
+        },
+        "worstTwoGuardianSeats": {
+          "loadouts": {
+            "a": [
+              "disarm",
+              "tickle",
+              "shield",
+              "impede",
+              "shatter",
+              "guardian"
+            ],
+            "b": [
+              "fireball",
+              "cleave",
+              "dispel",
+              "dance",
+              "blast",
+              "guardian"
+            ]
+          },
+          "wizards": [
+            "1",
+            "2"
+          ],
+          "guardians": [
+            "deer",
+            "hare"
+          ],
+          "guardianSeats": 2,
+          "spells": [
+            "disarm",
+            "tickle",
+            "fireball",
+            "cleave",
+            "shield",
+            "impede",
+            "dispel",
+            "dance",
+            "shatter",
+            "blast",
+            "guardian"
+          ],
+          "compressed": 14876261,
+          "decoded": 65274880,
+          "pageCount": 29,
+          "rgbaPlusReserve": 67372032,
+          "compressedRgbaPlusReserve": 82248293,
+          "rgbaCompactRemaining": -263168,
+          "aggregateCompactRemainingBeforeCanvas": -15139429,
+          "within96BeforeCanvas": true
+        },
+        "worstOnlyBatchSpells": {
+          "loadouts": {
+            "a": [
+              "stun",
+              "disarm",
+              "petrify",
+              "impede",
+              "shatter",
+              "shadowblade"
+            ],
+            "b": [
+              "tickle",
+              "cleave",
+              "dispel",
+              "dance",
+              "hang",
+              "hellfire"
+            ]
+          },
+          "wizards": [
+            "1",
+            "2"
+          ],
+          "guardians": [],
+          "guardianSeats": 0,
+          "spells": [
+            "stun",
+            "disarm",
+            "tickle",
+            "cleave",
+            "petrify",
+            "impede",
+            "dispel",
+            "dance",
+            "shatter",
+            "shadowblade",
+            "hang",
+            "hellfire"
+          ],
+          "compressed": 7981952,
+          "decoded": 52768768,
+          "pageCount": 26,
+          "rgbaPlusReserve": 54865920,
+          "compressedRgbaPlusReserve": 62847872,
+          "rgbaCompactRemaining": 12242944,
+          "aggregateCompactRemainingBeforeCanvas": 4260992,
+          "within96BeforeCanvas": true
+        }
+      }
+    },
+    "loader": {
+      "compact": {
+        "plannedBytes": 68569088,
+        "limitBytes": 67108864,
+        "motionAllowed": false,
+        "memoryBytes": 31504384,
+        "loaded": [
+          "spell:stun",
+          "spell:disarm",
+          "spell:shield",
+          "spell:petrify",
+          "spell:shatter",
+          "spell:blast",
+          "spell:fireball",
+          "spell:cleave",
+          "spell:dispel",
+          "spell:dance",
+          "spell:shadowblade",
+          "guardian:deer"
+        ],
+        "fallback": [
+          "wizard:1"
+        ],
+        "pages": 19
+      },
+      "standard": {
+        "plannedBytes": 68569088,
+        "limitBytes": 100663296,
+        "motionAllowed": true,
+        "memoryBytes": 66471936,
+        "loaded": [
+          "wizard:1",
+          "spell:stun",
+          "spell:disarm",
+          "spell:shield",
+          "spell:petrify",
+          "spell:shatter",
+          "spell:blast",
+          "spell:fireball",
+          "spell:cleave",
+          "spell:dispel",
+          "spell:dance",
+          "spell:shadowblade",
+          "guardian:deer"
+        ],
+        "fallback": [],
+        "pages": 29
+      }
+    }
+  },
+  "canvas": [
+    {
+      "cssWidth": 375,
+      "dpr": 1,
+      "width": 375,
+      "height": 211,
+      "bytes": 316500,
+      "current64": {
+        "knownRgbaCanvasReserveLowerBound": 62321748,
+        "knownLowerBoundCompactHeadroom": 4787116,
+        "knownLowerBoundStandardHeadroom": 38341548,
+        "task0CompressedAggregateModel": 76873724,
+        "task0ModelCompactHeadroom": -9764860,
+        "task0ModelStandardHeadroom": 23789572
+      },
+      "original128": {
+        "knownRgbaCanvasReserveLowerBound": 68885588,
+        "knownLowerBoundCompactHeadroom": -1776724,
+        "knownLowerBoundStandardHeadroom": 31777708,
+        "task0CompressedAggregateModel": 83767272,
+        "task0ModelCompactHeadroom": -16658408,
+        "task0ModelStandardHeadroom": 16896024
+      }
+    },
+    {
+      "cssWidth": 375,
+      "dpr": 2,
+      "width": 750,
+      "height": 422,
+      "bytes": 1266000,
+      "current64": {
+        "knownRgbaCanvasReserveLowerBound": 63271248,
+        "knownLowerBoundCompactHeadroom": 3837616,
+        "knownLowerBoundStandardHeadroom": 37392048,
+        "task0CompressedAggregateModel": 77823224,
+        "task0ModelCompactHeadroom": -10714360,
+        "task0ModelStandardHeadroom": 22840072
+      },
+      "original128": {
+        "knownRgbaCanvasReserveLowerBound": 69835088,
+        "knownLowerBoundCompactHeadroom": -2726224,
+        "knownLowerBoundStandardHeadroom": 30828208,
+        "task0CompressedAggregateModel": 84716772,
+        "task0ModelCompactHeadroom": -17607908,
+        "task0ModelStandardHeadroom": 15946524
+      }
+    },
+    {
+      "cssWidth": 640,
+      "dpr": 1,
+      "width": 640,
+      "height": 360,
+      "bytes": 921600,
+      "current64": {
+        "knownRgbaCanvasReserveLowerBound": 62926848,
+        "knownLowerBoundCompactHeadroom": 4182016,
+        "knownLowerBoundStandardHeadroom": 37736448,
+        "task0CompressedAggregateModel": 77478824,
+        "task0ModelCompactHeadroom": -10369960,
+        "task0ModelStandardHeadroom": 23184472
+      },
+      "original128": {
+        "knownRgbaCanvasReserveLowerBound": 69490688,
+        "knownLowerBoundCompactHeadroom": -2381824,
+        "knownLowerBoundStandardHeadroom": 31172608,
+        "task0CompressedAggregateModel": 84372372,
+        "task0ModelCompactHeadroom": -17263508,
+        "task0ModelStandardHeadroom": 16290924
+      }
+    },
+    {
+      "cssWidth": 640,
+      "dpr": 2,
+      "width": 1280,
+      "height": 720,
+      "bytes": 3686400,
+      "current64": {
+        "knownRgbaCanvasReserveLowerBound": 65691648,
+        "knownLowerBoundCompactHeadroom": 1417216,
+        "knownLowerBoundStandardHeadroom": 34971648,
+        "task0CompressedAggregateModel": 80243624,
+        "task0ModelCompactHeadroom": -13134760,
+        "task0ModelStandardHeadroom": 20419672
+      },
+      "original128": {
+        "knownRgbaCanvasReserveLowerBound": 72255488,
+        "knownLowerBoundCompactHeadroom": -5146624,
+        "knownLowerBoundStandardHeadroom": 28407808,
+        "task0CompressedAggregateModel": 87137172,
+        "task0ModelCompactHeadroom": -20028308,
+        "task0ModelStandardHeadroom": 13526124
+      }
+    },
+    {
+      "cssWidth": 960,
+      "dpr": 1,
+      "width": 960,
+      "height": 540,
+      "bytes": 2073600,
+      "current64": {
+        "knownRgbaCanvasReserveLowerBound": 64078848,
+        "knownLowerBoundCompactHeadroom": 3030016,
+        "knownLowerBoundStandardHeadroom": 36584448,
+        "task0CompressedAggregateModel": 78630824,
+        "task0ModelCompactHeadroom": -11521960,
+        "task0ModelStandardHeadroom": 22032472
+      },
+      "original128": {
+        "knownRgbaCanvasReserveLowerBound": 70642688,
+        "knownLowerBoundCompactHeadroom": -3533824,
+        "knownLowerBoundStandardHeadroom": 30020608,
+        "task0CompressedAggregateModel": 85524372,
+        "task0ModelCompactHeadroom": -18415508,
+        "task0ModelStandardHeadroom": 15138924
+      }
+    },
+    {
+      "cssWidth": 960,
+      "dpr": 2,
+      "width": 1920,
+      "height": 1080,
+      "bytes": 8294400,
+      "current64": {
+        "knownRgbaCanvasReserveLowerBound": 70299648,
+        "knownLowerBoundCompactHeadroom": -3190784,
+        "knownLowerBoundStandardHeadroom": 30363648,
+        "task0CompressedAggregateModel": 84851624,
+        "task0ModelCompactHeadroom": -17742760,
+        "task0ModelStandardHeadroom": 15811672
+      },
+      "original128": {
+        "knownRgbaCanvasReserveLowerBound": 76863488,
+        "knownLowerBoundCompactHeadroom": -9754624,
+        "knownLowerBoundStandardHeadroom": 23799808,
+        "task0CompressedAggregateModel": 91745172,
+        "task0ModelCompactHeadroom": -24636308,
+        "task0ModelStandardHeadroom": 8918124
+      }
+    },
+    {
+      "cssWidth": 1280,
+      "dpr": 1,
+      "width": 1280,
+      "height": 720,
+      "bytes": 3686400,
+      "current64": {
+        "knownRgbaCanvasReserveLowerBound": 65691648,
+        "knownLowerBoundCompactHeadroom": 1417216,
+        "knownLowerBoundStandardHeadroom": 34971648,
+        "task0CompressedAggregateModel": 80243624,
+        "task0ModelCompactHeadroom": -13134760,
+        "task0ModelStandardHeadroom": 20419672
+      },
+      "original128": {
+        "knownRgbaCanvasReserveLowerBound": 72255488,
+        "knownLowerBoundCompactHeadroom": -5146624,
+        "knownLowerBoundStandardHeadroom": 28407808,
+        "task0CompressedAggregateModel": 87137172,
+        "task0ModelCompactHeadroom": -20028308,
+        "task0ModelStandardHeadroom": 13526124
+      }
+    },
+    {
+      "cssWidth": 1280,
+      "dpr": 2,
+      "width": 2560,
+      "height": 1440,
+      "bytes": 14745600,
+      "current64": {
+        "knownRgbaCanvasReserveLowerBound": 76750848,
+        "knownLowerBoundCompactHeadroom": -9641984,
+        "knownLowerBoundStandardHeadroom": 23912448,
+        "task0CompressedAggregateModel": 91302824,
+        "task0ModelCompactHeadroom": -24193960,
+        "task0ModelStandardHeadroom": 9360472
+      },
+      "original128": {
+        "knownRgbaCanvasReserveLowerBound": 83314688,
+        "knownLowerBoundCompactHeadroom": -16205824,
+        "knownLowerBoundStandardHeadroom": 17348608,
+        "task0CompressedAggregateModel": 98196372,
+        "task0ModelCompactHeadroom": -31087508,
+        "task0ModelStandardHeadroom": 2466924
+      }
+    },
+    {
+      "cssWidth": 1920,
+      "dpr": 1,
+      "width": 1920,
+      "height": 1080,
+      "bytes": 8294400,
+      "current64": {
+        "knownRgbaCanvasReserveLowerBound": 70299648,
+        "knownLowerBoundCompactHeadroom": -3190784,
+        "knownLowerBoundStandardHeadroom": 30363648,
+        "task0CompressedAggregateModel": 84851624,
+        "task0ModelCompactHeadroom": -17742760,
+        "task0ModelStandardHeadroom": 15811672
+      },
+      "original128": {
+        "knownRgbaCanvasReserveLowerBound": 76863488,
+        "knownLowerBoundCompactHeadroom": -9754624,
+        "knownLowerBoundStandardHeadroom": 23799808,
+        "task0CompressedAggregateModel": 91745172,
+        "task0ModelCompactHeadroom": -24636308,
+        "task0ModelStandardHeadroom": 8918124
+      }
+    },
+    {
+      "cssWidth": 1920,
+      "dpr": 2,
+      "width": 3840,
+      "height": 2160,
+      "bytes": 33177600,
+      "current64": {
+        "knownRgbaCanvasReserveLowerBound": 95182848,
+        "knownLowerBoundCompactHeadroom": -28073984,
+        "knownLowerBoundStandardHeadroom": 5480448,
+        "task0CompressedAggregateModel": 109734824,
+        "task0ModelCompactHeadroom": -42625960,
+        "task0ModelStandardHeadroom": -9071528
+      },
+      "original128": {
+        "knownRgbaCanvasReserveLowerBound": 101746688,
+        "knownLowerBoundCompactHeadroom": -34637824,
+        "knownLowerBoundStandardHeadroom": -1083392,
+        "task0CompressedAggregateModel": 116628372,
+        "task0ModelCompactHeadroom": -49519508,
+        "task0ModelStandardHeadroom": -15965076
+      }
+    }
+  ]
+}

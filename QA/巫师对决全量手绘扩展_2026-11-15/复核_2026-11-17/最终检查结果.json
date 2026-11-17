@@ -1,0 +1,56 @@
+{
+  "date": "2026-11-17",
+  "branch": "codex/wizard-animation-upgrade",
+  "implementationCheckpoint": "6a2faa7",
+  "compatibilityFixCommit": "c88cf8e",
+  "batchAcceptance": "NOT_ACCEPTED_STOPPED_AT_SPEC_AND_SOURCE_GATE",
+  "nextBatchesStarted": false,
+  "pushed": false,
+  "deployed": false,
+  "serverModified": false,
+  "commands": [
+    { "command": "node --test --test-concurrency=1", "exitCode": 0, "tests": 855, "passed": 855, "failed": 0, "elapsedSeconds": 222.01 },
+    { "command": "node --test --test-concurrency=1 test/wizard*.test.js", "exitCode": 0, "tests": 515, "passed": 515, "failed": 0, "elapsedSeconds": 153.722 },
+    { "command": "npm run test:rules", "exitCode": 0, "tests": 12, "passed": 12, "failed": 0, "elapsedSeconds": 0.447 },
+    { "command": "git diff --check", "exitCode": 0, "errors": 0, "elapsedSeconds": 0.071, "note": "Git emitted existing LF/CRLF conversion warnings; no whitespace errors" }
+  ],
+  "rawTestLogs": "Local .superpowers/sdd/2026-11-15-wizard-hand-painted-full-expansion-plan/final-nov17/; not committed wholesale",
+  "chromeDiagnostic": {
+    "report": "browser/event-anchors-v3-chrome-diagnostic.json",
+    "version": "157.0.8103.51",
+    "headless": true,
+    "cases": 28,
+    "assertionsPassed": 232,
+    "assertionsFailed": 0,
+    "observedRelevantFrameRectChecks": 524,
+    "frameRectViolations": 0,
+    "pageRectViolations": 0,
+    "pageErrors": 0,
+    "playerErrors": 0,
+    "consoleErrors": 0,
+    "requestFailures": 0,
+    "artAccepted": false,
+    "fullLifecycleAndMemoryAccepted": false
+  },
+  "budgetGate": {
+    "report": "budget/budget-report-verified.json",
+    "legalUnorderedLoadoutPairs": 5697000,
+    "nearestNeighborSourceMatches": 98,
+    "current64RgbaPlusReserveBytes": 62005248,
+    "backingCanvasAt960CssDpr2": { "width": 1920, "height": 1080, "rgbaBytes": 8294400 },
+    "knownResourceModelTotalBytesAt960CssDpr2": 70299648,
+    "compactLimitBytes": 67108864,
+    "compactOverBytes": 3190784,
+    "original128RgbaPlusReserveBytes": 68569088,
+    "jsHeapAuxiliaryBytes": null,
+    "gpuAuxiliaryBytes": null,
+    "isObservedChromeProcessMemory": false,
+    "allCompressedPngAssumedResident": false
+  },
+  "documentLinks": { "checked": 56, "missing": 0 },
+  "openGates": [
+    "Independent hand-painted source quality and real key-pose/stage animation",
+    "Full 64MiB/96MiB resource budget and measured JS/GPU/loading peaks",
+    "Per-spell complete interaction, failure, lifecycle, historical/upload and visual acceptance"
+  ]
+}

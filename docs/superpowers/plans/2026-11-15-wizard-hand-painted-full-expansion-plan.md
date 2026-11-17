@@ -1,5 +1,7 @@
 # 巫师对决全量手绘扩展实施计划
 
+> **2026-11-17进度：Task0已完成；Task1检查点`6a2faa7`未验收，预算门槛已触发。** 仅返修具体兼容错误并保存独立复核，不启动Task2/3，不继续缩小源图。下一步先按[规格停止记录](../../../QA/巫师对决全量手绘扩展_2026-11-15/复核_2026-11-17/README.md)补齐共享部件/按需阶段方案与完整预算，新的合格素材通过本批全部门槛后才能标完成。
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** 在不改变规则和回放数据的前提下，把当前手绘样例扩展为按对局按需加载的 14 个技能、12 套人物和 6 种守护兽手绘资源，并用真实 Chrome 与完整回归证据逐批本地交付。
