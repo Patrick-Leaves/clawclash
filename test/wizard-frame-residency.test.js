@@ -153,3 +153,28 @@ test('destroy cancels pending callers, releases queued reservations and waits fo
   assert.equal(p.snapshot().imageBytes, 0); assert.equal(p.snapshot().responseBytes, 0);
   assert.equal(c.calls.length, 1); assert.equal(states.at(-1).destroyed, true);
 });
+
+test('image without any supported release method cannot free capacity or make destroy report zero', async () => {
+  let loads = 0;
+  const p = pool({ maxBytes: 4, loadImage: async () => { loads++; return { width: 1, height: 1 }; } });
+  const first = await p.prepare([spec('a', 1, 1)]); p.releaseLease(first.lease);
+  await assert.rejects(p.prepare([spec('b', 1, 1)]), /capacity/);
+  assert.equal(loads, 1); assert.equal(p.snapshot().imageBytes, 4);
+  assert.equal(p.snapshot().images[0].status, 'release-failed');
+  p.destroy(); assert.equal(p.snapshot().imageBytes, 4);
+});
+
+test('pending asynchronous disposer retains capacity and safely consumes later rejection', async () => {
+  let rejectCleanup, loads = 0;
+  const cleanup = new Promise((_, reject) => { rejectCleanup = reject; });
+  const p = pool({ maxBytes: 4, loadImage: async () => {
+    loads++; return { image: { width: 1, height: 1 }, dispose() { return cleanup; } };
+  } });
+  const first = await p.prepare([spec('a', 1, 1)]); p.releaseLease(first.lease);
+  await assert.rejects(p.prepare([spec('b', 1, 1)]), /capacity/);
+  assert.equal(loads, 1); assert.equal(p.snapshot().imageBytes, 4);
+  assert.equal(p.snapshot().images[0].status, 'release-failed');
+  p.destroy(); assert.equal(p.snapshot().imageBytes, 4);
+  rejectCleanup(new Error('async cleanup failed')); await tick();
+  assert.equal(p.snapshot().imageBytes, 4);
+});

@@ -74,11 +74,20 @@
     function dispose(result) {
       if (!result) return true;
       try {
-        if (result.image && typeof result.dispose === 'function') result.dispose();
+        let outcome;
+        if (result.image && typeof result.dispose === 'function') outcome = result.dispose();
         else {
           const img = result.image || result;
-          if (typeof img.close === 'function') img.close();
+          if (typeof img.close === 'function') outcome = img.close();
           else if ('src' in img) { img.onload = null; img.onerror = null; img.src = ''; }
+          else return false;
+        }
+        // This interface acknowledges synchronous disposal only. A promise cannot
+        // release the reservation, even if it eventually fulfills. Observe its
+        // rejection so an invalid adapter cannot produce an unhandled rejection.
+        if (outcome != null && typeof outcome.then === 'function') {
+          Promise.resolve(outcome).catch(() => {});
+          return false;
         }
         return true;
       } catch (_) { return false; }
