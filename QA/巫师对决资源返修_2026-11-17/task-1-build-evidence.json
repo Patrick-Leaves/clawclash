@@ -1,0 +1,256 @@
+{
+  "date": "2026-11-17",
+  "outputRoot": "E:\\github\\clawclash\\.tmp-wizard-preview\\resource-repair-task1-2026-11-17T06-31-03-605Z",
+  "index": {
+    "schemaVersion": 2,
+    "storage": "frame-dictionary-v1",
+    "version": "v1-d22006d58ef8f8eab6ae7555cb3cd7f9639d0ae0c4f2bef7079557a313dfa5d4",
+    "groups": [
+      {
+        "id": "pixel-wizard-01",
+        "url": "/games/wizard/frame-dictionary/v1-d22006d58ef8f8eab6ae7555cb3cd7f9639d0ae0c4f2bef7079557a313dfa5d4/groups/pixel-wizard-01.json",
+        "sha256": "c5311657f432d4c39683c14639b4aaf5a65e95dab6a3387b02d3a09c26860409",
+        "metadataBytes": 1442857,
+        "logicalFrames": 1604,
+        "uniqueFrames": 557,
+        "compressedBytes": 2337280,
+        "decodedBytes": 10416968
+      },
+      {
+        "id": "pixel-guardian-deer",
+        "url": "/games/wizard/frame-dictionary/v1-d22006d58ef8f8eab6ae7555cb3cd7f9639d0ae0c4f2bef7079557a313dfa5d4/groups/pixel-guardian-deer.json",
+        "sha256": "7ac922082b6a869629b303d7d026f6fe2e7d980763653a78c9be47cdffa46e85",
+        "metadataBytes": 46138,
+        "logicalFrames": 40,
+        "uniqueFrames": 34,
+        "compressedBytes": 9707,
+        "decodedBytes": 118668
+      },
+      {
+        "id": "pixel-spell-stun",
+        "url": "/games/wizard/frame-dictionary/v1-d22006d58ef8f8eab6ae7555cb3cd7f9639d0ae0c4f2bef7079557a313dfa5d4/groups/pixel-spell-stun.json",
+        "sha256": "b3f2994b920e1cd8f24faac5e88b41fc3a07fc4c45a2595d6f2c21b7e18235af",
+        "metadataBytes": 42007,
+        "logicalFrames": 42,
+        "uniqueFrames": 36,
+        "compressedBytes": 14258,
+        "decodedBytes": 589824
+      },
+      {
+        "id": "handpainted-wizard-01",
+        "url": "/games/wizard/frame-dictionary/v1-d22006d58ef8f8eab6ae7555cb3cd7f9639d0ae0c4f2bef7079557a313dfa5d4/groups/handpainted-wizard-01.json",
+        "sha256": "716a2c0ef4e6557401a2a5bbc629529af218a86d09cd5bd6dd48918939495203",
+        "metadataBytes": 457294,
+        "logicalFrames": 322,
+        "uniqueFrames": 161,
+        "compressedBytes": 8447714,
+        "decodedBytes": 18288940
+      },
+      {
+        "id": "handpainted-guardian-deer",
+        "url": "/games/wizard/frame-dictionary/v1-d22006d58ef8f8eab6ae7555cb3cd7f9639d0ae0c4f2bef7079557a313dfa5d4/groups/handpainted-guardian-deer.json",
+        "sha256": "4b04040c2ebc0c0f39c9091dcfd5227c80a7aea8e8f0027ca04629a1e1695ce4",
+        "metadataBytes": 42110,
+        "logicalFrames": 40,
+        "uniqueFrames": 28,
+        "compressedBytes": 609349,
+        "decodedBytes": 1216048
+      },
+      {
+        "id": "handpainted-spell-fireball",
+        "url": "/games/wizard/frame-dictionary/v1-d22006d58ef8f8eab6ae7555cb3cd7f9639d0ae0c4f2bef7079557a313dfa5d4/groups/handpainted-spell-fireball.json",
+        "sha256": "05d28493920fcb50d1ef4e44b0b5989fd2eea7dbe79f370bb3278e31f910c772",
+        "metadataBytes": 79072,
+        "logicalFrames": 84,
+        "uniqueFrames": 48,
+        "compressedBytes": 646627,
+        "decodedBytes": 1299856
+      },
+      {
+        "id": "handpainted-spell-shield",
+        "url": "/games/wizard/frame-dictionary/v1-d22006d58ef8f8eab6ae7555cb3cd7f9639d0ae0c4f2bef7079557a313dfa5d4/groups/handpainted-spell-shield.json",
+        "sha256": "d01b9855f643262922085d4f3b66d8b50d028b4875644850bf05f4ec350344a7",
+        "metadataBytes": 79514,
+        "logicalFrames": 84,
+        "uniqueFrames": 48,
+        "compressedBytes": 2365566,
+        "decodedBytes": 5978832
+      },
+      {
+        "id": "handpainted-spell-blast",
+        "url": "/games/wizard/frame-dictionary/v1-d22006d58ef8f8eab6ae7555cb3cd7f9639d0ae0c4f2bef7079557a313dfa5d4/groups/handpainted-spell-blast.json",
+        "sha256": "b2c22d53233942205da93561bc89b30f9330dd8ec1b112a596864ab8cc7ce261",
+        "metadataBytes": 77686,
+        "logicalFrames": 84,
+        "uniqueFrames": 45,
+        "compressedBytes": 3244361,
+        "decodedBytes": 5689252
+      }
+    ],
+    "stats": {
+      "groupCount": 8,
+      "logicalFrames": 2300,
+      "uniqueFrames": 957,
+      "compressedBytes": 17674862,
+      "decodedBytes": 43598388
+    }
+  },
+  "report": {
+    "version": "v1-d22006d58ef8f8eab6ae7555cb3cd7f9639d0ae0c4f2bef7079557a313dfa5d4",
+    "groupCount": 8,
+    "logicalFrames": 2300,
+    "uniqueFrames": 957,
+    "compressedBytes": 17674862,
+    "decodedBytes": 43598388,
+    "maxCompressedBytes": 127998,
+    "maxDecodedBytes": 184800,
+    "groups": [
+      {
+        "id": "pixel-wizard-01",
+        "logicalFrames": 1604,
+        "uniqueFrames": 557,
+        "sourcePages": 3,
+        "sourceCompressedBytes": 788721,
+        "sourceDecodedBytes": 12124160,
+        "logicalDecodedBytes": 29690880,
+        "compressedBytes": 2337280,
+        "decodedBytes": 10416968,
+        "maxCompressedBytes": 4685,
+        "maxDecodedBytes": 24992,
+        "metadataBytes": 1442857
+      },
+      {
+        "id": "pixel-guardian-deer",
+        "logicalFrames": 40,
+        "uniqueFrames": 34,
+        "sourcePages": 1,
+        "sourceCompressedBytes": 5926,
+        "sourceDecodedBytes": 327680,
+        "logicalDecodedBytes": 129320,
+        "compressedBytes": 9707,
+        "decodedBytes": 118668,
+        "maxCompressedBytes": 373,
+        "maxDecodedBytes": 3968,
+        "metadataBytes": 46138
+      },
+      {
+        "id": "pixel-spell-stun",
+        "logicalFrames": 42,
+        "uniqueFrames": 36,
+        "sourcePages": 1,
+        "sourceCompressedBytes": 11338,
+        "sourceDecodedBytes": 786432,
+        "logicalDecodedBytes": 688128,
+        "compressedBytes": 14258,
+        "decodedBytes": 589824,
+        "maxCompressedBytes": 510,
+        "maxDecodedBytes": 16384,
+        "metadataBytes": 42007
+      },
+      {
+        "id": "handpainted-wizard-01",
+        "logicalFrames": 322,
+        "uniqueFrames": 161,
+        "sourcePages": 6,
+        "sourceCompressedBytes": 6026481,
+        "sourceDecodedBytes": 20484096,
+        "logicalDecodedBytes": 36577880,
+        "compressedBytes": 8447714,
+        "decodedBytes": 18288940,
+        "maxCompressedBytes": 60551,
+        "maxDecodedBytes": 132936,
+        "metadataBytes": 457294
+      },
+      {
+        "id": "handpainted-guardian-deer",
+        "logicalFrames": 40,
+        "uniqueFrames": 28,
+        "sourcePages": 1,
+        "sourceCompressedBytes": 567736,
+        "sourceDecodedBytes": 1769472,
+        "logicalDecodedBytes": 1797372,
+        "compressedBytes": 609349,
+        "decodedBytes": 1216048,
+        "maxCompressedBytes": 27807,
+        "maxDecodedBytes": 51504,
+        "metadataBytes": 42110
+      },
+      {
+        "id": "handpainted-spell-fireball",
+        "logicalFrames": 84,
+        "uniqueFrames": 48,
+        "sourcePages": 1,
+        "sourceCompressedBytes": 649523,
+        "sourceDecodedBytes": 1703936,
+        "logicalDecodedBytes": 2322656,
+        "compressedBytes": 646627,
+        "decodedBytes": 1299856,
+        "maxCompressedBytes": 21343,
+        "maxDecodedBytes": 42120,
+        "metadataBytes": 79072
+      },
+      {
+        "id": "handpainted-spell-shield",
+        "logicalFrames": 84,
+        "uniqueFrames": 48,
+        "sourcePages": 2,
+        "sourceCompressedBytes": 2386986,
+        "sourceDecodedBytes": 6531072,
+        "logicalDecodedBytes": 10453104,
+        "compressedBytes": 2365566,
+        "decodedBytes": 5978832,
+        "maxCompressedBytes": 71661,
+        "maxDecodedBytes": 127464,
+        "metadataBytes": 79514
+      },
+      {
+        "id": "handpainted-spell-blast",
+        "logicalFrames": 84,
+        "uniqueFrames": 45,
+        "sourcePages": 2,
+        "sourceCompressedBytes": 3424838,
+        "sourceDecodedBytes": 6619136,
+        "logicalDecodedBytes": 10346604,
+        "compressedBytes": 3244361,
+        "decodedBytes": 5689252,
+        "maxCompressedBytes": 127998,
+        "maxDecodedBytes": 184800,
+        "metadataBytes": 77686
+      }
+    ]
+  },
+  "sourceFilesUnchanged": 17,
+  "restoration": {
+    "groups": 41,
+    "logicalFrames": 20858,
+    "pixel": {
+      "presets": 19248,
+      "guardians": 240,
+      "spells": 756
+    },
+    "handpainted": {
+      "wizard": 322,
+      "deer": 40,
+      "fireball": 84,
+      "shield": 84,
+      "blast": 84
+    }
+  },
+  "excludedUnapprovedHandpaintedSpells": [
+    "stun",
+    "disarm",
+    "tickle",
+    "frost",
+    "cleave",
+    "petrify",
+    "impede",
+    "silence",
+    "dispel",
+    "dance",
+    "shatter",
+    "shadowblade",
+    "hang",
+    "hellfire"
+  ],
+  "runtimeBudgetStatus": "not measured; offline dictionary totals are not resident browser memory"
+}
