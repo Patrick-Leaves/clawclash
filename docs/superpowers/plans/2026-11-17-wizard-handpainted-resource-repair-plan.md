@@ -56,14 +56,19 @@
 
 ### Task 3: 真实资产与播放器有界链路
 
-**Files:** Modify `visual.js`、`assets.js`、`render.js`、`app.js`、`games/wizard/index.js`；必要最小修改`presentation.js`；Create `resource-index.js`及按组JSON/字典资源、`test/wizard-streamed-player.test.js`、`test/wizard-streamed-assets.test.js`、本轮QA脚本/JSON。
+**Files:** Modify `visual.js`、`assets.js`、`render.js`、`app.js`、`presentation.js`、`games/wizard/index.js`、`games/wizard/server.js`；Create运行元数据构建/读取模块、`resource-index.js`及按组JSON/字典资源、`test/wizard-streamed-player.test.js`、`test/wizard-streamed-assets.test.js`、派生轨迹隔离/等价测试、游戏专属资源HTTP测试、本轮QA脚本/JSON。
 
 **Interfaces:** `visual.validateMotionManifest/sampleMotionFrame`兼容1/2；`assets.prepare`选择本局分组JSON、返回`prepareFrame(frame,{generation})`与共享池；两播放器首屏/seek/live调用，在池完成后才draw/onFrame；新增`hooks.onResourceState`中文准备状态。`fitCanvas/watchCanvas`按profile限制后备像素，等待时只记pending尺寸。
+
+执行时拆成三个可独立复核的本地检查点，Task3全部门槛仍须最后合并验收：3.1先改私有派生轨迹及隔离/等价测试；3.2完成紧凑运行元数据、无损字典、按需assets及专属HTTP资源路由（暂不切换生产播放器）；3.3最后接入真正播放器、页面生命周期、生产脚本顺序、画布与Chrome完整资源验收。3.1/3.2提交仅表示相应代码检查点，不能称整套资源预算通过。
 
 - [ ] 先写真正createReplay/createLive失败测试，不能仅测Director时间增加：慢加载整帧屏障、旧canvas保留、重复seek最后生效、左右姓名/血量/字幕/胜者、暂停逐帧/事件/切速/尾段和反射顺序。
 - [ ] 测试玩等待期间不step、不累加elapsedMs，恢复不追赶；键盘只保留现有待处理输入语义。测等待时resize不清空，销毁或页面离开后旧Promise不能绘制。
 - [ ] 接入资源池、schema2、按组元数据及像素/手绘选择；回退/上传/gray/white也须走统一计量；渲染器不能自行绕池创建Image。
+- [ ] 按规格5.1建立私有派生轨迹索引，只保留重建必需的movement位置/finalSnapshot/事件/步号并精确共享不可变子树；不改外部采集。保存原版/新索引在逐步追加、事件媒体边界、密集900步的值等价及输入/输出隔离证据。
+- [ ] 完整审计来源继续保存，生成精简且可共享的运行元数据，明确组摘要/帧索引与审计交叉引用；如用引用字典，显式encoding且拒绝非法引用/循环，decode后schema2几何合同不变。元数据/临时解析必须实测，不据源码字节放行6MiB。
 - [ ] 生成实际资源索引：手绘仅先复用已通过1号/鹿/炎弹护壁爆燃，其他身份/技能以原像素源生成无损字典。首帧与跳转等待状态清楚；旧schema1/历史数据保留可见回退。
+- [ ] 生产脚本以小索引及按组JSON代替全量motion/effects/handpainted元数据预展开；旧文件保留给历史页面和兼容测试。游戏专属精确格式路由提供版本目录中的JSON/PNG，验证路径和内容类型，不扩大根服务器静态白名单；真实HTTP确认返回资源且拒绝目录穿越。
 - [ ] 运行真实Chrome本地隔离服务：合法混合、密集900步、DPR1/2、窄屏/全屏、失败/超时/取消/resize、20次开关；记录当前/峰值池、画布、副本模型、实际堆辅助和各等待时间。首帧≤3秒、CPU95≤8.3ms、帧间隔95≤33.4ms。
 - [ ] 必须证明资源门槛通过后，本地提交资源机制；不把借用旧像素技能的压力测试写成新手绘验收。
 
