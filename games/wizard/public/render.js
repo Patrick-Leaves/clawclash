@@ -1316,9 +1316,25 @@
         const texture = e.motion && imageFor(e.motion.url);
         if (texture) {
           ctx.save(); ctx.translate(x0, y0); ctx.rotate(Math.atan2(y1 - y0, x1 - x0));
-          // Use the beam's central body strip, leaving the original world end intact.
-          ctx.drawImage(texture.image, e.motion.rect[0] + 8, e.motion.rect[1] + 20, 48, 24,
-            0, -9, Math.max(1, Math.hypot(x1 - x0, y1 - y0)), 18);
+          if (e.motion.artStyle === 'handpainted') {
+            // Map the calibrated source span onto the existing flight endpoints.
+            // Tight atlas packing must never be sampled like a legacy 64px cell.
+            const motion = e.motion;
+            const [fitX, , fitWidth] = motion.fitRect || [0, 0, ...motion.sourceSize];
+            const [trimX, trimY, trimWidth, trimHeight] = motion.trim;
+            const along = Math.hypot(x1 - x0, y1 - y0) / fitWidth;
+            const across = 1 / motion.pixelsPerUnit;
+            const left = (trimX - fitX) * along;
+            const width = trimWidth * along;
+            ctx.imageSmoothingEnabled = motion.sampling === 'smooth';
+            if (motion.mirror) { ctx.translate(left + width, 0); ctx.scale(-1, 1); }
+            ctx.drawImage(texture.image, ...motion.rect, motion.mirror ? 0 : left,
+              (trimY - motion.rootAnchor[1]) * across, width, trimHeight * across);
+          } else {
+            // Keep the pixel beam's central strip and original endpoint mapping.
+            ctx.drawImage(texture.image, e.motion.rect[0] + 8, e.motion.rect[1] + 20, 48, 24,
+              0, -9, Math.max(1, Math.hypot(x1 - x0, y1 - y0)), 18);
+          }
           ctx.restore();
           continue;
         }
