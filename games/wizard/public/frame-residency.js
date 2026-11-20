@@ -48,12 +48,12 @@
     if (typeof loadImage !== 'function') throw new Error('bounded loadImage adapter required');
     const entries = new Map(), requests = new Set(), leases = new Map();
     let destroyed = false, clock = 0, activeLoads = 0, responseBytes = 0;
-    let peakImageBytes = 0, peakResponseBytes = 0;
+    let imageBytes = 0, peakImageBytes = 0, peakResponseBytes = 0;
     function snapshot() {
-      let imageBytes = 0, pendingBytes = 0, readyBytes = 0, coldBytes = 0, leasedBytes = 0;
+      let pendingBytes = 0, readyBytes = 0, coldBytes = 0, leasedBytes = 0;
       const images = [];
       for (const e of entries.values()) {
-        const bytes = e.spec.decodedBytes; imageBytes += bytes;
+        const bytes = e.spec.decodedBytes;
         if (e.status !== 'ready') pendingBytes += bytes;
         else { readyBytes += bytes; if (!e.refs && !e.users.size) coldBytes += bytes; }
         if (e.refs) leasedBytes += bytes;
@@ -61,15 +61,14 @@
           compressedBytes: e.spec.compressedBytes, status: e.status, abandoned: e.abandoned,
           leaseCount: e.refs, waiterCount: e.users.size });
       }
-      peakImageBytes = Math.max(peakImageBytes, imageBytes);
-      peakResponseBytes = Math.max(peakResponseBytes, responseBytes);
       return { destroyed, imageBytes, readyBytes, pendingBytes, coldBytes, leasedBytes, responseBytes,
         activeLoads, leaseCount: leases.size, requestCount: requests.size, peakImageBytes, peakResponseBytes,
         maxBytes, maxConcurrent, maxResponseBytes, images };
     }
     function emit() {
-      const state = snapshot();
-      if (typeof onState === 'function') { try { onState(state); } catch (_) { /* observers cannot own allocations */ } }
+      peakImageBytes = Math.max(peakImageBytes, imageBytes);
+      peakResponseBytes = Math.max(peakResponseBytes, responseBytes);
+      if (typeof onState === 'function') { try { onState(snapshot()); } catch (_) { /* observers cannot own allocations */ } }
     }
     function dispose(result) {
       if (!result) return true;
@@ -95,7 +94,10 @@
     function remove(e) {
       clearTimeout(e.timer);
       if (!dispose(e.result)) { e.status = 'release-failed'; return false; }
-      if (entries.get(e.spec.url) === e) entries.delete(e.spec.url);
+      if (entries.get(e.spec.url) === e) {
+        entries.delete(e.spec.url);
+        imageBytes -= e.spec.decodedBytes;
+      }
       e.result = null; e.image = null;
       return true;
     }
@@ -158,12 +160,15 @@
         Promise.resolve(operation).then(result => settled(e, result), error => settled(e, null, error));
       }
     }
-    function validate(specs) {
+    function validate(specs, allowAbandoned = false) {
       if (destroyed) throw new Error('pool destroyed');
       const list = unique(specs);
       for (const s of list) {
         if (s.compressedBytes > maxResponseBytes) throw new Error(`input capacity exceeded: ${s.url}`);
         const e = entries.get(s.url);
+        // The synchronous probe must not turn outstanding cancellation cleanup
+        // into a fatal render error. Asynchronous prepare still requires cleanup.
+        if (allowAbandoned && e?.abandoned && e.status === 'loading') continue;
         if (e && (!same(e.spec, s) || e.abandoned || e.status === 'release-failed')) {
           throw new Error(`conflicting, cancelled or failed cleanup image metadata: ${s.url}`);
         }
@@ -171,7 +176,7 @@
       return list;
     }
     function acquireReady(specs, { generation, signal } = {}) {
-      const list = validate(specs);
+      const list = validate(specs, true);
       if (signal?.aborted) return null;
       const found = list.map(s => entries.get(s.url));
       if (found.some(e => !e || e.status !== 'ready')) return null;
@@ -185,15 +190,16 @@
         const extra = list.reduce((sum, s) => sum + (entries.has(s.url) ? 0 : s.decodedBytes), 0);
         const cold = [...entries.values()].filter(e => e.status === 'ready' && !e.refs && !e.users.size && !wanted.has(e.spec.url))
           .sort((a, b) => a.used - b.used);
-        let required = snapshot().imageBytes + extra - maxBytes;
+        let required = imageBytes + extra - maxBytes;
         if (required > cold.reduce((sum, e) => sum + e.spec.decodedBytes, 0)) throw new Error('image capacity exceeded');
         for (const e of cold) { if (required <= 0) break; required -= e.spec.decodedBytes; remove(e); }
-        if (snapshot().imageBytes + extra > maxBytes) throw new Error('image capacity exceeded after failed cleanup');
+        if (imageBytes + extra > maxBytes) throw new Error('image capacity exceeded after failed cleanup');
         const frameEntries = list.map(s => {
           let e = entries.get(s.url);
           if (!e) {
             e = { spec: s, status: 'queued', users: new Set(), refs: 0, used: ++clock, abandoned: false };
             entries.set(s.url, e);
+            imageBytes += s.decodedBytes;
           }
           return e;
         });
@@ -217,6 +223,12 @@
       for (const [lease, r] of leases) if (r.generation === generation) releaseLease(lease);
       emit(); pump();
     }
+    function trim() {
+      for (const entry of entries.values()) {
+        if (entry.status === 'ready' && !entry.refs && !entry.users.size) remove(entry);
+      }
+      emit();
+    }
     function destroy() {
       if (destroyed) return;
       destroyed = true;
@@ -226,7 +238,7 @@
       emit();
     }
     emit();
-    return { prepare, acquireReady, releaseLease, cancel, snapshot, destroy };
+    return { prepare, acquireReady, releaseLease, cancel, trim, snapshot, destroy };
   }
 
   // resources is a bounded URL->page-metadata Map or descriptor array supplied by

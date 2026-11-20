@@ -56,6 +56,8 @@
 
 ### Task 3: 真实资产与播放器有界链路
 
+> 2026-11-20 本地状态：3.1 的私有轨迹索引完成，3.2 的资源归属、回退与文件保护已复审。3.3 的按需播放器候选已在真实试玩和回放入口诊断。6 MiB 辅助内存峰值仍超线，普通页面脚本未切换，Task 3 整体未验收，Task 4 未开工。参见[资源停点与 Chrome 证据](../../../QA/巫师对决资源返修_2026-11-17/README.md)。后续先按规格 §5.2 对照按阶段装载的峰值及冷启动，达标后补齐窗口、全屏和图形释放验收。
+
 **Files:** Modify `visual.js`、`assets.js`、`render.js`、`app.js`、`presentation.js`、`games/wizard/index.js`、`games/wizard/server.js`；Create运行元数据构建/读取模块、`resource-index.js`及按组JSON/字典资源、`test/wizard-streamed-player.test.js`、`test/wizard-streamed-assets.test.js`、派生轨迹隔离/等价测试、游戏专属资源HTTP测试、本轮QA脚本/JSON。
 
 **Interfaces:** `visual.validateMotionManifest/sampleMotionFrame`兼容1/2；`assets.prepare`选择本局分组JSON、返回`prepareFrame(frame,{generation})`与共享池；两播放器首屏/seek/live调用，在池完成后才draw/onFrame；新增`hooks.onResourceState`中文准备状态。`fitCanvas/watchCanvas`按profile限制后备像素，等待时只记pending尺寸。

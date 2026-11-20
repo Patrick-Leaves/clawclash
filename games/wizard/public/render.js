@@ -740,9 +740,11 @@
       const canvas = cache.get(oldest);
       selection.variantMemoryBytes -= canvas.width * canvas.height * 4;
       cache.delete(oldest);
+      releaseCanvas(canvas);
     }
+    let canvas;
     try {
-      const canvas = root.document.createElement('canvas');
+      canvas = root.document.createElement('canvas');
       canvas.width = width; canvas.height = height;
       const context = canvas.getContext('2d');
       context.drawImage(image, x, y, width, height, 0, 0, width, height);
@@ -750,6 +752,7 @@
         context.globalCompositeOperation = 'source-in';
         context.fillStyle = '#fff'; context.fillRect(0, 0, width, height);
       } else {
+        selection.variantAuxPeakBytes = Math.max(selection.variantAuxPeakBytes || 0, bytes);
         const pixels = context.getImageData(0, 0, width, height);
         for (let index = 0; index < pixels.data.length; index += 4) {
           const value = Math.round((pixels.data[index] * .299 + pixels.data[index + 1] * .587 + pixels.data[index + 2] * .114) * .85);
@@ -760,7 +763,16 @@
       cache.set(key, canvas);
       selection.variantMemoryBytes += bytes;
       return canvas;
-    } catch { return null; }
+    } catch {
+      if (canvas) releaseCanvas(canvas);
+      return null;
+    }
+  }
+  function releaseFrameVariants(selection) {
+    if (!selection?.frameVariants) return;
+    for (const canvas of selection.frameVariants.values()) releaseCanvas(canvas);
+    selection.frameVariants.clear();
+    selection.variantMemoryBytes = 0;
   }
   function applyActorTransform(ctx, w) {
     if (w.visualTransform) {
@@ -835,11 +847,19 @@
       ctx.rotate(look.kind === 'upload' ? Math.PI / 2 * p : -Math.PI / 2 * (1 - p));
     }
     const status = renderStatus(w);
-    const spriteImage = status.petrify > 0 ? (grayscaleImage(item) || item.image) : item.image;
-    ctx.drawImage(spriteImage, spec.index * spec.width, 0, spec.width, spec.height, -spec.anchor[0], -spec.anchor[1], spec.width, spec.height);
+    const rect = [spec.index * spec.width, 0, spec.width, spec.height];
+    const dest = [-spec.anchor[0], -spec.anchor[1], spec.width, spec.height];
+    const selection = opts.assetSelection;
+    const variant = kind => selection
+      ? motionFrameVariant(selection, item.image, { url: actor?.url || item.image.src, rect }, kind)
+      : (kind === 'gray' ? grayscaleImage(item) : whiteImage(item));
+    const variantRect = selection ? [0, 0, spec.width, spec.height] : rect;
+    const gray = status.petrify > 0 ? variant('gray') : null;
+    if (gray) ctx.drawImage(gray, ...variantRect, ...dest);
+    else ctx.drawImage(item.image, ...rect, ...dest);
     if (hurt) {
-      const white = whiteImage(item);
-      if (white) { ctx.globalAlpha = .85; ctx.drawImage(white, spec.index * spec.width, 0, spec.width, spec.height, -spec.anchor[0], -spec.anchor[1], spec.width, spec.height); }
+      const white = variant('white');
+      if (white) { ctx.globalAlpha = .85; ctx.drawImage(white, ...variantRect, ...dest); }
     }
     if (w.casting && !dead) { ctx.fillStyle = SPELL_COLOR[w.casting.spell] || '#fff'; ctx.fillRect(9, -34, 2, 2); }
     ctx.restore(); return true;
@@ -1688,6 +1708,13 @@
   function drawScene(ctx, opts) {
     const { view, fx, time, flash } = opts;
     activeSelection = opts.assetSelection || null;
+    try {
+      paintScene(ctx, opts, view, fx, time, flash);
+    } finally {
+      activeSelection = null;
+    }
+  }
+  function paintScene(ctx, opts, view, fx, time, flash) {
     const assetMode = opts.assetSelection ? modeFor(opts) : lockMode(ctx, opts);
     const k = opts.k || 1;
     const quality = opts.quality === 'low' ? 'low' : 'high';
@@ -1731,7 +1758,6 @@
     // 画内 HUD 与命中边缘光永远最后画：叠加在一切之上，且不改变固定镜头。
     if (opts.hud) drawHud(ctx, opts.hud, view, time);
     if (opts.edge) drawEdge(ctx, opts.edge);
-    activeSelection = null;
   }
 
   // ------------------------------------------------------------
@@ -1739,34 +1765,54 @@
   // cssWidth 取实际显示宽度；k = clamp(round(cssWidth*dpr/RAW_W), 1, 4)。
   // 宽屏（>=720 CSS px）把 HUD 叠进画面，窄屏用画外 DOM 信息。
   // ------------------------------------------------------------
-  function fitCanvas(canvas, opts = {}) {
+  function measureCanvas(canvas, opts) {
     const dpr = opts.dpr != null ? opts.dpr : (root.devicePixelRatio || 1);
     const cssWidth = canvas.clientWidth || RAW_W;
     const handpainted = opts.artStyle === 'handpainted';
-    const k = handpainted ? Math.max(1, Math.round(cssWidth * dpr)) / RAW_W
+    const cap = opts.budgetTier === 'compact' ? 2560 : 3840;
+    // At least one physical pixel, while keeping the 640×360 scene scale uniform.
+    const k = handpainted ? Math.max(1, Math.min(cap, Math.round(cssWidth * dpr))) / RAW_W
       : Math.max(1, Math.min(4, Math.round((cssWidth * dpr) / RAW_W)));
     // k 不变时不重设画布尺寸：重设 width/height 会清空画布，每次尺寸观察都做会闪一帧黑。
-    const nextW = Math.round(RAW_W * k), nextH = Math.round(RAW_H * k);
-    if (canvas.width !== nextW) canvas.width = nextW;
-    if (canvas.height !== nextH) canvas.height = nextH;
-    const hudInCanvas = cssWidth >= 720;
+    return { k, cssWidth, hudInCanvas: cssWidth >= 720, width: Math.round(RAW_W * k), height: Math.round(RAW_H * k),
+      budgetTier: opts.budgetTier === 'compact' ? 'compact' : 'standard' };
+  }
+  function commitCanvas(canvas, fit) {
+    if (canvas.width !== fit.width) canvas.width = fit.width;
+    if (canvas.height !== fit.height) canvas.height = fit.height;
     const parent = canvas.parentElement;
     if (parent && parent.classList && typeof parent.classList.toggle === 'function') {
-      parent.classList.toggle('wz-hud-in-canvas', hudInCanvas);
+      parent.classList.toggle('wz-hud-in-canvas', fit.hudInCanvas);
     }
+  }
+  function releaseCanvas(canvas) {
+    canvas.width = 0;
+    canvas.height = 0;
+  }
+  function fitCanvas(canvas, opts = {}) {
+    const { k, cssWidth, hudInCanvas, width, height } = measureCanvas(canvas, opts);
+    commitCanvas(canvas, { width, height, hudInCanvas });
     return { k, cssWidth, hudInCanvas };
   }
   // 观察画布尺寸变化重算 k：优先 ResizeObserver，否则退回窗口 resize；destroy 时解除。
   function watchCanvas(canvas, opts = {}) {
-    const state = { k: 1, hudInCanvas: false, stop: null };
+    const state = { k: 1, hudInCanvas: false, stop: null, budgetTier: null, commit: null };
     const apply = () => {
-      const f = fitCanvas(canvas, opts);
+      if (opts.defer) return;
+      commit();
+    };
+    const commit = () => {
+      // DPR can change without a ResizeObserver notification (e.g. a new monitor).
+      const f = measureCanvas(canvas, opts);
+      commitCanvas(canvas, f);
       state.k = f.k;
       state.hudInCanvas = f.hudInCanvas;
+      state.budgetTier = f.budgetTier;
       return f;
     };
+    state.commit = commit;
     apply();
-    const refit = () => { apply(); };
+    const refit = () => { apply(); opts.onResize?.(); };
     if (typeof root.ResizeObserver === 'function') {
       const ro = new root.ResizeObserver(refit);
       ro.observe(canvas);
@@ -1868,6 +1914,155 @@
     return new Promise(resolve => root.setTimeout(resolve, 0));
   }
 
+  function createFrameCommitter(canvas, hooks, player) {
+    const now = () => root.performance?.now?.() ?? Date.now();
+    let raf = null;
+    let selection = null;
+    let waiting = null;
+    let generation = 0;
+    let requested = null;
+    let committed = null;
+    let error = null;
+    let destroyed = false;
+    let pendingResize = false;
+    let cpuMs = 0;
+    let waitMs = 0;
+    const canvasOptions = { defer: true, artStyle: player.artStyle,
+      budgetTier: player.budgetTier, onResize() { pendingResize = true; wake(); } };
+    const size = watchCanvas(canvas, canvasOptions);
+    const streamed = () => typeof selection?.prepareFrame === 'function';
+    const status = () => ({ pending: !destroyed && !error && (!committed || !!waiting),
+      ready: !!committed, generation, requested, committed, error });
+    function notify() { hooks.onResourceState?.({ ...status(), selection }); }
+    function failed(reason) {
+      if (destroyed || error) return;
+      error = reason;
+      if (waiting) selection.cancel(waiting.generation);
+      waiting = null;
+      releaseFrameVariants(selection);
+      selection?.release();
+      player.resetClock();
+      notify();
+      player.failed(reason);
+    }
+    function wake() {
+      if (raf !== null || destroyed || error || !requested || (waiting && !waiting.prepared)) return;
+      raf = root.requestAnimationFrame(frame);
+    }
+    function frame(timestamp) {
+      raf = null;
+      if (destroyed || error) return;
+      try {
+        if (waiting?.prepared) submit(waiting, waiting.prepared);
+        else if (!waiting) player.frame(timestamp, pendingResize);
+      } catch (reason) { failed(reason); }
+      if (player.playing() || !streamed()) wake();
+    }
+    function submit(target, prepared) {
+      if (destroyed || error || target.generation !== generation) return;
+      const start = now();
+      if (prepared && !selection.commitFrame(prepared)) throw new Error('Frame ownership changed before commit');
+      const cold = waiting === target || target.replacedWaiting;
+      if (cold) {
+        waitMs = start - (target.waitStart ?? start);
+        waiting = null;
+        player.resetClock();
+      } else waitMs = 0;
+      pendingResize = false;
+      const first = !committed;
+      const notifyFrame = player.paint(target.frame, target.position, size.commit(), target);
+      committed = { ...target.frame.position };
+      if (cold || first) notify();
+      if (destroyed) return;
+      notifyFrame();
+      cpuMs = target.cpuMs + (now() - start);
+      hooks.onFrameMetrics?.({ cpuMs, waitMs, cold, mediaMs: committed.mediaMs });
+      if (destroyed) return;
+      if (first) player.ready();
+      if (player.playing() || !streamed()) wake();
+    }
+    function attempt(target) {
+      const start = now();
+      target.frame = player.sample(target.position);
+      if (!streamed()) {
+        target.cpuMs += now() - start;
+        submit(target);
+        return;
+      }
+      const options = { generation: target.generation };
+      const hit = selection.acquireReady(target.frame, options);
+      if (hit) {
+        target.cpuMs += now() - start;
+        if (waiting === target) { target.prepared = hit; wake(); }
+        else submit(target, hit);
+        return;
+      }
+      const alreadyWaiting = waiting === target;
+      waiting = target;
+      target.waitStart ??= now();
+      const preparation = selection.prepareFrame(target.frame, options);
+      target.cpuMs += now() - start;
+      if (!alreadyWaiting) notify();
+      preparation.then(prepared => {
+        if (destroyed || error || target.generation !== generation) return;
+        if (prepared.status === 'resample') attempt(target);
+        else {
+          target.prepared = prepared;
+          wake();
+        }
+      }).catch(reason => {
+        if (target.generation === generation) failed(reason);
+      });
+    }
+    function request(position, { seeking = false, advancing = false, cpuStart = now() } = {}) {
+      if (!selection || destroyed || error) return;
+      if (waiting) selection.cancel(waiting.generation);
+      requested = position;
+      const target = { generation: ++generation, position, seeking, advancing,
+        replacedWaiting: !!waiting, cpuMs: now() - cpuStart };
+      waiting = null;
+      try { attempt(target); } catch (reason) { failed(reason); }
+    }
+    function debug() {
+      return { resource: status(), residency: selection?.snapshot?.() || null,
+        canvas: { width: canvas.width, height: canvas.height, bytes: canvas.width * canvas.height * 4,
+          budgetTier: size.budgetTier || canvasOptions.budgetTier, requestedBudgetTier: canvasOptions.budgetTier },
+        variants: { bytes: selection?.variantMemoryBytes || 0, auxPeakBytes: selection?.variantAuxPeakBytes || 0 },
+        cpuMs, waitMs };
+    }
+    return { now, wake, failed, request, debug, streamed, status,
+      waiting: () => !!waiting,
+      budgetTier: () => canvasOptions.budgetTier,
+      loaded(assets) { selection = assets; },
+      setQuality(quality) { canvasOptions.budgetTier = quality === 'low' ? 'compact' : player.budgetTier; },
+      destroy({ preserveCanvas = false } = {}) {
+        if (destroyed) return;
+        destroyed = true;
+        generation++;
+        if (raf !== null) root.cancelAnimationFrame(raf);
+        raf = null;
+        waiting = null;
+        size.stop?.();
+        releaseFrameVariants(selection);
+        selection?.release();
+        if (!preserveCanvas) releaseCanvas(canvas);
+      },
+    };
+  }
+
+  function eventsForFrame(track, playback, position, cursor, emitted, skippedThrough) {
+    // Reflection events can share a rule boundary and still have distinct media anchors.
+    return track.eventsBetween(Math.max(-1, cursor - 0.001), position.sceneMs).filter(event => {
+      if (emitted.has(event.eventId) || event.sceneMs > position.sceneMs) return false;
+      const anchor = playback.eventMediaMs(event.eventId) ?? playback.sceneToMedia(event.sceneMs);
+      return anchor > skippedThrough + 1e-6 && anchor <= position.mediaMs + 1e-6;
+    });
+  }
+
+  function assetOptions(hooks, controller) {
+    return { ...hooks.assetOptions, signal: controller?.signal };
+  }
+
   // The presentation players are used by the real page when all four browser modules
   // are present. The older players below remain the deterministic fallback used by
   // lightweight harnesses and old cached HTML.
@@ -1876,36 +2071,44 @@
     const D = root.WizardDirector;
     const P = root.WizardPresentation;
     const ctx = canvas.getContext('2d');
-    const fit = watchCanvas(canvas, { artStyle: hooks.artStyle });
-    const names = { left: DEFAULT_NAMES.left, right: DEFAULT_NAMES.right };
+    const initial = hooks.initialPlayback || {};
+    const names = { left: DEFAULT_NAMES.left, right: DEFAULT_NAMES.right, ...hooks.seatNames };
     let selection = null;
     let track = null;
     let playback = null;
-    let quality = defaultQuality();
-    let speed = D.DEFAULT_SPEED;
-    let playingIntent = false;
+    let quality = initial.quality || hooks.initialQuality || defaultQuality();
+    let speed = initial.speed ?? D.DEFAULT_SPEED;
+    let appliedSpeed = speed;
+    let playingIntent = !!initial.playing;
     let last = null;
-    let raf = 0;
     let destroyed = false;
     let ended = false;
     let outcomeSent = false;
-    let outcomeMediaMs = null;
+    let outcomeEventId = null;
     let latest = null;
     let ready;
     let eventCursor = -1;
+    let skippedThrough = -Infinity;
     const emitted = new Set();
     const readyPromise = new Promise(resolve => { ready = resolve; });
+    const controller = typeof root.AbortController === 'function' ? new root.AbortController() : null;
+    const frames = createFrameCommitter(canvas, hooks, {
+      artStyle: hooks.artStyle, budgetTier: initial.budgetTier || hooks.budgetTier || 'standard',
+      sample: position => track.sample(position, selection, playback), paint, frame,
+      playing: () => playingIntent,
+      resetClock() { last = null; },
+      ready() { hooks.onReady?.(api); ready(api); },
+      failed(error) { playingIntent = false; controller?.abort(); ready(api); hooks.onError?.(error); },
+    });
 
-    function displayNames() {
-      if (!latest) return names;
+    function displayNames(frame = latest) {
+      if (!frame) return names;
       return {
-        left: names[latest.display.left] || names.left,
-        right: names[latest.display.right] || names.right,
+        left: names[frame.display.left] || names.left,
+        right: names[frame.display.right] || names.right,
       };
     }
-    function tickInfo(frame, pendingEvents) {
-      const events = (pendingEvents || []).filter(event => !emitted.has(event.eventId));
-      for (const event of events) emitted.add(event.eventId);
+    function tickInfo(frame, events, seeking) {
       return {
         tick: frame?.tick || 0, maxTicks: track?.endTick() || payload.maxTicks || 900,
         endTick: track?.endTick() || 0, over: frame?.over || null,
@@ -1914,7 +2117,7 @@
         focus: frame ? { left: frame.view.me.focus, right: frame.view.opponent.focus } : null,
         clash: frame?.view?.game?.clash || null,
         spells: frame ? { left: frame.view.me.spells, right: frame.view.opponent.spells } : null,
-        events,
+        events, seeking,
         status: frame?.status || 'loading', playing: frame?.playing || false,
         pauseReason: frame?.pauseReason || null, captions: frame?.captions || [],
       };
@@ -1946,149 +2149,175 @@
       if (destroyed) return null;
       return built;
     }
-    function drawCurrent() {
-      if (!selection || !track || !playback || destroyed) return;
-      const position = playback.position();
-      latest = track.sample(position, selection, playback);
-      // Reflections keep several events on one rule boundary but give them
-      // distinct media anchors. Consume each event at its media time instead
-      // of advancing a scene-only cursor past the whole group.
-      const events = track.eventsBetween(Math.max(-1, eventCursor - 0.001), position.sceneMs).filter(event => {
-        if (emitted.has(event.eventId) || event.sceneMs > position.sceneMs) return false;
-        const anchor = playback.eventMediaMs(event.eventId);
-        return !Number.isFinite(anchor) || anchor <= position.mediaMs + 1e-6;
-      });
-      eventCursor = position.sceneMs;
-      latest.view.game.events = events;
-      latest.status = playback.status();
-      latest.playing = playback.playing();
-      latest.pauseReason = position.pauseReason;
-      latest.names = displayNames();
-      const shownNames = displayNames();
+    function paint(sample, position, fit, { seeking, advancing }) {
+      const current = playback.position();
+      const events = seeking && frames.streamed() ? [] : eventsForFrame(track, playback, position,
+        seeking ? position.sceneMs : eventCursor, seeking ? new Set() : emitted, seeking ? -Infinity : skippedThrough);
+      sample.position = current;
+      sample.view.game.events = events;
+      sample.status = current.phase;
+      sample.playing = playback.playing();
+      sample.pauseReason = current.pauseReason;
+      sample.names = displayNames(sample);
       drawScene(ctx, {
-        view: latest.view, fx: latest.fx, time: position.mediaMs, flash: latest.flash,
+        view: sample.view, fx: sample.fx, time: position.mediaMs, flash: sample.flash,
         appearances: payload.appearances, k: fit.k, quality,
-        assetMode: playerAssetMode(selection, latest.display), assetSelection: selection,
-        hud: fit.hudInCanvas ? { names: shownNames, captions: latest.captions } : null,
-        edge: latest.edge,
+        assetMode: playerAssetMode(selection, sample.display), assetSelection: selection,
+        hud: fit.hudInCanvas ? { names: sample.names, captions: sample.captions } : null,
+        edge: sample.edge,
       });
-      const info = tickInfo(latest, events);
-      if (hooks.onFrame) hooks.onFrame(latest);
-      return info;
-    }
-    function emitCurrent() {
-      const info = drawCurrent();
-      if (hooks.onTick && info) hooks.onTick(info);
-      return info;
-    }
-    function frame(now) {
-      if (destroyed) return;
-      if (last === null) last = now;
-      const dt = Math.max(0, now - last);
-      last = now;
-      if (playback && playingIntent) {
-        const position = playback.advance(dt);
-        playingIntent = playback.playing();
-        const outcomeReady = outcomeMediaMs == null
-          ? position.sceneMs >= track.endTick() * 100 : position.mediaMs >= outcomeMediaMs;
+      latest = sample;
+      if (seeking) {
+        ended = false;
+        outcomeSent = false;
+        emitted.clear();
+        skippedThrough = frames.streamed() ? position.mediaMs : -Infinity;
+      }
+      for (const event of events) emitted.add(event.eventId);
+      eventCursor = position.sceneMs;
+      applySpeed();
+      return () => {
+        hooks.onFrame?.(sample);
+        if (destroyed) return;
+        hooks.onTick?.(tickInfo(sample, events, seeking));
+        if (!advancing || destroyed) return;
+        const outcomeMediaMs = outcomeEventId == null ? null : playback.eventMediaMs(outcomeEventId);
+        const outcomeReady = outcomeMediaMs == null ? position.sceneMs >= track.endTick() * 100 : position.mediaMs >= outcomeMediaMs;
         if (!outcomeSent && track.outcome() && outcomeReady) {
           outcomeSent = true;
-          if (hooks.onOutcome) hooks.onOutcome({ over: track.outcome(), view: latest?.view,
-            display: latest?.display, names: displayNames() });
+          hooks.onOutcome?.({ over: track.outcome(), view: sample.view, display: sample.display, names: sample.names });
         }
-        if (position.phase === 'ended' && !ended) {
+        if (current.phase === 'ended' && !ended && !destroyed) {
           ended = true;
-          playingIntent = false;
-          if (hooks.onEnd) hooks.onEnd({ over: track.outcome(), integrityOk: replayIntegrity(),
-            display: latest?.display, names: displayNames() });
+          hooks.onEnd?.({ over: track.outcome(), integrityOk: replayIntegrity(), display: sample.display, names: sample.names });
         }
+      };
+    }
+    function redraw(seeking = false, replace = false) {
+      if (playback && (replace || !frames.waiting())) frames.request(playback.position(), { seeking });
+    }
+    function applySpeed() {
+      if (playback && speed !== appliedSpeed) {
+        playback.setSpeed(speed);
+        appliedSpeed = speed;
       }
-      const info = drawCurrent();
-      if (hooks.onTick && info) hooks.onTick(info);
-      raf = root.requestAnimationFrame(frame);
+    }
+    function frame(timestamp, resized) {
+      if (!playingIntent && !resized && frames.streamed()) return;
+      const cpuStart = frames.now();
+      const advancing = playingIntent;
+      const dt = last === null ? 0 : Math.max(0, timestamp - last);
+      last = timestamp;
+      const position = advancing ? playback.advance(dt) : playback.position();
+      playingIntent = playback.playing();
+      frames.request(position, { advancing, cpuStart });
     }
     function replayIntegrity() {
       try { return E.replayFrom(payload).endHash === payload.endHash; } catch { return false; }
     }
-    const controller = typeof root.AbortController === 'function' ? new root.AbortController() : null;
     function visibilityChanged() {
       if (!root.document.hidden || destroyed) return;
       playingIntent = false;
       if (playback) playback.pause('hidden');
       last = null;
-      emitCurrent();
+      redraw();
     }
     if (root.document?.addEventListener) root.document.addEventListener('visibilitychange', visibilityChanged);
-    Promise.all([
-      root.WizardAssets.prepare({
+    const prepareAssets = () => root.WizardAssets.prepare({
         appearances: payload.appearances, spells: payload.spells, quality, artStyle: hooks.artStyle,
-        motionManifest: root.WizardMotion,
-      }, { signal: controller && controller.signal }),
-      buildTrack(),
-    ]).then(([assets, built]) => {
-      if (destroyed) { assets.release(); return; }
-      selection = assets;
-      track = built;
-      playback = D.createPlayback({ events: track.events(), endTick: track.endTick(), speed });
-      const outcomeEvent = track.events().findLast(event => event.type === 'outcome');
-      outcomeMediaMs = outcomeEvent ? playback.eventMediaMs(outcomeEvent.eventId) : null;
-      if (hooks.onAssets) hooks.onAssets(selection);
-      if (hooks.onTick) hooks.onTick(tickInfo(track.sample(playback.position(), selection, playback)));
-      if (hooks.onReady) hooks.onReady(api);
-      ready(api);
-      if (playingIntent) playback.play();
-      drawCurrent();
-    }).catch(error => {
-      ready(api);
-      if (destroyed || error.name === 'AbortError') return;
-      if (hooks.onError) hooks.onError(error);
+        budgetTier: initial.budgetTier || hooks.budgetTier,
+      motionManifest: root.WizardMotion,
+    }, assetOptions(hooks, controller)).then(assets => {
+      if (destroyed) assets.release();
+      else { selection = assets; frames.loaded(assets); }
     });
-    raf = root.requestAnimationFrame(frame);
+    // Do not overlap prescan allocations with streamed metadata decoding.
+    const prescan = root.WizardResourceIndex && !root.WizardMotion
+      ? buildTrack().then(async built => {
+        if (!destroyed) await prepareAssets();
+        return built;
+      })
+      : Promise.all([prepareAssets(), buildTrack()]).then(([, built]) => built);
+    prescan.then(built => {
+      if (destroyed) return;
+      track = built;
+      const events = track.events();
+      playback = D.createPlayback({ events, endTick: track.endTick(), speed });
+      appliedSpeed = speed;
+      const snapshot = initial.snapshot || hooks.initialPlaybackSnapshot;
+      if (snapshot) {
+        playback.restore(snapshot);
+        appliedSpeed = snapshot.speed;
+        speed = initial.speed ?? appliedSpeed;
+        applySpeed();
+        playingIntent = playback.playing();
+      } else if (Number.isFinite(initial.time)) playback.seekMedia(playback.sceneToMedia(initial.time));
+      outcomeEventId = events.findLast(event => event.type === 'outcome')?.eventId ?? null;
+      if (playingIntent) playback.play();
+      hooks.onAssets?.(selection);
+      redraw(!!snapshot || Number.isFinite(initial.time));
+    }).catch(error => {
+      if (!destroyed) frames.failed(error);
+    });
     const api = {
       ready: readyPromise,
-      play() { if (destroyed) return; playingIntent = true; last = null; if (playback) { playback.play(); playingIntent = playback.playing(); } },
-      pause() { playingIntent = false; if (playback) playback.pause(); emitCurrent(); },
+      play() {
+        if (destroyed || frames.status().error) return;
+        playingIntent = true;
+        last = null;
+        if (playback) { playback.play(); playingIntent = playback.playing(); frames.wake(); }
+      },
+      pause() { playingIntent = false; last = null; if (playback) playback.pause(); redraw(); },
       toggle() { this.playing() ? this.pause() : this.play(); },
       playing: () => playingIntent,
-      status: () => destroyed ? 'destroyed' : playback ? playback.status() : 'loading',
+      status: () => destroyed ? 'destroyed' : frames.status().error ? 'error' : latest ? latest.status : 'loading',
       setSpeed(value) {
-        speed = value === 'smart' ? 'smart' : Number(value);
-        if (playback) playback.setSpeed(speed);
+        const next = value === 'smart' ? 'smart' : Number(value);
+        if (next === speed) return;
+        if (!D.SPEEDS.includes(next)) throw new Error('不支持的播放速度');
+        speed = next;
+        // Keep the pending target's timeline intact through its commit, including end callbacks.
+        if (frames.waiting()) return;
+        applySpeed();
+        if (playback && frames.streamed()) redraw();
       },
       stepFrame() {
         if (!playback) return;
         playback.stepFrame();
-        rearmAfterSeek();
-        playingIntent = false;
-        emitCurrent();
+        afterSeek();
       },
       seek(tick) {
         if (!playback) return;
         playback.seekState(Math.max(0, Math.min(track.endTick(), Math.floor(Number(tick) || 0))));
-        rearmAfterSeek();
-        playingIntent = false;
-        emitCurrent();
+        afterSeek();
       },
-      seekEvent(id) { if (!playback) return; playback.seekEvent(id); rearmAfterSeek(); playingIntent = false; emitCurrent(); },
-      seekMedia(ms) { if (!playback) return; playback.seekMedia(ms); rearmAfterSeek(); playingIntent = false; emitCurrent(); },
+      seekEvent(id) { if (!playback) return; playback.seekEvent(id); afterSeek(); },
+      seekMedia(ms) { if (!playback) return; playback.seekMedia(ms); afterSeek(); },
       seekTime(sceneMs) {
         if (!playback) return;
         playback.seekMedia(playback.sceneToMedia(sceneMs));
-        rearmAfterSeek();
-        playingIntent = false;
-        emitCurrent();
+        afterSeek();
       },
-      time: () => playback ? playback.position().sceneMs : 0,
-      mediaTime: () => playback ? playback.position().mediaMs : 0,
+      time: () => frames.status().committed?.sceneMs || 0,
+      mediaTime: () => frames.status().committed?.mediaMs || 0,
       speed: () => speed,
-      playbackSnapshot: () => !destroyed && playback ? playback.snapshot() : null,
+      playbackSnapshot() {
+        if (destroyed || !playback) return null;
+        const snapshot = playback.snapshot();
+        const committed = frames.status().committed;
+        if (frames.waiting() && committed) {
+          snapshot.mediaMs = committed.mediaMs;
+          snapshot.state = playingIntent ? 'playing' : committed.phase === 'ended' ? 'ended' : 'paused';
+          if (committed.eventOrder === undefined) delete snapshot.eventOrder;
+          else snapshot.eventOrder = committed.eventOrder;
+        }
+        return snapshot;
+      },
       restorePlaybackSnapshot(snapshot) {
         if (destroyed || !playback || !snapshot) return;
         playback.restore(snapshot);
-        speed = snapshot.speed;
-        rearmAfterSeek();
-        playingIntent = playback.playing();
-        emitCurrent();
+        speed = appliedSpeed = snapshot.speed;
+        afterSeek();
       },
       marks: () => playback ? playback.marks().filter(event => ['chant', 'hit', 'interrupt', 'clash', 'clashEnd'].includes(event.type)
         || event.type === 'outcome' && event.over?.reason === 'ko').map(event => ({ ...event, tick: event.stepTick + 1,
@@ -2097,8 +2326,10 @@
       endMediaMs: () => playback ? playback.endMediaMs() : 0,
       setQuality(value) {
         quality = value === 'low' ? 'low' : 'high';
+        if (frames.streamed()) { frames.setQuality(quality); redraw(); }
       },
       quality: () => quality,
+      budgetTier: frames.budgetTier,
       setNames(next) {
         if (!next) return;
         for (const key of ['left', 'right', 'a', 'b']) if (typeof next[key] === 'string' && next[key]) names[key] = next[key];
@@ -2110,28 +2341,26 @@
         if (!next) return;
         for (const key of ['a', 'b']) if (typeof next[key] === 'string' && next[key]) names[key] = next[key];
       },
-      destroy() {
+      destroy(options) {
+        if (destroyed) return;
         destroyed = true;
         playingIntent = false;
-        root.cancelAnimationFrame(raf);
         if (playback) playback.destroy();
-        if (fit.stop) fit.stop();
+        frames.destroy(options);
         if (controller) controller.abort();
-        if (selection) selection.release();
         if (root.document?.removeEventListener) root.document.removeEventListener('visibilitychange', visibilityChanged);
         ready(api);
       },
       state: () => ({ tick: latest?.tick || 0, over: latest?.over || null, maxTicks: track?.endTick() || 0 }),
       _debug: () => ({ fx: latest?.fx?.length || 0, captions: latest?.captions?.length || 0,
         damageTexts: latest?.fx?.filter(item => item.type === 'text').length || 0,
-        quality, speed, visualTimeMs: playback ? playback.position().mediaMs : 0,
-        holding: playback ? playback.position().phase === 'paused' : true }),
+        quality, speed, visualTimeMs: frames.status().committed?.mediaMs || 0,
+        holding: !playingIntent, ...frames.debug() }),
     };
-    function rearmAfterSeek() {
-      ended = false; outcomeSent = false;
-      emitted.clear();
-      eventCursor = playback.position().sceneMs;
+    function afterSeek() {
+      playingIntent = playback.playing();
       last = null;
+      redraw(true, true);
     }
     return api;
   }
@@ -2142,32 +2371,41 @@
     const P = root.WizardPresentation;
     const ctx = canvas.getContext('2d');
     const artStyle = opts?.artStyle || hooks.artStyle;
-    const fit = watchCanvas(canvas, { artStyle });
     const { bot, mySpells, myName, botName, appearances } = opts || {};
     const input = { dir: null, cast: null };
     const st = E.initMatchState({ seed: (Math.random() * 1e9) | 0, leftSeat: 'a',
       spells: { a: mySpells, b: bot.spells }, log: false, capturePresentation: true });
     const botBot = bot.make();
     const names = { a: myName || LIVE_NAMES.left, b: botName || LIVE_NAMES.right, left: LIVE_NAMES.left, right: LIVE_NAMES.right };
-    let track = P.createTrack(E.takePresentationStep(st), {
+    const track = P.createTrack(E.takePresentationStep(st), {
       spellbook: E.publicBook(st.book), names: SPELL_NAME, colors: SPELL_COLOR, statusText: STATUS_TEXT, appearances,
     });
-    let playback = D.createPlayback({ events: [], endTick: 0, live: true, speed: 1 });
+    const playback = D.createPlayback({ events: [], endTick: 0, live: true, speed: 1 });
     let selection = null;
-    let quality = defaultQuality();
+    let quality = hooks.initialQuality || defaultQuality();
     let ready;
     let destroyed = false;
     let pendingPlay = false;
     let last = null;
     let elapsedMs = 0;
+    let committedElapsedMs = 0;
+    let committedRuleTick = 0;
     let eventCursor = -1;
-    let raf = 0;
     let latest = null;
     let outcomeSent = false;
     let outcomeMediaMs = null;
     let ended = false;
     const emitted = new Set();
     const readyPromise = new Promise(resolve => { ready = resolve; });
+    const controller = typeof root.AbortController === 'function' ? new root.AbortController() : null;
+    const frames = createFrameCommitter(canvas, hooks, {
+      artStyle, budgetTier: opts?.budgetTier || hooks.budgetTier || 'standard',
+      sample: position => track.sample(position, selection, playback), paint, frame,
+      playing: () => pendingPlay,
+      resetClock() { last = null; },
+      ready() { hooks.onReady?.(api); ready(api); },
+      failed(error) { pendingPlay = false; controller?.abort(); ready(api); hooks.onError?.(error); },
+    });
     const decide = (seat, view) => {
       if (seat === 'b') return botBot.onTurn(view.me, view.opponent, view.game);
       const out = { move: input.dir ? input.dir.slice() : null };
@@ -2185,74 +2423,69 @@
       return record.events;
     }
     function displayNames() { return { left: names.a, right: names.b }; }
-    function tickInfo(frame, events = frame?.view?.game?.events || []) {
-      const fresh = events.filter(event => !emitted.has(event.eventId));
-      for (const event of fresh) emitted.add(event.eventId);
-      return { tick: frame?.tick || 0, maxTicks: st.maxTicks, over: frame?.over || st.over,
+    function tickInfo(frame, events) {
+      return { tick: frame?.tick || 0, maxTicks: st.maxTicks, over: frame?.over || null,
         display: { left: 'a', right: 'b' }, names: displayNames(),
         hp: frame ? { left: frame.view.me.hp, right: frame.view.opponent.hp } : null,
         focus: frame ? { left: frame.view.me.focus, right: frame.view.opponent.focus } : null,
         spells: frame ? { left: frame.view.me.spells, right: frame.view.opponent.spells } : null,
-        view: frame?.view, events: fresh, status: frame?.status || 'loading',
+        view: frame?.view, events, status: frame?.status || 'loading',
         playing: frame?.playing || false, pauseReason: frame?.pauseReason || null,
         captions: frame?.captions || [] };
     }
-    function drawCurrent() {
-      if (!selection || destroyed) return null;
-      const position = playback.position();
-      latest = track.sample(position, selection, playback);
-      latest.view.game.events = track.eventsBetween(Math.max(-1, eventCursor - 0.001), position.sceneMs).filter(event => {
-        if (emitted.has(event.eventId) || event.sceneMs > position.sceneMs) return false;
-        const anchor = playback.eventMediaMs(event.eventId);
-        return !Number.isFinite(anchor) || anchor <= position.mediaMs + 1e-6;
-      });
+    function paint(sample, position, fit, { advancing }) {
+      const current = playback.position();
+      const events = eventsForFrame(track, playback, position, eventCursor, emitted, -Infinity);
+      sample.position = current;
+      sample.view.game.events = events;
+      sample.status = current.phase;
+      sample.playing = playback.playing();
+      sample.pauseReason = current.pauseReason;
+      sample.names = displayNames();
+      drawScene(ctx, { view: sample.view, fx: sample.fx, time: position.mediaMs, flash: sample.flash,
+        appearances, k: fit.k, quality, assetMode: playerAssetMode(selection, sample.display), assetSelection: selection,
+        hud: fit.hudInCanvas ? { names: sample.names, captions: sample.captions } : null, edge: sample.edge });
+      latest = sample;
+      committedElapsedMs = elapsedMs;
+      committedRuleTick = st.tick;
+      for (const event of events) emitted.add(event.eventId);
       eventCursor = position.sceneMs;
-      latest.status = playback.status();
-      latest.playing = playback.playing();
-      latest.pauseReason = position.pauseReason;
-      latest.names = displayNames();
-      drawScene(ctx, { view: latest.view, fx: latest.fx, time: position.mediaMs, flash: latest.flash,
-        appearances, k: fit.k, quality, assetMode: playerAssetMode(selection, latest.display), assetSelection: selection,
-        hud: fit.hudInCanvas ? { names: displayNames(), captions: latest.captions } : null, edge: latest.edge });
-      if (hooks.onFrame) hooks.onFrame(latest);
-      return latest;
-    }
-    function frame(now) {
-      if (destroyed) return;
-      if (last === null) last = now;
-      const dt = Math.max(0, now - last);
-      last = now;
-      if (selection && pendingPlay) {
-        if (dt > 250) pauseFor('stall');
-        else {
-          elapsedMs += dt;
-          // Rule steps consume complete 100ms units. The view follows at most
-          // one step behind so interpolation never needs unknown future state.
-          while (!st.over && (st.tick + 1) * 100 <= elapsedMs + 1e-6) appendStep();
-          // Advance by real frame time. When rule records are ahead during a
-          // reflection/impact hold, consuming the backlog here would make the
-          // media clock jump and skip the incoming/contact/return sequence.
-          playback.advance(dt);
-          const outcomeReady = outcomeMediaMs == null
-            ? playback.position().sceneMs >= st.tick * 100 : playback.position().mediaMs >= outcomeMediaMs;
-          if (st.over && !outcomeSent && outcomeReady) {
-            outcomeSent = true;
-            if (hooks.onOutcome) hooks.onOutcome({ over: st.over, view: latest?.view,
-              display: latest?.display, names: displayNames() });
-          }
+      return () => {
+        hooks.onFrame?.(sample);
+        if (destroyed) return;
+        hooks.onTick?.(tickInfo(sample, events));
+        if (!advancing || destroyed) return;
+        const outcomeReady = outcomeMediaMs == null ? position.sceneMs >= st.tick * 100 : position.mediaMs >= outcomeMediaMs;
+        if (st.over && !outcomeSent && outcomeReady) {
+          outcomeSent = true;
+          hooks.onOutcome?.({ over: st.over, view: sample.view, display: sample.display, names: sample.names });
         }
-        if (st.over && playback.position().phase === 'ended' && !ended) {
+        if (st.over && current.phase === 'ended' && !ended && !destroyed) {
           ended = true;
-          pendingPlay = false;
-          if (hooks.onEnd) hooks.onEnd({ over: st.over, view: latest?.view,
-            display: latest?.display, names: displayNames() });
+          hooks.onEnd?.({ over: st.over, view: sample.view, display: sample.display, names: sample.names });
         }
-      }
-      const frameData = drawCurrent();
-      if (hooks.onTick && frameData) hooks.onTick(tickInfo(frameData));
-      raf = root.requestAnimationFrame(frame);
+      };
     }
-    const controller = typeof root.AbortController === 'function' ? new root.AbortController() : null;
+    function redraw() {
+      if (selection && !frames.waiting()) frames.request(playback.position());
+    }
+    function frame(timestamp, resized) {
+      if (!pendingPlay && !resized && frames.streamed()) return;
+      const cpuStart = frames.now();
+      const dt = last === null ? 0 : Math.max(0, timestamp - last);
+      last = timestamp;
+      const advancing = pendingPlay && dt <= 250;
+      if (pendingPlay && !advancing) pauseFor('stall');
+      if (advancing) {
+        elapsedMs += dt;
+        // Schedule only complete rule ticks and animate with real frame time,
+        // leaving reflection and impact holds to the media clock.
+        while (!st.over && (st.tick + 1) * 100 <= elapsedMs + 1e-6) appendStep();
+        playback.advance(dt);
+        pendingPlay = playback.playing();
+      }
+      frames.request(playback.position(), { advancing, cpuStart });
+    }
     function pauseFor(reason = null) {
       pendingPlay = false;
       playback.pause(reason);
@@ -2262,45 +2495,51 @@
     function visibilityChanged() {
       if (!root.document.hidden || destroyed) return;
       pauseFor('hidden');
-      const frameData = drawCurrent();
-      if (hooks.onTick && frameData) hooks.onTick(tickInfo(frameData));
+      redraw();
     }
     if (root.document?.addEventListener) root.document.addEventListener('visibilitychange', visibilityChanged);
     root.WizardAssets.prepare({ appearances, spells: { a: mySpells, b: bot.spells }, quality, artStyle,
-      motionManifest: root.WizardMotion }, { signal: controller && controller.signal }).then(assets => {
+      budgetTier: opts?.budgetTier || hooks.budgetTier, motionManifest: root.WizardMotion }, assetOptions(hooks, controller)).then(assets => {
       if (destroyed) { assets.release(); return; }
       selection = assets;
-      if (hooks.onAssets) hooks.onAssets(selection);
-      ready(api);
+      frames.loaded(assets);
+      hooks.onAssets?.(selection);
       if (pendingPlay) playback.play();
-      drawCurrent();
+      redraw();
     }).catch(error => {
-      ready(api);
-      if (destroyed || error.name === 'AbortError') return;
-      if (hooks.onError) hooks.onError(error);
+      if (!destroyed) frames.failed(error);
     });
-    raf = root.requestAnimationFrame(frame);
     const api = {
       ready: readyPromise,
-      play() { if (destroyed) return; pendingPlay = true; last = null; if (selection) { playback.play(); pendingPlay = playback.playing(); } },
-      pause() { pauseFor(); drawCurrent(); },
+      play() {
+        if (destroyed || frames.status().error) return;
+        pendingPlay = true;
+        last = null;
+        if (selection) { playback.play(); pendingPlay = playback.playing(); frames.wake(); }
+      },
+      pause() { pauseFor(); redraw(); },
       toggle() { this.playing() ? this.pause() : this.play(); },
       playing: () => pendingPlay,
-      status: () => destroyed ? 'destroyed' : selection ? playback.status() : 'loading',
+      status: () => destroyed ? 'destroyed' : frames.status().error ? 'error' : latest ? latest.status : 'loading',
       setDir(dir) { input.dir = dir; },
       cast(id) { input.cast = id; },
-      setQuality(value) { quality = value === 'low' ? 'low' : 'high'; },
+      setQuality(value) {
+        quality = value === 'low' ? 'low' : 'high';
+        if (frames.streamed()) { frames.setQuality(quality); redraw(); }
+      },
       quality: () => quality,
       setSeatNames(next) { if (next) for (const key of ['a', 'b']) if (next[key]) names[key] = next[key]; },
-      destroy() {
-        destroyed = true; pendingPlay = false; root.cancelAnimationFrame(raf);
-        playback.destroy(); if (fit.stop) fit.stop(); if (controller) controller.abort();
-        if (selection) selection.release();
+      destroy(options) {
+        if (destroyed) return;
+        destroyed = true; pendingPlay = false;
+        playback.destroy(); frames.destroy(options); if (controller) controller.abort();
         if (root.document?.removeEventListener) root.document.removeEventListener('visibilitychange', visibilityChanged);
         ready(api);
       },
-      state: () => ({ tick: latest?.tick || 0, simulationTick: st.tick, over: latest?.over || st.over }),
+      state: () => ({ tick: latest?.tick || 0, simulationTick: committedRuleTick, over: latest?.over || null }),
       info: () => ({ myName, botName }),
+      _debug: () => ({ elapsedMs: committedElapsedMs, simulationTick: committedRuleTick,
+        visualTimeMs: frames.status().committed?.mediaMs || 0, quality, ...frames.debug() }),
     };
     return api;
   }

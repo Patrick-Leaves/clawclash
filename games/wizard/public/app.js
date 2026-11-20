@@ -17,6 +17,17 @@ let replayRequestGeneration = 0;
 let replayContext = null;
 let liveArtStyle = null;
 let liveArtSummary = '';
+let frameResources = null;
+
+function streamedAssetOptions() {
+  if (!globalThis.WizardResourceIndex || !globalThis.WizardBoundedTransport || !globalThis.WizardFrameResidency) return undefined;
+  if (!frameResources) {
+    const transport = globalThis.WizardBoundedTransport.createTransport();
+    const pool = globalThis.WizardFrameResidency.createPool({ loadImage: transport.loadImage });
+    frameResources = { pool, transport };
+  }
+  return frameResources;
+}
 
 function selectedArtStyle(id) {
   return $(id)?.value === 'handpainted' ? 'handpainted' : 'pixel';
@@ -115,8 +126,26 @@ const { show: showWizardPanel } = makeTabs({
 
 function closeReplay() {
   ++replayGeneration;
-  if (replayPlayer) { replayPlayer.destroy(); replayPlayer = null; }
+  if (replayPlayer) {
+    replayPlayer.destroy();
+    replayPlayer = null;
+    frameResources?.pool.trim();
+  }
   replayContext = null;
+}
+
+function closeLive() {
+  ++liveGeneration;
+  held.clear();
+  if (live) {
+    live.destroy();
+    live = null;
+    frameResources?.pool.trim();
+  }
+  liveArtStyle = null;
+  liveArtSummary = '';
+  if ($('wzPlayResume')) $('wzPlayResume').hidden = true;
+  updateLiveArtStatus();
 }
 
 function showWzTab(name) {
@@ -124,7 +153,10 @@ function showWzTab(name) {
   if (name !== 'wzplay') {
     ++liveRequestGeneration;
     held.clear();
-    if (live) { live.setDir(null); live.pause(); }
+    if (live && frameResources) {
+      closeLive();
+      $('wzPlayStatus').textContent = '选择对手，开始新一局。';
+    } else if (live) { live.setDir(null); live.pause(); }
   }
   if (name !== 'wzreplay') closeReplay();
   showWizardPanel(name);
@@ -268,6 +300,11 @@ function setReplayPlayLabel(playing) {
 // 日志仅保留跳转之后的新事件，目标画面的字幕由 onFrame 重建。
 function seekReplay(tick) {
   if (!replayPlayer) return;
+  if (frameResources) {
+    replayPlayer.seek(tick);
+    setReplayPlayLabel(false);
+    return;
+  }
   const log = $('wzRpLog');
   if (log) log.innerHTML = '';
   $('wzRpCaption').textContent = '';
@@ -289,12 +326,16 @@ function renderReplayMarks(list, endTick) {
   }).join('');
   layer.querySelectorAll('[data-wz-tick]').forEach((btn) => btn.addEventListener('click', () => {
     if (!replayPlayer) return;
-    replayPlayer.pause();
+    if (!frameResources) replayPlayer.pause();
     if (btn.dataset.wzEvent && typeof replayPlayer.seekEvent === 'function') {
       const marker = list.find(item => String(item.eventId) === btn.dataset.wzEvent);
-      $('wzRpLog').innerHTML = '';
-      replaySeeking = true;
-      try { replayPlayer.seekEvent(marker ? marker.eventId : btn.dataset.wzEvent); } finally { replaySeeking = false; }
+      const eventId = marker ? marker.eventId : btn.dataset.wzEvent;
+      if (frameResources) replayPlayer.seekEvent(eventId);
+      else {
+        $('wzRpLog').innerHTML = '';
+        replaySeeking = true;
+        try { replayPlayer.seekEvent(eventId); } finally { replaySeeking = false; }
+      }
     } else seekReplay(Number(btn.dataset.wzTick));
     setReplayPlayLabel(false);
   }));
@@ -309,7 +350,11 @@ async function startPlaying() {
   const generation = ++liveGeneration;
   const request = ++liveRequestGeneration;
   const artStyle = selectedArtStyle('wzPlayArtStyle');
-  if (live) { live.destroy(); live = null; }
+  if (live) {
+    live.destroy();
+    live = null;
+    frameResources?.pool.trim();
+  }
   held.clear();
   let spells = DEMO_SPELLS;
   let myName = '演示巫师';
@@ -327,13 +372,24 @@ async function startPlaying() {
   updateLiveArtStatus();
   $('wzPlayCanvas').classList.toggle('wz-handpainted', artStyle === 'handpainted');
   if ($('wzPlayResume')) $('wzPlayResume').hidden = true;
+  const assetOptions = streamedAssetOptions();
   let sampledCaptions = false;
+  let resourcePending = !!assetOptions;
   liveSpells = spells.map((id) => ({ id }));
   renderSpellLegend(spells);
   live = WizardRender.createLive($('wzPlayCanvas'), { bot: def, mySpells: spells, myName, botName: def.name, artStyle,
     names: { left: myName, right: def.name },
     appearances: { a: myAppearance, b: { kind: 'preset', preset: 2 } } }, {
-    artStyle,
+    artStyle, assetOptions,
+    onResourceState({ pending, selection, error }) {
+      if (generation !== liveGeneration) return;
+      resourcePending = pending;
+      if (pending) $('wzPlayStatus').textContent = '正在准备画面…';
+      else if (!error && selection) {
+        liveArtSummary = artSummary(artStyle, selection);
+        updateLiveArtStatus();
+      }
+    },
     onAssets(selection) {
       if (generation !== liveGeneration) return;
       liveArtSummary = artSummary(artStyle, selection);
@@ -355,7 +411,7 @@ async function startPlaying() {
       if (generation !== liveGeneration) return;
       if (hp) { setHpBar('wzHpMe', 'wzHpMeText', hp.left); setHpBar('wzHpOpp', 'wzHpOppText', hp.right); }
       if (view) renderSpellBar(view.me.spells);
-      if (!over && view && (!live || typeof live.playing !== 'function' || live.playing())) $('wzPlayStatus').textContent = `对局中… ${view.game.time.toFixed(1)}s`;
+      if (!resourcePending && !over && view && (!live || typeof live.playing !== 'function' || live.playing())) $('wzPlayStatus').textContent = `对局中… ${view.game.time.toFixed(1)}s`;
       if (!sampledCaptions && Array.isArray(events)) {
         for (const ev of events) {
           const text = captionTextFor(ev, { left: myName, right: def.name });
@@ -423,38 +479,64 @@ async function openReplay(urlId) {
 }
 
 function showReplay(payload, names, restore = null) {
-  ++liveGeneration;
   ++liveRequestGeneration;
-  held.clear();
-  if (live) { live.destroy(); live = null; }
+  closeLive();
+  const assetOptions = streamedAssetOptions();
+  const preserveCanvas = !!(assetOptions && restore && replayPlayer);
   const generation = ++replayGeneration;
-  if (replayPlayer) { replayPlayer.destroy(); replayPlayer = null; }
+  if (replayPlayer) {
+    replayPlayer.destroy({ preserveCanvas });
+    replayPlayer = null;
+    frameResources?.pool.trim();
+  }
   showWzTab('wzreplay');
   replayContext = { payload, names, restore };
   const artStyle = selectedArtStyle('wzRpArtStyle');
-  $('wzReplayCanvas').classList.toggle('wz-handpainted', artStyle === 'handpainted');
+  const replayCanvas = $('wzReplayCanvas');
+  if (!preserveCanvas) replayCanvas.classList.toggle('wz-handpainted', artStyle === 'handpainted');
   if ($('wzRpArtStatus')) $('wzRpArtStatus').textContent = artSummary(artStyle);
-  $('wzRpMeName').textContent = names.left;
-  $('wzRpOppName').textContent = names.right;
-  $('wzRpResult').textContent = '';
-  $('wzRpLog').innerHTML = '';
-  $('wzRpMarks').innerHTML = '';
-  $('wzRpCaption').textContent = '';
   const prog = $('wzRpProgress');
-  prog.value = '0';
-  prog.max = '0';
-  $('wzRpTime').textContent = '0.0s';
-  document.querySelectorAll('[data-wz-speed]').forEach((b) => b.classList.toggle('active', b.dataset.wzSpeed === 'smart'));
+  if (!preserveCanvas) {
+    $('wzRpMeName').textContent = names.left;
+    $('wzRpOppName').textContent = names.right;
+    $('wzRpResult').textContent = '';
+    $('wzRpLog').innerHTML = '';
+    $('wzRpMarks').innerHTML = '';
+    $('wzRpCaption').textContent = '';
+    prog.value = '0';
+    prog.max = '0';
+    $('wzRpTime').textContent = '0.0s';
+    document.querySelectorAll('[data-wz-speed]').forEach((b) => b.classList.toggle('active', b.dataset.wzSpeed === 'smart'));
+  }
   let sampledCaptions = false;
   let pauseNotice = false;
-  const player = WizardRender.createReplay($('wzReplayCanvas'), payload, {
-    artStyle,
+  let keepReplayLog = preserveCanvas;
+  let resourcePending = !!assetOptions;
+  let artSelection = null;
+  const initialPlayback = assetOptions && restore ? {
+    snapshot: restore.playback,
+    time: restore.time,
+    speed: restore.speed,
+    playing: restore.playing,
+    quality: runtimeQuality(restore.quality),
+    budgetTier: restore.budgetTier,
+  } : undefined;
+  const player = WizardRender.createReplay(replayCanvas, payload, {
+    artStyle, assetOptions, initialPlayback,
+    seatNames: { a: names.left, b: names.right },
+    onResourceState({ pending, error }) {
+      if (generation !== replayGeneration) return;
+      resourcePending = pending;
+      if (!error && $('wzRpArtStatus')) $('wzRpArtStatus').textContent = artSummary(artStyle, pending ? null : artSelection);
+    },
     onAssets(selection) {
       if (generation !== replayGeneration) return;
-      if ($('wzRpArtStatus')) $('wzRpArtStatus').textContent = artSummary(artStyle, selection);
+      artSelection = selection;
+      if (!resourcePending && $('wzRpArtStatus')) $('wzRpArtStatus').textContent = artSummary(artStyle, selection);
     },
     onFrame(frame) {
       if (generation !== replayGeneration) return;
+      if (preserveCanvas && !sampledCaptions) replayCanvas.classList.toggle('wz-handpainted', artStyle === 'handpainted');
       sampledCaptions = true;
       showFrameCaption('wzRpCaption', frame);
       if (typeof frame.playing === 'boolean') setReplayPlayLabel(frame.playing);
@@ -467,14 +549,16 @@ function showReplay(payload, names, restore = null) {
         $('wzRpResult').textContent = '';
       }
     },
-    onTick({ tick, hp, clash, events, display, names: shownNames }) {
+    onTick({ tick, hp, clash, events, display, seeking, names: shownNames }) {
       if (generation !== replayGeneration) return;
       if (shownNames) { $('wzRpMeName').textContent = shownNames.left; $('wzRpOppName').textContent = shownNames.right; }
       if (hp) { setHpBar('wzRpHpLeft', 'wzRpHpLeftText', hp.left); setHpBar('wzRpHpRight', 'wzRpHpRightText', hp.right); }
       prog.value = String(tick);
       $('wzRpTime').textContent = (tick / 10).toFixed(1) + 's' + (clash ? ` · 角力 ${clash.round}/5` : '');
-      if (replaySeeking || !events) return;
       const log = $('wzRpLog');
+      if (seeking && frameResources && !keepReplayLog) log.innerHTML = '';
+      keepReplayLog = false;
+      if (seeking || replaySeeking || !events) return;
       for (const e of events) {
         // 导播层已把引擎的 who 规范化为 side：hit 的 side 是出手者（文本用出手者名字），
         // interrupt 的 side 是吟唱被打断的一方，blocked 的 side 是挡下的一方。
@@ -516,14 +600,16 @@ function showReplay(payload, names, restore = null) {
   const activateReplay = () => {
     if (generation !== replayGeneration || replayPlayer !== player) return;
     if (restore) {
-      replayPlayer.setSpeed(restore.speed);
-      replayPlayer.setQuality(runtimeQuality(restore.quality));
-      if (restore.playback && typeof replayPlayer.restorePlaybackSnapshot === 'function') replayPlayer.restorePlaybackSnapshot(restore.playback);
-      else if (typeof replayPlayer.seekTime === 'function') replayPlayer.seekTime(restore.time);
-      else replayPlayer.seek(Math.floor(restore.time / 100));
-      if (restore.playing) replayPlayer.play();
-      else replayPlayer.pause();
-      setReplayPlayLabel(restore.playing);
+      if (!initialPlayback) {
+        replayPlayer.setSpeed(restore.speed);
+        replayPlayer.setQuality(runtimeQuality(restore.quality));
+        if (restore.playback && typeof replayPlayer.restorePlaybackSnapshot === 'function') replayPlayer.restorePlaybackSnapshot(restore.playback);
+        else if (typeof replayPlayer.seekTime === 'function') replayPlayer.seekTime(restore.time);
+        else replayPlayer.seek(Math.floor(restore.time / 100));
+        if (restore.playing) replayPlayer.play();
+        else replayPlayer.pause();
+        setReplayPlayLabel(restore.playing);
+      }
       if (restore.endedResult != null) $('wzRpResult').innerHTML = restore.endedResult;
       document.querySelectorAll('[data-wz-speed]').forEach((b) => b.classList.toggle('active', b.dataset.wzSpeed === String(restore.speed)));
     }
@@ -548,6 +634,7 @@ function changeReplayArtStyle() {
     playing: replayPlayer.playing(),
     speed: typeof replayPlayer.speed === 'function' ? replayPlayer.speed() : 'smart',
     quality: typeof replayPlayer.quality === 'function' ? replayPlayer.quality() : 'high',
+    budgetTier: replayPlayer.budgetTier?.(),
   };
   showReplay(context.payload, context.names, restore);
 }
@@ -827,6 +914,19 @@ function onAuthChange() {
   if (tab && tab.classList.contains('active')) renderWizardList();
 }
 function showMine() { showWzTab('wzmybot'); }
+
+globalThis.addEventListener?.('pagehide', (event) => {
+  ++liveRequestGeneration;
+  ++replayRequestGeneration;
+  closeLive();
+  closeReplay();
+  // A page kept in the back/forward cache retains any abandoned decode's reservation.
+  if (frameResources && !event.persisted) {
+    frameResources.pool.destroy();
+    frameResources.transport.destroy();
+    frameResources = null;
+  }
+});
 
 bindReplayControls();
 $('wzStartBtn').addEventListener('click', startPlaying);

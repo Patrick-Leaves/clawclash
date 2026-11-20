@@ -61,10 +61,33 @@ test('cancellation keeps uncooperative pending reservations and disposes late co
   p.cancel('old'); await assert.rejects(pending, /cancel/i);
   assert.equal(c.calls[0].options.signal.aborted, true);
   assert.equal(p.snapshot().pendingBytes, MiB); assert.equal(p.snapshot().responseBytes, MiB);
+  assert.equal(p.acquireReady([spec('a', 512, 512, MiB)]), null);
+  assert.equal(p.acquireReady([spec('a', 256, 256, MiB)]), null);
   await assert.rejects(p.prepare([spec('b')]), /capacity/);
   const late = c.calls[0].finish(); await tick();
   assert.equal(late.closed, 1); assert.equal(p.snapshot().imageBytes, 0);
   assert.equal(p.snapshot().responseBytes, 0); assert.equal(p.acquireReady([spec('a')]), null); p.destroy();
+});
+
+test('trimming closes idle images while protecting active leases and abandoned decodes', async () => {
+  const c = controlled(); const p = pool({ loadImage: c.loadImage });
+  const coldFrame = p.prepare([spec('cold')]); const cold = c.calls[0].finish();
+  p.releaseLease((await coldFrame).lease);
+  const keptFrame = p.prepare([spec('kept')]); const kept = c.calls[1].finish();
+  const keptLease = (await keptFrame).lease;
+  const cancelled = p.prepare([spec('late')], { generation: 'leave' });
+  p.cancel('leave'); await assert.rejects(cancelled, /cancel/i);
+  p.trim();
+  assert.equal(cold.closed, 1);
+  assert.equal(kept.closed, 0);
+  assert.equal(p.snapshot().pendingBytes, MiB);
+  const late = c.calls[2].finish(); await tick();
+  assert.equal(late.closed, 1);
+  p.releaseLease(keptLease);
+  p.trim();
+  assert.equal(kept.closed, 1);
+  assert.equal(p.snapshot().imageBytes, 0);
+  p.destroy();
 });
 
 test('concurrency and aggregate compressed-input reservations gate queued work', async () => {

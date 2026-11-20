@@ -11,10 +11,13 @@ const Training = require('../games/wizard/engine/training_bots');
 
 // Execute the whole page plugin. The player boundary is controlled here while
 // wizard-animation-player.test.js exercises its real browser implementation.
-function pageHarness() {
+function pageHarness({ streamed = false } = {}) {
   const nodes = new Map();
   const replays = [];
   const lives = [];
+  const pageEvents = new Map();
+  const pools = [];
+  const transports = [];
   function node(id) {
     if (!nodes.has(id)) {
       const element = {
@@ -51,7 +54,7 @@ function pageHarness() {
       pause() { this.playingValue = false; },
       playing() { return this.playingValue; },
       status() { return this.readyValue ? this.playingValue ? 'playing' : 'paused' : 'loading'; },
-      destroy() { this.destroyed = true; }, setNames() {}, setDir() {}, cast() {}, quality() { return this.qualityValue || 'high'; },
+      destroy(options) { this.destroyed = true; this.destroyOptions = options; }, setNames() {}, setDir() {}, cast() {}, quality() { return this.qualityValue || 'high'; },
       setQuality(value) { this.qualityValue = value; }, speed() { return this.speedValue || 'smart'; },
       setSpeed(value) { this.speedValue = value; }, time() { return this.timeValue || 0; },
       seekTime(value) { this.timeValue = value; this.actions.push(['seekTime', value]); this.playingValue = false; },
@@ -65,6 +68,7 @@ function pageHarness() {
   }
   const context = vm.createContext({
     console, setTimeout, clearTimeout, location: {}, $: node,
+    addEventListener(type, callback) { pageEvents.set(type, callback); },
     esc: value => String(value), toast() {}, myPlayer: () => ({ id: 1, name: '甲巫师', currentVersion: 1 }),
     document: { addEventListener() {}, getElementById: node, querySelectorAll() { return []; }, querySelector() { return null; } },
     makeTabs() { return { show() {} }; },
@@ -83,15 +87,29 @@ function pageHarness() {
       return { ok: false };
     },
   });
+  if (streamed) Object.assign(context, {
+    WizardResourceIndex: { schemaVersion: 2 },
+    WizardBoundedTransport: { createTransport() {
+      const transport = { loadImage() {}, destroy() { this.destroyed = true; } };
+      transports.push(transport);
+      return transport;
+    } },
+    WizardFrameResidency: { createPool() {
+      const pool = { trims: 0, trim() { this.trims++; }, destroy() { this.destroyed = true; } };
+      pools.push(pool);
+      return pool;
+    } },
+  });
   const source = fs.readFileSync(path.join(__dirname, '../games/wizard/public/app.js'), 'utf8');
   vm.runInContext(source.replace('bindReplayControls();', 'globalThis.openReplayForTest = openReplay;\nglobalThis.testShowTab = showWzTab;\nbindReplayControls();'), context);
   return {
-    node, replays, lives,
+    node, replays, lives, pools, transports,
     async openReplay() { await node('wzWatchBtn').click(); return replays.at(-1); },
     async openLive() { await node('wzStartBtn').click(); return lives.at(-1); },
     openPublicReplay(id) { return context.openReplayForTest(id); },
     setApi(fetch) { context.apiFetch = fetch; },
     showTab(name) { context.testShowTab(name); },
+    pageHide(persisted = false) { pageEvents.get('pagehide')?.({ persisted }); },
   };
 }
 
@@ -275,4 +293,61 @@ test('播放器准备失败后美术状态结束等待并保留所选风格', as
   h.node('wzRpArtStyle').value = 'handpainted';
   const replay = await h.openReplay(); replay.hooks.onError();
   assert.match(h.node('wzRpArtStatus').textContent, /手绘样例.*准备失败/);
+});
+
+test('按需回放切换共享资源池，首幅保留原进度和字幕，导航释放画面', async () => {
+  const h = pageHarness({ streamed: true });
+  const first = await h.openReplay();
+  const snapshot = Director.createPlayback({ endTick: 30 }).snapshot();
+  first.playbackSnapshot = () => snapshot;
+  first.budgetTier = () => 'compact';
+  first.speedValue = 0.25;
+  first.qualityValue = 'low';
+  first.hooks.onFrame({ captions: [{ text: '原画面字幕', slot: 'left' }] });
+  first.hooks.onTick({ tick: 4, names: { left: '左甲', right: '右乙' },
+    events: [{ type: 'hit', side: 'left', spell: 'stun', damage: 10, tick: 3 }] });
+  h.node('wzRpArtStyle').value = 'handpainted';
+  h.node('wzRpArtStyle').change();
+  const second = h.replays.at(-1);
+  assert.equal(first.destroyOptions.preserveCanvas, true);
+  assert.equal(first.hooks.assetOptions.pool, second.hooks.assetOptions.pool);
+  assert.equal(first.hooks.assetOptions.transport, second.hooks.assetOptions.transport);
+  assert.equal(second.hooks.initialPlayback.snapshot, snapshot);
+  assert.equal(second.hooks.initialPlayback.quality, 'low');
+  assert.equal(second.hooks.initialPlayback.budgetTier, 'compact');
+  assert.equal(h.node('wzRpTime').textContent, '0.4s');
+  assert.equal(h.node('wzRpMeName').textContent, '左甲');
+  assert.match(h.node('wzRpCaption').textContent, /原画面字幕/);
+  assert.match(h.node('wzRpArtStatus').textContent, /正在准备/);
+  second.hooks.onTick({ tick: 4, seeking: true, events: [] });
+  assert.equal(h.node('wzRpLog').children.length, 1);
+  second.hooks.onTick({ tick: 5, seeking: true, events: [] });
+  assert.equal(h.node('wzRpLog').children.length, 0);
+  second.hooks.onResourceState({ pending: false, ready: true });
+  second.finishReady();
+  await Promise.resolve();
+  assert.equal(second.actions.some(action => Array.isArray(action) && action[0] === 'seekTime'), false);
+  h.showTab('wzguide');
+  assert.equal(second.destroyed, true);
+  assert.ok(h.pools[0].trims > 0);
+});
+
+test('按需试玩离开即释放，过期回调失效，页面关闭释放共享所有权', async () => {
+  const h = pageHarness({ streamed: true });
+  h.node('wzPlayArtStyle').value = 'handpainted';
+  const player = await h.openLive();
+  player.hooks.onResourceState({ pending: true });
+  assert.match(h.node('wzPlayStatus').textContent, /正在准备/);
+  player.hooks.onResourceState({ pending: false, selection: { handpainted: { loaded: [], fallback: ['wizard:1'] } } });
+  player.hooks.onTick({ view: { game: { time: 0.1 }, me: { spells: [] } }, events: [] });
+  assert.match(h.node('wzPlayStatus').textContent, /对局中/);
+  assert.match(h.node('wzPlayArtStatus').textContent, /0组手绘.*1组回退/);
+  h.showTab('wzguide');
+  assert.equal(player.destroyed, true);
+  const status = h.node('wzPlayStatus').textContent;
+  player.hooks.onError();
+  assert.equal(h.node('wzPlayStatus').textContent, status);
+  h.pageHide();
+  assert.equal(h.pools[0].destroyed, true);
+  assert.equal(h.transports[0].destroyed, true);
 });
