@@ -2,28 +2,99 @@
  'use strict';
  const SPRITES='/games/wizard/sprites/';let revisions=0;
  const aborted=()=>Object.assign(new Error('Asset preparation aborted'),{name:'AbortError'});
- function heapBound(value){const seen=new Set();function size(v){if(typeof v==='string')return 32+v.length*2;if(!v||typeof v!=='object')return 8;if(seen.has(v))return 0;seen.add(v);if(v instanceof Map){let n=128;for(const [key,value]of v)n+=64+size(key)+size(value);return n;}if(v instanceof Set){let n=96;for(const value of v)n+=32+size(value);return n;}return Array.isArray(v)?64+v.length*8+v.reduce((s,x)=>s+size(x),0):96+Object.entries(v).reduce((s,[k,x])=>s+64+k.length*2+size(x),0);}return size(value);}
+ const boundValue = value => Number.isSafeInteger(value) && value > 0 ? value : null;
+ const textBytes = value => typeof value === 'string' ? 32 + value.length * 2 : 0;
  async function prepare(request={},options={}){
   const index=request.resourceIndex||root.WizardResourceIndex;
   if(index?.schemaVersion!==2||index.storage!=='frame-dictionary-v1'||!index.groups||!index.staticImages)throw Error('Invalid resource index schema/storage');
   const controller=new AbortController(),signal=controller.signal;let destroyed=false;
   const transport=options.transport||bounded.createTransport(options),loadJson=options.loadJson||transport.loadJson;
   const groups=new Map(),resources=new Map(),records=new Set(),metadata=new Map(),faults=[];
-  let sequence=0,active=null,pending=null,serializedBytes=0,peakMetadataBytes=0;
+  let active=null,pending=null,serializedBytes=0;
+  const bounds = index.metadataBounds?.version === 1 ? index.metadataBounds : {};
+  const indexBytes = boundValue(bounds.indexBytes);
+  const groupStateBytes = boundValue(bounds.groupStateBytes);
+  let retainedGroupBytes = 0, unknownGroupBounds = 0;
+  let constructingBytes = 0, unknownConstructionBounds = 0;
+  let peakMetadataBytes = indexBytes;
+  let selectionInputBytes = 0, faultBytes = 0;
   const selection={revision:++revisions,runtimeQuality:request.quality==='low'?'low':'high',budgetTier:request.budgetTier==='compact'?'compact':'standard',artStyle:request.artStyle==='handpainted'?'handpainted':'pixel',
    assetMode:{scene:'formal',wizard:['motion','motion'],fireball:'legacy'},actors:{},spells:{},guardians:{},motionManifest:{a:null,b:null},handpainted:{loaded:[],fallback:[]},images:new Map(),frameVariants:new Map(),variantMemoryBytes:0,variantBudgetBytes:2097152,memoryBytes:0,faults};
   const pool=options.pool||residency.createPool({...options.poolOptions,timeoutMs:options.timeoutMs||15000,loadImage:async(spec,context)=>{try{return await (options.loadImage||transport.loadImage)(spec,context);}catch(error){error.resourceUrl=spec.url;throw error;}}});
   const externalAbort=()=>destroy();options.signal?.addEventListener('abort',externalAbort,{once:true});
   function check(){if(destroyed||signal.aborted)throw aborted();}
-  function metadataState(){serializedBytes=[...metadata.keys()].reduce((n,id)=>n+index.groups[id].fileBytes,0);const retained=heapBound([index,selection.actors,selection.spells,selection.guardians,metadata,resources,groups]);peakMetadataBytes=Math.max(peakMetadataBytes,retained);return {serializedBytes,estimatedHeapBytes:retained,peakEstimatedHeapBytes:peakMetadataBytes,groupCount:metadata.size,groups:[...metadata.keys()],retainedOnlyWithin6MiB:retained<=6291456,estimate:'conservative structural estimate; Chrome heap and track/helper overhead required separately'};}
-  async function load(id){
-   check();if(metadata.has(id))return metadata.get(id);const spec=index.groups[id];if(!spec)throw Error('Unregistered resource group: '+id);
-   let packed=await loadJson(spec,{signal});check();peakMetadataBytes=Math.max(peakMetadataBytes,metadataState().estimatedHeapBytes+heapBound(packed));
-   let manifest=codec.decode(packed);peakMetadataBytes=Math.max(peakMetadataBytes,metadataState().estimatedHeapBytes+heapBound(packed)+heapBound(manifest));packed=null;
-   if(/-wizard-/.test(id)){const previous=[...metadata.entries()].find(([key])=>/-wizard-/.test(key));if(previous)manifest=codec.shareExact(previous[1],manifest);}
-   visual.validateMotionManifest(manifest);if(manifest.schemaVersion!==2||manifest.storage!=='frame-dictionary-v1')throw Error('Invalid runtime schema/storage');
-   if(manifest.audit?.group!==id||manifest.audit.originalFrameCount!==Object.keys(manifest.frames).length)throw Error('Invalid audit group/frame index');
-   metadata.set(id,manifest);metadataState();return manifest;
+  function retainedMetadataBytes() {
+   if (indexBytes === null || groupStateBytes === null || unknownGroupBounds) return null;
+   return indexBytes + groupStateBytes * groups.size + retainedGroupBytes + selectionInputBytes + faultBytes;
+  }
+  function observeMetadataPeak() {
+   if (peakMetadataBytes === null) return;
+   const retained = retainedMetadataBytes();
+   peakMetadataBytes = retained === null || unknownConstructionBounds ? null :
+    Math.max(peakMetadataBytes, retained + constructingBytes);
+  }
+  function adjustConstruction(bytes, direction) {
+   if (bytes === null) unknownConstructionBounds += direction;
+   else constructingBytes += direction * bytes;
+   if (direction > 0) observeMetadataPeak();
+  }
+  function groupBound(id, field) {
+   return boundValue(index.groups[id]?.metadataBounds?.[field]);
+  }
+  function retainGroup(id, manifest) {
+   if (metadata.has(id)) return;
+   metadata.set(id, manifest);
+   serializedBytes += index.groups[id].fileBytes;
+   const bytes = groupBound(id, 'retainedBytes');
+   if (bytes === null) unknownGroupBounds++;
+   else retainedGroupBytes += bytes;
+   observeMetadataPeak();
+  }
+  function dropGroup(id) {
+   if (!metadata.delete(id)) return;
+   serializedBytes -= index.groups[id].fileBytes;
+   const bytes = groupBound(id, 'retainedBytes');
+   if (bytes === null) unknownGroupBounds--;
+   else retainedGroupBytes -= bytes;
+  }
+  function saveFault(fault) {
+   faults.push(fault);
+   faultBytes += 384 + textBytes(fault.group) + textBytes(fault.stage) + textBytes(fault.message);
+   observeMetadataPeak();
+  }
+  function metadataState() {
+   const retained = retainedMetadataBytes();
+   return {
+    serializedBytes,
+    estimatedHeapBytes: retained,
+    peakEstimatedHeapBytes: peakMetadataBytes,
+    groupCount: metadata.size,
+    groups: [...metadata.keys()],
+    retainedOnlyWithin6MiB: retained !== null && retained <= 6291456,
+    estimate: 'build-time structural estimates without cross-group sharing discounts; Chrome heap and track/helper overhead required separately',
+   };
+  }
+  async function readGroup(id, ownerCheck, ownerSignal) {
+   ownerCheck();
+   if (metadata.has(id)) return metadata.get(id);
+   const spec = index.groups[id];
+   if (!spec) throw Error('Unregistered resource group: ' + id);
+   const construction = groupBound(id, 'constructionBytes');
+   adjustConstruction(construction, 1);
+   try {
+    let packed = await loadJson(spec, { signal: ownerSignal });
+    ownerCheck();
+    const manifest = codec.decode(packed);
+    packed = null;
+    visual.validateMotionManifest(manifest);
+    if (manifest.schemaVersion !== 2 || manifest.storage !== 'frame-dictionary-v1') throw Error('Invalid runtime schema/storage');
+    if (manifest.audit?.group !== id || manifest.audit.originalFrameCount !== Object.keys(manifest.frames).length) {
+     throw Error('Invalid audit group/frame index');
+    }
+    return manifest;
+   } finally {
+    adjustConstruction(construction, -1);
+   }
   }
   function rebuild(){resources.clear();for(const state of groups.values())if(state.manifest)for(const page of state.manifest.pages)resources.set(page.url,page);}
   function apply(state){
@@ -35,24 +106,71 @@
    selection.assetMode.fireball=selection.spells.fireball?.manifest?.artStyle==='handpainted'?'legacy':equipped.has('fireball')?'formal':'legacy';
    rebuild();
   }
-  async function choose(type,id){
-   const key=type+':'+id;if(groups.has(key))return groups.get(key);const pixel='pixel-'+type+'-'+id,painted='handpainted-'+type+'-'+id;
-   const state={key,type,id,group:selection.artStyle==='handpainted'&&index.groups[painted]?painted:pixel,manifest:null,small:false};groups.set(key,state);
-   if(selection.artStyle==='handpainted'&&!index.groups[painted])selection.handpainted.fallback.push(key);
-   try{state.manifest=await load(state.group);if(state.group===painted)selection.handpainted.loaded.push(key);}catch(error){if(signal.aborted||destroyed)throw aborted();await fallback(state,error);}
-   apply(state);return state;
-  }
-  async function fallback(state,error){
-   check();faults.push({group:state.key,stage:state.group,message:error.message});
-   if(state.group.startsWith('handpainted-')){
-    selection.handpainted.loaded=selection.handpainted.loaded.filter(x=>x!==state.key);if(!selection.handpainted.fallback.includes(state.key))selection.handpainted.fallback.push(state.key);
-    metadata.delete(state.group);state.manifest=null;apply(state);selection.revision=++revisions;state.group='pixel-'+state.type+'-'+state.id;
-    try{state.manifest=await load(state.group);apply(state);selection.revision=++revisions;return;}catch(next){if(signal.aborted||destroyed)throw aborted();faults.push({group:state.key,stage:state.group,message:next.message});}
+  async function choose(type, id) {
+   const key = type + ':' + id;
+   if (groups.has(key)) return groups.get(key);
+   const pixel = 'pixel-' + type + '-' + id;
+   const painted = 'handpainted-' + type + '-' + id;
+   const group = selection.artStyle === 'handpainted' && index.groups[painted] ? painted : pixel;
+   const state = { key, type, id, group, manifest: null, small: false };
+   groups.set(key, state);
+   observeMetadataPeak();
+   if (selection.artStyle === 'handpainted' && !index.groups[painted]) selection.handpainted.fallback.push(key);
+   try {
+    const manifest = await readGroup(group, check, signal);
+    check();
+    state.manifest = manifest;
+    retainGroup(group, manifest);
+    if (group === painted) selection.handpainted.loaded.push(key);
+    apply(state);
+   } catch (error) {
+    const staged = await stageFallback(state, error, check, signal);
+    check();
+    commitFallback(staged);
+    selection.revision = ++revisions;
    }
-   metadata.delete(state.group);state.manifest=null;state.small=state.type!=='spell'&&!state.small;apply(state);selection.revision=++revisions;
+   return state;
+  }
+  async function stageFallback(state, error, ownerCheck, ownerSignal) {
+   ownerCheck();
+   const painted = state.group.startsWith('handpainted-');
+   const failures = [{ group: state.key, stage: state.group, message: error.message }];
+   let group = state.group;
+   if (painted) {
+    group = 'pixel-' + state.type + '-' + state.id;
+    try {
+     const manifest = await readGroup(group, ownerCheck, ownerSignal);
+     return { state, group, painted, failures, manifest, small: false };
+    } catch (next) {
+     ownerCheck();
+     failures.push({ group: state.key, stage: group, message: next.message });
+    }
+   }
+   return {
+    state, group, painted, failures,
+    manifest: null,
+    small: state.type !== 'spell' && !state.small,
+   };
+  }
+  function commitFallback({ state, group, painted, failures, manifest, small }) {
+   for (const fault of failures) saveFault(fault);
+   if (painted) {
+    selection.handpainted.loaded = selection.handpainted.loaded.filter(key => key !== state.key);
+    if (!selection.handpainted.fallback.includes(state.key)) selection.handpainted.fallback.push(state.key);
+   }
+   dropGroup(state.group);
+   if (manifest) retainGroup(group, manifest);
+   Object.assign(state, { group, manifest, small });
+   apply(state);
   }
   const equippedBySeat={};for(const seat of ['a','b'])equippedBySeat[seat]=(request.spells?.[seat]||[]).map(s=>typeof s==='string'?s:s?.id).filter(s=>typeof s==='string');
   const equipped=new Set(Object.values(equippedBySeat).flat());
+  for (const seat of ['a', 'b']) {
+   const appearance = request.appearances?.[seat];
+   selectionInputBytes += textBytes(appearance?.kind) + textBytes(appearance?.guardian) + textBytes(appearance?.spriteUrl);
+   for (const spell of equippedBySeat[seat]) selectionInputBytes += 32 + textBytes(spell);
+  }
+  observeMetadataPeak();
   function staticSpec(url){const descriptor=index.staticImages[url];if(!descriptor)throw Error('Missing registered static image metadata: '+url);return descriptor;}
   function collectFrameImages(frame){
    check();const staticImages=[],compatibilityImages=[];
@@ -71,19 +189,151 @@
    }
    return residency.collectFrameImages(frame,{resources,staticImages,compatibilityImages}).map(spec=>spec.inputBound&&spec.compressedBytes!==spec.inputBound?Object.freeze({...spec,compressedBytes:spec.inputBound}):spec);
   }
-  function disposeRecord(record){if(!records.has(record))return;record.signal?.removeEventListener('abort',record.abort);record.images.clear();pool.releaseLease(record.lease);records.delete(record);}
-  function releaseFrame(){selection.images.clear();if(active){active.record.signal?.removeEventListener('abort',active.record.abort);pool.releaseLease(active.lease);active=null;}selection.memoryBytes=pool.snapshot().imageBytes;}
-  function cancel(generation){if(pending&&(generation===undefined||pending.generation===generation)){pending.controller.abort();pool.cancel(pending.token);pending=null;}for(const record of [...records])if(generation===undefined||record.generation===generation)disposeRecord(record);if(active&&(generation===undefined||active.generation===generation))releaseFrame();}
-  function begin(frame,options){check();cancel();releaseFrame();const work={external:options.signal,generation:options.generation,token:++sequence,controller:new AbortController(),revision:selection.revision,frame};pending=work;work.abort=()=>{work.controller.abort();pool.cancel(work.token);};options.signal?.addEventListener('abort',work.abort,{once:true});if(options.signal?.aborted)work.abort();return work;}
-  function ready(work,result){if(destroyed||pending!==work||work.controller.signal.aborted||work.revision!==selection.revision){result.images.clear();pool.releaseLease(result.lease);throw aborted();}const record={status:'ready',frame:work.frame,generation:work.generation,revision:work.revision,signal:work.external,...result};record.abort=()=>{disposeRecord(record);if(active?.record===record)releaseFrame();};record.signal?.addEventListener('abort',record.abort,{once:true});records.add(record);pending=null;return record;}
-  async function frameFailure(error,work){
-   if(destroyed||pending!==work||work.controller.signal.aborted)throw aborted();pool.cancel(work.token);pending=null;
-   const url=error.resourceUrl||(work.specs||[]).map(spec=>spec.url).find(url=>error.message==='image timeout: '+url||error.message==='image dimensions mismatch: '+url);const keys=[...groups.values()].filter(state=>state.manifest?.pages.some(page=>page.url===url)).map(state=>state.key);
-   if(keys.length){for(const key of keys)await fallback(groups.get(key),error);return {status:'resample',revision:selection.revision,generation:work.generation,reason:error.message};}
-   if(url?.startsWith(SPRITES+'hall-')){faults.push({group:'scene',message:error.message});selection.assetMode.scene=selection.assetMode.scene==='formal'?'horizontal':selection.assetMode.scene==='horizontal'?'legacy':'procedural';}
-   else if(url?.includes('fireball')){faults.push({group:'fireball-compatibility',message:error.message});selection.assetMode.fireball=selection.assetMode.fireball==='formal'?'hd':'legacy';}
-   else {let changed=false;for(const [key,state]of groups)if(!state.manifest&&state.small&&(url===SPRITES+'wizard-'+String(state.id).padStart(2,'0')+'.png'||url===SPRITES+'guardian-'+state.id+'.png')){state.small=false;apply(state);changed=true;faults.push({group:key,message:error.message});}for(const seat of ['a','b'])if(selection.actors[seat]?.url===url&&selection.actors[seat]?.appearance?.kind==='upload'){if(error.imageSize?.[0]===128&&error.imageSize?.[1]===48&&selection.actors[seat].descriptor.size[0]===32){selection.actors[seat]={...selection.actors[seat],descriptor:{...selection.actors[seat].descriptor,size:[128,48]}};}else selection.actors[seat]={...selection.actors[seat],kind:'procedural',url:undefined,descriptor:undefined};changed=true;faults.push({group:'upload:'+seat,message:error.message});}if(!changed)throw error;}
-   selection.revision=++revisions;return {status:'resample',revision:selection.revision,generation:work.generation,reason:error.message};
+  function disposeRecord(record) {
+    if (!records.has(record)) return;
+    record.signal?.removeEventListener('abort', record.abort);
+    record.images.clear();
+    pool.releaseLease(record.lease);
+    records.delete(record);
+  }
+  function releaseFrame() {
+    selection.images.clear();
+    if (active) {
+      active.record.signal?.removeEventListener('abort', active.record.abort);
+      pool.releaseLease(active.lease);
+      active = null;
+    }
+    selection.memoryBytes = pool.snapshot().imageBytes;
+  }
+  function cancel(generation) {
+    if (pending && (generation === undefined || pending.generation === generation)) {
+      const work = pending;
+      pending = null;
+      work.abort();
+    }
+    for (const record of [...records]) {
+      if (generation === undefined || record.generation === generation) disposeRecord(record);
+    }
+    if (active && (generation === undefined || active.generation === generation)) releaseFrame();
+  }
+  function begin(frame, options) {
+    check();
+    cancel();
+    releaseFrame();
+    const work = {
+      external: options.signal,
+      generation: options.generation,
+      // Pool ownership must be unique across all selections sharing that pool.
+      token: Object.freeze({}),
+      controller: new AbortController(),
+      revision: selection.revision,
+      frame,
+    };
+    pending = work;
+    work.abort = () => {
+      work.controller.abort();
+      pool.cancel(work.token);
+    };
+    options.signal?.addEventListener('abort', work.abort, { once: true });
+    if (options.signal?.aborted) work.abort();
+    return work;
+  }
+  function checkWork(work) {
+    check();
+    if (pending !== work || work.controller.signal.aborted || work.revision !== selection.revision) throw aborted();
+  }
+  function finishWork(work) {
+    work.external?.removeEventListener('abort', work.abort);
+    if (pending === work) pending = null;
+  }
+  function ready(work, result) {
+    try {
+      checkWork(work);
+    } catch (error) {
+      result.images.clear();
+      pool.releaseLease(result.lease);
+      throw error;
+    }
+    const record = {
+      status: 'ready', frame: work.frame, generation: work.generation,
+      revision: work.revision, signal: work.external, ...result,
+    };
+    record.abort = () => {
+      disposeRecord(record);
+      if (active?.record === record) releaseFrame();
+    };
+    record.signal?.addEventListener('abort', record.abort, { once: true });
+    records.add(record);
+    return record;
+  }
+  function fallbackStaticImage(url, error) {
+    if (!url) throw error;
+    if (url?.startsWith(SPRITES + 'hall-')) {
+      saveFault({ group: 'scene', message: error.message });
+      const nextScene = { formal: 'horizontal', horizontal: 'legacy' };
+      selection.assetMode.scene = nextScene[selection.assetMode.scene] || 'procedural';
+      return;
+    }
+    if (url?.includes('fireball')) {
+      saveFault({ group: 'fireball-compatibility', message: error.message });
+      selection.assetMode.fireball = selection.assetMode.fireball === 'formal' ? 'hd' : 'legacy';
+      return;
+    }
+    let changed = false;
+    for (const [key, state] of groups) {
+      if (state.manifest || !state.small) continue;
+      const filename = state.type === 'wizard' ? 'wizard-' + String(state.id).padStart(2, '0') : 'guardian-' + state.id;
+      if (url !== SPRITES + filename + '.png') continue;
+      state.small = false;
+      apply(state);
+      changed = true;
+      saveFault({ group: key, message: error.message });
+    }
+    for (const seat of ['a', 'b']) {
+      const actor = selection.actors[seat];
+      if (actor?.url !== url || actor?.appearance?.kind !== 'upload') continue;
+      if (error.imageSize?.[0] === 128 && error.imageSize?.[1] === 48 && actor.descriptor.size[0] === 32) {
+        selection.actors[seat] = { ...actor, descriptor: { ...actor.descriptor, size: [128, 48] } };
+      } else {
+        selection.actors[seat] = { ...actor, kind: 'procedural', url: undefined, descriptor: undefined };
+      }
+      changed = true;
+      saveFault({ group: 'upload:' + seat, message: error.message });
+    }
+    if (!changed) throw error;
+  }
+  async function frameFailure(error, work) {
+    const ownerCheck = () => checkWork(work);
+    ownerCheck();
+    pool.cancel(work.token);
+    const url = error.resourceUrl || work.specs?.find(({url}) =>
+      error.message === 'image timeout: ' + url || error.message === 'image dimensions mismatch: ' + url)?.url;
+    const affected = [...groups.values()].filter(state => state.manifest?.pages.some(page => page.url === url));
+    if (affected.length) {
+      const staged = [];
+      let committed = 0;
+      try {
+        for (const state of affected) {
+          const change = await stageFallback(state, error, ownerCheck, work.controller.signal);
+          ownerCheck();
+          const bytes = change.manifest ? groupBound(change.group, 'retainedBytes') : 0;
+          staged.push({ change, bytes });
+          adjustConstruction(bytes, 1);
+        }
+        ownerCheck();
+        while (committed < staged.length) {
+          const { change, bytes } = staged[committed++];
+          adjustConstruction(bytes, -1);
+          commitFallback(change);
+        }
+      } finally {
+        for (let i = committed; i < staged.length; i++) adjustConstruction(staged[i].bytes, -1);
+      }
+    } else {
+      fallbackStaticImage(url, error);
+    }
+    selection.revision = ++revisions;
+    return { status: 'resample', revision: selection.revision, generation: work.generation, reason: error.message };
   }
   async function waitUntil(predicate,{signal:waitingSignal,timeoutMs=15000}={}){
    const deadline=Date.now()+timeoutMs;
@@ -94,10 +344,72 @@
    if(waitingSignal?.aborted)throw aborted();return {pool:pool.snapshot(),transport:transport.snapshot()};
   }
   function waitForIdle(options={}){return waitUntil(()=>{const p=pool.snapshot(),t=transport.snapshot();if(p.images.some(image=>image.status==='release-failed'))throw Error('Image disposal not confirmed');return p.activeLoads===0&&p.requestCount===0&&t.activeLoads===0&&t.queued===0;},options);}
-  async function prepareFrame(frame,options={}){const work=begin(frame,options);try{work.specs=collectFrameImages(frame);await waitUntil(()=>!pool.snapshot().images.some(image=>image.abandoned),{signal:work.controller.signal,timeoutMs:options.cleanupTimeoutMs||15000});return ready(work,await pool.prepare(work.specs,{signal:work.controller.signal,generation:work.token}));}catch(error){return await frameFailure(error,work);}finally{options.signal?.removeEventListener('abort',work.abort);}}
-  function acquireReady(frame,options={}){const work=begin(frame,options);try{work.specs=collectFrameImages(frame);const result=pool.acquireReady(work.specs,{signal:work.controller.signal,generation:work.token});if(!result){pending=null;return null;}return ready(work,result);}catch(error){if(pending===work)pending=null;throw error;}finally{options.signal?.removeEventListener('abort',work.abort);}}
-  function commitFrame(record){check();if(!records.has(record)||record.revision!==selection.revision||record.signal?.aborted){disposeRecord(record);return false;}releaseFrame();for(const [url,image]of record.images)selection.images.set(url,image);record.images.clear();records.delete(record);active={lease:record.lease,generation:record.generation,record};selection.memoryBytes=pool.snapshot().imageBytes;return true;}
-  function destroy(){if(destroyed)return;destroyed=true;controller.abort();cancel();releaseFrame();if(!options.pool)pool.destroy();if(!options.transport)transport.destroy();metadata.clear();groups.clear();resources.clear();selection.frameVariants.clear();selection.variantMemoryBytes=0;for(const name of ['actors','spells','guardians','motionManifest'])for(const key of Object.keys(selection[name]))delete selection[name][key];options.signal?.removeEventListener('abort',externalAbort);request={};}
+  async function prepareFrame(frame, options = {}) {
+    const work = begin(frame, options);
+    try {
+      work.specs = collectFrameImages(frame);
+      await waitUntil(() => !pool.snapshot().images.some(image => image.abandoned), {
+        signal: work.controller.signal,
+        timeoutMs: options.cleanupTimeoutMs || 15000,
+      });
+      const result = await pool.prepare(work.specs, { signal: work.controller.signal, generation: work.token });
+      return ready(work, result);
+    } catch (error) {
+      return await frameFailure(error, work);
+    } finally {
+      finishWork(work);
+    }
+  }
+  function acquireReady(frame, options = {}) {
+    const work = begin(frame, options);
+    try {
+      const specs = collectFrameImages(frame);
+      const result = pool.acquireReady(specs, { signal: work.controller.signal, generation: work.token });
+      return result ? ready(work, result) : null;
+    } finally {
+      finishWork(work);
+    }
+  }
+  function commitFrame(record) {
+    check();
+    if (!records.has(record) || record.revision !== selection.revision || record.signal?.aborted) {
+      disposeRecord(record);
+      return false;
+    }
+    releaseFrame();
+    for (const [url, image] of record.images) selection.images.set(url, image);
+    record.images.clear();
+    records.delete(record);
+    active = { lease: record.lease, generation: record.generation, record };
+    selection.memoryBytes = pool.snapshot().imageBytes;
+    return true;
+  }
+  function destroy() {
+    if (destroyed) return;
+    destroyed = true;
+    controller.abort();
+    cancel();
+    releaseFrame();
+    if (!options.pool) pool.destroy();
+    if (!options.transport) transport.destroy();
+    metadata.clear();
+    serializedBytes = 0;
+    retainedGroupBytes = 0;
+    unknownGroupBounds = 0;
+    groups.clear();
+    resources.clear();
+    selection.frameVariants.clear();
+    selection.variantMemoryBytes = 0;
+    for (const name of ['actors', 'spells', 'guardians', 'motionManifest']) {
+      for (const key of Object.keys(selection[name])) delete selection[name][key];
+    }
+    options.signal?.removeEventListener('abort', externalAbort);
+    request = {};
+    selectionInputBytes = 0;
+    equipped.clear();
+    equippedBySeat.a = [];
+    equippedBySeat.b = [];
+  }
   Object.assign(selection,{prepareFrame,acquireReady,commitFrame,collectFrameImages,waitForIdle,releaseFrame,cancel,destroy,release:destroy,snapshot:()=>({destroyed,revision:selection.revision,pool:pool.snapshot(),transport:transport.snapshot(),metadata:metadataState(),variantBytes:selection.variantMemoryBytes,faults:faults.slice()})});
   try{
    check();if(options.signal?.aborted)throw aborted();
@@ -116,5 +428,5 @@
    check();return selection;
   }catch(error){destroy();throw error;}
  }
- return Object.freeze({prepare,heapBound});
+ return Object.freeze({prepare});
 });

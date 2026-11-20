@@ -86,6 +86,32 @@ test('transport rejects excess length, wrong digest, invalid UTF8, oversized met
  const controllers=[];const queue=createTransport({fetch:async(_u,{signal})=>new Promise((_r,reject)=>{controllers.push(signal);signal.addEventListener('abort',()=>reject(Object.assign(Error('abort'),{name:'AbortError'})),{once:true});})});const jobs=[1,2,3].map(n=>queue.loadJson({url:'/q'+n,fileBytes:2,compressedBytes:65542}));const assertions=jobs.map(job=>assert.rejects(job,/abort/i));await turn();assert.equal(controllers.length,2);queue.destroy();await Promise.all(assertions);await turn();assert.equal(queue.snapshot().inputBytes,0);assert.equal(queue.snapshot().queued,0);
 });
 const vm=require('node:vm');
+test('runtime decodes each selected person independently and preserves the full manifest', async () => {
+ const codec = require('../games/wizard/public/resource-codec');
+ let crossGroupCopies = 0;
+ const context = vm.createContext({
+  AbortController, Map, Set, setTimeout, clearTimeout,
+  WizardVisual: visual,
+  WizardFrameResidency: require('../games/wizard/public/frame-residency'),
+  WizardResourceCodec: { ...codec, shareExact(...args) { crossGroupCopies++; return codec.shareExact(...args); } },
+  WizardBoundedTransport: require('../games/wizard/public/bounded-transport'),
+ });
+ const loader = path.join(__dirname, '../games/wizard/public/streamed-assets.js');
+ vm.runInContext(fs.readFileSync(loader, 'utf8'), context, { filename: loader });
+ const request = indexed();
+ request.artStyle = 'pixel';
+ const source = disk();
+ const selection = await context.WizardStreamedAssets.prepare(request, source);
+ try {
+  for (const [seat, preset] of [['a', 1], ['b', 12]]) {
+   const packed = await source.loadJson(request.resourceIndex.groups['pixel-wizard-' + preset]);
+   assert.deepEqual(selection.actors[seat].manifest, codec.decode(packed));
+  }
+  assert.equal(crossGroupCopies, 0);
+ } finally {
+  selection.destroy();
+ }
+});
 test('browser entry with only small index selects new assets without any full manifest globals',async()=>{
  const context=vm.createContext({AbortController,Map,Set,WeakMap,Uint8Array,DataView,TextDecoder,Blob,Response,crypto:globalThis.crypto,setTimeout,clearTimeout,
   fetch:async url=>{const filename=path.join(__dirname,'../games/wizard/public',url.startsWith('/games/wizard/resources/')?'resources/'+url.split('/resources/')[1]:'sprites/'+url.split('/sprites/')[1]);return new Response(fs.readFileSync(filename));},
@@ -120,4 +146,337 @@ test('historical uploaded 128x48 sheet keeps its own first-cell identity after b
 });
 test('streamed default budget tier matches historical standard and explicit compact remains independent of quality',async()=>{
  const first=await api().prepare(indexed(),{...disk(),loadImage:async spec=>image(spec)});assert.equal(first.budgetTier,'standard');first.destroy();const second=await api().prepare({...indexed(),quality:'high',budgetTier:'compact'},{...disk(),loadImage:async spec=>image(spec)});assert.equal(second.budgetTier,'compact');assert.equal(second.runtimeQuality,'high');second.destroy();
+});
+const { createPool } = require('../games/wizard/public/frame-residency');
+
+test('review I1 shared selections use unique private pool generations for pending cancellation', async () => {
+ const gate = Promise.withResolvers();
+ const pool = createPool({ loadImage: async spec => { await gate.promise; return image(spec); } });
+ const a = await api().prepare(indexed(), { ...disk(), pool });
+ const b = await api().prepare(indexed(), { ...disk(), pool });
+ try {
+  const pa = a.prepareFrame(sample(a), { generation: 'A' });
+  const pb = b.prepareFrame(sample(b), { generation: 'B' });
+  pb.catch(() => {});
+  const rejected = assert.rejects(pa, { name: 'AbortError' });
+  await turn();
+  a.cancel('A');
+  await rejected;
+  gate.resolve();
+  const candidate = await pb;
+  assert.equal(candidate.status, 'ready');
+  assert.equal(b.commitFrame(candidate), true);
+  assert.equal(pool.snapshot().leaseCount, 1);
+ } finally {
+  gate.resolve();
+  a.destroy();
+  b.destroy();
+  pool.destroy();
+ }
+});
+
+for (const phase of ['candidate', 'committed']) {
+ test('review I1 cancellation cannot release another selection ' + phase + ' lease', async () => {
+  let slowUrl;
+  const gate = Promise.withResolvers();
+  const pool = createPool({ loadImage: async spec => {
+   if (spec.url === slowUrl) await gate.promise;
+   return image(spec);
+  } });
+  const a = await api().prepare(indexed(), { ...disk(), pool });
+  const b = await api().prepare(indexed(), { ...disk(), pool });
+  try {
+   const candidate = await b.prepareFrame(sample(b), { generation: 'B' });
+   if (phase === 'committed') assert.equal(b.commitFrame(candidate), true);
+   const images = phase === 'committed' ? b.images : candidate.images;
+   const frame = sample(a);
+   const page = a.actors.a.manifest.pages.find(page => page.url !== frame.actors.a.motion.url);
+   slowUrl = page.url;
+   frame.actors.a.motion = { url: slowUrl };
+   const rejected = assert.rejects(a.prepareFrame(frame, { generation: 'A' }), { name: 'AbortError' });
+   await turn();
+   a.cancel('A');
+   await rejected;
+   const state = pool.snapshot();
+   assert.equal(state.leaseCount, 1);
+   assert.ok(images.size > 0);
+   const expectedBytes = [...images.values()].reduce((sum, image) => sum + image.width * image.height * 4, 0);
+   assert.equal(state.leasedBytes, expectedBytes);
+  } finally {
+   gate.resolve();
+   a.destroy();
+   b.destroy();
+   pool.destroy();
+  }
+ });
+}
+
+async function fallbackFixture() {
+ const d = disk();
+ const started = Promise.withResolvers();
+ const gate = Promise.withResolvers();
+ let badUrl, failed = false;
+ const s = await api().prepare(indexed(), {
+  loadJson: async (spec, { signal }) => {
+   if (spec.url.includes('/groups/pixel-wizard-1.json')) {
+    started.resolve(signal);
+    await gate.promise;
+   }
+   return d.loadJson(spec);
+  },
+  loadImage: async spec => {
+   if (spec.url === badUrl && !failed) {
+    failed = true;
+    throw Error('painted image failed');
+   }
+   return image(spec);
+  },
+ });
+ badUrl = sample(s).actors.a.motion.url;
+ return { s, started: started.promise, finish: gate.resolve };
+}
+
+test('review I2 cancel during asynchronous fallback leaves identity metadata and revision unchanged', async () => {
+ const { s, started, finish } = await fallbackFixture();
+ const { revision } = s;
+ const manifest = s.actors.a.manifest;
+ const before = s.snapshot().metadata;
+ const pending = s.prepareFrame(sample(s), { generation: 1 });
+ pending.catch(() => {});
+ try {
+  const groupSignal = await started;
+  s.cancel(1);
+  finish();
+  await assert.rejects(pending, { name: 'AbortError' });
+  assert.equal(groupSignal.aborted, true);
+  assert.ok(s.actors.a.manifest === manifest);
+  assert.equal(s.revision, revision);
+  assert.equal(s.faults.length, 0);
+  const after = s.snapshot().metadata;
+  assert.deepEqual(after.groups, before.groups);
+  assert.equal(after.serializedBytes, before.serializedBytes);
+  assert.equal(after.estimatedHeapBytes, before.estimatedHeapBytes);
+ } finally {
+  finish();
+  await pending.catch(() => {});
+  s.destroy();
+ }
+});
+
+test('review I2 fallback stages metadata privately and a newer prepared frame owns the only commit', async () => {
+ const { s, started, finish } = await fallbackFixture();
+ const { revision } = s;
+ const manifest = s.actors.a.manifest;
+ const pending = s.prepareFrame(sample(s), { generation: 'old' });
+ pending.catch(() => {});
+ try {
+  await started;
+  assert.ok(s.actors.a.manifest === manifest);
+  assert.equal(s.revision, revision);
+  const next = await s.prepareFrame(sample(s), { generation: 'new' });
+  assert.equal(next.status, 'ready');
+  assert.equal(s.commitFrame(next), true);
+  finish();
+  await assert.rejects(pending, { name: 'AbortError' });
+  assert.ok(s.actors.a.manifest === manifest);
+  assert.equal(s.revision, revision);
+  assert.ok(s.images.size > 0);
+  assert.equal(s.snapshot().pool.leaseCount, 1);
+ } finally {
+  finish();
+  await pending.catch(() => {});
+  s.destroy();
+ }
+});
+
+test('review I2 caller abort also cancels fallback group transport and rejects instead of resample', async () => {
+ const { s, started, finish } = await fallbackFixture();
+ const control = new AbortController();
+ const { revision } = s;
+ const manifest = s.actors.a.manifest;
+ const pending = s.prepareFrame(sample(s), { generation: 3, signal: control.signal });
+ pending.catch(() => {});
+ try {
+  const groupSignal = await started;
+  control.abort();
+  finish();
+  await assert.rejects(pending, { name: 'AbortError' });
+  assert.equal(groupSignal.aborted, true);
+  assert.ok(s.actors.a.manifest === manifest);
+  assert.equal(s.revision, revision);
+ } finally {
+  finish();
+  await pending.catch(() => {});
+  s.destroy();
+ }
+});
+
+function sharedTransportFixture(fetchOverride) {
+ const publicDir = path.join(__dirname, '../games/wizard/public');
+ const transport = createTransport({
+  fetch: async url => {
+   const override = fetchOverride(url);
+   if (override) return override;
+   const file = url.slice('/games/wizard/'.length);
+   return new Response(fs.readFileSync(path.join(publicDir, file)));
+  },
+  createImageBitmap: async blob => {
+   const header = new DataView(await blob.slice(0, 24).arrayBuffer());
+   return image({ size: [header.getUint32(16), header.getUint32(20)] });
+  },
+ });
+ const pool = createPool({ loadImage: transport.loadImage });
+ return { transport, pool };
+}
+
+test('review I3 shared transport 404 triggers same identity fallback', async () => {
+ let missing;
+ const { transport, pool } = sharedTransportFixture(url => url === missing ? new Response(null, { status: 404 }) : null);
+ const selection = await api().prepare(indexed(), { ...disk(), pool, transport });
+ try {
+  const frame = sample(selection);
+  missing = frame.actors.a.motion.url;
+  const result = await selection.prepareFrame(frame);
+  assert.equal(result.status, 'resample');
+  assert.equal(selection.actors.a.preset, 1);
+  assert.equal(selection.actors.a.manifest.audit.group, 'pixel-wizard-1');
+  assert.match(selection.faults[0].message, /Resource HTTP 404/);
+  assert.ok(selection.commitFrame(await selection.prepareFrame(sample(selection))));
+ } finally {
+  selection.destroy();
+  pool.destroy();
+  transport.destroy();
+ }
+});
+
+test('review I3 shared transport preserves historical 128px upload identity after resampling', async () => {
+ const request = indexed();
+ const uploadUrl = '/api/games/wizard/players/123/sprite?v=old';
+ request.appearances.a = {kind: 'upload', spriteUrl: uploadUrl, guardian: 'deer'};
+ const { transport, pool } = sharedTransportFixture(url => url === uploadUrl ? new Response(pngBytes()) : null);
+ const selection = await api().prepare(request, { ...disk(), pool, transport });
+ try {
+  const result = await selection.prepareFrame(sample(selection));
+  assert.equal(result.status, 'resample');
+  assert.equal(selection.actors.a.url, uploadUrl);
+  assert.deepEqual(selection.actors.a.descriptor.size, [128, 48]);
+  assert.deepEqual(selection.actors.a.sourceSize, [32, 48]);
+  assert.ok(selection.commitFrame(await selection.prepareFrame(sample(selection))));
+  assert.equal(selection.images.get(uploadUrl).width, 128);
+ } finally {
+  selection.destroy();
+  pool.destroy();
+  transport.destroy();
+ }
+});
+
+test('review I3 transport attributes queued aborts, digest and PNG header errors', async () => {
+ const bytes = pngBytes();
+ const transport = createTransport({ fetch: async () => new Response(bytes) });
+ const signal = AbortSignal.abort();
+ try {
+  await assert.rejects(transport.loadImage(descriptor(bytes, '/abort'), { signal }), {
+   name: 'AbortError', resourceUrl: '/abort',
+  });
+  await assert.rejects(transport.loadImage({ ...descriptor(bytes, '/digest'), sha256: '0'.repeat(64) }), {
+   message: 'Resource SHA256 mismatch', resourceUrl: '/digest',
+  });
+  await assert.rejects(transport.loadImage({ ...descriptor(bytes, '/header'), size: [32, 48] }), {
+   imageSize: [128, 48], resourceUrl: '/header',
+  });
+ } finally {
+  transport.destroy();
+ }
+});
+
+test('metadata bounds are read from the index without scanning the retained resource graph', async () => {
+ const request = indexed();
+ const resourceIndex = structuredClone(request.resourceIndex);
+ request.resourceIndex = resourceIndex;
+ resourceIndex.metadataBounds = { version: 1, indexBytes: 8192, groupStateBytes: 2048 };
+ for (const spec of Object.values(resourceIndex.groups)) {
+  spec.metadataBounds = { retainedBytes: 50000, constructionBytes: 200000 };
+ }
+ resourceIndex.groups['pixel-wizard-1'].metadataBounds = { retainedBytes: 70000, constructionBytes: 300000 };
+ let indexReads = 0, failedUrl;
+ Object.defineProperty(resourceIndex, 'diagnosticProbe', {
+  enumerable: true,
+  get() { indexReads++; return 'unrelated index data'; },
+ });
+ const selection = await api().prepare(request, {
+  ...disk(),
+  loadImage: async spec => {
+   if (spec.url === failedUrl) throw Error('missing painted frame');
+   return image(spec);
+  },
+ });
+ try {
+  const before = selection.snapshot().metadata;
+  assert.equal(indexReads, 0);
+  assert.equal(before.groupCount, 10);
+  assert.ok(before.estimatedHeapBytes >= 8192 + 10 * (50000 + 2048));
+  const frame = sample(selection);
+  failedUrl = frame.actors.a.motion.url;
+  assert.equal((await selection.prepareFrame(frame)).status, 'resample');
+  const after = selection.snapshot().metadata;
+  assert.ok(after.estimatedHeapBytes - before.estimatedHeapBytes >= 20000);
+  assert.ok(after.estimatedHeapBytes - before.estimatedHeapBytes < 22000); // plus the retained fault record
+  assert.equal(after.serializedBytes - before.serializedBytes,
+   resourceIndex.groups['pixel-wizard-1'].fileBytes - resourceIndex.groups['handpainted-wizard-1'].fileBytes);
+  assert.ok(after.peakEstimatedHeapBytes >= before.estimatedHeapBytes + 300000);
+  assert.deepEqual(selection.snapshot().metadata, after);
+  selection.destroy();
+  const released = selection.snapshot().metadata;
+  assert.ok(released.estimatedHeapBytes >= 8192 && released.estimatedHeapBytes < 10000);
+  assert.equal(released.serializedBytes, 0);
+  assert.equal(released.groupCount, 0);
+  assert.equal(indexReads, 0);
+ } finally {
+  selection.destroy();
+ }
+});
+
+test('metadata diagnostics keep the budget unverified when the index has no generated bounds', async () => {
+ const request = indexed();
+ request.resourceIndex = structuredClone(request.resourceIndex);
+ delete request.resourceIndex.metadataBounds;
+ const selection = await api().prepare(request, { ...disk(), loadImage: async spec => image(spec) });
+ try {
+  const { estimatedHeapBytes, peakEstimatedHeapBytes, retainedOnlyWithin6MiB } = selection.snapshot().metadata;
+  assert.equal(estimatedHeapBytes, null);
+  assert.equal(peakEstimatedHeapBytes, null);
+  assert.equal(retainedOnlyWithin6MiB, false);
+ } finally {
+  selection.destroy();
+ }
+});
+
+test('missing construction bounds leave the high-water estimate unknown even after a known fallback', async () => {
+ const request = indexed();
+ request.resourceIndex = structuredClone(request.resourceIndex);
+ request.resourceIndex.metadataBounds = { version: 1, indexBytes: 8192, groupStateBytes: 2048 };
+ for (const spec of Object.values(request.resourceIndex.groups)) {
+  spec.metadataBounds = { retainedBytes: 50000, constructionBytes: 200000 };
+ }
+ delete request.resourceIndex.groups['handpainted-wizard-1'].metadataBounds.constructionBytes;
+ let failedUrl;
+ const selection = await api().prepare(request, {
+  ...disk(),
+  loadImage: async spec => {
+   if (spec.url === failedUrl) throw Error('missing painted frame');
+   return image(spec);
+  },
+ });
+ try {
+  const before = selection.snapshot().metadata;
+  assert.ok(before.estimatedHeapBytes > 0);
+  assert.equal(before.peakEstimatedHeapBytes, null);
+  const frame = sample(selection);
+  failedUrl = frame.actors.a.motion.url;
+  assert.equal((await selection.prepareFrame(frame)).status, 'resample');
+  assert.ok(selection.snapshot().metadata.estimatedHeapBytes > 0);
+  assert.equal(selection.snapshot().metadata.peakEstimatedHeapBytes, null);
+ } finally {
+  selection.destroy();
+ }
 });

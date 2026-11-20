@@ -1,0 +1,3 @@
+# The resource inventory and HTTP descriptors hash the generated file bytes.
+resource-index.js -text
+resources/runtime-v1-*/** -text

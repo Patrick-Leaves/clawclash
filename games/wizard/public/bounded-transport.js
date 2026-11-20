@@ -34,20 +34,52 @@
     const result={bytes,used};bytes=null;return result;
    }finally{chunk=null;bytes=null;if(reader){try{if(!complete)await reader.cancel();}finally{reader.releaseLock();}}else if(response?.body){await response.body.cancel();}response=null;}
   }
-  async function loadImage(spec,{signal}={}){
-   return schedule(spec,signal,async signal=>{
-    let bytes=null,blob=null,image=null;
-    try{
-     const result=await read(spec,signal);bytes=result.bytes;
-     if(result.used<33||![137,80,78,71,13,10,26,10].every((v,i)=>bytes[i]===v)||new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength).getUint32(8)!==13||String.fromCharCode(...bytes.subarray(12,16))!=='IHDR')throw Error('Invalid PNG header');
-     const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),width=view.getUint32(16),height=view.getUint32(20);
-     if(width!==spec.size[0]||height!==spec.size[1])throw Object.assign(Error('PNG dimensions differ before decode'),{imageSize:[width,height]});
-     if(typeof bitmap!=='function')throw Error('createImageBitmap unavailable');
-     blob=new Blob([bytes.subarray(0,result.used)],{type:'image/png'});bytes=null;result.bytes=null;
-     image=await bitmap(blob);blob=null;if(signal.aborted)throw aborted();
-     if(image.width!==width||image.height!==height)throw Error('Decoded dimensions differ');const output=image;image=null;return output;
-    }finally{bytes=null;blob=null;if(image)image.close();}
-   });
+  async function decodeImage(spec, signal) {
+   let bytes = null, blob = null, image = null;
+   try {
+    const result = await read(spec, signal);
+    bytes = result.bytes;
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const signature = [137,80,78,71,13,10,26,10];
+    if (result.used < 33 || !signature.every((value, i) => bytes[i] === value) ||
+        view.getUint32(8) !== 13 || String.fromCharCode(...bytes.subarray(12, 16)) !== 'IHDR') {
+     throw Error('Invalid PNG header');
+    }
+    const width = view.getUint32(16), height = view.getUint32(20);
+    if (width !== spec.size[0] || height !== spec.size[1]) {
+     throw Object.assign(Error('PNG dimensions differ before decode'), { imageSize: [width, height] });
+    }
+    if (typeof bitmap !== 'function') throw Error('createImageBitmap unavailable');
+    blob = new Blob([bytes.subarray(0, result.used)], { type: 'image/png' });
+    bytes = null;
+    result.bytes = null;
+    image = await bitmap(blob);
+    blob = null;
+    if (signal.aborted) throw aborted();
+    if (image.width !== width || image.height !== height) throw Error('Decoded dimensions differ');
+    const output = image;
+    image = null;
+    return output;
+   } finally {
+    bytes = null;
+    blob = null;
+    if (image) image.close();
+   }
+  }
+  async function loadImage(spec, { signal } = {}) {
+   try {
+    return await schedule(spec, signal, loadingSignal => decodeImage(spec, loadingSignal));
+   } catch (error) {
+    try {
+     error.resourceUrl = spec.url;
+    } catch {
+     // An injected or browser error may be immutable. Preserve its classification.
+     throw Object.assign(new Error(error?.message ?? String(error), { cause: error }), {
+      name: error?.name ?? 'Error', imageSize: error?.imageSize, resourceUrl: spec.url,
+     });
+    }
+    throw error;
+   }
   }
   async function loadJson(spec,{signal}={}){
    return schedule(spec,signal,async signal=>{let bytes=null,text=null;try{const result=await read(spec,signal);bytes=result.bytes;text=new TextDecoder('utf-8',{fatal:true}).decode(bytes.subarray(0,result.used));bytes=null;result.bytes=null;if(signal.aborted)throw aborted();return JSON.parse(text);}finally{bytes=null;text=null;}});
