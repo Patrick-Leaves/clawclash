@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "file": "handpainted-wizard-01-motion-v1-p2.png",
+  "provenance": "wizard-handpainted-motion-2026-11-14-v1/handpainted-wizard-01-motion",
+  "calibration": {
+    "sourceSize": [
+      512,
+      320
+    ],
+    "rootAnchor": [
+      256,
+      280
+    ],
+    "pixelsPerUnit": 2
+  },
+  "summary": {
+    "width": 1024,
+    "height": 912,
+    "decodedBytes": 3735552,
+    "compressedBytes": 1122340
+  }
+}

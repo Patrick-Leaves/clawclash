@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "file": "handpainted-guardian-deer-motion-v1-p0.png",
+  "provenance": "wizard-handpainted-motion-2026-11-14-v1/handpainted-guardian-deer-motion",
+  "calibration": {
+    "sourceSize": [
+      192,
+      128
+    ],
+    "rootAnchor": [
+      96,
+      112
+    ],
+    "pixelsPerUnit": 2
+  },
+  "summary": {
+    "width": 1024,
+    "height": 432,
+    "decodedBytes": 1769472,
+    "compressedBytes": 567736
+  }
+}
