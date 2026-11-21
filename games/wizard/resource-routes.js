@@ -1,10 +1,49 @@
 'use strict';
 // Main-process-only, exact generated whitelist. No URL is used as an arbitrary path.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+
+// Only the local candidate uses the sidecar. Keep the ordinary game's startup
+// independent of it. The pack itself is never registered as a public asset.
+function sendStage(req, res, match, index) {
+ const denied = () => { res.writeHead(404, {'Cache-Control': 'no-store'}); res.end('Not Found'); };
+ if (match[1] !== index.version || req.url.split('?')[0].includes('%')) return denied();
+ try {
+  const stages = require('./public/stage-index');
+  if (stages.version !== index.version || !/^stages-v1-[a-f0-9]{64}\.pack$/.test(stages.pack) ||
+      !Object.hasOwn(stages.groups, match[2])) return denied();
+  const group = stages.groups[match[2]];
+  if (!Object.hasOwn(group.stages, match[3])) return denied();
+  const spec = group.stages[match[3]];
+  if (spec.url !== match[0] || !Number.isSafeInteger(spec.offset) || spec.offset < 0 ||
+      !Number.isSafeInteger(spec.fileBytes) || spec.fileBytes < 1 || spec.fileBytes * 3 + 65536 > 2097152) return denied();
+  const target = path.resolve(__dirname, 'public/resources', stages.pack);
+  if (!fs.lstatSync(target).isFile() || fs.realpathSync(target) !== target) return denied();
+  const fd = fs.openSync(target, 'r');
+  let bytes;
+  try {
+   if (spec.offset + spec.fileBytes > fs.fstatSync(fd).size) return denied();
+   bytes = Buffer.alloc(spec.fileBytes);
+   let used = 0;
+   while (used < bytes.length) {
+    const n = fs.readSync(fd, bytes, used, bytes.length - used, spec.offset + used);
+    if (!n) return denied();
+    used += n;
+   }
+  } finally {
+   fs.closeSync(fd);
+  }
+  if (crypto.createHash('sha256').update(bytes).digest('hex') !== spec.sha256) return denied();
+  res.writeHead(200, {'Content-Type': 'application/json; charset=utf-8', 'Content-Length': bytes.length,
+   'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff'});
+  res.end(bytes);
+ } catch { return denied(); }
+}
 function mountResourceRoutes(route){
  const index=require('./public/resource-index'),versionRoot=path.resolve(__dirname,'public/resources',index.version);
  const whitelist=JSON.parse(fs.readFileSync(path.join(versionRoot,'http-whitelist.json'),'utf8'));
  if(whitelist.version!==index.version||fs.realpathSync(versionRoot)!==versionRoot)throw Error('Invalid registered resource version root');
+ route('GET', /^\/games\/wizard\/resources\/([a-z0-9-]+)\/stages\/([a-z0-9_-]+)\/([a-z0-9_-]+)\.json$/,
+  (req, res, match) => sendStage(req, res, match, index));
  route('GET',/^\/games\/wizard\/resources\/([a-z0-9-]+)\/((?:groups\/[a-z0-9_-]+\.json)|(?:frames\/f-\d+x\d+-[a-f0-9]{64}\.png))$/,(req,res,m)=>{
   const denied=()=>{res.writeHead(404,{'Cache-Control':'no-store'});res.end('Not Found');};
   if(m[1]!==index.version||!Object.hasOwn(whitelist.files,m[2])||req.url.split('?')[0].includes('%'))return denied();

@@ -7,12 +7,22 @@
  async function prepare(request={},options={}){
   const index=request.resourceIndex||root.WizardResourceIndex;
   if(index?.schemaVersion!==2||index.storage!=='frame-dictionary-v1'||!index.groups||!index.staticImages)throw Error('Invalid resource index schema/storage');
+  const stageIndex = options.stageIndex || root.WizardStageIndex;
+  if (stageIndex && (stageIndex.version !== index.version || !stageIndex.groups)) throw Error('Incompatible stage index version');
+  const stageLimit = options.stageCacheBytes ?? 512 * 1024;
+  if (!boundValue(stageLimit) || stageLimit > 512 * 1024) throw Error('Invalid stage cache capacity');
+  // Iteration order is least recently used first. Bytes include unpublished
+  // decoded slices and the one in-flight decode, even while it is cancelling.
+  const stageEntries = new Map(), stagePages = new Map();
+  let stageBytes = 0, stageReserved = 0, stagePeak = 0, stageEvictions = 0, staging = false;
   const controller=new AbortController(),signal=controller.signal;let destroyed=false;
   const transport=options.transport||bounded.createTransport(options),loadJson=options.loadJson||transport.loadJson;
   const groups=new Map(),resources=new Map(),records=new Set(),metadata=new Map(),faults=[];
   let active=null,pending=null,serializedBytes=0;
   const bounds = index.metadataBounds?.version === 1 ? index.metadataBounds : {};
-  const indexBytes = boundValue(bounds.indexBytes);
+  const baseIndexBytes = boundValue(bounds.indexBytes);
+  const stageIndexBytes = stageIndex ? boundValue(stageIndex.metadataBounds?.indexBytes) : 0;
+  const indexBytes = baseIndexBytes === null || stageIndexBytes === null ? null : baseIndexBytes + stageIndexBytes;
   const groupStateBytes = boundValue(bounds.groupStateBytes);
   let retainedGroupBytes = 0, unknownGroupBounds = 0;
   let constructingBytes = 0, unknownConstructionBounds = 0;
@@ -25,13 +35,13 @@
   function check(){if(destroyed||signal.aborted)throw aborted();}
   function retainedMetadataBytes() {
    if (indexBytes === null || groupStateBytes === null || unknownGroupBounds) return null;
-   return indexBytes + groupStateBytes * groups.size + retainedGroupBytes + selectionInputBytes + faultBytes;
+   return indexBytes + groupStateBytes * groups.size + retainedGroupBytes + selectionInputBytes + faultBytes + stageBytes;
   }
   function observeMetadataPeak() {
    if (peakMetadataBytes === null) return;
    const retained = retainedMetadataBytes();
    peakMetadataBytes = retained === null || unknownConstructionBounds ? null :
-    Math.max(peakMetadataBytes, retained + constructingBytes);
+    Math.max(peakMetadataBytes, retained + constructingBytes + stageReserved);
   }
   function adjustConstruction(bytes, direction) {
    if (bytes === null) unknownConstructionBounds += direction;
@@ -44,6 +54,7 @@
   function retainGroup(id, manifest) {
    if (metadata.has(id)) return;
    metadata.set(id, manifest);
+   for (const page of manifest.pages) resources.set(page.url, page);
    serializedBytes += index.groups[id].fileBytes;
    const bytes = groupBound(id, 'retainedBytes');
    if (bytes === null) unknownGroupBounds++;
@@ -52,6 +63,11 @@
   }
   function dropGroup(id) {
    if (!metadata.delete(id)) return;
+   // On fallback rebuild from surviving owners: multiple groups can share a URL.
+   resources.clear();
+   for (const manifest of metadata.values()) {
+    for (const page of manifest.pages) resources.set(page.url, page);
+   }
    serializedBytes -= index.groups[id].fileBytes;
    const bytes = groupBound(id, 'retainedBytes');
    if (bytes === null) unknownGroupBounds--;
@@ -70,18 +86,15 @@
     peakEstimatedHeapBytes: peakMetadataBytes,
     groupCount: metadata.size,
     groups: [...metadata.keys()],
+    ...(stageIndex ? {stageCache: {
+      limitBytes: stageLimit, retainedBytes: stageBytes, constructingBytes: stageReserved,
+      peakBytes: stagePeak, evictions: stageEvictions, keys: [...stageEntries.keys()],
+    }} : {}),
     retainedOnlyWithin6MiB: retained !== null && retained <= 6291456,
     estimate: 'build-time structural estimates without cross-group sharing discounts; Chrome heap and track/helper overhead required separately',
    };
   }
-  async function readGroup(id, ownerCheck, ownerSignal) {
-   ownerCheck();
-   if (metadata.has(id)) return metadata.get(id);
-   const spec = index.groups[id];
-   if (!spec) throw Error('Unregistered resource group: ' + id);
-   const construction = groupBound(id, 'constructionBytes');
-   adjustConstruction(construction, 1);
-   try {
+  async function readManifest(id, spec, stage, ownerCheck, ownerSignal) {
     let packed = await loadJson(spec, { signal: ownerSignal });
     ownerCheck();
     const manifest = codec.decode(packed);
@@ -91,20 +104,37 @@
     if (manifest.audit?.group !== id || manifest.audit.originalFrameCount !== Object.keys(manifest.frames).length) {
      throw Error('Invalid audit group/frame index');
     }
+    if (stage && (manifest.audit.stage !== stage || !Object.hasOwn(manifest.clips, stage) || Object.keys(manifest.clips).length !== 1)) {
+     throw Error('Incorrect stage in resource manifest');
+    }
     return manifest;
+  }
+  async function readGroup(id, ownerCheck, ownerSignal) {
+   ownerCheck();
+   if (metadata.has(id)) return metadata.get(id);
+   const spec = index.groups[id];
+   if (!spec) throw Error('Unregistered resource group: ' + id);
+   const construction = groupBound(id, 'constructionBytes');
+   adjustConstruction(construction, 1);
+   try {
+    return await readManifest(id, spec, null, ownerCheck, ownerSignal);
    } finally {
     adjustConstruction(construction, -1);
    }
   }
-  function rebuild(){resources.clear();for(const state of groups.values())if(state.manifest)for(const page of state.manifest.pages)resources.set(page.url,page);}
   function apply(state){
    const {type,id,manifest}=state;
    if(type==='wizard')for(const seat of ['a','b']){if(selection.actors[seat]?.preset!==Number(id))continue;const old=selection.actors[seat];selection.actors[seat]=manifest?{...old,kind:'motion',mode:'motion',manifest,sourceSize:manifest.sourceSize,rootAnchor:manifest.rootAnchor}:state.small?{...old,kind:'atlas',mode:'legacy',manifest:undefined,url:SPRITES+'wizard-'+String(id).padStart(2,'0')+'.png',sourceSize:[32,48],rootAnchor:[16,46],frameWidth:32,frameHeight:48,frames:4}:{...old,kind:'procedural',mode:'legacy',manifest:undefined,url:undefined,sourceSize:[32,48],rootAnchor:[16,46]};selection.motionManifest[seat]=manifest;}
-   if(type==='spell'){if(manifest)selection.spells[id]={manifest};else delete selection.spells[id];}
-   if(type==='guardian'){if(manifest)selection.guardians[id]={manifest};else selection.guardians[id]={procedural:!state.small};}
+   if (state.stages) {
+    const target = type === 'spell' ? selection.spells : selection.guardians;
+    target[id] = {stages: state.stages, bodyBounds: stageIndex.groups[state.group]?.bodyBounds};
+   } else {
+    if(type==='spell'){if(manifest)selection.spells[id]={manifest};else delete selection.spells[id];}
+    if(type==='guardian'){if(manifest)selection.guardians[id]={manifest};else selection.guardians[id]={procedural:!state.small};}
+   }
    selection.assetMode.wizard=['a','b'].map(s=>selection.actors[s]?.mode||'legacy');
-   selection.assetMode.fireball=selection.spells.fireball?.manifest?.artStyle==='handpainted'?'legacy':equipped.has('fireball')?'formal':'legacy';
-   rebuild();
+   const fireball = groups.get('spell:fireball');
+   selection.assetMode.fireball=selection.spells.fireball?.manifest?.artStyle==='handpainted'||(fireball?.stages && fireball.group.startsWith('handpainted-'))?'legacy':equipped.has('fireball')?'formal':'legacy';
   }
   async function choose(type, id) {
    const key = type + ':' + id;
@@ -116,6 +146,12 @@
    groups.set(key, state);
    observeMetadataPeak();
    if (selection.artStyle === 'handpainted' && !index.groups[painted]) selection.handpainted.fallback.push(key);
+   if (stageIndex && type !== 'wizard' && index.groups[group]) {
+    if (!stageIndex.groups[group]?.stages) throw Error('Missing stage descriptors for ' + group);
+    state.stages = new Map();
+    apply(state);
+    return state;
+   }
    try {
     const manifest = await readGroup(group, check, signal);
     check();
@@ -138,6 +174,9 @@
    let group = state.group;
    if (painted) {
     group = 'pixel-' + state.type + '-' + state.id;
+    if (state.stages && stageIndex.groups[group]?.stages) {
+     return {state, group, painted, failures, stages: new Map(), manifest: null, small: false};
+    }
     try {
      const manifest = await readGroup(group, ownerCheck, ownerSignal);
      return { state, group, painted, failures, manifest, small: false };
@@ -152,15 +191,19 @@
     small: state.type !== 'spell' && !state.small,
    };
   }
-  function commitFallback({ state, group, painted, failures, manifest, small }) {
+  function commitFallback({ state, group, painted, failures, manifest, small, stages }) {
    for (const fault of failures) saveFault(fault);
    if (painted) {
     selection.handpainted.loaded = selection.handpainted.loaded.filter(key => key !== state.key);
     if (!selection.handpainted.fallback.includes(state.key)) selection.handpainted.fallback.push(state.key);
    }
    dropGroup(state.group);
+   if (state.stages) {
+    for (const [key, entry] of stageEntries) if (entry.state === state) dropStage(key, entry);
+    rebuildStagePages();
+   }
    if (manifest) retainGroup(group, manifest);
-   Object.assign(state, { group, manifest, small });
+   Object.assign(state, { group, manifest, small, stages });
    apply(state);
   }
   const equippedBySeat={};for(const seat of ['a','b'])equippedBySeat[seat]=(request.spells?.[seat]||[]).map(s=>typeof s==='string'?s:s?.id).filter(s=>typeof s==='string');
@@ -187,7 +230,7 @@
     const impact=item.type==='fireball-impact'||item.stage==='impact'||item.kind==='impact';
     const atlas=selection.assetMode.fireball==='formal'?visual.formalFireballFrame(impact?'impact':'flight',0).atlas:visual.fireballFrame(impact?'impact':'flight',0).atlas;compatibilityImages.push(staticSpec(atlas));
    }
-   return residency.collectFrameImages(frame,{resources,staticImages,compatibilityImages}).map(spec=>spec.inputBound&&spec.compressedBytes!==spec.inputBound?Object.freeze({...spec,compressedBytes:spec.inputBound}):spec);
+   return residency.collectFrameImages(frame,{resources,stageResources:stagePages,staticImages,compatibilityImages}).map(spec=>spec.inputBound&&spec.compressedBytes!==spec.inputBound?Object.freeze({...spec,compressedBytes:spec.inputBound}):spec);
   }
   function disposeRecord(record) {
     if (!records.has(record)) return;
@@ -245,6 +288,116 @@
   function finishWork(work) {
     work.external?.removeEventListener('abort', work.abort);
     if (pending === work) pending = null;
+  }
+  function wantedStages(frame) {
+    const wanted = new Map();
+    function add(type, id, stage) {
+      const state = groups.get(type + ':' + id);
+      if (!state?.stages || !stage) return;
+      const spec = stageIndex.groups[state.group].stages[stage];
+      if (!spec) return; // This identity has no animation for that rule stage.
+      const key = state.group + '/' + stage;
+      wanted.set(key, {key, state, stage, spec});
+    }
+    const game = frame.view?.game;
+    for (const item of game?.projectiles || []) add('spell', item.spell, 'flight');
+    for (const item of game?.zones || []) add('spell', item.spell, item.spell === 'blast' ? 'flight' : 'status');
+    for (const item of game?.guardians || []) add('guardian', item.guardianId, item.state);
+    for (const item of frame.fx || []) if (item.stage) add('spell', item.spell, item.stage);
+    return wanted;
+  }
+  function touchStages(wanted) {
+    for (const key of wanted.keys()) {
+      const entry = stageEntries.get(key);
+      if (entry) {
+        stageEntries.delete(key);
+        stageEntries.set(key, entry);
+      }
+    }
+  }
+  function dropStage(key, entry) {
+    stageEntries.delete(key);
+    entry.state.stages.delete(entry.stage);
+    stageBytes -= entry.bytes;
+    serializedBytes -= entry.spec.fileBytes;
+  }
+  function rebuildStagePages() {
+    stagePages.clear();
+    for (const entry of stageEntries.values()) for (const page of entry.manifest.pages) stagePages.set(page.url, page);
+  }
+  function reserveStage(bytes) {
+    stageReserved += bytes;
+    stagePeak = Math.max(stagePeak, stageBytes + stageReserved);
+    observeMetadataPeak();
+  }
+  async function fillStages(wanted, work) {
+    const ownerCheck = () => checkWork(work);
+    // Serialise metadata construction across cancelled seeks. An adapter that
+    // ignores abort still owns its input and decode reservation until settlement.
+    while (staging) {
+      await waitUntil(() => !staging, {signal: work.controller.signal});
+      ownerCheck();
+    }
+    ownerCheck();
+    let pinned = 0;
+    const missing = [];
+    for (const [key, item] of wanted) {
+      if (stageEntries.has(key)) { pinned += stageEntries.get(key).bytes; continue; }
+      const bytes = boundValue(item.spec.metadataBounds?.retainedBytes);
+      const build = boundValue(item.spec.metadataBounds?.constructionBytes);
+      if (!bytes || !build || build < bytes) throw Error('Unknown stage cache capacity requirement: ' + key);
+      missing.push({...item, bytes, build});
+    }
+    if (!missing.length) return;
+    // Build the largest temporary surplus first to minimize simultaneous bytes.
+    missing.sort((a, b) => (b.build - b.bytes) - (a.build - a.bytes));
+    let growth = 0, peakGrowth = 0;
+    for (const item of missing) {
+      peakGrowth = Math.max(peakGrowth, growth + item.build);
+      growth += item.bytes;
+    }
+    if (pinned + peakGrowth > stageLimit) throw Error('Visible stages exceed stage cache capacity');
+    let evicted = false;
+    for (const [key, entry] of stageEntries) {
+      if (stageBytes + peakGrowth <= stageLimit) break;
+      if (!wanted.has(key)) {
+        dropStage(key, entry);
+        stageEvictions++;
+        evicted = true;
+      }
+    }
+    if (evicted) rebuildStagePages();
+    staging = true;
+    try {
+      for (const item of missing) {
+        ownerCheck();
+        reserveStage(item.build);
+        try {
+          item.manifest = await readManifest(item.state.group, item.spec, item.stage, ownerCheck, work.controller.signal);
+        } catch (error) {
+          ownerCheck();
+          error.stageState = item.state;
+          throw error;
+        }
+        ownerCheck();
+        reserveStage(item.bytes - item.build);
+      }
+      for (const item of missing) {
+        stageReserved -= item.bytes;
+        stageBytes += item.bytes;
+        serializedBytes += item.spec.fileBytes;
+        item.state.stages.set(item.stage, item.manifest);
+        stageEntries.set(item.key, item);
+        for (const page of item.manifest.pages) stagePages.set(page.url, page);
+        if (item.state.group.startsWith('handpainted-') && !selection.handpainted.loaded.includes(item.state.key)) {
+          selection.handpainted.loaded.push(item.state.key);
+        }
+      }
+      touchStages(wanted);
+    } finally {
+      stageReserved = 0;
+      staging = false;
+    }
   }
   function ready(work, result) {
     try {
@@ -308,8 +461,13 @@
     pool.cancel(work.token);
     const url = error.resourceUrl || work.specs?.find(({url}) =>
       error.message === 'image timeout: ' + url || error.message === 'image dimensions mismatch: ' + url)?.url;
-    const affected = [...groups.values()].filter(state => state.manifest?.pages.some(page => page.url === url));
-    if (affected.length) {
+    const affected = new Set([...groups.values()].filter(state => state.manifest?.pages.some(page => page.url === url)));
+    if (error.stageState) affected.add(error.stageState);
+    if (url && work.wanted) for (const key of work.wanted.keys()) {
+      const entry = stageEntries.get(key);
+      if (entry?.manifest.pages.some(page => page.url === url)) affected.add(entry.state);
+    }
+    if (affected.size) {
       const staged = [];
       let committed = 0;
       try {
@@ -343,10 +501,19 @@
    }
    if(waitingSignal?.aborted)throw aborted();return {pool:pool.snapshot(),transport:transport.snapshot()};
   }
-  function waitForIdle(options={}){return waitUntil(()=>{const p=pool.snapshot(),t=transport.snapshot();if(p.images.some(image=>image.status==='release-failed'))throw Error('Image disposal not confirmed');return p.activeLoads===0&&p.requestCount===0&&t.activeLoads===0&&t.queued===0;},options);}
+  function waitForIdle(options={}){return waitUntil(()=>{const p=pool.snapshot(),t=transport.snapshot();if(p.images.some(image=>image.status==='release-failed'))throw Error('Image disposal not confirmed');return !staging&&p.activeLoads===0&&p.requestCount===0&&t.activeLoads===0&&t.queued===0;},options);}
   async function prepareFrame(frame, options = {}) {
     const work = begin(frame, options);
     try {
+      if (stageIndex) {
+        work.wanted = wantedStages(frame);
+        if ([...work.wanted.keys()].some(key => !stageEntries.has(key))) {
+          await fillStages(work.wanted, work);
+          checkWork(work);
+          return {status: 'resample', revision: selection.revision, generation: work.generation};
+        }
+        touchStages(work.wanted);
+      }
       work.specs = collectFrameImages(frame);
       await waitUntil(() => !pool.snapshot().images.some(image => image.abandoned), {
         signal: work.controller.signal,
@@ -363,6 +530,11 @@
   function acquireReady(frame, options = {}) {
     const work = begin(frame, options);
     try {
+      if (stageIndex) {
+        const wanted = wantedStages(frame);
+        if ([...wanted.keys()].some(key => !stageEntries.has(key))) return null;
+        touchStages(wanted);
+      }
       const specs = collectFrameImages(frame);
       const result = pool.acquireReady(specs, { signal: work.controller.signal, generation: work.token });
       return result ? ready(work, result) : null;
@@ -398,6 +570,10 @@
     unknownGroupBounds = 0;
     groups.clear();
     resources.clear();
+    for (const {state} of stageEntries.values()) state.stages.clear();
+    stageEntries.clear();
+    stagePages.clear();
+    stageBytes = 0;
     selection.frameVariants.clear();
     selection.variantMemoryBytes = 0;
     for (const name of ['actors', 'spells', 'guardians', 'motionManifest']) {

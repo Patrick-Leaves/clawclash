@@ -2086,6 +2086,7 @@
     let outcomeSent = false;
     let outcomeEventId = null;
     let latest = null;
+    let closedState = null, closedDuration = 0;
     let ready;
     let eventCursor = -1;
     let skippedThrough = -Infinity;
@@ -2130,6 +2131,7 @@
         maxTicks: payload.maxTicks || 900, capturePresentation: true,
       });
       const built = P.createTrack(E.takePresentationStep(st), {
+        createSnapshotHistory: root.WizardSnapshotHistory?.create,
         spellbook: E.publicBook(st.book),
         names: SPELL_NAME,
         colors: SPELL_COLOR,
@@ -2322,8 +2324,8 @@
       marks: () => playback ? playback.marks().filter(event => ['chant', 'hit', 'interrupt', 'clash', 'clashEnd'].includes(event.type)
         || event.type === 'outcome' && event.over?.reason === 'ko').map(event => ({ ...event, tick: event.stepTick + 1,
         kind: { interrupt: 'hit', clashEnd: 'clash', outcome: 'ko' }[event.type] || event.type, side: event.side })) : [],
-      endTick: () => track ? track.endTick() : 0,
-      endMediaMs: () => playback ? playback.endMediaMs() : 0,
+      endTick: () => track ? track.endTick() : closedState?.maxTicks || 0,
+      endMediaMs: () => playback ? playback.endMediaMs() : closedDuration,
       setQuality(value) {
         quality = value === 'low' ? 'low' : 'high';
         if (frames.streamed()) { frames.setQuality(quality); redraw(); }
@@ -2343,19 +2345,25 @@
       },
       destroy(options) {
         if (destroyed) return;
+        closedState = api.state();
+        closedDuration = api.endMediaMs();
         destroyed = true;
         playingIntent = false;
         if (playback) playback.destroy();
         frames.destroy(options);
         if (controller) controller.abort();
+        // A close observer may still hold the old API during a style change.
+        // Only its small final readings need to survive that transition.
+        track = playback = latest = selection = payload = null;
+        emitted.clear();
         if (root.document?.removeEventListener) root.document.removeEventListener('visibilitychange', visibilityChanged);
         ready(api);
       },
-      state: () => ({ tick: latest?.tick || 0, over: latest?.over || null, maxTicks: track?.endTick() || 0 }),
+      state: () => closedState ? { ...closedState } : { tick: latest?.tick || 0, over: latest?.over || null, maxTicks: track?.endTick() || 0 },
       _debug: () => ({ fx: latest?.fx?.length || 0, captions: latest?.captions?.length || 0,
         damageTexts: latest?.fx?.filter(item => item.type === 'text').length || 0,
         quality, speed, visualTimeMs: frames.status().committed?.mediaMs || 0,
-        holding: !playingIntent, ...frames.debug() }),
+        holding: !playingIntent, snapshotStorage: track?.snapshotStorage?.() ?? null, ...frames.debug() }),
     };
     function afterSeek() {
       playingIntent = playback.playing();

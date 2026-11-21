@@ -18,7 +18,7 @@
   const duration = clip => clip ? clip.frames.reduce((total, frame) => total + frame.durationMs, 0) : 0;
   const isContact = event => ['hit', 'blocked', 'burn', 'bleed'].includes(event.type);
   const STATUS_SPELL = { stun: 'stun', disarm: 'disarm', petrify: 'petrify', silence: 'silence', dance: 'dance', hang: 'hang', slowT: 'frost', bleed: 'shadowblade', shield: 'shield', guardian: 'guardian' };
-  const manifestOf = item => item?.manifest || item;
+  const manifestOf = (item, stage) => item?.stages ? item.stages.get(stage) : item?.manifest || (item?.frames ? item : null);
   const hangingHeights = new WeakMap();
   const motionBounds = new WeakMap();
 
@@ -97,7 +97,9 @@
     const display = { left: leftSeat, right: leftSeat === 'a' ? 'b' : 'a' };
     const sideOf = seat => seat === display.left ? 'left' : 'right';
     const other = seat => seat === 'a' ? 'b' : 'a';
-    const snapshots = [initial.finalSnapshot];
+    const archive = options.createSnapshotHistory?.(initial.finalSnapshot);
+    const snapshots = archive ? null : [initial.finalSnapshot];
+    const snapshotAt = index => archive ? archive.at(index) : snapshots[index];
     const steps = [];
     const allEvents = [];
     const groups = { a: new Map(), b: new Map() };
@@ -113,10 +115,10 @@
 
     function movementAt(index, seat) {
       const record = steps[index];
-      if (!record) return snapshots[index].actors[seat].pos;
+      if (!record) return snapshotAt(index).actors[seat].pos;
       if (record.movement?.[seat]) return record.movement[seat].pos;
       const contact = record.events.find(event => event.targetSeat === seat && Array.isArray(event.beforePos));
-      return contact?.beforePos || record.finalSnapshot.actors[seat].pos;
+      return contact?.beforePos || snapshotAt(index + 1).actors[seat].pos;
     }
 
     function rootAt(seat, sceneMs, tailMs = 0, mediaMs = Infinity, timeline) {
@@ -124,8 +126,8 @@
       const index = Math.floor(bounded / STEP_MS);
       const fraction = (bounded - index * STEP_MS) / STEP_MS;
       const base = index < steps.length
-        ? mix(snapshots[index].actors[seat].pos, movementAt(index, seat), fraction)
-        : snapshots[index].actors[seat].pos.slice();
+        ? mix(snapshotAt(index).actors[seat].pos, movementAt(index, seat), fraction)
+        : snapshotAt(index).actors[seat].pos.slice();
       const group = groups[seat].get(index);
       if (!group) return base;
       if (timeline && group.eventIds?.some(id => {
@@ -144,26 +146,28 @@
       // Capture still contains every engine phase. The private playback index
       // only needs movement roots, final state, events and consecutive clocks.
       const movementPhase = record.phases?.find(phase => phase.phase === 'movement');
+      const previousSnapshot = snapshotAt(steps.length);
+      const finalSnapshot = archive ? archive.append(record.finalSnapshot)
+        : shareSnapshot(clone(record.finalSnapshot), previousSnapshot);
       const owned = {
         stepTick: record.stepTick, completedSteps: record.completedSteps,
-        finalSnapshot: shareSnapshot(clone(record.finalSnapshot), snapshots[snapshots.length - 1]),
         movement: clone(Object.fromEntries(SEATS.filter(seat => movementPhase?.actors?.[seat])
           .map(seat => [seat, { pos: movementPhase.actors[seat].pos }]))),
         events: clone(record.events || []),
       };
       const boundary = owned.completedSteps;
       steps.push(owned);
-      snapshots.push(owned.finalSnapshot);
+      if (snapshots) snapshots.push(finalSnapshot);
       for (const seat of SEATS) {
-        if (defeatedAt[seat] == null && owned.finalSnapshot.actors[seat].hp <= 0) defeatedAt[seat] = boundary * STEP_MS;
+        if (defeatedAt[seat] == null && finalSnapshot.actors[seat].hp <= 0) defeatedAt[seat] = boundary * STEP_MS;
         const affected = owned.events.filter(event => event.targetSeat === seat && Array.isArray(event.beforePos) && Array.isArray(event.afterPos));
         if (affected.length) {
           const visible = movementAt(boundary - 1, seat).slice();
-          const final = owned.finalSnapshot.actors[seat].pos;
+          const final = finalSnapshot.actors[seat].pos;
           groups[seat].set(boundary, { at: boundary * STEP_MS, root: visible, offset: subtract(visible, final),
             eventIds: affected.map(event => event.eventId) });
         }
-        const delta = subtract(movementAt(boundary - 1, seat), snapshots[boundary - 1].actors[seat].pos);
+        const delta = subtract(movementAt(boundary - 1, seat), previousSnapshot.actors[seat].pos);
         const length = distance(delta, [0, 0]) / 1000;
         const previous = movement[seat][boundary - 2];
         movement[seat].push({ delta, length,
@@ -176,7 +180,7 @@
         event.tick = owned.stepTick;
         event.side = sideOf(event.actorSeat || event.targetSeat || event.seat || 'a');
         event.sceneMs = boundary * STEP_MS;
-        if (event.type === 'outcome') event.over = event.over || event.outcome || owned.finalSnapshot.over;
+        if (event.type === 'outcome') event.over = event.over || event.outcome || finalSnapshot.over;
         if (event.castId != null && ['chant', 'release', 'interrupt'].includes(event.type)) {
           const cast = casts.get(event.castId) || {};
           cast[event.type] = event;
@@ -230,7 +234,7 @@
         lift = hangingHeights.get(manifest);
       }
       const transition = transitionAt(seat, 'hang', sceneMs, mediaMs, timeline);
-      if (!transition) return snapshots[0].actors[seat].status?.hang > 0
+      if (!transition) return initial.finalSnapshot.actors[seat].status?.hang > 0
         ? { offset: [0, -lift], scale: [1, -1], rotation: Math.sin(sceneMs / 230) * .045 }
         : { offset: [0, 0], scale: [1, 1], rotation: 0 };
       const age = Math.max(0, sceneMs - transition.event.sceneMs + tailMs);
@@ -248,7 +252,7 @@
       const boundary = event.stepTick + 1;
       const group = groups[event.targetSeat].get(boundary);
       const root = group?.root || rootAt(event.targetSeat, event.sceneMs);
-      const before = event.beforePos || snapshots[boundary].actors[event.targetSeat].pos;
+      const before = event.beforePos || snapshotAt(boundary).actors[event.targetSeat].pos;
       return add(root, subtract(raw, before));
     }
 
@@ -276,7 +280,7 @@
       const ageOf = event => timeline ? position.mediaMs - eventAnchor(event, timeline) : sceneMs - event.sceneMs;
       const opponent = rootAt(other(seat), sceneMs, tailMs, position?.mediaMs, timeline);
       const own = actor.worldPos;
-      const clashBeam = snapshots[index].clash?.beam?.[seat];
+      const clashBeam = snapshotAt(index).clash?.beam?.[seat];
       let aim = clashBeam?.aim || (actor.casting?.aim ? actor.casting.aim.map(value => value * 1000) : opponent);
       const recent = eventsInRange(sceneMs - 300, sceneMs).filter(event => (event.actorSeat === seat || event.targetSeat === seat)
         && ageOf(event) >= 0 && ageOf(event) < 300);
@@ -382,7 +386,7 @@
     }
 
     function actorAt(seat, sceneMs, tailMs, index, assetSelection, position, timeline) {
-      const raw = snapshots[index].actors[seat];
+      const raw = snapshotAt(index).actors[seat];
       const worldPos = rootAt(seat, sceneMs, tailMs, position?.mediaMs, timeline);
       const status = {};
       for (const [key, value] of Object.entries(raw.status || {})) {
@@ -448,9 +452,9 @@
 
     function projectilesAt(sceneMs, index, assetSelection) {
       const fraction = sceneMs / STEP_MS - index;
-      const current = snapshots[index].projectiles || [];
+      const current = snapshotAt(index).projectiles || [];
       if (index >= steps.length) return current.map(item => projectileView(item, item.pos, flightScreen(item, item.pos, sceneMs, assetSelection), sceneMs, assetSelection));
-      const next = snapshots[index + 1].projectiles || [];
+      const next = snapshotAt(index + 1).projectiles || [];
       const out = [];
       // New entities become visible at their own completed-step boundary.
       for (const item of current) {
@@ -473,7 +477,7 @@
       const aim = item.aim || pos;
       const length = distance(from, aim) || 1;
       const ageMs = Math.max(0, sceneMs - (finite(item.born) + 1) * STEP_MS);
-      const manifest = manifestOf(assetSelection?.spells?.[item.spell]);
+      const manifest = manifestOf(assetSelection?.spells?.[item.spell], 'flight');
       const motion = manifest?.clips?.flight ? Visual.sampleMotionFrame(manifest, 'flight', ageMs) : null;
       const path = projectilePath(item, assetSelection);
       const screenDirection = subtract(path.end, path.start);
@@ -503,7 +507,7 @@
 
     function contactScreen(event, assetSelection) {
       const contact = visibleContact(event) || event.from;
-      const projectile = snapshots[event.stepTick]?.projectiles?.find(item => item.id === event.entityId);
+      const projectile = snapshotAt(event.stepTick)?.projectiles?.find(item => item.id === event.entityId);
       if (projectile) {
         const path = projectilePath(projectile, assetSelection);
         const progress = pathProgress(path, contact);
@@ -548,7 +552,8 @@
       const selected = assetSelection?.actors?.[seat];
       const body = manifestBounds(selected?.manifest, actorFallbackBounds(selected));
       const actorEnvelope = boundsOf(rectanglePoints(body).map(point => transformed(point, actor.visualTransform)));
-      const beast = manifestBounds(manifestOf(assetSelection?.guardians?.[guardianIdentity(seat, assetSelection)]),
+      const guardian = assetSelection?.guardians?.[guardianIdentity(seat, assetSelection)];
+      const beast = guardian?.bodyBounds || manifestBounds(manifestOf(guardian),
         { left: -24, top: -24, right: 24, bottom: 12 });
       const halfWidth = Math.max(Math.abs(beast.left), Math.abs(beast.right));
       const side = seat === display.left ? 1 : -1;
@@ -562,8 +567,16 @@
     }
 
     function projectilePath(item, assetSelection) {
-      const paths = assetSelection ? (projectilePaths.get(assetSelection) || new Map()) : fallbackPaths;
-      if (assetSelection && !projectilePaths.has(assetSelection)) projectilePaths.set(assetSelection, paths);
+      let paths = fallbackPaths;
+      if (assetSelection) {
+        let cached = projectilePaths.get(assetSelection);
+        // A same-identity fallback can replace a wand socket or beast envelope.
+        if (!cached || cached.revision !== assetSelection.revision) {
+          cached = { revision: assetSelection.revision, paths: new Map() };
+          projectilePaths.set(assetSelection, cached);
+        }
+        paths = cached.paths;
+      }
       if (paths.has(item.id)) return paths.get(item.id);
       const spawn = allEvents.find(event => event.type === 'entitySpawn' && event.entityKind === 'projectile' && event.entityId === item.id);
       const from = spawn?.from || item.from || item.pos;
@@ -604,7 +617,7 @@
     }
 
     function projectileEndScreen(event, assetSelection) {
-      const previous = snapshots[event.stepTick]?.projectiles?.find(item => item.id === event.entityId);
+      const previous = snapshotAt(event.stepTick)?.projectiles?.find(item => item.id === event.entityId);
       const point = event.contact || event.from || previous?.pos;
       const item = previous || { id: event.entityId, spell: event.spell, pos: point, from: point, aim: point };
       return flightScreen(item, point, event.sceneMs, assetSelection);
@@ -662,7 +675,7 @@
       const result = [];
       const push = (seat, state, ageMs, screen, data = {}) => {
         const guardianId = guardianIdentity(seat, assetSelection);
-        const manifest = manifestOf(assetSelection?.guardians?.[guardianId]);
+        const manifest = manifestOf(assetSelection?.guardians?.[guardianId], state);
         const motion = manifest?.clips?.[state] ? Visual.sampleMotionFrame(manifest, state, ageMs) : null;
         const angle = data.angle ?? (seat === display.left ? 0 : Math.PI);
         const direction = state === 'charge' ? Math.cos(angle) < 0 ? -1 : 1 : seat === display.left ? 1 : -1;
@@ -745,7 +758,7 @@
           if (isContact(event) && event.targetSeat) item.contactScreen = contactScreen(event, assetSelection);
           if (effect.type === 'fireball-cast') item.contactScreen = item.fromScreen;
           if (effect.stage && effect.spell) {
-            const manifest = manifestOf(assetSelection?.spells?.[effect.spell]);
+            const manifest = manifestOf(assetSelection?.spells?.[effect.spell], effect.stage);
             if (manifest?.clips?.[effect.stage]) {
               item.motion = Visual.sampleMotionFrame(manifest, effect.stage, age);
               if (Array.isArray(manifest.contact)) item.motion.contact = manifest.contact.slice();
@@ -879,7 +892,7 @@
           const spell = start?.spell || STATUS_SPELL[key];
           const ageMs = start ? Math.max(0, timeline ? position.mediaMs - eventAnchor(start.event, timeline)
             : position.sceneMs - start.event.sceneMs) : position.sceneMs;
-          const manifest = manifestOf(assetSelection?.spells?.[spell]);
+          const manifest = manifestOf(assetSelection?.spells?.[spell], 'status');
           fx.push({ type: 'spell-phase', spell, stage: 'status', stateKey: key, at: actor.pos,
             actorSeat: start?.event.actorSeat || seat, targetSeat: seat, bodyBounds: actor.bodyBounds, attachment: 'body',
             contactScreen: ['slowT', 'shield'].includes(key) ? actor.screen : add(actor.screen, transformed([0, -26], actor.visualTransform)),
@@ -888,7 +901,7 @@
         }
         if (actor.casting) {
           const spell = actor.casting.spell;
-          const manifest = manifestOf(assetSelection?.spells?.[spell]);
+          const manifest = manifestOf(assetSelection?.spells?.[spell], 'cast');
           const ageMs = actor.action.ageMs;
           fx.push({ type: 'spell-phase', spell, stage: 'cast', time: ageMs, life: Infinity, intensity: actor.casting.progress,
             actorSeat: seat, targetSeat: seat, bodyBounds: actor.bodyBounds,
@@ -919,10 +932,10 @@
       const index = Math.min(steps.length, Math.floor(sceneMs / STEP_MS));
       const actors = {};
       for (const seat of SEATS) actors[seat] = actorAt(seat, sceneMs, tailMs, index, assetSelection, at, timeline);
-      const snapshot = snapshots[index];
+      const snapshot = snapshotAt(index);
       const zones = (snapshot.zones || []).map(zone => {
         const spawn = allEvents.find(event => event.type === 'entitySpawn' && event.entityId === zone.id);
-        const next = snapshots[index + 1]?.zones?.find(item => item.id === zone.id);
+        const next = snapshotAt(index + 1)?.zones?.find(item => item.id === zone.id);
         const center = next ? mix(zone.center, next.center, sceneMs / STEP_MS - index) : zone.center;
         const ageMs = Math.max(0, sceneMs - (spawn?.sceneMs || 0));
         const landsAt = zone.land == null ? null : (zone.land + 1) * STEP_MS;
@@ -932,11 +945,12 @@
         const caster = actorAt(zone.owner, spawn?.sceneMs || sceneMs, 0, Math.min(steps.length, Math.floor((spawn?.sceneMs || sceneMs) / STEP_MS)), assetSelection);
         const wandOffset = subtract(screenSocket(zone.owner, from, assetSelection, caster.action, 'wand'), project(from));
         const flightScreen = add(project(flightRoot), [wandOffset[0] * (1 - progress), wandOffset[1] * (1 - progress) - Math.sin(Math.PI * progress) * 55]);
-        const manifest = manifestOf(assetSelection?.spells?.[zone.spell]);
+        const stage = zone.spell === 'blast' ? 'flight' : 'status';
+        const manifest = manifestOf(assetSelection?.spells?.[zone.spell], stage);
         return { ...clone(zone), ownerSeat: zone.owner, owner: zone.owner === display.left ? 'me' : 'opponent',
           center: grid(center), screen: project(center), radius: finite(zone.radius) / 1000, ageMs,
           flightScreen, flightGroundScreen: project(flightRoot), progress,
-          motion: manifest?.clips?.[zone.spell === 'blast' ? 'flight' : 'status'] ? Visual.sampleMotionFrame(manifest, zone.spell === 'blast' ? 'flight' : 'status', ageMs) : null,
+          motion: manifest?.clips?.[stage] ? Visual.sampleMotionFrame(manifest, stage, ageMs) : null,
           landsIn: landsAt == null ? 0 : Math.max(0, landsAt - sceneMs) / 1000,
           timeLeft: Math.max(0, ((zone.end ?? zone.land ?? -1) + 1) * STEP_MS - sceneMs) / 1000 };
       });
@@ -954,7 +968,8 @@
     const api = { append, events: () => clone(allEvents),
       eventsBetween: (afterSceneMs, throughSceneMs) => clone(eventsInRange(afterSceneMs, throughSceneMs)),
       endTick: () => steps.length,
-      outcome: () => clone(snapshots[snapshots.length - 1].over), sample };
+      snapshotStorage: () => archive?.stats() || null,
+      outcome: () => clone(snapshotAt(steps.length).over), sample };
     return api;
   }
 

@@ -244,14 +244,14 @@
   // resources is a bounded URL->page-metadata Map or descriptor array supplied by
   // the caller's selected groups. Static/fallback/upload/compatibility branches
   // must be passed explicitly; the collector neither guesses sizes nor scans a library.
-  function collectFrameImages(frame, { resources = [], staticImages = [], compatibilityImages = [] } = {}) {
+  function collectFrameImages(frame, { resources = [], stageResources, staticImages = [], compatibilityImages = [] } = {}) {
     const metadata = resources instanceof Map ? resources : new Map(resources.map(s => [s.url, s]));
     const selected = [], seen = new Set();
     function motion(item) {
       const m = item?.motion;
       if (!m || seen.has(m)) return;
       seen.add(m);
-      const descriptor = metadata.get(m.url);
+      const descriptor = metadata.get(m.url) || stageResources?.get(m.url);
       if (!descriptor) throw new Error(`missing image metadata: ${m.url}`);
       selected.push(descriptor);
     }

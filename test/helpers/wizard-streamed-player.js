@@ -8,9 +8,11 @@ const { replayRecord, SPELLS } = require('./wizard-animation-player');
 const ROOT = path.join(__dirname, '../../games/wizard');
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 
-function streamedPlayerHarness() {
+function streamedPlayerHarness({staged = false} = {}) {
   const raf = new Map(), seenUrls = new Map(), requests = [], draws = [], errors = [], variants = [];
   const deferred = [], bitmaps = [];
+  const stageIndex = staged && require('../../games/wizard/public/stage-index');
+  const stagePack = staged && fs.readFileSync(path.join(ROOT, 'public/resources', stageIndex.pack));
   let nextRaf = 0, now = 1000, resize, selection;
   function context(target) {
     return new Proxy({
@@ -69,6 +71,12 @@ function streamedPlayerHarness() {
       requests.push(url);
       harness.fetchTrackAppends.push(harness.trackAppends);
       if (harness.fail(url)) return new Response(null, { status: 404 });
+      const stage = /\/stages\/([^/]+)\/([^/]+)\.json$/.exec(url);
+      if (stage) {
+        await harness.beforeStage?.(url);
+        const spec = stageIndex.groups[stage[1]].stages[stage[2]];
+        return new Response(stagePack.subarray(spec.offset, spec.offset + spec.fileBytes));
+      }
       const local = url.startsWith('/api/') ? 'sprites/wizard-01.png' : url.replace('/games/wizard/', '');
       const bytes = fs.readFileSync(path.join(ROOT, 'public', local));
       if (local.endsWith('.png')) seenUrls.set(digest(bytes), url);
@@ -85,7 +93,7 @@ function streamedPlayerHarness() {
     },
   });
   const scripts = ['engine/fixed', 'engine/spellbook', 'engine/replay_validate', 'engine/engine',
-    'public/visual', 'public/resource-index', 'public/resource-codec', 'public/frame-residency',
+    'public/visual', 'public/resource-index', ...(staged ? ['public/stage-index'] : []), 'public/resource-codec', 'public/frame-residency',
     'public/bounded-transport', 'public/streamed-assets', 'public/assets', 'public/presentation',
     'public/director', 'public/render'];
   for (const script of scripts) {

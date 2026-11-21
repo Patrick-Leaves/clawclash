@@ -1,3 +1,5 @@
 # The resource inventory and HTTP descriptors hash the generated file bytes.
 resource-index.js -text
+stage-index.js -text
+resources/stages-v1-*.pack -text
 resources/runtime-v1-*/** -text
