@@ -25,6 +25,36 @@ const turn=()=>new Promise(r=>setImmediate(r));
 const image=spec=>({width:spec.size[0],height:spec.size[1],closed:0,close(){this.closed++;}});
 const indexed=()=>({...structuredClone(request),resourceIndex:require('../games/wizard/public/resource-index')});
 
+test('warm frame handoffs read the image byte counter without copying pool diagnostics', async () => {
+  const pool = require('../games/wizard/public/frame-residency').createPool({ loadImage: async spec => image(spec) });
+  const selection = await api().prepare(indexed(), { ...disk(), pool });
+  const snapshot = pool.snapshot;
+  let snapshotReads = 0;
+  pool.snapshot = () => {
+    snapshotReads++;
+    return snapshot();
+  };
+  try {
+    const frame = sample(selection);
+    assert.ok(selection.commitFrame(await selection.prepareFrame(frame)));
+    const expected = snapshot().imageBytes;
+    assert.ok(expected > 0);
+    snapshotReads = 0;
+    for (let generation = 1; generation <= 3; generation++) {
+      const next = selection.acquireReady(frame, { generation });
+      assert.ok(selection.commitFrame(next));
+      assert.equal(selection.memoryBytes, expected);
+    }
+    selection.releaseFrame();
+    assert.equal(selection.memoryBytes, expected);
+    assert.equal(snapshot().leaseCount, 0);
+    assert.equal(snapshotReads, 0);
+  } finally {
+    selection.destroy();
+    pool.destroy();
+  }
+});
+
 test('ready candidate and committed frame retain abort ownership until released; stale commit cannot resurrect',async()=>{
  const a=api(),d=disk(),s=await a.prepare(indexed(),{...d,loadImage:async spec=>image(spec)}),controller=new AbortController();
  const r=await s.prepareFrame(sample(s),{generation:'candidate',signal:controller.signal});assert.ok(r.images.size);controller.abort();assert.equal(r.images.size,0);assert.equal(s.commitFrame(r),false);assert.equal(s.snapshot().pool.leaseCount,0);

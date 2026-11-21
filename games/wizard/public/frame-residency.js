@@ -238,7 +238,8 @@
       emit();
     }
     emit();
-    return { prepare, acquireReady, releaseLease, cancel, trim, snapshot, destroy };
+    return { prepare, acquireReady, releaseLease, cancel, trim, snapshot, destroy,
+      get imageBytes() { return imageBytes; } };
   }
 
   // resources is a bounded URL->page-metadata Map or descriptor array supplied by

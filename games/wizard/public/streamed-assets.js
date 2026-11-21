@@ -31,6 +31,7 @@
   const selection={revision:++revisions,runtimeQuality:request.quality==='low'?'low':'high',budgetTier:request.budgetTier==='compact'?'compact':'standard',artStyle:request.artStyle==='handpainted'?'handpainted':'pixel',
    assetMode:{scene:'formal',wizard:['motion','motion'],fireball:'legacy'},actors:{},spells:{},guardians:{},motionManifest:{a:null,b:null},handpainted:{loaded:[],fallback:[]},images:new Map(),frameVariants:new Map(),variantMemoryBytes:0,variantBudgetBytes:2097152,memoryBytes:0,faults};
   const pool=options.pool||residency.createPool({...options.poolOptions,timeoutMs:options.timeoutMs||15000,loadImage:async(spec,context)=>{try{return await (options.loadImage||transport.loadImage)(spec,context);}catch(error){error.resourceUrl=spec.url;throw error;}}});
+  const poolImageBytes = () => pool.imageBytes ?? pool.snapshot().imageBytes;
   const externalAbort=()=>destroy();options.signal?.addEventListener('abort',externalAbort,{once:true});
   function check(){if(destroyed||signal.aborted)throw aborted();}
   function retainedMetadataBytes() {
@@ -246,7 +247,7 @@
       pool.releaseLease(active.lease);
       active = null;
     }
-    selection.memoryBytes = pool.snapshot().imageBytes;
+    selection.memoryBytes = poolImageBytes();
   }
   function cancel(generation) {
     if (pending && (generation === undefined || pending.generation === generation)) {
@@ -553,7 +554,7 @@
     record.images.clear();
     records.delete(record);
     active = { lease: record.lease, generation: record.generation, record };
-    selection.memoryBytes = pool.snapshot().imageBytes;
+    selection.memoryBytes = poolImageBytes();
     return true;
   }
   function destroy() {
