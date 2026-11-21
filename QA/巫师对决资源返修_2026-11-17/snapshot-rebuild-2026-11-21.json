@@ -1,0 +1,119 @@
+{
+  "node": "v26.4.0",
+  "runs": [
+    {
+      "mode": "original",
+      "endHash": "19a1242f",
+      "frames": 3586,
+      "buildMs": 93.62269999999998,
+      "rebuildMs": {
+        "median": 0.18680000000000518,
+        "p95": 0.48670000000004165,
+        "max": 5.0219000000000165
+      },
+      "frameDigest": "534d337c12b15c412dd1398bdaeada290db5d3bfd10a91eb67d1d305a308f4ce",
+      "snapshotStorage": null,
+      "sampledWholeProcessHeapIncrease": 33040352,
+      "sampledWholeProcessBackingIncrease": 0
+    },
+    {
+      "mode": "compact",
+      "endHash": "19a1242f",
+      "frames": 3586,
+      "buildMs": 100.6387,
+      "rebuildMs": {
+        "median": 0.4093000000000302,
+        "p95": 0.9828999999999724,
+        "max": 8.978099999999813
+      },
+      "frameDigest": "534d337c12b15c412dd1398bdaeada290db5d3bfd10a91eb67d1d305a308f4ce",
+      "snapshotStorage": {
+        "rows": 901,
+        "cacheEntries": 4,
+        "archiveBytes": 369416,
+        "maxSnapshotBytes": 1935,
+        "maxAppliedDeltas": 15,
+        "lastInputExtraBytes": 1131,
+        "reconstructionBufferBytes": 3870
+      },
+      "sampledWholeProcessHeapIncrease": 31953648,
+      "sampledWholeProcessBackingIncrease": 3870
+    },
+    {
+      "mode": "original",
+      "endHash": "19a1242f",
+      "frames": 3586,
+      "buildMs": 86.42860000000002,
+      "rebuildMs": {
+        "median": 0.15689999999995052,
+        "p95": 0.4712999999999852,
+        "max": 8.327399999999955
+      },
+      "frameDigest": "534d337c12b15c412dd1398bdaeada290db5d3bfd10a91eb67d1d305a308f4ce",
+      "snapshotStorage": null,
+      "sampledWholeProcessHeapIncrease": 31114728,
+      "sampledWholeProcessBackingIncrease": 0
+    },
+    {
+      "mode": "compact",
+      "endHash": "19a1242f",
+      "frames": 3586,
+      "buildMs": 101.44149999999996,
+      "rebuildMs": {
+        "median": 0.3021000000001095,
+        "p95": 0.8047999999998865,
+        "max": 7.165400000000034
+      },
+      "frameDigest": "534d337c12b15c412dd1398bdaeada290db5d3bfd10a91eb67d1d305a308f4ce",
+      "snapshotStorage": {
+        "rows": 901,
+        "cacheEntries": 4,
+        "archiveBytes": 369416,
+        "maxSnapshotBytes": 1935,
+        "maxAppliedDeltas": 15,
+        "lastInputExtraBytes": 1131,
+        "reconstructionBufferBytes": 3870
+      },
+      "sampledWholeProcessHeapIncrease": 31494464,
+      "sampledWholeProcessBackingIncrease": 3870
+    },
+    {
+      "mode": "original",
+      "endHash": "19a1242f",
+      "frames": 3586,
+      "buildMs": 82.45530000000001,
+      "rebuildMs": {
+        "median": 0.1230000000000473,
+        "p95": 0.358600000000024,
+        "max": 6.052599999999984
+      },
+      "frameDigest": "534d337c12b15c412dd1398bdaeada290db5d3bfd10a91eb67d1d305a308f4ce",
+      "snapshotStorage": null,
+      "sampledWholeProcessHeapIncrease": 31135872,
+      "sampledWholeProcessBackingIncrease": 0
+    },
+    {
+      "mode": "compact",
+      "endHash": "19a1242f",
+      "frames": 3586,
+      "buildMs": 69.59729999999999,
+      "rebuildMs": {
+        "median": 0.24080000000003565,
+        "p95": 0.5375000000000227,
+        "max": 4.4435
+      },
+      "frameDigest": "534d337c12b15c412dd1398bdaeada290db5d3bfd10a91eb67d1d305a308f4ce",
+      "snapshotStorage": {
+        "rows": 901,
+        "cacheEntries": 4,
+        "archiveBytes": 369416,
+        "maxSnapshotBytes": 1935,
+        "maxAppliedDeltas": 15,
+        "lastInputExtraBytes": 1131,
+        "reconstructionBufferBytes": 3870
+      },
+      "sampledWholeProcessHeapIncrease": 31349432,
+      "sampledWholeProcessBackingIncrease": 3870
+    }
+  ]
+}
