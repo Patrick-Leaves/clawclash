@@ -11,6 +11,6 @@ async function startApp(t,{dbFile}={}){
  const stop=async()=>{if(child.exitCode===null&&child.signalCode===null){const exited=new Promise(r=>child.once('exit',r));child.kill();await exited;}};
  t.after(async()=>{await stop();fs.rmSync(dir,{recursive:true,force:true});});const deadline=Date.now()+20000;
  for(;;){try{if((await fetch(base+'/api/games')).ok)break;}catch{}if(child.exitCode!==null||Date.now()>deadline){await stop();throw Error('临时服务器启动失败：'+logs);}await new Promise(r=>setTimeout(r,50));}
- return{base,dir,dbFile:env.DB_PATH,stop};
+ return{base,dir,dbFile:env.DB_PATH,pid:child.pid,stop};
 }
 module.exports={startApp};

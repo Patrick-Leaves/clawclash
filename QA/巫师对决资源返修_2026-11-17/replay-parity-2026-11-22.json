@@ -1,0 +1,959 @@
+{
+  "node": "v26.4.0",
+  "seed": 5,
+  "fixtureSourceSha256": "f5339325e1c12f6fa069d9ebdeace575ff8e4611f7d4c4c33d5343d9cfe42f24",
+  "complete": true,
+  "comparisonIdentical": true,
+  "cleanup": {
+    "temporaryServersStopped": true,
+    "temporaryDatabaseDirectoriesRemoved": true,
+    "revisionDirectoriesRemoved": true
+  },
+  "playbackScope": "Track/Director values with the shipped spell definitions, names, colors and status labels. Chrome Canvas and actual asset selection are verified by their separate runner.",
+  "revisions": [
+    {
+      "revision": "6c7c81d90e6e55040606a57583d8523fe88c9908",
+      "compactHistoryEnabled": false
+    },
+    {
+      "revision": "ba2d7722b2295eda1dafa96223f15915a92743e5",
+      "compactHistoryEnabled": true
+    },
+    {
+      "revision": "33e3e13b1eda2217e730d7d424b7334fd2bfa16e",
+      "compactHistoryEnabled": true
+    },
+    {
+      "revision": "ca8692a0bac67e2c3f67bc32957ea3a05a576fbc",
+      "compactHistoryEnabled": true
+    }
+  ],
+  "identicalCases": [
+    {
+      "style": "pixel",
+      "selection": {
+        "metric": "maximum sum of unique selected whole-group metadataBounds.retainedBytes (v1 index); mixed requires a handpainted actor",
+        "retained": 8455476,
+        "spells": {
+          "a": [
+            "stun",
+            "disarm",
+            "petrify",
+            "impede",
+            "shatter",
+            "guardian"
+          ],
+          "b": [
+            "fireball",
+            "frost",
+            "silence",
+            "dance",
+            "guardian",
+            "hang"
+          ]
+        },
+        "appearances": {
+          "presetA": 1,
+          "presetB": 3,
+          "guardianA": "wolf",
+          "guardianB": "otter"
+        }
+      },
+      "releases": [
+        "dance",
+        "disarm",
+        "fireball",
+        "frost",
+        "guardian",
+        "hang",
+        "impede",
+        "petrify",
+        "shatter",
+        "silence",
+        "stun"
+      ],
+      "ticks": 900,
+      "endHash": "77c3422f",
+      "ruleOutcome": {
+        "winner": "a",
+        "reason": "time",
+        "failedSeat": null,
+        "ticks": 900,
+        "leftSeat": "b",
+        "maxTicks": 900,
+        "version": 2,
+        "spells": {
+          "a": [
+            "stun",
+            "disarm",
+            "petrify",
+            "impede",
+            "shatter",
+            "guardian"
+          ],
+          "b": [
+            "fireball",
+            "frost",
+            "silence",
+            "dance",
+            "guardian",
+            "hang"
+          ]
+        },
+        "hp": {
+          "a": 90,
+          "b": 80
+        },
+        "damage": {
+          "a": 20,
+          "b": 10
+        },
+        "hits": {
+          "a": 2,
+          "b": 1
+        },
+        "stats": {
+          "clashes": 0,
+          "chants": [
+            0,
+            93,
+            51,
+            23
+          ],
+          "interrupts": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "invalidCasts": 0,
+          "spell": {
+            "stun": {
+              "cast": 24,
+              "release": 24,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "disarm": {
+              "cast": 14,
+              "release": 14,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "tickle": {
+              "cast": 0,
+              "release": 0,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "fireball": {
+              "cast": 30,
+              "release": 30,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "frost": {
+              "cast": 25,
+              "release": 25,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "cleave": {
+              "cast": 0,
+              "release": 0,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "shield": {
+              "cast": 0,
+              "release": 0,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "petrify": {
+              "cast": 14,
+              "release": 13,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "impede": {
+              "cast": 13,
+              "release": 13,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "silence": {
+              "cast": 11,
+              "release": 11,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "dispel": {
+              "cast": 0,
+              "release": 0,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "dance": {
+              "cast": 13,
+              "release": 13,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "shatter": {
+              "cast": 8,
+              "release": 8,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "blast": {
+              "cast": 0,
+              "release": 0,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "shadowblade": {
+              "cast": 0,
+              "release": 0,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "guardian": {
+              "cast": 7,
+              "release": 6,
+              "hit": 3,
+              "blocked": 2,
+              "intr": 1
+            },
+            "hang": {
+              "cast": 8,
+              "release": 8,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "hellfire": {
+              "cast": 0,
+              "release": 0,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            }
+          }
+        },
+        "endHash": "77c3422f"
+      },
+      "fixtureSha256": "4bb2fdb73c11bd71bb500496fb1c9aebba5c59b4db8743e49d8eb25ade012cef",
+      "logSha256": "9570e966056890724930ce6b3656748279fc64569cb0f8e93eac2cdc40f70774",
+      "publicResponseStatus": 200,
+      "publicSummary": {
+        "ok": true,
+        "matchUrlId": "pixel900",
+        "rulesVersion": 2,
+        "winner": "challenger",
+        "reason": "time",
+        "ticks": 900,
+        "leftSeat": "b",
+        "hp": {
+          "challenger": 90,
+          "challenged": 80
+        },
+        "spells": {
+          "challenger": [
+            "stun",
+            "disarm",
+            "petrify",
+            "impede",
+            "shatter",
+            "guardian"
+          ],
+          "challenged": [
+            "fireball",
+            "frost",
+            "silence",
+            "dance",
+            "guardian",
+            "hang"
+          ]
+        },
+        "challengerName": "样例巫师甲",
+        "challengedName": "样例巫师乙",
+        "challengerAvatar": "preset:1",
+        "challengedAvatar": "preset:1",
+        "appearances": {
+          "a": {
+            "kind": "preset",
+            "preset": 1,
+            "guardian": "wolf"
+          },
+          "b": {
+            "kind": "preset",
+            "preset": 3,
+            "guardian": "otter"
+          }
+        },
+        "appearanceSnapshot": true,
+        "replayAvailable": true,
+        "integrityOk": true
+      },
+      "publicResponseSha256": "3dc3dd89db516d3b746e74b0d2a4927cba466361c9167f25267ad2495d0706b2",
+      "decisionLog": {
+        "entries": 600,
+        "sha256": "f4dd0d24ca73dd6da16c6f56fe588bfc65e853934cd08ebcee2a26280a50a403"
+      },
+      "rngLog": {
+        "entries": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "captureEvents": {
+        "entries": 545,
+        "sha256": "efa8bdaa6134f9c3cae572ba92954003259cee01a2598c7999fa35e52ab2272a"
+      },
+      "capturedStepsSha256": "d622564cfdab174a785117c9db03c1658f20a2a19e447ca21d33122d8a8200e3",
+      "playback": {
+        "digest": "5c09560f1a34e070b06fe504e3416d9e067a13640c0ff68b1e2bec8bd55a7406",
+        "ticks": 900,
+        "appendSamples": 2700,
+        "mediaSamples": 3230,
+        "eventSamples": 1635,
+        "endMediaMs": 107600,
+        "outcome": {
+          "winner": "a",
+          "reason": "time"
+        },
+        "events": {
+          "chant": 167,
+          "release": 165,
+          "entitySpawn": 94,
+          "entityEnd": 94,
+          "statusChanged": 13,
+          "charge": 5,
+          "blocked": 2,
+          "hit": 3,
+          "interrupt": 1,
+          "outcome": 1
+        },
+        "knockbackHits": 3
+      }
+    },
+    {
+      "style": "handpainted",
+      "selection": {
+        "metric": "maximum sum of unique selected whole-group metadataBounds.retainedBytes (v1 index); mixed requires a handpainted actor",
+        "retained": 6218140,
+        "spells": {
+          "a": [
+            "stun",
+            "disarm",
+            "shield",
+            "petrify",
+            "shatter",
+            "guardian"
+          ],
+          "b": [
+            "fireball",
+            "frost",
+            "impede",
+            "silence",
+            "blast",
+            "guardian"
+          ]
+        },
+        "appearances": {
+          "presetA": 1,
+          "presetB": 3,
+          "guardianA": "wolf",
+          "guardianB": "otter"
+        }
+      },
+      "releases": [
+        "blast",
+        "disarm",
+        "fireball",
+        "frost",
+        "guardian",
+        "impede",
+        "petrify",
+        "shatter",
+        "shield",
+        "silence",
+        "stun"
+      ],
+      "ticks": 900,
+      "endHash": "fc3ead83",
+      "ruleOutcome": {
+        "winner": "a",
+        "reason": "time",
+        "failedSeat": null,
+        "ticks": 900,
+        "leftSeat": "b",
+        "maxTicks": 900,
+        "version": 2,
+        "spells": {
+          "a": [
+            "stun",
+            "disarm",
+            "shield",
+            "petrify",
+            "shatter",
+            "guardian"
+          ],
+          "b": [
+            "fireball",
+            "frost",
+            "impede",
+            "silence",
+            "blast",
+            "guardian"
+          ]
+        },
+        "hp": {
+          "a": 80,
+          "b": 70
+        },
+        "damage": {
+          "a": 30,
+          "b": 20
+        },
+        "hits": {
+          "a": 3,
+          "b": 2
+        },
+        "stats": {
+          "clashes": 0,
+          "chants": [
+            0,
+            96,
+            49,
+            24
+          ],
+          "interrupts": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "invalidCasts": 0,
+          "spell": {
+            "stun": {
+              "cast": 25,
+              "release": 25,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "disarm": {
+              "cast": 15,
+              "release": 15,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "tickle": {
+              "cast": 0,
+              "release": 0,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "fireball": {
+              "cast": 30,
+              "release": 30,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "frost": {
+              "cast": 26,
+              "release": 26,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "cleave": {
+              "cast": 0,
+              "release": 0,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "shield": {
+              "cast": 10,
+              "release": 10,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "petrify": {
+              "cast": 13,
+              "release": 13,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "impede": {
+              "cast": 15,
+              "release": 14,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "silence": {
+              "cast": 11,
+              "release": 10,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 1
+            },
+            "dispel": {
+              "cast": 0,
+              "release": 0,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "dance": {
+              "cast": 0,
+              "release": 0,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "shatter": {
+              "cast": 9,
+              "release": 9,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "blast": {
+              "cast": 9,
+              "release": 9,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "shadowblade": {
+              "cast": 0,
+              "release": 0,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "guardian": {
+              "cast": 6,
+              "release": 6,
+              "hit": 5,
+              "blocked": 1,
+              "intr": 0
+            },
+            "hang": {
+              "cast": 0,
+              "release": 0,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "hellfire": {
+              "cast": 0,
+              "release": 0,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            }
+          }
+        },
+        "endHash": "fc3ead83"
+      },
+      "fixtureSha256": "5d3deadbc19d7ebf4118581aff9051ae9e8b3a4b248d03c5af1bb538422b93a1",
+      "logSha256": "084399e911bf21aa7644b4184ce7517e988d10741ed819ecfce8a2efad732c20",
+      "publicResponseStatus": 200,
+      "publicSummary": {
+        "ok": true,
+        "matchUrlId": "handpainted900",
+        "rulesVersion": 2,
+        "winner": "challenger",
+        "reason": "time",
+        "ticks": 900,
+        "leftSeat": "b",
+        "hp": {
+          "challenger": 80,
+          "challenged": 70
+        },
+        "spells": {
+          "challenger": [
+            "stun",
+            "disarm",
+            "shield",
+            "petrify",
+            "shatter",
+            "guardian"
+          ],
+          "challenged": [
+            "fireball",
+            "frost",
+            "impede",
+            "silence",
+            "blast",
+            "guardian"
+          ]
+        },
+        "challengerName": "样例巫师甲",
+        "challengedName": "样例巫师乙",
+        "challengerAvatar": "preset:1",
+        "challengedAvatar": "preset:1",
+        "appearances": {
+          "a": {
+            "kind": "preset",
+            "preset": 1,
+            "guardian": "wolf"
+          },
+          "b": {
+            "kind": "preset",
+            "preset": 3,
+            "guardian": "otter"
+          }
+        },
+        "appearanceSnapshot": true,
+        "replayAvailable": true,
+        "integrityOk": true
+      },
+      "publicResponseSha256": "d8b8441b11cb0adb859c3f4e412c55003f6db0987732d53b3d35f9093928c4b5",
+      "decisionLog": {
+        "entries": 600,
+        "sha256": "9e64a6e527ab4bcccadc83559a39f20bcb724f72e2236f93a1a36ac9096173e0"
+      },
+      "rngLog": {
+        "entries": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "captureEvents": {
+        "entries": 650,
+        "sha256": "0b66c9be141b258bd310f86a18a799bdccf5b3c567b05f291b49ddb85b4492d7"
+      },
+      "capturedStepsSha256": "f17a8d59ea2675f70dababd57ec06b527923ebdaba5770a9e59f3595fc60623e",
+      "playback": {
+        "digest": "cdec97460820d0dad6113eba7f089538d6a4d5a44cce65aac3137bd74b3f1eec",
+        "ticks": 900,
+        "appendSamples": 2700,
+        "mediaSamples": 3267,
+        "eventSamples": 1950,
+        "endMediaMs": 108850,
+        "outcome": {
+          "winner": "a",
+          "reason": "time"
+        },
+        "events": {
+          "chant": 159,
+          "release": 167,
+          "entitySpawn": 94,
+          "entityEnd": 94,
+          "statusChanged": 122,
+          "charge": 6,
+          "hit": 5,
+          "interrupt": 1,
+          "blocked": 1,
+          "outcome": 1
+        },
+        "knockbackHits": 4
+      }
+    },
+    {
+      "style": "random",
+      "releases": [
+        "dance"
+      ],
+      "ticks": 900,
+      "endHash": "d9383ecc",
+      "ruleOutcome": {
+        "winner": "a",
+        "reason": "tiebreakHits",
+        "failedSeat": null,
+        "ticks": 900,
+        "leftSeat": "a",
+        "maxTicks": 900,
+        "version": 2,
+        "spells": {
+          "a": [
+            "stun",
+            "disarm",
+            "dance",
+            "shield",
+            "shatter",
+            "blast"
+          ],
+          "b": [
+            "stun",
+            "disarm",
+            "shield",
+            "petrify",
+            "shatter",
+            "blast"
+          ]
+        },
+        "hp": {
+          "a": 100,
+          "b": 100
+        },
+        "damage": {
+          "a": 0,
+          "b": 0
+        },
+        "hits": {
+          "a": 1,
+          "b": 0
+        },
+        "stats": {
+          "clashes": 0,
+          "chants": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "interrupts": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "invalidCasts": 0,
+          "spell": {
+            "stun": {
+              "cast": 0,
+              "release": 0,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "disarm": {
+              "cast": 0,
+              "release": 0,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "tickle": {
+              "cast": 0,
+              "release": 0,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "fireball": {
+              "cast": 0,
+              "release": 0,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "frost": {
+              "cast": 0,
+              "release": 0,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "cleave": {
+              "cast": 0,
+              "release": 0,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "shield": {
+              "cast": 0,
+              "release": 0,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "petrify": {
+              "cast": 0,
+              "release": 0,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "impede": {
+              "cast": 0,
+              "release": 0,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "silence": {
+              "cast": 0,
+              "release": 0,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "dispel": {
+              "cast": 0,
+              "release": 0,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "dance": {
+              "cast": 1,
+              "release": 1,
+              "hit": 1,
+              "blocked": 0,
+              "intr": 0
+            },
+            "shatter": {
+              "cast": 0,
+              "release": 0,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "blast": {
+              "cast": 0,
+              "release": 0,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "shadowblade": {
+              "cast": 0,
+              "release": 0,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "guardian": {
+              "cast": 0,
+              "release": 0,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "hang": {
+              "cast": 0,
+              "release": 0,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            },
+            "hellfire": {
+              "cast": 0,
+              "release": 0,
+              "hit": 0,
+              "blocked": 0,
+              "intr": 0
+            }
+          }
+        },
+        "endHash": "d9383ecc"
+      },
+      "fixtureSha256": "1d8c7c2eceb607671f49e38db1aeb9f4217ccde1c28ffe5edddadd5bb0f764a8",
+      "logSha256": "9a3b0a8bbf1a9ed1ce9d3f6fc1891aaa6d98710232e6b4b308a2116137ff5699",
+      "publicResponseStatus": 200,
+      "publicSummary": {
+        "ok": true,
+        "matchUrlId": "random900",
+        "rulesVersion": 2,
+        "winner": "challenger",
+        "reason": "tiebreakHits",
+        "ticks": 900,
+        "leftSeat": "a",
+        "hp": {
+          "challenger": 100,
+          "challenged": 100
+        },
+        "spells": {
+          "challenger": [
+            "stun",
+            "disarm",
+            "dance",
+            "shield",
+            "shatter",
+            "blast"
+          ],
+          "challenged": [
+            "stun",
+            "disarm",
+            "shield",
+            "petrify",
+            "shatter",
+            "blast"
+          ]
+        },
+        "challengerName": "样例巫师甲",
+        "challengedName": "样例巫师乙",
+        "challengerAvatar": "preset:1",
+        "challengedAvatar": "preset:1",
+        "appearances": {
+          "a": {
+            "kind": "preset",
+            "preset": 1,
+            "guardian": "deer"
+          },
+          "b": {
+            "kind": "preset",
+            "preset": 2,
+            "guardian": "wolf"
+          }
+        },
+        "appearanceSnapshot": true,
+        "replayAvailable": true,
+        "integrityOk": true
+      },
+      "publicResponseSha256": "bf0c9f849795b90a6aca6d14419fba3e6b24f9baf2ee22840bfac31eace9b763",
+      "decisionLog": {
+        "entries": 592,
+        "sha256": "646242ab1dc2014f620fbac270fb3e92eaee5e0b762b40718f16e08aa2df16c9"
+      },
+      "rngLog": {
+        "entries": 10,
+        "sha256": "e1e2fdb7ebd382e4164039b7902c6595e48f257913cc6557d7fe487648142e38"
+      },
+      "captureEvents": {
+        "entries": 94,
+        "sha256": "9441c67cd9323a203424d36ca41f91dfaa72b9f8bf961b182c9fce5c868fd2c2"
+      },
+      "capturedStepsSha256": "8764332942c4d0f01ca3227f31be5489490df1833df000b04adc9a242732cf29",
+      "playback": {
+        "digest": "6ee10a6ace97bcc395ef3d12ed8be4ff65fc3ca1f44dcba32b824ee892169d67",
+        "ticks": 900,
+        "appendSamples": 2700,
+        "mediaSamples": 2763,
+        "eventSamples": 282,
+        "endMediaMs": 92050,
+        "outcome": {
+          "winner": "a",
+          "reason": "tiebreakHits"
+        },
+        "events": {
+          "move": 63,
+          "chant": 1,
+          "release": 1,
+          "entitySpawn": 1,
+          "hit": 1,
+          "statusChanged": 25,
+          "entityEnd": 1,
+          "outcome": 1
+        },
+        "knockbackHits": 0
+      }
+    }
+  ]
+}

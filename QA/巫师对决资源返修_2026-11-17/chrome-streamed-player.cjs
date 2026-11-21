@@ -13,8 +13,14 @@ const root = path.resolve(__dirname, '../..');
 const argument = name => process.argv.find(arg => arg.startsWith('--' + name + '='))?.slice(name.length + 3);
 const revision = argument('revision');
 if (revision) assert.match(revision, /^[0-9a-f]{7,40}$/);
+const layouts = {
+  desktop: { viewport: { width: 1280, height: 1000 }, deviceScaleFactor: 1 },
+  narrow: { viewport: { width: 390, height: 884 }, deviceScaleFactor: 2 },
+};
+const layout = argument('layout');
+if (layout) assert.ok(Object.hasOwn(layouts, layout), `Unknown viewport layout: ${layout}`);
 const { startApp } = require('../../test/helpers/app');
-const { makeDenseScenario, makeVisualReplay } = require('../../test/helpers/wizard-full-scenarios');
+const { captureReplay, makeDenseScenario, makeVisualReplay } = require('../../test/helpers/wizard-full-scenarios');
 const Engine = require('../../games/wizard/engine/engine');
 const Book = require('../../games/wizard/engine/spellbook');
 const index = require('../../games/wizard/public/resource-index');
@@ -49,6 +55,7 @@ const report = {
   started: new Date().toISOString(), resourceVersion: index.version,
   sourceDigests: sourceDigests(), replay: { ticks: replay.ticks, leftSeat: replay.leftSeat, endHash: replay.endHash, spells: replay.spells },
   revision: revision || 'working-tree-snapshot', cases: [], errors: [], cleanup: {},
+  heapTimelineColumns: ['epochMs', 'usedSize', 'backingStorageSize', 'embedderHeapUsedSize'],
 };
 report.indices = {
   runtime: {rawBytes:sources['resource-index'].length, estimatedRetainedBytes:index.metadataBounds.indexBytes},
@@ -62,7 +69,7 @@ report.model = { extraImageCopyBytes:8*1024**2, extraCanvasCopyBytes:{compact:25
 const rawReopens = process.argv.find(arg => arg.startsWith('--reopens='));
 const reopens = rawReopens == null ? 1 : Number(rawReopens.slice('--reopens='.length));
 assert.ok(Number.isInteger(reopens) && reopens >= 1 && reopens <= 20);
-const output = fs.mkdtempSync(path.join(root, '.superpowers/sdd/2026-11-17-wizard-handpainted-resource-repair-plan/chrome-player-'));
+let output;
 const summary = { id: 1, name: '本机巫师甲', currentVersion: 1, status: 'published', rp: 100, wins: 1, losses: 0, draws: 0, avatar: 'preset:1' };
 
 async function install(context, service) {
@@ -140,6 +147,7 @@ async function instrument(page) {
       monitor.resources = null;
       monitor.pool = hooks.assetOptions?.pool;
       monitor.frames = 0;
+      monitor.end = null;
       monitor.firstFrameMs = null;
       monitor.phase = {};
       mark('playerCreation');
@@ -171,6 +179,10 @@ async function instrument(page) {
         onError(error) {
           monitor.errors.push(error.message);
           hooks.onError?.(error);
+        },
+        onEnd(end) {
+          monitor.end = { over: end.over, integrityOk: end.integrityOk };
+          hooks.onEnd?.(end);
         },
       });
       return monitor.player;
@@ -214,6 +226,7 @@ async function measureWholeMatch(page, cdp, idle) {
   const heap = await measure(cdp, async () => {
     await page.evaluate(() => {
       const q = window.__resourceQa;
+      if (document.visibilityState !== 'visible') throw Error('Playback document is not visible');
       q.sample = { cpu: [], gaps: [], waits: [], last: null };
       q.player.setSpeed(1);
       q.player.play();
@@ -226,10 +239,21 @@ async function measureWholeMatch(page, cdp, idle) {
     const quantile = a => a.length ? a.sort((x, y) => x - y)[Math.ceil(a.length * 0.95) - 1] : null;
     q.sample = null;
     return { frames: cpu.length, cpuP95Ms: quantile(cpu), paintGapP95Ms: quantile(gaps), coldSteps: waits.length,
-      coldWaitP95Ms: quantile(waits), end: q.frame, endTick: q.player.endTick(), errors: q.errors };
+      coldWaitP95Ms: quantile(waits), end: q.frame, endTick: q.player.endTick(), result: q.end,
+      speed: q.player.speed(), visibility: document.visibilityState,
+      resultText: document.querySelector('#wzRpResult').textContent, errors: q.errors };
   });
   assert.equal(samples.end.phase, 'ended');
   assert.equal(samples.endTick, 900);
+  assert.equal(samples.end.sceneMs, 90_000);
+  assert.equal(samples.end.tailMs, 1_200);
+  assert.ok(samples.frames >= 900, 'continuous playback drew fewer than 900 frames');
+  assert.equal(samples.speed, 1);
+  assert.equal(samples.visibility, 'visible');
+  assert.equal(samples.result?.over?.winner, replay.winner);
+  assert.equal(samples.result?.over?.reason, replay.reason);
+  assert.equal(samples.result?.integrityOk, true);
+  assert.match(samples.resultText, /与记录一致/);
   assert.deepEqual(samples.errors, []);
   return { ...samples, wallMs: Date.now() - started, heap, jsPeakDeltaFromIdle: heap.peak.usedSize - idle };
 }
@@ -279,9 +303,12 @@ async function verifyCanvas(page, viewport, dpr) {
 
 async function verifySlowAndFailure(page, row, style) {
   const frameUrl = '**/games/wizard/resources/**/frames/*.png';
-  const qState = () => page.evaluate(() => {
+  const qState = () => page.evaluate(async () => {
     const q = window.__resourceQa;
-    return {committed:q.frame?.mediaMs, frames:q.frames, pending:q.resources?.pending, errors:q.errors.slice()};
+    const canvas = document.querySelector('#wzReplayCanvas');
+    const image = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canvas.toDataURL()));
+    const pixels = Array.from(new Uint8Array(image), byte => byte.toString(16).padStart(2, '0')).join('');
+    return {committed:q.frame?.mediaMs, frames:q.frames, pending:q.resources?.pending, errors:q.errors.slice(), pixels};
   });
   await openReplay(page, style);
   await page.evaluate(() => window.__resourceQa.player.pause());
@@ -304,6 +331,7 @@ async function verifySlowAndFailure(page, row, style) {
     during = await qState();
     assert.equal(during.pending, true);
     assert.equal(during.committed, before.committed);
+    assert.equal(during.pixels, before.pixels, 'slow load changed the displayed canvas before committing');
     await page.evaluate(() => {
       const player = window.__resourceQa.player;
       player.seekTime(3_200); player.seekTime(22_200); player.seekTime(5_500);
@@ -314,6 +342,7 @@ async function verifySlowAndFailure(page, row, style) {
   }
   await page.waitForFunction(() => window.__resourceQa.frame.sceneMs === 5_500 && !window.__resourceQa.resources.pending);
   after = await qState();
+  assert.notEqual(after.pixels, before.pixels, 'last seek did not change displayed pixels');
   const initialImages = row.first.sharedPool.images;
   const image = initialImages.find(item => item.url.includes('/frames/') && (style === 'pixel' || item.size[1] > 100));
   assert.ok(image);
@@ -387,7 +416,7 @@ async function measure(cdp, action, interval = 8) {
   let sampling = true;
   function take(usage) {
     samples++;
-    timeline.push([Date.now(), usage.usedSize, usage.backingStorageSize ?? null]);
+    timeline.push([Date.now(), usage.usedSize, usage.backingStorageSize ?? null, usage.embedderHeapUsedSize ?? null]);
     for (const [key, value] of Object.entries(usage)) peak[key] = Math.max(peak[key] ?? 0, value);
   }
   const sampler = (async () => {
@@ -421,8 +450,8 @@ async function openReplay(page, style = 'handpainted') {
 
 // Isolate pixel readback from performance measurements. Seek in reverse as
 // well as forward, on real recorded reflection and knockback boundaries.
-async function checkEventFrames(browser, service) {
-  const {makeInteractionScenarios, captureReplay} = require('../../test/helpers/wizard-full-scenarios');
+async function checkEventFrames(browser, service, layoutName) {
+  const {makeInteractionScenarios} = require('../../test/helpers/wizard-full-scenarios');
   const {replayFor} = require('../../test/helpers/wizard-presentation-storage');
   const interactions = makeInteractionScenarios({leftSeat: 'b'});
   const moving = replayFor('knock900', 'b');
@@ -434,9 +463,9 @@ async function checkEventFrames(browser, service) {
   for (const [id, match, types] of cases) {
     replay = makeVisualReplay(match.replay);
     assert.equal(Engine.replayFrom(replay).endHash, replay.endHash);
-    const row = {id, endHash: replay.endHash, ticks: replay.ticks, frames: [], errors: []};
+    const row = {id, layout: layoutName, endHash: replay.endHash, ticks: replay.ticks, frames: [], errors: []};
     report.cases.push(row);
-    const context = await browser.newContext({viewport: {width: 1280, height: 1000}, deviceScaleFactor: 1});
+    const context = await browser.newContext(layouts[layoutName]);
     try {
       await install(context, service);
       const page = await context.newPage();
@@ -481,6 +510,9 @@ async function checkEventFrames(browser, service) {
           });
           assert.deepEqual(observed.faults, []);
           row.frames.push({type, eventId: event.eventId, offset, ...observed});
+          if (offset === 0 && ((id === 'reflection' && type === 'reflect') || (id === 'knockback' && type === 'hit'))) {
+            await page.screenshot({ path: path.join(output, `${id}-${type}-${layoutName}.png`) });
+          }
         }
       }
       assert.deepEqual(row.errors, []);
@@ -491,8 +523,12 @@ async function checkEventFrames(browser, service) {
 async function runCase(browser, service, viewport, deviceScaleFactor, id, style = 'handpainted', fixture = null) {
   const row = { id, viewport, deviceScaleFactor, errors: [], consoleErrors: [], requestFailures: [], responses: {}, reopens: [] };
   replay = fixture?.replay || dense;
-  row.fixture = { style, selection: fixture?.selection, releases: fixture?.releases, endHash: replay.endHash, ticks: replay.ticks, spells: replay.spells, appearances: replay.appearances,
-    logSha256: crypto.createHash('sha256').update(JSON.stringify([replay.decisionLog, replay.rngLog])).digest('hex') };
+  const digest = value => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
+  const {events} = captureReplay(replay);
+  row.fixture = { style, selection: fixture?.selection, releases: fixture?.releases, endHash: replay.endHash, ticks: replay.ticks,
+    leftSeat: replay.leftSeat, winner: replay.winner, reason: replay.reason, hp: replay.hp, spells: replay.spells, appearances: replay.appearances,
+    eventCount: events.length, eventsSha256: digest(events), decisionsSha256: digest(replay.decisionLog), randomSha256: digest(replay.rngLog),
+    logSha256: digest([replay.decisionLog, replay.rngLog]) };
   report.cases.push(row);
   const context = await browser.newContext({ viewport, deviceScaleFactor });
   try {
@@ -520,13 +556,33 @@ async function runCase(browser, service, viewport, deviceScaleFactor, id, style 
     await page.evaluate(() => window.__resourceQa.player.pause());
     await page.waitForFunction(() => window.__resourceQa.resources?.pending === false);
 
-    await page.evaluate(() => {
-      const player = window.__resourceQa.player;
-      player.seekTime(1200);
-      player.seekTime(11_000);
-      player.seekTime(5500);
+    if (process.argv.includes('--long-only')) {
+      row.longPlayback = await measureWholeMatch(page, cdp, row.openingHeap.initial.usedSize);
+      row.afterLong = await state(page);
+      console.log(JSON.stringify({ event: 'end-of-replay', id, result: row.longPlayback.result, wallMs: row.longPlayback.wallMs,
+        jsPeakDeltaFromIdle: row.longPlayback.jsPeakDeltaFromIdle }));
+      await page.screenshot({ path: path.join(output, `${id}-final.png`) });
+      await page.locator('[data-navkey="wzplay"]').click();
+      await page.waitForFunction(() => window.__resourceQa.pool.snapshot().imageBytes === 0);
+      const released = await state(page);
+      assert.equal(released.status, 'destroyed');
+      assert.deepEqual([released.canvas.width, released.canvas.height], [0, 0]);
+      row.reopens.push({ count: 1, released, heap: await cdp.send('Runtime.getHeapUsage') });
+      assert.deepEqual(row.errors, []);
+      assert.deepEqual(row.consoleErrors, []);
+      assert.deepEqual(row.requestFailures.filter(request => request.error !== 'net::ERR_ABORTED'), []);
+      return;
+    }
+
+    row.seekHeap = await measure(cdp, async () => {
+      await page.evaluate(() => {
+        const player = window.__resourceQa.player;
+        player.seekTime(1200);
+        player.seekTime(11_000);
+        player.seekTime(5500);
+      });
+      await page.waitForFunction(() => window.__resourceQa.frame?.sceneMs === 5500 && !window.__resourceQa.resources?.pending);
     });
-    await page.waitForFunction(() => window.__resourceQa.frame?.sceneMs === 5500 && !window.__resourceQa.resources?.pending);
     row.seek = await state(page);
     assert.equal(row.seek.position.sceneMs, 5500);
     await page.screenshot({ path: path.join(output, `${id}-replay.png`) });
@@ -553,14 +609,21 @@ async function runCase(browser, service, viewport, deviceScaleFactor, id, style 
         assert.ok(released.frames > 0);
         assert.equal(released.status, 'destroyed');
         if (historyModule.length) assert.equal(released.debug.snapshotStorage, null);
+        const stages = released.debug.residency?.metadata.stageCache;
+        if (stages) {
+          assert.equal(stages.retainedBytes, 0);
+          assert.equal(stages.constructingBytes, 0);
+        }
         assert.equal(released.sharedPool.imageBytes, 0);
+        assert.equal(released.sharedPool.activeLoads, 0);
+        assert.equal(released.debug.residency?.transport.inputBytes, 0);
         assert.deepEqual([released.canvas.width, released.canvas.height], [0, 0]);
         row.reopens.push({ count, released, heap: await cdp.send('Runtime.getHeapUsage') });
       }
       if (count < reopens) await openReplay(page, style);
     }
     if (process.argv.includes('--extended')) {
-      if (process.argv.includes('--long') && id.endsWith('desktop') && !id.startsWith('historical')) {
+      if (process.argv.includes('--long') && !id.startsWith('historical')) {
         await openReplay(page, style);
         row.longPlayback = await measureWholeMatch(page, cdp, row.openingHeap.initial.usedSize);
         row.afterLong = await state(page);
@@ -577,7 +640,9 @@ async function runCase(browser, service, viewport, deviceScaleFactor, id, style 
 
 async function main() {
   const cleanup = [];
+  output = fs.mkdtempSync(path.join(root, '.superpowers/sdd/2026-11-17-wizard-handpainted-resource-repair-plan/chrome-player-'));
   let service, browser;
+  let chromeProcessIds = [];
   try {
     const previous = argument('after-report');
     if (previous) {
@@ -595,8 +660,17 @@ async function main() {
     browser = await chromium.launch({ executablePath: process.env.WIZARD_CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true,
       args: ['--enable-precise-memory-info'] });
     report.chrome = browser.version();
+    const browserCdp = await browser.newBrowserCDPSession();
+    chromeProcessIds = (await browserCdp.send('SystemInfo.getProcessInfo')).processInfo.filter(info => info.type === 'browser').map(info => info.id);
+    const {gpu} = await browserCdp.send('SystemInfo.getInfo');
+    report.graphicsContext = { renderer: gpu.auxAttributes?.glRenderer ?? null,
+      canvas2d: gpu.featureStatus?.['2d_canvas'] ?? null, compositing: gpu.featureStatus?.gpu_compositing ?? null };
+    await browserCdp.detach();
+    report.processes = { server: service.pid, chrome: chromeProcessIds };
     if (process.argv.includes('--event-frames')) {
-      await checkEventFrames(browser, service);
+      for (const name of layout ? [layout] : process.argv.includes('--both-viewports') ? Object.keys(layouts) : ['desktop']) {
+        await checkEventFrames(browser, service, name);
+      }
       report.completed = true;
       return;
     }
@@ -608,9 +682,12 @@ async function main() {
     ] : [['dense', null]];
     for (const [name, fixture] of matrix) {
       if (argument('only') && name !== argument('only')) continue;
+      if ((process.argv.includes('--long-only') || process.argv.includes('--skip-historical')) && name === 'historical') continue;
       const style = name === 'pixel' ? 'pixel' : 'handpainted';
-      await runCase(browser, service, { width: 1280, height: 1000 }, 1, name + '-desktop', style, fixture);
-      await runCase(browser, service, { width: 390, height: 884 }, 2, name + '-narrow', style, fixture);
+      for (const layoutName of layout ? [layout] : Object.keys(layouts)) {
+        const { viewport, deviceScaleFactor } = layouts[layoutName];
+        await runCase(browser, service, viewport, deviceScaleFactor, name + '-' + layoutName, style, fixture);
+      }
     }
     assert.ok(report.cases.length > 0);
     report.completed = true;
@@ -623,6 +700,13 @@ async function main() {
       report.cleanup.browserClosed = true;
     }
     for (const run of cleanup.reverse()) await run();
+    const processExited = pid => {
+      if (!Number.isInteger(pid) || pid <= 0) return null;
+      try { process.kill(pid, 0); return false; }
+      catch (error) { if (error.code === 'ESRCH') return true; throw error; }
+    };
+    report.cleanup.serverExited = processExited(service?.pid);
+    report.cleanup.chromeExited = chromeProcessIds.length ? chromeProcessIds.every(pid => processExited(pid)) : null;
     report.cleanup.temporaryDatabaseDirectoryRemoved = service ? !fs.existsSync(service.dir) : null;
     report.finished = new Date().toISOString();
     fs.writeFileSync(path.join(output, 'result.json'), JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
@@ -630,4 +714,7 @@ async function main() {
   }
 }
 
-main().catch(error => { console.error(error); process.exitCode = 1; });
+function setReplay(value) { replay = value; }
+
+module.exports = { install, instrument, state, openReplay, measure, runCase, report, setReplay };
+if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });
