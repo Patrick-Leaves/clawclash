@@ -217,6 +217,28 @@ test('事件区间读取返回独立副本且使用开放左边界', () => {
   assert.equal(track.eventsBetween(100, 200)[0].eventId, 'two');
 });
 
+test('独立吟唱字幕不需要重建过去的人物位置', () => {
+  const start = initial();
+  const reads = [];
+  const track = P.createTrack(start, {
+    createSnapshotHistory(snapshot) {
+      const rows = [snapshot];
+      return {
+        append(value) { rows.push(clone(value)); return rows.at(-1); },
+        at(index) { reads.push(index); return rows[index]; },
+      };
+    },
+  });
+  append(track, start.finalSnapshot, [{ eventId: 'chant', type: 'chant', actorSeat: 'a', spell: 'fireball' }]);
+  append(track, start.finalSnapshot);
+  append(track, start.finalSnapshot);
+  reads.length = 0;
+  const frame = track.sample(position(300));
+  assert.equal(frame.captions[0].eventId, 'chant');
+  assert.deepEqual(frame.fx, []);
+  assert.ok(!reads.includes(1), '字幕不需要读取事件发生时的快照');
+});
+
 test('world seats preserve identity when seat b occupies the physical left', () => {
   const start = initial('b');
   const track = P.createTrack(start);

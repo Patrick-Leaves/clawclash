@@ -736,10 +736,10 @@
         const anchor = eventAnchor(event, timeline);
         const age = position.mediaMs - anchor;
         if (age < 0 || age >= 1200) continue;
-        const target = event.targetSeat || (event.type === 'hit' ? other(event.actorSeat || event.seat || 'a') : event.actorSeat || event.seat);
         const caster = event.actorSeat || event.seat || 'a';
-        const contact = visibleContact(event) || (target ? rootAt(target, event.sceneMs) : null);
-        const from = event.from || rootAt(caster, event.sceneMs);
+        // Captions and effects with an explicit contact do not need to
+        // reconstruct a historical position merely for a fallback.
+        let from = event.from;
         const color = options.colors?.[event.spell] || '#ffffff';
         const side = sideOf(caster);
         const addEffect = (effect, life = 450) => {
@@ -785,6 +785,7 @@
           fx.push(item);
         };
         if (event.type === 'release' || event.type === 'reflect') {
+          from ||= rootAt(caster, event.sceneMs);
           const spec = spellbook[event.spell] || {};
           const flight = timeline?.beamFlight?.(event.eventId);
           const hit = allEvents.find(item => item.stepTick === event.stepTick && ['hit', 'blocked'].includes(item.type)
@@ -825,7 +826,9 @@
           }
         }
         if (isContact(event)) {
-          const at = ['burn', 'bleed'].includes(event.type) && target ? actors[target].pos : grid(contact || from);
+          const target = event.targetSeat || (event.type === 'hit' ? other(caster) : event.actorSeat || event.seat);
+          const at = ['burn', 'bleed'].includes(event.type) && target ? actors[target].pos
+            : grid(visibleContact(event) || (target ? rootAt(target, event.sceneMs) : from || rootAt(caster, event.sceneMs)));
           if (event.damage > 0) addEffect({ type: 'text', at, text: '-' + event.damage, color: '#ff7a1a' }, 1200);
           let line = 0;
           for (const [key, delta] of Object.entries(event.statusDelta || {})) {
@@ -849,11 +852,11 @@
           addEffect({ type: 'text', at, text: '打断' }, 1200);
         }
         if (event.type === 'entityEnd' && !['hit', 'blocked'].includes(event.endReason)) {
-          const at = grid(event.contact || event.from || from);
+          const landing = event.contact || from || rootAt(caster, event.sceneMs);
+          const at = grid(landing);
           const stage = event.endReason === 'landed' ? 'impact' : event.entityKind === 'zone' ? 'expire' : 'end';
           let blastBodyBounds;
           if (event.spell === 'blast' && event.endReason === 'landed') {
-            const landing = event.contact || event.from || from;
             const hits = allEvents.filter(item => item.stepTick === event.stepTick && item.type === 'hit'
               && item.entityId === event.entityId && item.targetSeat);
             hits.sort((one, two) => distance(one.beforePos || one.contact, landing) - distance(two.beforePos || two.contact, landing));
