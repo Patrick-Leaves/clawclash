@@ -1,0 +1,993 @@
+{
+  "diagnosticOnly": true,
+  "resourcesAccepted": false,
+  "artAccepted": false,
+  "started": "2026-11-22T04:04:32.513Z",
+  "resourceVersion": "runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907",
+  "sourceDigests": {
+    "visual": "0de7b92056573f5c0cc32e3ae0b533a97bc9512332264658e0f6f884c0ce7536",
+    "resource-codec": "f9138577b5d92a9fbb4887b3992016f03674604a9852b19613c4e3ed49a3cb12",
+    "frame-residency": "da5f1d96cb9450a6a119d3994794467cea2bdd3b343a37d06b40a2bcf97fe702",
+    "bounded-transport": "e4c082dd1bcdf16c4e9ae99e3d491d5ff03c53bc909be816a0f5cedbba07f436",
+    "resource-index": "f770262a232ed7a5150d3b9f1f57b43a484b1b00d37cf436e07f8b9cfc928ce2",
+    "stage-index": "38738e39cd6d3d9306502604389722ab5b71138621c4b9dfc9eda31a9605a65a",
+    "streamed-assets": "cf47ea1ba4f0beba7a151bca07418ff2b0eedcfee3ff75dd2a41f8c23bd22c71",
+    "assets": "35f50c849429d6252ea1bfd989483b570062d5dc31325665ffcd5852c6771a47",
+    "snapshot-history": "1b6d7dc9454f0c27468c16149abb0b7c610797de37d40d67c64a08d732bf1a99",
+    "presentation": "50b2b1ee0202e5fd383defb19e878e4a9e73cf3defe6fe8bfd89257dfd82bc32",
+    "director": "a9d477a7d9e26065077408b79acbc67996e7aec214244e0fd1c688297198b976",
+    "render": "1961dc40bc15627f0525acf8614d5c8ff8864c95057668d7cfa19d6fced99f3a",
+    "app": "4f685a42eda35495602a4341e0e2b1e05f363a6152ddfe474e925314fbb8bc3b"
+  },
+  "replay": {
+    "ticks": 900,
+    "leftSeat": "b",
+    "endHash": "19a1242f",
+    "spells": {
+      "a": [
+        "fireball",
+        "frost",
+        "shield",
+        "dispel",
+        "blast",
+        "hellfire"
+      ],
+      "b": [
+        "fireball",
+        "frost",
+        "shield",
+        "dispel",
+        "blast",
+        "hellfire"
+      ]
+    }
+  },
+  "revision": "ca8692a+historical-actor-50b2b1ee0202",
+  "cases": [
+    {
+      "id": "reflection",
+      "layout": "desktop",
+      "endHash": "41c245b0",
+      "ticks": 120,
+      "frames": [
+        {
+          "type": "hit",
+          "eventId": 48,
+          "offset": 1,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 3701,
+            "sceneMs": 3401,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 992,
+          "height": 558,
+          "faults": [],
+          "pixels": "df270c0a7b2cd436299b97520d464228cf477f1e44d51c8cf4ac0b065b831820"
+        },
+        {
+          "type": "hit",
+          "eventId": 48,
+          "offset": -1,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 3699,
+            "sceneMs": 3400,
+            "tailMs": 0,
+            "reflection": true,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 992,
+          "height": 558,
+          "faults": [],
+          "pixels": "432942d99523305f404a6efbccb505a5c113a1d4c9d98b389a367d1a0d9e7b26"
+        },
+        {
+          "type": "hit",
+          "eventId": 48,
+          "offset": 0,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 3700,
+            "sceneMs": 3400,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 992,
+          "height": 558,
+          "faults": [],
+          "pixels": "bb9bf5356854225bc849e7335d9c04f5c614c419f8d162b7685c2461e5ec4ca2"
+        },
+        {
+          "type": "reflect",
+          "eventId": 47,
+          "offset": 1,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 3581,
+            "sceneMs": 3400,
+            "tailMs": 0,
+            "reflection": true,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 992,
+          "height": 558,
+          "faults": [],
+          "pixels": "cbf7722ef4d4e2945cb64dab23ac7bb9368aeef37aa7fac67fb281614c4f71c5"
+        },
+        {
+          "type": "reflect",
+          "eventId": 47,
+          "offset": -1,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 3579,
+            "sceneMs": 3400,
+            "tailMs": 0,
+            "reflection": true,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 992,
+          "height": 558,
+          "faults": [],
+          "pixels": "fb5a56c940d21c6b2b7195b923d2f5489c3ff0f097cb63dd5a0e2a016e389d0f"
+        },
+        {
+          "type": "reflect",
+          "eventId": 47,
+          "offset": 0,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 3580,
+            "sceneMs": 3400,
+            "tailMs": 0,
+            "reflection": true,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 992,
+          "height": 558,
+          "faults": [],
+          "pixels": "e5b6601f1d218887113440440621ecc255403a1bb425daeae213c064d5cde467"
+        },
+        {
+          "type": "blocked",
+          "eventId": 46,
+          "offset": 1,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 3521,
+            "sceneMs": 3400,
+            "tailMs": 0,
+            "reflection": true,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 992,
+          "height": 558,
+          "faults": [],
+          "pixels": "d5ac096ce5e3fa727143efe2f26f2795f58aae8c2017e05cd0c0cbf755301518"
+        },
+        {
+          "type": "blocked",
+          "eventId": 46,
+          "offset": -1,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 3519,
+            "sceneMs": 3400,
+            "tailMs": 0,
+            "reflection": true,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 992,
+          "height": 558,
+          "faults": [],
+          "pixels": "eeffbd1c06e7cbe2dd41cd751796049764146acc48713ab8e2ee675d2b5de55f"
+        },
+        {
+          "type": "blocked",
+          "eventId": 46,
+          "offset": 0,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 3520,
+            "sceneMs": 3400,
+            "tailMs": 0,
+            "reflection": true,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 992,
+          "height": 558,
+          "faults": [],
+          "pixels": "c172f8a1a086a27cdd90306f13f508d262bba9f07174d76f52c7826bbc0e3ae7"
+        }
+      ],
+      "errors": [],
+      "playedAtSpeed": 2
+    },
+    {
+      "id": "wall",
+      "layout": "desktop",
+      "endHash": "30e1c6f4",
+      "ticks": 120,
+      "frames": [
+        {
+          "type": "entityEnd",
+          "eventId": 34,
+          "offset": 1,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 4701,
+            "sceneMs": 4701,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 992,
+          "height": 558,
+          "faults": [],
+          "pixels": "ab82c0f95f63c8c9442f0b70f1b56a1d16705234c5477b8955a02bb25e835cb6"
+        },
+        {
+          "type": "entityEnd",
+          "eventId": 34,
+          "offset": -1,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 4699,
+            "sceneMs": 4699,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 992,
+          "height": 558,
+          "faults": [],
+          "pixels": "ecc4978e569852491da8e38fbe6a8a7dd9421ad22f1ba7f2951e0d7ff43cd199"
+        },
+        {
+          "type": "entityEnd",
+          "eventId": 34,
+          "offset": 0,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 4700,
+            "sceneMs": 4700,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 992,
+          "height": 558,
+          "faults": [],
+          "pixels": "cb42105959c32e11f21397414022ff5ee99caf28e8331b27da145844d4a1ee23"
+        },
+        {
+          "type": "hit",
+          "eventId": 32,
+          "offset": 1,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 4701,
+            "sceneMs": 4701,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 992,
+          "height": 558,
+          "faults": [],
+          "pixels": "ab82c0f95f63c8c9442f0b70f1b56a1d16705234c5477b8955a02bb25e835cb6"
+        },
+        {
+          "type": "hit",
+          "eventId": 32,
+          "offset": -1,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 4699,
+            "sceneMs": 4699,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 992,
+          "height": 558,
+          "faults": [],
+          "pixels": "84f03cf71aad480866ba957cc4c188605481ab3c862a3a8b079517854c076f34"
+        },
+        {
+          "type": "hit",
+          "eventId": 32,
+          "offset": 0,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 4700,
+            "sceneMs": 4700,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 992,
+          "height": 558,
+          "faults": [],
+          "pixels": "cb42105959c32e11f21397414022ff5ee99caf28e8331b27da145844d4a1ee23"
+        },
+        {
+          "type": "release",
+          "eventId": 30,
+          "offset": 1,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 3701,
+            "sceneMs": 3701,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 992,
+          "height": 558,
+          "faults": [],
+          "pixels": "530650874b5a723668ba67ceebc66653d8bddfb7c11341a9c68914f35bdcf591"
+        },
+        {
+          "type": "release",
+          "eventId": 30,
+          "offset": -1,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 3699,
+            "sceneMs": 3699,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 992,
+          "height": 558,
+          "faults": [],
+          "pixels": "8938beef3b0cabcf809e8a63388678dabf09172960798699d5224bbfb86f4ed7"
+        },
+        {
+          "type": "release",
+          "eventId": 30,
+          "offset": 0,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 3700,
+            "sceneMs": 3700,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 992,
+          "height": 558,
+          "faults": [],
+          "pixels": "6aa12d9082adb3b33d5f7425913e562025794d07264955513f07a6f8a9f3e170"
+        }
+      ],
+      "errors": [],
+      "playedAtSpeed": 2
+    },
+    {
+      "id": "knockback",
+      "layout": "desktop",
+      "endHash": "bc76d3fc",
+      "ticks": 900,
+      "frames": [
+        {
+          "type": "hit",
+          "eventId": 16,
+          "offset": 1,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 4701,
+            "sceneMs": 4701,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 992,
+          "height": 558,
+          "faults": [],
+          "pixels": "2060de544350098941a747ea359754b99a1cad8f3b945d870900031f2a7b17a4"
+        },
+        {
+          "type": "hit",
+          "eventId": 16,
+          "offset": -1,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 4699,
+            "sceneMs": 4699,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 992,
+          "height": 558,
+          "faults": [],
+          "pixels": "4277b2a8a3cbb87b6e02c0ee8d59acf96240c4bb65b9c8f313bd8ace96ef6f4f"
+        },
+        {
+          "type": "hit",
+          "eventId": 16,
+          "offset": 0,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 4700,
+            "sceneMs": 4700,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 992,
+          "height": 558,
+          "faults": [],
+          "pixels": "ca6b8083ec75f02bb59c756fe10d394e52a15aa6006d3dd8dc32578304b3f6db"
+        },
+        {
+          "type": "release",
+          "eventId": 14,
+          "offset": 1,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 3701,
+            "sceneMs": 3701,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 992,
+          "height": 558,
+          "faults": [],
+          "pixels": "52f176f8286cbdb6f2aefbeaffade4e8cf4e253a78c69507d3595510b01b69ff"
+        },
+        {
+          "type": "release",
+          "eventId": 14,
+          "offset": -1,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 3699,
+            "sceneMs": 3699,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 992,
+          "height": 558,
+          "faults": [],
+          "pixels": "371538e0ad22a3d4142481b5586532a483e82985e89d4df2ef426b32e746b12b"
+        },
+        {
+          "type": "release",
+          "eventId": 14,
+          "offset": 0,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 3700,
+            "sceneMs": 3700,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 992,
+          "height": 558,
+          "faults": [],
+          "pixels": "4377196ad9cf4884ef9f5d2d658cf7d1a8fe5bf07b5d6df3cb83f5ee924b878c"
+        }
+      ],
+      "errors": [],
+      "playedAtSpeed": 2
+    },
+    {
+      "id": "reflection",
+      "layout": "narrow",
+      "endHash": "41c245b0",
+      "ticks": 120,
+      "frames": [
+        {
+          "type": "hit",
+          "eventId": 48,
+          "offset": 1,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 3701,
+            "sceneMs": 3401,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 680,
+          "height": 383,
+          "faults": [],
+          "pixels": "fe89a573a7f1feba71698c5f915f47984d3ce4a6188d7394f1b5d8ee45cb3d87"
+        },
+        {
+          "type": "hit",
+          "eventId": 48,
+          "offset": -1,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 3699,
+            "sceneMs": 3400,
+            "tailMs": 0,
+            "reflection": true,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 680,
+          "height": 383,
+          "faults": [],
+          "pixels": "ed20adb80ef879cc09bf9a63566c5e147ce43eaf4d4e6ad1280be2d9ed99294b"
+        },
+        {
+          "type": "hit",
+          "eventId": 48,
+          "offset": 0,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 3700,
+            "sceneMs": 3400,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 680,
+          "height": 383,
+          "faults": [],
+          "pixels": "23140a33f66040e20f53417fe229d4f449f533d92acfdbe628f15cb5caba802f"
+        },
+        {
+          "type": "reflect",
+          "eventId": 47,
+          "offset": 1,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 3581,
+            "sceneMs": 3400,
+            "tailMs": 0,
+            "reflection": true,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 680,
+          "height": 383,
+          "faults": [],
+          "pixels": "ff82d523fa0cc9063e60830d71a496c06ea33a4c0720e9c9f43b3f6742a217f1"
+        },
+        {
+          "type": "reflect",
+          "eventId": 47,
+          "offset": -1,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 3579,
+            "sceneMs": 3400,
+            "tailMs": 0,
+            "reflection": true,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 680,
+          "height": 383,
+          "faults": [],
+          "pixels": "939b2dd32e113d5d295181a090bbcabb5ba196878bc916a643c3b6487631e932"
+        },
+        {
+          "type": "reflect",
+          "eventId": 47,
+          "offset": 0,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 3580,
+            "sceneMs": 3400,
+            "tailMs": 0,
+            "reflection": true,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 680,
+          "height": 383,
+          "faults": [],
+          "pixels": "e8eb73a244abf9acde7ad754562fe6809bcfd65f10c6bc2cfcc8f22b11cb348b"
+        },
+        {
+          "type": "blocked",
+          "eventId": 46,
+          "offset": 1,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 3521,
+            "sceneMs": 3400,
+            "tailMs": 0,
+            "reflection": true,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 680,
+          "height": 383,
+          "faults": [],
+          "pixels": "d65fa0bfbd8156c4982442041b442f6ee49663022a54005f201f8790f2dd97b6"
+        },
+        {
+          "type": "blocked",
+          "eventId": 46,
+          "offset": -1,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 3519,
+            "sceneMs": 3400,
+            "tailMs": 0,
+            "reflection": true,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 680,
+          "height": 383,
+          "faults": [],
+          "pixels": "95e0ce49bd84dafc3f9fb561c315c74e9479dd3e24dfb214c134e231fdc95d9c"
+        },
+        {
+          "type": "blocked",
+          "eventId": 46,
+          "offset": 0,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 3520,
+            "sceneMs": 3400,
+            "tailMs": 0,
+            "reflection": true,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 680,
+          "height": 383,
+          "faults": [],
+          "pixels": "67be778321f006886621d4aeb8930d59481b0d0524151a5e137e59c5c8d5e8c9"
+        }
+      ],
+      "errors": [],
+      "playedAtSpeed": 2
+    },
+    {
+      "id": "wall",
+      "layout": "narrow",
+      "endHash": "30e1c6f4",
+      "ticks": 120,
+      "frames": [
+        {
+          "type": "entityEnd",
+          "eventId": 34,
+          "offset": 1,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 4701,
+            "sceneMs": 4701,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 680,
+          "height": 383,
+          "faults": [],
+          "pixels": "65c95d8af45ebc263cfec29f417e0c355b4706da44744354112390d478f6e26d"
+        },
+        {
+          "type": "entityEnd",
+          "eventId": 34,
+          "offset": -1,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 4699,
+            "sceneMs": 4699,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 680,
+          "height": 383,
+          "faults": [],
+          "pixels": "e34b26a829b4a945215632562f5c236e8eb9719b1af986427ad369dfcc7f7eab"
+        },
+        {
+          "type": "entityEnd",
+          "eventId": 34,
+          "offset": 0,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 4700,
+            "sceneMs": 4700,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 680,
+          "height": 383,
+          "faults": [],
+          "pixels": "9c2e1b5f23b49adb5d3d5f619b5b07459b63bdd93e0cb24df59e34fc1ef1c31c"
+        },
+        {
+          "type": "hit",
+          "eventId": 32,
+          "offset": 1,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 4701,
+            "sceneMs": 4701,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 680,
+          "height": 383,
+          "faults": [],
+          "pixels": "14fc4caefd313edd03fa11e7135dd108908cb4a8041490ba948ecd2a46af687b"
+        },
+        {
+          "type": "hit",
+          "eventId": 32,
+          "offset": -1,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 4699,
+            "sceneMs": 4699,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 680,
+          "height": 383,
+          "faults": [],
+          "pixels": "d8f5c8bf7bdbb03ca2bac6ccd6594d1b20ca685ac0c8cee8b1f62c282670b953"
+        },
+        {
+          "type": "hit",
+          "eventId": 32,
+          "offset": 0,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 4700,
+            "sceneMs": 4700,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 680,
+          "height": 383,
+          "faults": [],
+          "pixels": "9c2e1b5f23b49adb5d3d5f619b5b07459b63bdd93e0cb24df59e34fc1ef1c31c"
+        },
+        {
+          "type": "release",
+          "eventId": 30,
+          "offset": 1,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 3701,
+            "sceneMs": 3701,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 680,
+          "height": 383,
+          "faults": [],
+          "pixels": "e3907bd8f46b24a25fd9a40ef163d78b5e38560f9cf7336bbfc2a40a7440617a"
+        },
+        {
+          "type": "release",
+          "eventId": 30,
+          "offset": -1,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 3699,
+            "sceneMs": 3699,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 680,
+          "height": 383,
+          "faults": [],
+          "pixels": "3b2ecf344d92aefabcae56a82e0889ca7e0c5cc1e22d0d1fea4f86b2ceb41dd6"
+        },
+        {
+          "type": "release",
+          "eventId": 30,
+          "offset": 0,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 3700,
+            "sceneMs": 3700,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 680,
+          "height": 383,
+          "faults": [],
+          "pixels": "b760b33eeff0c748163c788881006bfb716d4bb36c574c194f125bbd9b546f1a"
+        }
+      ],
+      "errors": [],
+      "playedAtSpeed": 2
+    },
+    {
+      "id": "knockback",
+      "layout": "narrow",
+      "endHash": "bc76d3fc",
+      "ticks": 900,
+      "frames": [
+        {
+          "type": "hit",
+          "eventId": 16,
+          "offset": 1,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 4701,
+            "sceneMs": 4701,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 680,
+          "height": 383,
+          "faults": [],
+          "pixels": "85798d6e10b84d12b91a62ab2c7856da738983f4cecb68acba3d0c67994fdabc"
+        },
+        {
+          "type": "hit",
+          "eventId": 16,
+          "offset": -1,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 4699,
+            "sceneMs": 4699,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 680,
+          "height": 383,
+          "faults": [],
+          "pixels": "6c2866f6dc8a63003c4dc0fd36b2c4b99633ccf176f0282ed14879e88817740d"
+        },
+        {
+          "type": "hit",
+          "eventId": 16,
+          "offset": 0,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 4700,
+            "sceneMs": 4700,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 680,
+          "height": 383,
+          "faults": [],
+          "pixels": "23d3f6e6b2eaa5b4588f92fdb8d21169d0f05d67828a9723ce95531f77254fb4"
+        },
+        {
+          "type": "release",
+          "eventId": 14,
+          "offset": 1,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 3701,
+            "sceneMs": 3701,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 680,
+          "height": 383,
+          "faults": [],
+          "pixels": "a2fd11a6462948d656939386e6932788d740967b695caa06f8c57abbbab80022"
+        },
+        {
+          "type": "release",
+          "eventId": 14,
+          "offset": -1,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 3699,
+            "sceneMs": 3699,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 680,
+          "height": 383,
+          "faults": [],
+          "pixels": "dded9d244b704228aa68cd153f57d5c326e2b6e356dffee7c264470367306661"
+        },
+        {
+          "type": "release",
+          "eventId": 14,
+          "offset": 0,
+          "position": {
+            "planRevision": 2,
+            "mediaMs": 3700,
+            "sceneMs": 3700,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "width": 680,
+          "height": 383,
+          "faults": [],
+          "pixels": "2776631be0b3925d1990eb2779addca856495f88f8cc54a617310192083db592"
+        }
+      ],
+      "errors": [],
+      "playedAtSpeed": 2
+    }
+  ],
+  "errors": [],
+  "cleanup": {
+    "browserClosed": true,
+    "serverExited": true,
+    "chromeExited": true,
+    "temporaryDatabaseDirectoryRemoved": true
+  },
+  "heapTimelineColumns": [
+    "epochMs",
+    "usedSize",
+    "backingStorageSize",
+    "embedderHeapUsedSize"
+  ],
+  "indices": {
+    "runtime": {
+      "rawBytes": 23090,
+      "estimatedRetainedBytes": 100210
+    },
+    "stages": {
+      "rawBytes": 70276,
+      "estimatedRetainedBytes": 300146
+    }
+  },
+  "unmeasured": [
+    "browser compositor cache and independent GPU allocation/release, including driver copies; not measured by the page or the JS heap API"
+  ],
+  "model": {
+    "extraImageCopyBytes": 8388608,
+    "extraCanvasCopyBytes": {
+      "compact": 14745600,
+      "standard": 33177600
+    },
+    "frameVariantsAndExtraCopy": [
+      2097152,
+      2097152
+    ],
+    "auxiliaryLimitBytes": 6291456,
+    "compactLimitBytes": 67108864,
+    "standardLimitBytes": 100663296
+  },
+  "chrome": "157.0.8103.79",
+  "graphicsContext": {
+    "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.101.7092)",
+    "canvas2d": "enabled",
+    "compositing": "enabled"
+  },
+  "processes": {
+    "server": 27852,
+    "chrome": [
+      11372
+    ]
+  },
+  "localCandidateScriptOverride": true,
+  "completed": true,
+  "finished": "2026-11-22T04:04:43.498Z"
+}

@@ -1,0 +1,36 @@
+diff --git a/games/wizard/public/presentation.js b/games/wizard/public/presentation.js
+index 0fc4598..e223fa1 100644
+--- a/games/wizard/public/presentation.js
++++ b/games/wizard/public/presentation.js
+@@ -100,0 +101,2 @@
++    const eventActors = archive ? new Map() : null;
++    let eventActorStep, eventActorSelection, eventActorRevision;
+@@ -505 +507,8 @@
+-      return actorAt(seat, event.sceneMs, 0, Math.min(event.stepTick + 1, steps.length), assetSelection);
++      const key = event.stepTick * 2 + (seat === 'b' ? 1 : 0);
++      if (eventActors?.has(key)) return eventActors.get(key);
++      const actor = actorAt(seat, event.sceneMs, 0, Math.min(event.stepTick + 1, steps.length), assetSelection);
++      if (!eventActors || eventActors.size >= 32) return actor;
++      const { action, worldPos, screen, bodyBounds, visualTransform } = actor;
++      const geometry = { action, worldPos, screen, bodyBounds, visualTransform };
++      eventActors.set(key, geometry);
++      return geometry;
+@@ -748 +757,3 @@
+-          const attachedActor = isContact(event) && event.targetSeat ? eventActor(event, event.targetSeat, assetSelection) : actors[attachedSeat];
++          const historical = isContact(event) && event.targetSeat;
++          const attachedActor = historical ? eventActor(event, event.targetSeat, assetSelection) : actors[attachedSeat];
++          const bodyBounds = historical && eventActors ? { ...attachedActor.bodyBounds } : attachedActor?.bodyBounds;
+@@ -750 +761 @@
+-            actorSeat: caster, targetSeat: attachedSeat, bodyBounds: attachedActor?.bodyBounds };
++            actorSeat: caster, targetSeat: attachedSeat, bodyBounds };
+@@ -863,0 +875 @@
++            if (eventActors && hits.length) blastBodyBounds = { ...blastBodyBounds };
+@@ -935,0 +948,8 @@
++      // Historical poses use the event boundary and no director clock. Scope
++      // reuse to the displayed step and the current selection/fallback revision.
++      if (eventActors && (eventActorStep !== index || eventActorSelection !== assetSelection || eventActorRevision !== assetSelection?.revision)) {
++        eventActors.clear();
++        eventActorStep = index;
++        eventActorSelection = assetSelection;
++        eventActorRevision = assetSelection?.revision;
++      }

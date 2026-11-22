@@ -1,0 +1,25 @@
+{
+  "replay": "77c3422f",
+  "original": {
+    "window": {
+      "samples": 900,
+      "calls": 1302,
+      "builds": 1302,
+      "repeatsInStep": 1212,
+      "digest": "bdcec63f21cb8e5ad1b2c11938083e4b5bab0a9e1534ca7d29d2fb76e909733a"
+    },
+    "controlSamples": 27,
+    "controlDigest": "7fb2e0bac7bb16473ff471b4a225fec0e189f6b8ad819041f2f00eea700c83b5"
+  },
+  "candidate": {
+    "window": {
+      "samples": 900,
+      "calls": 1302,
+      "builds": 90,
+      "repeatsInStep": 1212,
+      "digest": "bdcec63f21cb8e5ad1b2c11938083e4b5bab0a9e1534ca7d29d2fb76e909733a"
+    },
+    "controlSamples": 27,
+    "controlDigest": "7fb2e0bac7bb16473ff471b4a225fec0e189f6b8ad819041f2f00eea700c83b5"
+  }
+}

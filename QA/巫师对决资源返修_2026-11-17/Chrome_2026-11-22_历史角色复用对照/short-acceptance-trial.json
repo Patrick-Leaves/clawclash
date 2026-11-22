@@ -1,0 +1,2776 @@
+{
+  "diagnosticOnly": true,
+  "resourcesAccepted": false,
+  "artAccepted": false,
+  "started": "2026-11-22T04:04:44.120Z",
+  "resourceVersion": "runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907",
+  "sourceDigests": {
+    "visual": "0de7b92056573f5c0cc32e3ae0b533a97bc9512332264658e0f6f884c0ce7536",
+    "resource-codec": "f9138577b5d92a9fbb4887b3992016f03674604a9852b19613c4e3ed49a3cb12",
+    "frame-residency": "da5f1d96cb9450a6a119d3994794467cea2bdd3b343a37d06b40a2bcf97fe702",
+    "bounded-transport": "e4c082dd1bcdf16c4e9ae99e3d491d5ff03c53bc909be816a0f5cedbba07f436",
+    "resource-index": "f770262a232ed7a5150d3b9f1f57b43a484b1b00d37cf436e07f8b9cfc928ce2",
+    "stage-index": "38738e39cd6d3d9306502604389722ab5b71138621c4b9dfc9eda31a9605a65a",
+    "streamed-assets": "cf47ea1ba4f0beba7a151bca07418ff2b0eedcfee3ff75dd2a41f8c23bd22c71",
+    "assets": "35f50c849429d6252ea1bfd989483b570062d5dc31325665ffcd5852c6771a47",
+    "snapshot-history": "1b6d7dc9454f0c27468c16149abb0b7c610797de37d40d67c64a08d732bf1a99",
+    "presentation": "50b2b1ee0202e5fd383defb19e878e4a9e73cf3defe6fe8bfd89257dfd82bc32",
+    "director": "a9d477a7d9e26065077408b79acbc67996e7aec214244e0fd1c688297198b976",
+    "render": "1961dc40bc15627f0525acf8614d5c8ff8864c95057668d7cfa19d6fced99f3a",
+    "app": "4f685a42eda35495602a4341e0e2b1e05f363a6152ddfe474e925314fbb8bc3b"
+  },
+  "replay": {
+    "ticks": 900,
+    "leftSeat": "b",
+    "endHash": "19a1242f",
+    "spells": {
+      "a": [
+        "fireball",
+        "frost",
+        "shield",
+        "dispel",
+        "blast",
+        "hellfire"
+      ],
+      "b": [
+        "fireball",
+        "frost",
+        "shield",
+        "dispel",
+        "blast",
+        "hellfire"
+      ]
+    }
+  },
+  "revision": "ca8692a+historical-actor-50b2b1ee0202",
+  "cases": [
+    {
+      "id": "pixel-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "deviceScaleFactor": 1,
+      "errors": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "requestFailures": [
+        {
+          "path": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-45x89-b8c56e9e8d6236b588783b19bc7a6a9369b43ea3902149b1c5cf03940cb7e786.png",
+          "error": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-50x81-cb60cbd41d9308fde1dbdc74851a68e67da19bcd3b9c2d5dd3aa0576ef5c3f88.png",
+          "error": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-44x88-ea596c4d6d1404bc14e994165a73fd43102102e12bac6265471972bb36661aed.png",
+          "error": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-50x80-3c2cd5b65fc3fbf4bdb4f47b422e81e2d033710d87cd085a257b04728b8870ea.png",
+          "error": "net::ERR_ABORTED"
+        }
+      ],
+      "responses": {
+        "200": 266,
+        "404": 1
+      },
+      "reopens": [
+        {
+          "count": 1,
+          "released": {
+            "frames": 222,
+            "firstFrameMs": 251,
+            "position": {
+              "planRevision": 2,
+              "mediaMs": 7727.934000000012,
+              "sceneMs": 7127.934000000012,
+              "tailMs": 0,
+              "phase": "paused",
+              "pauseReason": null
+            },
+            "resources": {
+              "pending": false,
+              "ready": true,
+              "requested": {
+                "planRevision": 2,
+                "mediaMs": 7727.934000000012,
+                "sceneMs": 7127.934000000012,
+                "tailMs": 0,
+                "phase": "playing",
+                "pauseReason": null
+              },
+              "committed": {
+                "planRevision": 2,
+                "mediaMs": 7727.934000000012,
+                "sceneMs": 7127.934000000012,
+                "tailMs": 0,
+                "phase": "paused",
+                "pauseReason": null
+              }
+            },
+            "openingPhases": {
+              "playerCreation": {
+                "time": 1372.8999999985099,
+                "wallMs": 1795320286117,
+                "usedJSHeapSize": 20015502
+              },
+              "trackCompleteBeforeAssets": {
+                "time": 1532.0999999940395,
+                "wallMs": 1795320286276,
+                "usedJSHeapSize": 23614651
+              },
+              "firstMetadataFetch": {
+                "time": 1532.2999999970198,
+                "wallMs": 1795320286277,
+                "usedJSHeapSize": 23825696
+              },
+              "firstImageFetch": {
+                "time": 1595.3999999985099,
+                "wallMs": 1795320286340,
+                "usedJSHeapSize": 20885127
+              },
+              "firstCommittedFrame": {
+                "time": 1623.8999999985099,
+                "wallMs": 1795320286368,
+                "usedJSHeapSize": 21951637
+              }
+            },
+            "debug": {
+              "fx": 0,
+              "captions": 0,
+              "damageTexts": 0,
+              "quality": "high",
+              "speed": 1,
+              "visualTimeMs": 7727.934000000012,
+              "holding": true,
+              "snapshotStorage": null,
+              "resource": {
+                "pending": false,
+                "ready": true,
+                "generation": 223,
+                "requested": {
+                  "planRevision": 2,
+                  "mediaMs": 7727.934000000012,
+                  "sceneMs": 7127.934000000012,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "committed": {
+                  "planRevision": 2,
+                  "mediaMs": 7727.934000000012,
+                  "sceneMs": 7127.934000000012,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "error": null
+              },
+              "residency": {
+                "destroyed": true,
+                "revision": 2,
+                "pool": {
+                  "destroyed": false,
+                  "imageBytes": 0,
+                  "readyBytes": 0,
+                  "pendingBytes": 0,
+                  "coldBytes": 0,
+                  "leasedBytes": 0,
+                  "responseBytes": 0,
+                  "activeLoads": 0,
+                  "leaseCount": 0,
+                  "requestCount": 0,
+                  "peakImageBytes": 7312888,
+                  "peakResponseBytes": 831197,
+                  "maxBytes": 8388608,
+                  "maxConcurrent": 2,
+                  "maxResponseBytes": 2097152,
+                  "images": []
+                },
+                "transport": {
+                  "destroyed": false,
+                  "inputBytes": 0,
+                  "peakInputBytes": 1728724,
+                  "activeLoads": 0,
+                  "peakActive": 2,
+                  "queued": 0,
+                  "receivedBytes": 3949967,
+                  "overruns": 0,
+                  "maxInputBytes": 2097152,
+                  "maxConcurrent": 2
+                },
+                "metadata": {
+                  "serializedBytes": 0,
+                  "estimatedHeapBytes": 400356,
+                  "peakEstimatedHeapBytes": 10547266,
+                  "groupCount": 0,
+                  "groups": [],
+                  "stageCache": {
+                    "limitBytes": 524288,
+                    "retainedBytes": 0,
+                    "constructingBytes": 0,
+                    "peakBytes": 518866,
+                    "evictions": 1,
+                    "keys": []
+                  },
+                  "retainedOnlyWithin6MiB": true,
+                  "estimate": "build-time structural estimates without cross-group sharing discounts; Chrome heap and track/helper overhead required separately"
+                },
+                "variantBytes": 0,
+                "faults": []
+              },
+              "canvas": {
+                "width": 0,
+                "height": 0,
+                "bytes": 0,
+                "budgetTier": "standard",
+                "requestedBudgetTier": "standard"
+              },
+              "variants": {
+                "bytes": 0,
+                "auxPeakBytes": 0
+              },
+              "cpuMs": 1.3999999985098839,
+              "waitMs": 0
+            },
+            "status": "destroyed",
+            "errors": [],
+            "sharedPool": {
+              "destroyed": false,
+              "imageBytes": 0,
+              "readyBytes": 0,
+              "pendingBytes": 0,
+              "coldBytes": 0,
+              "leasedBytes": 0,
+              "responseBytes": 0,
+              "activeLoads": 0,
+              "leaseCount": 0,
+              "requestCount": 0,
+              "peakImageBytes": 7312888,
+              "peakResponseBytes": 831197,
+              "maxBytes": 8388608,
+              "maxConcurrent": 2,
+              "maxResponseBytes": 2097152,
+              "images": []
+            },
+            "canvas": {
+              "width": 0,
+              "height": 0,
+              "cssWidth": 0,
+              "cssHeight": 0
+            },
+            "names": [
+              "本机巫师乙",
+              "本机巫师甲"
+            ]
+          },
+          "heap": {
+            "usedSize": 8088092,
+            "totalSize": 37863424,
+            "embedderHeapUsedSize": 4621904,
+            "backingStorageSize": 926206
+          }
+        },
+        {
+          "count": 10,
+          "released": {
+            "frames": 4,
+            "firstFrameMs": 187.10000000149012,
+            "position": {
+              "planRevision": 1,
+              "mediaMs": 22.099999999998545,
+              "sceneMs": 22.099999999998545,
+              "tailMs": 0,
+              "phase": "playing",
+              "pauseReason": null
+            },
+            "resources": {
+              "pending": false,
+              "ready": true,
+              "requested": {
+                "planRevision": 1,
+                "mediaMs": 0,
+                "sceneMs": 0,
+                "tailMs": 0,
+                "phase": "playing",
+                "pauseReason": null
+              },
+              "committed": {
+                "planRevision": 1,
+                "mediaMs": 0,
+                "sceneMs": 0,
+                "tailMs": 0,
+                "phase": "playing",
+                "pauseReason": null
+              }
+            },
+            "openingPhases": {
+              "playerCreation": {
+                "time": 8436,
+                "wallMs": 1795320293180,
+                "usedJSHeapSize": 18199900
+              },
+              "trackCompleteBeforeAssets": {
+                "time": 8577.59999999404,
+                "wallMs": 1795320293322,
+                "usedJSHeapSize": 24854994
+              },
+              "firstMetadataFetch": {
+                "time": 8577.69999999553,
+                "wallMs": 1795320293322,
+                "usedJSHeapSize": 25418702
+              },
+              "firstImageFetch": {
+                "time": 8604.09999999404,
+                "wallMs": 1795320293348,
+                "usedJSHeapSize": 38941929
+              },
+              "firstCommittedFrame": {
+                "time": 8623.19999999553,
+                "wallMs": 1795320293367,
+                "usedJSHeapSize": 39807245
+              }
+            },
+            "debug": {
+              "fx": 0,
+              "captions": 0,
+              "damageTexts": 0,
+              "quality": "high",
+              "speed": "smart",
+              "visualTimeMs": 22.099999999998545,
+              "holding": true,
+              "snapshotStorage": null,
+              "resource": {
+                "pending": false,
+                "ready": true,
+                "generation": 5,
+                "requested": {
+                  "planRevision": 1,
+                  "mediaMs": 22.099999999998545,
+                  "sceneMs": 22.099999999998545,
+                  "tailMs": 0,
+                  "phase": "playing",
+                  "pauseReason": null
+                },
+                "committed": {
+                  "planRevision": 1,
+                  "mediaMs": 22.099999999998545,
+                  "sceneMs": 22.099999999998545,
+                  "tailMs": 0,
+                  "phase": "playing",
+                  "pauseReason": null
+                },
+                "error": null
+              },
+              "residency": {
+                "destroyed": true,
+                "revision": 11,
+                "pool": {
+                  "destroyed": false,
+                  "imageBytes": 0,
+                  "readyBytes": 0,
+                  "pendingBytes": 0,
+                  "coldBytes": 0,
+                  "leasedBytes": 0,
+                  "responseBytes": 0,
+                  "activeLoads": 0,
+                  "leaseCount": 0,
+                  "requestCount": 0,
+                  "peakImageBytes": 7312888,
+                  "peakResponseBytes": 840779,
+                  "maxBytes": 8388608,
+                  "maxConcurrent": 2,
+                  "maxResponseBytes": 2097152,
+                  "images": []
+                },
+                "transport": {
+                  "destroyed": false,
+                  "inputBytes": 0,
+                  "peakInputBytes": 1728724,
+                  "activeLoads": 0,
+                  "peakActive": 2,
+                  "queued": 0,
+                  "receivedBytes": 17375051,
+                  "overruns": 0,
+                  "maxInputBytes": 2097152,
+                  "maxConcurrent": 2
+                },
+                "metadata": {
+                  "serializedBytes": 0,
+                  "estimatedHeapBytes": 400356,
+                  "peakEstimatedHeapBytes": 13000870,
+                  "groupCount": 0,
+                  "groups": [],
+                  "stageCache": {
+                    "limitBytes": 524288,
+                    "retainedBytes": 0,
+                    "constructingBytes": 0,
+                    "peakBytes": 0,
+                    "evictions": 0,
+                    "keys": []
+                  },
+                  "retainedOnlyWithin6MiB": true,
+                  "estimate": "build-time structural estimates without cross-group sharing discounts; Chrome heap and track/helper overhead required separately"
+                },
+                "variantBytes": 0,
+                "faults": []
+              },
+              "canvas": {
+                "width": 0,
+                "height": 0,
+                "bytes": 0,
+                "budgetTier": "standard",
+                "requestedBudgetTier": "standard"
+              },
+              "variants": {
+                "bytes": 0,
+                "auxPeakBytes": 0
+              },
+              "cpuMs": 0.7999999970197678,
+              "waitMs": 0
+            },
+            "status": "destroyed",
+            "errors": [],
+            "sharedPool": {
+              "destroyed": false,
+              "imageBytes": 0,
+              "readyBytes": 0,
+              "pendingBytes": 0,
+              "coldBytes": 0,
+              "leasedBytes": 0,
+              "responseBytes": 0,
+              "activeLoads": 0,
+              "leaseCount": 0,
+              "requestCount": 0,
+              "peakImageBytes": 7312888,
+              "peakResponseBytes": 840779,
+              "maxBytes": 8388608,
+              "maxConcurrent": 2,
+              "maxResponseBytes": 2097152,
+              "images": []
+            },
+            "canvas": {
+              "width": 0,
+              "height": 0,
+              "cssWidth": 0,
+              "cssHeight": 0
+            },
+            "names": [
+              "本机巫师乙",
+              "本机巫师甲"
+            ]
+          },
+          "heap": {
+            "usedSize": 34646232,
+            "totalSize": 64491520,
+            "embedderHeapUsedSize": 5686528,
+            "backingStorageSize": 6157259
+          }
+        },
+        {
+          "count": 20,
+          "released": {
+            "frames": 4,
+            "firstFrameMs": 198.79999999701977,
+            "position": {
+              "planRevision": 1,
+              "mediaMs": 22.100000000000364,
+              "sceneMs": 22.100000000000364,
+              "tailMs": 0,
+              "phase": "playing",
+              "pauseReason": null
+            },
+            "resources": {
+              "pending": false,
+              "ready": true,
+              "requested": {
+                "planRevision": 1,
+                "mediaMs": 0,
+                "sceneMs": 0,
+                "tailMs": 0,
+                "phase": "playing",
+                "pauseReason": null
+              },
+              "committed": {
+                "planRevision": 1,
+                "mediaMs": 0,
+                "sceneMs": 0,
+                "tailMs": 0,
+                "phase": "playing",
+                "pauseReason": null
+              }
+            },
+            "openingPhases": {
+              "playerCreation": {
+                "time": 12612.89999999851,
+                "wallMs": 1795320297357,
+                "usedJSHeapSize": 40444725
+              },
+              "trackCompleteBeforeAssets": {
+                "time": 12761.59999999404,
+                "wallMs": 1795320297506,
+                "usedJSHeapSize": 10284529
+              },
+              "firstMetadataFetch": {
+                "time": 12761.79999999702,
+                "wallMs": 1795320297506,
+                "usedJSHeapSize": 10848353
+              },
+              "firstImageFetch": {
+                "time": 12790.89999999851,
+                "wallMs": 1795320297535,
+                "usedJSHeapSize": 24959135
+              },
+              "firstCommittedFrame": {
+                "time": 12811.69999999553,
+                "wallMs": 1795320297556,
+                "usedJSHeapSize": 25823374
+              }
+            },
+            "debug": {
+              "fx": 0,
+              "captions": 0,
+              "damageTexts": 0,
+              "quality": "high",
+              "speed": "smart",
+              "visualTimeMs": 22.100000000000364,
+              "holding": true,
+              "snapshotStorage": null,
+              "resource": {
+                "pending": false,
+                "ready": true,
+                "generation": 5,
+                "requested": {
+                  "planRevision": 1,
+                  "mediaMs": 22.100000000000364,
+                  "sceneMs": 22.100000000000364,
+                  "tailMs": 0,
+                  "phase": "playing",
+                  "pauseReason": null
+                },
+                "committed": {
+                  "planRevision": 1,
+                  "mediaMs": 22.100000000000364,
+                  "sceneMs": 22.100000000000364,
+                  "tailMs": 0,
+                  "phase": "playing",
+                  "pauseReason": null
+                },
+                "error": null
+              },
+              "residency": {
+                "destroyed": true,
+                "revision": 21,
+                "pool": {
+                  "destroyed": false,
+                  "imageBytes": 0,
+                  "readyBytes": 0,
+                  "pendingBytes": 0,
+                  "coldBytes": 0,
+                  "leasedBytes": 0,
+                  "responseBytes": 0,
+                  "activeLoads": 0,
+                  "leaseCount": 0,
+                  "requestCount": 0,
+                  "peakImageBytes": 7312888,
+                  "peakResponseBytes": 840779,
+                  "maxBytes": 8388608,
+                  "maxConcurrent": 2,
+                  "maxResponseBytes": 2097152,
+                  "images": []
+                },
+                "transport": {
+                  "destroyed": false,
+                  "inputBytes": 0,
+                  "peakInputBytes": 1728724,
+                  "activeLoads": 0,
+                  "peakActive": 2,
+                  "queued": 0,
+                  "receivedBytes": 32291811,
+                  "overruns": 0,
+                  "maxInputBytes": 2097152,
+                  "maxConcurrent": 2
+                },
+                "metadata": {
+                  "serializedBytes": 0,
+                  "estimatedHeapBytes": 400356,
+                  "peakEstimatedHeapBytes": 13000870,
+                  "groupCount": 0,
+                  "groups": [],
+                  "stageCache": {
+                    "limitBytes": 524288,
+                    "retainedBytes": 0,
+                    "constructingBytes": 0,
+                    "peakBytes": 0,
+                    "evictions": 0,
+                    "keys": []
+                  },
+                  "retainedOnlyWithin6MiB": true,
+                  "estimate": "build-time structural estimates without cross-group sharing discounts; Chrome heap and track/helper overhead required separately"
+                },
+                "variantBytes": 0,
+                "faults": []
+              },
+              "canvas": {
+                "width": 0,
+                "height": 0,
+                "bytes": 0,
+                "budgetTier": "standard",
+                "requestedBudgetTier": "standard"
+              },
+              "variants": {
+                "bytes": 0,
+                "auxPeakBytes": 0
+              },
+              "cpuMs": 0.7999999970197678,
+              "waitMs": 0
+            },
+            "status": "destroyed",
+            "errors": [],
+            "sharedPool": {
+              "destroyed": false,
+              "imageBytes": 0,
+              "readyBytes": 0,
+              "pendingBytes": 0,
+              "coldBytes": 0,
+              "leasedBytes": 0,
+              "responseBytes": 0,
+              "activeLoads": 0,
+              "leaseCount": 0,
+              "requestCount": 0,
+              "peakImageBytes": 7312888,
+              "peakResponseBytes": 840779,
+              "maxBytes": 8388608,
+              "maxConcurrent": 2,
+              "maxResponseBytes": 2097152,
+              "images": []
+            },
+            "canvas": {
+              "width": 0,
+              "height": 0,
+              "cssWidth": 0,
+              "cssHeight": 0
+            },
+            "names": [
+              "本机巫师乙",
+              "本机巫师甲"
+            ]
+          },
+          "heap": {
+            "usedSize": 8517220,
+            "totalSize": 69058560,
+            "embedderHeapUsedSize": 3333488,
+            "backingStorageSize": 4109767
+          }
+        }
+      ],
+      "fixture": {
+        "style": "pixel",
+        "selection": {
+          "metric": "maximum sum of unique selected whole-group metadataBounds.retainedBytes (v1 index); mixed requires a handpainted actor",
+          "retained": 8455476,
+          "spells": {
+            "a": [
+              "stun",
+              "disarm",
+              "petrify",
+              "impede",
+              "shatter",
+              "guardian"
+            ],
+            "b": [
+              "fireball",
+              "frost",
+              "silence",
+              "dance",
+              "guardian",
+              "hang"
+            ]
+          },
+          "appearances": {
+            "presetA": 1,
+            "presetB": 3,
+            "guardianA": "wolf",
+            "guardianB": "otter"
+          }
+        },
+        "releases": [
+          "dance",
+          "disarm",
+          "fireball",
+          "frost",
+          "guardian",
+          "hang",
+          "impede",
+          "petrify",
+          "shatter",
+          "silence",
+          "stun"
+        ],
+        "endHash": "77c3422f",
+        "ticks": 900,
+        "leftSeat": "b",
+        "winner": "a",
+        "reason": "time",
+        "hp": {
+          "a": 90,
+          "b": 80
+        },
+        "spells": {
+          "a": [
+            "stun",
+            "disarm",
+            "petrify",
+            "impede",
+            "shatter",
+            "guardian"
+          ],
+          "b": [
+            "fireball",
+            "frost",
+            "silence",
+            "dance",
+            "guardian",
+            "hang"
+          ]
+        },
+        "appearances": {
+          "a": {
+            "kind": "preset",
+            "preset": 1,
+            "guardian": "wolf"
+          },
+          "b": {
+            "kind": "preset",
+            "preset": 3,
+            "guardian": "otter"
+          }
+        },
+        "eventCount": 545,
+        "eventsSha256": "efa8bdaa6134f9c3cae572ba92954003259cee01a2598c7999fa35e52ab2272a",
+        "decisionsSha256": "f4dd0d24ca73dd6da16c6f56fe588bfc65e853934cd08ebcee2a26280a50a403",
+        "randomSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "logSha256": "9570e966056890724930ce6b3656748279fc64569cb0f8e93eac2cdc40f70774"
+      },
+      "idlePageHeap": 2400676,
+      "openingHeap": {
+        "initial": {
+          "usedSize": 1783072,
+          "totalSize": 4456448,
+          "embedderHeapUsedSize": 2597536,
+          "backingStorageSize": 619480
+        },
+        "peak": {
+          "usedSize": 11233732,
+          "totalSize": 18202624,
+          "embedderHeapUsedSize": 5035200,
+          "backingStorageSize": 5879846
+        },
+        "last": {
+          "usedSize": 11233732,
+          "totalSize": 18202624,
+          "embedderHeapUsedSize": 5035200,
+          "backingStorageSize": 5879846
+        },
+        "samples": 37,
+        "jsPeakDelta": 9450660,
+        "timeline": [
+          [
+            1795320285354,
+            1783072,
+            619480,
+            2597536
+          ],
+          [
+            1795320285368,
+            2366304,
+            619598,
+            2597536
+          ],
+          [
+            1795320285379,
+            2741204,
+            619727,
+            2597536
+          ],
+          [
+            1795320285392,
+            2758912,
+            619979,
+            2597536
+          ],
+          [
+            1795320285404,
+            2832152,
+            620155,
+            2827024
+          ],
+          [
+            1795320285416,
+            2872112,
+            620340,
+            2943128
+          ],
+          [
+            1795320285426,
+            2879724,
+            620340,
+            2943128
+          ],
+          [
+            1795320285436,
+            2886764,
+            620345,
+            2943128
+          ],
+          [
+            1795320285445,
+            2916852,
+            620394,
+            3043000
+          ],
+          [
+            1795320285457,
+            2944180,
+            620424,
+            3043000
+          ],
+          [
+            1795320285471,
+            2965584,
+            620424,
+            3043000
+          ],
+          [
+            1795320285501,
+            2989480,
+            621560,
+            3436328
+          ],
+          [
+            1795320285524,
+            3742260,
+            621686,
+            3428944
+          ],
+          [
+            1795320285535,
+            3047896,
+            621686,
+            3428944
+          ],
+          [
+            1795320285546,
+            3047896,
+            621686,
+            3428944
+          ],
+          [
+            1795320285558,
+            3047896,
+            621686,
+            3428944
+          ],
+          [
+            1795320285569,
+            3048308,
+            621686,
+            3538240
+          ],
+          [
+            1795320285579,
+            3048308,
+            621686,
+            3538240
+          ],
+          [
+            1795320285592,
+            3068744,
+            621713,
+            3546344
+          ],
+          [
+            1795320285608,
+            3109160,
+            621756,
+            3799408
+          ],
+          [
+            1795320285625,
+            3163388,
+            621813,
+            3907312
+          ],
+          [
+            1795320285643,
+            3888144,
+            676208,
+            3907312
+          ],
+          [
+            1795320285655,
+            4193004,
+            794483,
+            4054016
+          ],
+          [
+            1795320285675,
+            5600244,
+            1014686,
+            4054016
+          ],
+          [
+            1795320285691,
+            5772756,
+            1124564,
+            4054016
+          ],
+          [
+            1795320285706,
+            5473720,
+            1207255,
+            4054016
+          ],
+          [
+            1795320285722,
+            5315512,
+            1317339,
+            4054016
+          ],
+          [
+            1795320285738,
+            5003816,
+            1426450,
+            4054016
+          ],
+          [
+            1795320285754,
+            5090884,
+            1540519,
+            4054016
+          ],
+          [
+            1795320285770,
+            5064448,
+            1650185,
+            4054016
+          ],
+          [
+            1795320285785,
+            4834768,
+            1759615,
+            4162104
+          ],
+          [
+            1795320285793,
+            4883192,
+            2314150,
+            4162104
+          ],
+          [
+            1795320285810,
+            7062708,
+            3982351,
+            4162104
+          ],
+          [
+            1795320285837,
+            10075588,
+            5104275,
+            4289568
+          ],
+          [
+            1795320285848,
+            10126936,
+            5474354,
+            4409624
+          ],
+          [
+            1795320285871,
+            10641408,
+            5879798,
+            5035200
+          ],
+          [
+            1795320285884,
+            11233732,
+            5879846,
+            5035200
+          ]
+        ]
+      },
+      "first": {
+        "frames": 3,
+        "firstFrameMs": 227.80000000447035,
+        "position": {
+          "planRevision": 1,
+          "mediaMs": 11.099999999999909,
+          "sceneMs": 11.099999999999909,
+          "tailMs": 0,
+          "phase": "playing",
+          "pauseReason": null
+        },
+        "resources": {
+          "pending": false,
+          "ready": true,
+          "requested": {
+            "planRevision": 1,
+            "mediaMs": 0,
+            "sceneMs": 0,
+            "tailMs": 0,
+            "phase": "playing",
+            "pauseReason": null
+          },
+          "committed": {
+            "planRevision": 1,
+            "mediaMs": 0,
+            "sceneMs": 0,
+            "tailMs": 0,
+            "phase": "playing",
+            "pauseReason": null
+          }
+        },
+        "openingPhases": {
+          "playerCreation": {
+            "time": 892,
+            "wallMs": 1795320285636,
+            "usedJSHeapSize": 3895336
+          },
+          "trackCompleteBeforeAssets": {
+            "time": 1045.1999999955297,
+            "wallMs": 1795320285790,
+            "usedJSHeapSize": 6598847
+          },
+          "firstMetadataFetch": {
+            "time": 1046.3999999985099,
+            "wallMs": 1795320285791,
+            "usedJSHeapSize": 7193980
+          },
+          "firstImageFetch": {
+            "time": 1090.6999999955297,
+            "wallMs": 1795320285835,
+            "usedJSHeapSize": 15173093
+          },
+          "firstCommittedFrame": {
+            "time": 1119.8999999985099,
+            "wallMs": 1795320285864,
+            "usedJSHeapSize": 16146093
+          }
+        },
+        "debug": {
+          "fx": 0,
+          "captions": 0,
+          "damageTexts": 0,
+          "quality": "high",
+          "speed": "smart",
+          "visualTimeMs": 11.099999999999909,
+          "holding": false,
+          "snapshotStorage": {
+            "rows": 901,
+            "cacheEntries": 4,
+            "archiveBytes": 271120,
+            "maxSnapshotBytes": 1502,
+            "maxAppliedDeltas": 1,
+            "lastInputExtraBytes": 991,
+            "reconstructionBufferBytes": 3004
+          },
+          "resource": {
+            "pending": false,
+            "ready": true,
+            "generation": 3,
+            "requested": {
+              "planRevision": 1,
+              "mediaMs": 11.099999999999909,
+              "sceneMs": 11.099999999999909,
+              "tailMs": 0,
+              "phase": "playing",
+              "pauseReason": null
+            },
+            "committed": {
+              "planRevision": 1,
+              "mediaMs": 11.099999999999909,
+              "sceneMs": 11.099999999999909,
+              "tailMs": 0,
+              "phase": "playing",
+              "pauseReason": null
+            },
+            "error": null
+          },
+          "residency": {
+            "destroyed": false,
+            "revision": 1,
+            "pool": {
+              "destroyed": false,
+              "imageBytes": 3717888,
+              "readyBytes": 3717888,
+              "pendingBytes": 0,
+              "coldBytes": 0,
+              "leasedBytes": 3717888,
+              "responseBytes": 0,
+              "activeLoads": 0,
+              "leaseCount": 1,
+              "requestCount": 0,
+              "peakImageBytes": 3717888,
+              "peakResponseBytes": 831197,
+              "maxBytes": 8388608,
+              "maxConcurrent": 2,
+              "maxResponseBytes": 2097152,
+              "images": [
+                {
+                  "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-44x88-ea596c4d6d1404bc14e994165a73fd43102102e12bac6265471972bb36661aed.png",
+                  "size": [
+                    44,
+                    88
+                  ],
+                  "decodedBytes": 15488,
+                  "compressedBytes": 78754,
+                  "status": "ready",
+                  "abandoned": false,
+                  "leaseCount": 1,
+                  "waiterCount": 0
+                },
+                {
+                  "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-50x80-3c2cd5b65fc3fbf4bdb4f47b422e81e2d033710d87cd085a257b04728b8870ea.png",
+                  "size": [
+                    50,
+                    80
+                  ],
+                  "decodedBytes": 16000,
+                  "compressedBytes": 66916,
+                  "status": "ready",
+                  "abandoned": false,
+                  "leaseCount": 1,
+                  "waiterCount": 0
+                },
+                {
+                  "url": "/games/wizard/sprites/hall-formal-back.png",
+                  "size": [
+                    640,
+                    360
+                  ],
+                  "decodedBytes": 921600,
+                  "compressedBytes": 460459,
+                  "status": "ready",
+                  "abandoned": false,
+                  "leaseCount": 1,
+                  "waiterCount": 0
+                },
+                {
+                  "url": "/games/wizard/sprites/hall-formal-arena.png",
+                  "size": [
+                    640,
+                    360
+                  ],
+                  "decodedBytes": 921600,
+                  "compressedBytes": 370738,
+                  "status": "ready",
+                  "abandoned": false,
+                  "leaseCount": 1,
+                  "waiterCount": 0
+                },
+                {
+                  "url": "/games/wizard/sprites/hall-formal-environment.png",
+                  "size": [
+                    640,
+                    360
+                  ],
+                  "decodedBytes": 921600,
+                  "compressedBytes": 380320,
+                  "status": "ready",
+                  "abandoned": false,
+                  "leaseCount": 1,
+                  "waiterCount": 0
+                },
+                {
+                  "url": "/games/wizard/sprites/hall-formal-front.png",
+                  "size": [
+                    640,
+                    360
+                  ],
+                  "decodedBytes": 921600,
+                  "compressedBytes": 205573,
+                  "status": "ready",
+                  "abandoned": false,
+                  "leaseCount": 1,
+                  "waiterCount": 0
+                }
+              ]
+            },
+            "transport": {
+              "destroyed": false,
+              "inputBytes": 0,
+              "peakInputBytes": 1728724,
+              "activeLoads": 0,
+              "peakActive": 2,
+              "queued": 0,
+              "receivedBytes": 1491676,
+              "overruns": 0,
+              "maxInputBytes": 2097152,
+              "maxConcurrent": 2
+            },
+            "metadata": {
+              "serializedBytes": 1101828,
+              "estimatedHeapBytes": 7478014,
+              "peakEstimatedHeapBytes": 13000870,
+              "groupCount": 2,
+              "groups": [
+                "pixel-wizard-1",
+                "pixel-wizard-3"
+              ],
+              "stageCache": {
+                "limitBytes": 524288,
+                "retainedBytes": 0,
+                "constructingBytes": 0,
+                "peakBytes": 0,
+                "evictions": 0,
+                "keys": []
+              },
+              "retainedOnlyWithin6MiB": false,
+              "estimate": "build-time structural estimates without cross-group sharing discounts; Chrome heap and track/helper overhead required separately"
+            },
+            "variantBytes": 0,
+            "faults": []
+          },
+          "canvas": {
+            "width": 1280,
+            "height": 720,
+            "bytes": 3686400,
+            "budgetTier": "standard",
+            "requestedBudgetTier": "standard"
+          },
+          "variants": {
+            "bytes": 0,
+            "auxPeakBytes": 0
+          },
+          "cpuMs": 1.3000000044703484,
+          "waitMs": 0
+        },
+        "status": "playing",
+        "errors": [],
+        "sharedPool": {
+          "destroyed": false,
+          "imageBytes": 3717888,
+          "readyBytes": 3717888,
+          "pendingBytes": 0,
+          "coldBytes": 0,
+          "leasedBytes": 3717888,
+          "responseBytes": 0,
+          "activeLoads": 0,
+          "leaseCount": 1,
+          "requestCount": 0,
+          "peakImageBytes": 3717888,
+          "peakResponseBytes": 831197,
+          "maxBytes": 8388608,
+          "maxConcurrent": 2,
+          "maxResponseBytes": 2097152,
+          "images": [
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-44x88-ea596c4d6d1404bc14e994165a73fd43102102e12bac6265471972bb36661aed.png",
+              "size": [
+                44,
+                88
+              ],
+              "decodedBytes": 15488,
+              "compressedBytes": 78754,
+              "status": "ready",
+              "abandoned": false,
+              "leaseCount": 1,
+              "waiterCount": 0
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-50x80-3c2cd5b65fc3fbf4bdb4f47b422e81e2d033710d87cd085a257b04728b8870ea.png",
+              "size": [
+                50,
+                80
+              ],
+              "decodedBytes": 16000,
+              "compressedBytes": 66916,
+              "status": "ready",
+              "abandoned": false,
+              "leaseCount": 1,
+              "waiterCount": 0
+            },
+            {
+              "url": "/games/wizard/sprites/hall-formal-back.png",
+              "size": [
+                640,
+                360
+              ],
+              "decodedBytes": 921600,
+              "compressedBytes": 460459,
+              "status": "ready",
+              "abandoned": false,
+              "leaseCount": 1,
+              "waiterCount": 0
+            },
+            {
+              "url": "/games/wizard/sprites/hall-formal-arena.png",
+              "size": [
+                640,
+                360
+              ],
+              "decodedBytes": 921600,
+              "compressedBytes": 370738,
+              "status": "ready",
+              "abandoned": false,
+              "leaseCount": 1,
+              "waiterCount": 0
+            },
+            {
+              "url": "/games/wizard/sprites/hall-formal-environment.png",
+              "size": [
+                640,
+                360
+              ],
+              "decodedBytes": 921600,
+              "compressedBytes": 380320,
+              "status": "ready",
+              "abandoned": false,
+              "leaseCount": 1,
+              "waiterCount": 0
+            },
+            {
+              "url": "/games/wizard/sprites/hall-formal-front.png",
+              "size": [
+                640,
+                360
+              ],
+              "decodedBytes": 921600,
+              "compressedBytes": 205573,
+              "status": "ready",
+              "abandoned": false,
+              "leaseCount": 1,
+              "waiterCount": 0
+            }
+          ]
+        },
+        "canvas": {
+          "width": 1280,
+          "height": 720,
+          "cssWidth": 992,
+          "cssHeight": 557
+        },
+        "names": [
+          "本机巫师乙",
+          "本机巫师甲"
+        ]
+      },
+      "seekHeap": {
+        "initial": {
+          "usedSize": 11830676,
+          "totalSize": 18202624,
+          "embedderHeapUsedSize": 5035200,
+          "backingStorageSize": 5879850
+        },
+        "peak": {
+          "usedSize": 13240180,
+          "totalSize": 18726912,
+          "embedderHeapUsedSize": 5273928,
+          "backingStorageSize": 5971187
+        },
+        "last": {
+          "usedSize": 13240180,
+          "totalSize": 18726912,
+          "embedderHeapUsedSize": 5273928,
+          "backingStorageSize": 5971187
+        },
+        "samples": 8,
+        "jsPeakDelta": 1409504,
+        "timeline": [
+          [
+            1795320285904,
+            11830676,
+            5879850,
+            5035200
+          ],
+          [
+            1795320285917,
+            12640448,
+            5893940,
+            5035200
+          ],
+          [
+            1795320285926,
+            12729960,
+            5921545,
+            5035200
+          ],
+          [
+            1795320285937,
+            13074596,
+            5962590,
+            5035200
+          ],
+          [
+            1795320285945,
+            13129184,
+            5970409,
+            5108032
+          ],
+          [
+            1795320285955,
+            13150440,
+            5971101,
+            5108032
+          ],
+          [
+            1795320285968,
+            13240180,
+            5971187,
+            5273928
+          ],
+          [
+            1795320285984,
+            13240180,
+            5971187,
+            5273928
+          ]
+        ]
+      },
+      "seek": {
+        "frames": 6,
+        "firstFrameMs": 227.80000000447035,
+        "position": {
+          "planRevision": 1,
+          "mediaMs": 6100,
+          "sceneMs": 5500,
+          "tailMs": 0,
+          "phase": "paused",
+          "pauseReason": null
+        },
+        "resources": {
+          "pending": false,
+          "ready": true,
+          "requested": {
+            "planRevision": 1,
+            "mediaMs": 6100,
+            "sceneMs": 5500,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "committed": {
+            "planRevision": 1,
+            "mediaMs": 6100,
+            "sceneMs": 5500,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          }
+        },
+        "openingPhases": {
+          "playerCreation": {
+            "time": 892,
+            "wallMs": 1795320285636,
+            "usedJSHeapSize": 3895336
+          },
+          "trackCompleteBeforeAssets": {
+            "time": 1045.1999999955297,
+            "wallMs": 1795320285790,
+            "usedJSHeapSize": 6598847
+          },
+          "firstMetadataFetch": {
+            "time": 1046.3999999985099,
+            "wallMs": 1795320285791,
+            "usedJSHeapSize": 7193980
+          },
+          "firstImageFetch": {
+            "time": 1090.6999999955297,
+            "wallMs": 1795320285835,
+            "usedJSHeapSize": 15173093
+          },
+          "firstCommittedFrame": {
+            "time": 1119.8999999985099,
+            "wallMs": 1795320285864,
+            "usedJSHeapSize": 16146093
+          }
+        },
+        "debug": {
+          "fx": 3,
+          "captions": 3,
+          "damageTexts": 0,
+          "quality": "high",
+          "speed": "smart",
+          "visualTimeMs": 6100,
+          "holding": true,
+          "snapshotStorage": {
+            "rows": 901,
+            "cacheEntries": 4,
+            "archiveBytes": 271120,
+            "maxSnapshotBytes": 1502,
+            "maxAppliedDeltas": 15,
+            "lastInputExtraBytes": 991,
+            "reconstructionBufferBytes": 3004
+          },
+          "resource": {
+            "pending": false,
+            "ready": true,
+            "generation": 8,
+            "requested": {
+              "planRevision": 1,
+              "mediaMs": 6100,
+              "sceneMs": 5500,
+              "tailMs": 0,
+              "phase": "paused",
+              "pauseReason": null
+            },
+            "committed": {
+              "planRevision": 1,
+              "mediaMs": 6100,
+              "sceneMs": 5500,
+              "tailMs": 0,
+              "phase": "paused",
+              "pauseReason": null
+            },
+            "error": null
+          },
+          "residency": {
+            "destroyed": false,
+            "revision": 1,
+            "pool": {
+              "destroyed": false,
+              "imageBytes": 3818212,
+              "readyBytes": 3818212,
+              "pendingBytes": 0,
+              "coldBytes": 31488,
+              "leasedBytes": 3786724,
+              "responseBytes": 0,
+              "activeLoads": 0,
+              "leaseCount": 1,
+              "requestCount": 0,
+              "peakImageBytes": 3818212,
+              "peakResponseBytes": 831197,
+              "maxBytes": 8388608,
+              "maxConcurrent": 2,
+              "maxResponseBytes": 2097152,
+              "images": [
+                {
+                  "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-44x88-ea596c4d6d1404bc14e994165a73fd43102102e12bac6265471972bb36661aed.png",
+                  "size": [
+                    44,
+                    88
+                  ],
+                  "decodedBytes": 15488,
+                  "compressedBytes": 78754,
+                  "status": "ready",
+                  "abandoned": false,
+                  "leaseCount": 0,
+                  "waiterCount": 0
+                },
+                {
+                  "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-50x80-3c2cd5b65fc3fbf4bdb4f47b422e81e2d033710d87cd085a257b04728b8870ea.png",
+                  "size": [
+                    50,
+                    80
+                  ],
+                  "decodedBytes": 16000,
+                  "compressedBytes": 66916,
+                  "status": "ready",
+                  "abandoned": false,
+                  "leaseCount": 0,
+                  "waiterCount": 0
+                },
+                {
+                  "url": "/games/wizard/sprites/hall-formal-back.png",
+                  "size": [
+                    640,
+                    360
+                  ],
+                  "decodedBytes": 921600,
+                  "compressedBytes": 460459,
+                  "status": "ready",
+                  "abandoned": false,
+                  "leaseCount": 1,
+                  "waiterCount": 0
+                },
+                {
+                  "url": "/games/wizard/sprites/hall-formal-arena.png",
+                  "size": [
+                    640,
+                    360
+                  ],
+                  "decodedBytes": 921600,
+                  "compressedBytes": 370738,
+                  "status": "ready",
+                  "abandoned": false,
+                  "leaseCount": 1,
+                  "waiterCount": 0
+                },
+                {
+                  "url": "/games/wizard/sprites/hall-formal-environment.png",
+                  "size": [
+                    640,
+                    360
+                  ],
+                  "decodedBytes": 921600,
+                  "compressedBytes": 380320,
+                  "status": "ready",
+                  "abandoned": false,
+                  "leaseCount": 1,
+                  "waiterCount": 0
+                },
+                {
+                  "url": "/games/wizard/sprites/hall-formal-front.png",
+                  "size": [
+                    640,
+                    360
+                  ],
+                  "decodedBytes": 921600,
+                  "compressedBytes": 205573,
+                  "status": "ready",
+                  "abandoned": false,
+                  "leaseCount": 1,
+                  "waiterCount": 0
+                },
+                {
+                  "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-71x87-d4901cb8230107a7f77eae85e3cf7644e2a3e79a5873184acd67948538d0f819.png",
+                  "size": [
+                    71,
+                    87
+                  ],
+                  "decodedBytes": 24708,
+                  "compressedBytes": 78820,
+                  "status": "ready",
+                  "abandoned": false,
+                  "leaseCount": 1,
+                  "waiterCount": 0
+                },
+                {
+                  "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-61x93-412bbab4aba2a11dbd3439d8dbad4b720f9109284deb8974559600f0ab8237fc.png",
+                  "size": [
+                    61,
+                    93
+                  ],
+                  "decodedBytes": 22692,
+                  "compressedBytes": 67918,
+                  "status": "ready",
+                  "abandoned": false,
+                  "leaseCount": 1,
+                  "waiterCount": 0
+                },
+                {
+                  "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-41x23-04617294474e43a9d36e222fafbd9b6238945c377a6fa5873b39dfca07645dde.png",
+                  "size": [
+                    41,
+                    23
+                  ],
+                  "decodedBytes": 3772,
+                  "compressedBytes": 66313,
+                  "status": "ready",
+                  "abandoned": false,
+                  "leaseCount": 1,
+                  "waiterCount": 0
+                },
+                {
+                  "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-52a4635a6ceb9941a3ca8c439927e44924213b7209d6c0dcd7bf622eb6982b1a.png",
+                  "size": [
+                    64,
+                    64
+                  ],
+                  "decodedBytes": 16384,
+                  "compressedBytes": 66412,
+                  "status": "ready",
+                  "abandoned": false,
+                  "leaseCount": 1,
+                  "waiterCount": 0
+                },
+                {
+                  "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-e1fd82ca73c97f8e449acf4a848146f918e7246f9f199db42fb16ac523e6ece2.png",
+                  "size": [
+                    64,
+                    64
+                  ],
+                  "decodedBytes": 16384,
+                  "compressedBytes": 66130,
+                  "status": "ready",
+                  "abandoned": false,
+                  "leaseCount": 1,
+                  "waiterCount": 0
+                },
+                {
+                  "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-da1fb65ef2577cc322faa17060b2dd5bb9fe65b93ca21d4d4c3622612c4543da.png",
+                  "size": [
+                    64,
+                    64
+                  ],
+                  "decodedBytes": 16384,
+                  "compressedBytes": 66808,
+                  "status": "ready",
+                  "abandoned": false,
+                  "leaseCount": 1,
+                  "waiterCount": 0
+                }
+              ]
+            },
+            "transport": {
+              "destroyed": false,
+              "inputBytes": 0,
+              "peakInputBytes": 1728724,
+              "activeLoads": 0,
+              "peakActive": 2,
+              "queued": 0,
+              "receivedBytes": 1518669,
+              "overruns": 0,
+              "maxInputBytes": 2097152,
+              "maxConcurrent": 2
+            },
+            "metadata": {
+              "serializedBytes": 1122426,
+              "estimatedHeapBytes": 7593948,
+              "peakEstimatedHeapBytes": 13000870,
+              "groupCount": 2,
+              "groups": [
+                "pixel-wizard-1",
+                "pixel-wizard-3"
+              ],
+              "stageCache": {
+                "limitBytes": 524288,
+                "retainedBytes": 115934,
+                "constructingBytes": 0,
+                "peakBytes": 157448,
+                "evictions": 0,
+                "keys": [
+                  "pixel-guardian-otter/guard",
+                  "pixel-spell-hang/cast",
+                  "pixel-spell-hang/flight",
+                  "pixel-spell-guardian/cast"
+                ]
+              },
+              "retainedOnlyWithin6MiB": false,
+              "estimate": "build-time structural estimates without cross-group sharing discounts; Chrome heap and track/helper overhead required separately"
+            },
+            "variantBytes": 0,
+            "faults": []
+          },
+          "canvas": {
+            "width": 1280,
+            "height": 720,
+            "bytes": 3686400,
+            "budgetTier": "standard",
+            "requestedBudgetTier": "standard"
+          },
+          "variants": {
+            "bytes": 0,
+            "auxPeakBytes": 0
+          },
+          "cpuMs": 5.200000002980232,
+          "waitMs": 47.79999999701977
+        },
+        "status": "paused",
+        "errors": [],
+        "sharedPool": {
+          "destroyed": false,
+          "imageBytes": 3818212,
+          "readyBytes": 3818212,
+          "pendingBytes": 0,
+          "coldBytes": 31488,
+          "leasedBytes": 3786724,
+          "responseBytes": 0,
+          "activeLoads": 0,
+          "leaseCount": 1,
+          "requestCount": 0,
+          "peakImageBytes": 3818212,
+          "peakResponseBytes": 831197,
+          "maxBytes": 8388608,
+          "maxConcurrent": 2,
+          "maxResponseBytes": 2097152,
+          "images": [
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-44x88-ea596c4d6d1404bc14e994165a73fd43102102e12bac6265471972bb36661aed.png",
+              "size": [
+                44,
+                88
+              ],
+              "decodedBytes": 15488,
+              "compressedBytes": 78754,
+              "status": "ready",
+              "abandoned": false,
+              "leaseCount": 0,
+              "waiterCount": 0
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-50x80-3c2cd5b65fc3fbf4bdb4f47b422e81e2d033710d87cd085a257b04728b8870ea.png",
+              "size": [
+                50,
+                80
+              ],
+              "decodedBytes": 16000,
+              "compressedBytes": 66916,
+              "status": "ready",
+              "abandoned": false,
+              "leaseCount": 0,
+              "waiterCount": 0
+            },
+            {
+              "url": "/games/wizard/sprites/hall-formal-back.png",
+              "size": [
+                640,
+                360
+              ],
+              "decodedBytes": 921600,
+              "compressedBytes": 460459,
+              "status": "ready",
+              "abandoned": false,
+              "leaseCount": 1,
+              "waiterCount": 0
+            },
+            {
+              "url": "/games/wizard/sprites/hall-formal-arena.png",
+              "size": [
+                640,
+                360
+              ],
+              "decodedBytes": 921600,
+              "compressedBytes": 370738,
+              "status": "ready",
+              "abandoned": false,
+              "leaseCount": 1,
+              "waiterCount": 0
+            },
+            {
+              "url": "/games/wizard/sprites/hall-formal-environment.png",
+              "size": [
+                640,
+                360
+              ],
+              "decodedBytes": 921600,
+              "compressedBytes": 380320,
+              "status": "ready",
+              "abandoned": false,
+              "leaseCount": 1,
+              "waiterCount": 0
+            },
+            {
+              "url": "/games/wizard/sprites/hall-formal-front.png",
+              "size": [
+                640,
+                360
+              ],
+              "decodedBytes": 921600,
+              "compressedBytes": 205573,
+              "status": "ready",
+              "abandoned": false,
+              "leaseCount": 1,
+              "waiterCount": 0
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-71x87-d4901cb8230107a7f77eae85e3cf7644e2a3e79a5873184acd67948538d0f819.png",
+              "size": [
+                71,
+                87
+              ],
+              "decodedBytes": 24708,
+              "compressedBytes": 78820,
+              "status": "ready",
+              "abandoned": false,
+              "leaseCount": 1,
+              "waiterCount": 0
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-61x93-412bbab4aba2a11dbd3439d8dbad4b720f9109284deb8974559600f0ab8237fc.png",
+              "size": [
+                61,
+                93
+              ],
+              "decodedBytes": 22692,
+              "compressedBytes": 67918,
+              "status": "ready",
+              "abandoned": false,
+              "leaseCount": 1,
+              "waiterCount": 0
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-41x23-04617294474e43a9d36e222fafbd9b6238945c377a6fa5873b39dfca07645dde.png",
+              "size": [
+                41,
+                23
+              ],
+              "decodedBytes": 3772,
+              "compressedBytes": 66313,
+              "status": "ready",
+              "abandoned": false,
+              "leaseCount": 1,
+              "waiterCount": 0
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-52a4635a6ceb9941a3ca8c439927e44924213b7209d6c0dcd7bf622eb6982b1a.png",
+              "size": [
+                64,
+                64
+              ],
+              "decodedBytes": 16384,
+              "compressedBytes": 66412,
+              "status": "ready",
+              "abandoned": false,
+              "leaseCount": 1,
+              "waiterCount": 0
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-e1fd82ca73c97f8e449acf4a848146f918e7246f9f199db42fb16ac523e6ece2.png",
+              "size": [
+                64,
+                64
+              ],
+              "decodedBytes": 16384,
+              "compressedBytes": 66130,
+              "status": "ready",
+              "abandoned": false,
+              "leaseCount": 1,
+              "waiterCount": 0
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-da1fb65ef2577cc322faa17060b2dd5bb9fe65b93ca21d4d4c3622612c4543da.png",
+              "size": [
+                64,
+                64
+              ],
+              "decodedBytes": 16384,
+              "compressedBytes": 66808,
+              "status": "ready",
+              "abandoned": false,
+              "leaseCount": 1,
+              "waiterCount": 0
+            }
+          ]
+        },
+        "canvas": {
+          "width": 1280,
+          "height": 720,
+          "cssWidth": 992,
+          "cssHeight": 557
+        },
+        "names": [
+          "本机巫师乙",
+          "本机巫师甲"
+        ]
+      },
+      "switchHeap": {
+        "initial": {
+          "usedSize": 13579344,
+          "totalSize": 19251200,
+          "embedderHeapUsedSize": 5284880,
+          "backingStorageSize": 5971271
+        },
+        "peak": {
+          "usedSize": 18305532,
+          "totalSize": 27418624,
+          "embedderHeapUsedSize": 6213496,
+          "backingStorageSize": 9722324
+        },
+        "last": {
+          "usedSize": 12598688,
+          "totalSize": 27377664,
+          "embedderHeapUsedSize": 6213496,
+          "backingStorageSize": 9722324
+        },
+        "samples": 19,
+        "jsPeakDelta": 4726188,
+        "timeline": [
+          [
+            1795320286113,
+            13579344,
+            5971271,
+            5284880
+          ],
+          [
+            1795320286123,
+            16064104,
+            6087987,
+            5541160
+          ],
+          [
+            1795320286140,
+            11558604,
+            6310620,
+            5541160
+          ],
+          [
+            1795320286157,
+            13107540,
+            6416456,
+            5541160
+          ],
+          [
+            1795320286172,
+            14348124,
+            6497531,
+            5541160
+          ],
+          [
+            1795320286197,
+            10324100,
+            6649475,
+            5541160
+          ],
+          [
+            1795320286213,
+            11830064,
+            6758586,
+            5541160
+          ],
+          [
+            1795320286229,
+            12862144,
+            6830620,
+            5541160
+          ],
+          [
+            1795320286246,
+            14466424,
+            6946064,
+            5541160
+          ],
+          [
+            1795320286260,
+            15462432,
+            7019238,
+            5541160
+          ],
+          [
+            1795320286275,
+            16522468,
+            7091751,
+            5541160
+          ],
+          [
+            1795320286288,
+            18305532,
+            8246773,
+            5541160
+          ],
+          [
+            1795320286307,
+            10822284,
+            8503236,
+            5541160
+          ],
+          [
+            1795320286329,
+            18023236,
+            8816436,
+            5541160
+          ],
+          [
+            1795320286337,
+            11818208,
+            8829346,
+            5655816
+          ],
+          [
+            1795320286346,
+            12079312,
+            8950306,
+            5668344
+          ],
+          [
+            1795320286355,
+            12142360,
+            9317277,
+            5915904
+          ],
+          [
+            1795320286376,
+            12598676,
+            9722324,
+            6213496
+          ],
+          [
+            1795320286392,
+            12598688,
+            9722324,
+            6213496
+          ]
+        ]
+      },
+      "switch": {
+        "frames": 1,
+        "firstFrameMs": 251,
+        "position": {
+          "planRevision": 1,
+          "mediaMs": 6100,
+          "sceneMs": 5500,
+          "tailMs": 0,
+          "phase": "paused",
+          "pauseReason": null
+        },
+        "resources": {
+          "pending": false,
+          "ready": true,
+          "requested": {
+            "planRevision": 1,
+            "mediaMs": 6100,
+            "sceneMs": 5500,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "committed": {
+            "planRevision": 1,
+            "mediaMs": 6100,
+            "sceneMs": 5500,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          }
+        },
+        "openingPhases": {
+          "playerCreation": {
+            "time": 1372.8999999985099,
+            "wallMs": 1795320286117,
+            "usedJSHeapSize": 20015502
+          },
+          "trackCompleteBeforeAssets": {
+            "time": 1532.0999999940395,
+            "wallMs": 1795320286276,
+            "usedJSHeapSize": 23614651
+          },
+          "firstMetadataFetch": {
+            "time": 1532.2999999970198,
+            "wallMs": 1795320286277,
+            "usedJSHeapSize": 23825696
+          },
+          "firstImageFetch": {
+            "time": 1595.3999999985099,
+            "wallMs": 1795320286340,
+            "usedJSHeapSize": 20885127
+          },
+          "firstCommittedFrame": {
+            "time": 1623.8999999985099,
+            "wallMs": 1795320286368,
+            "usedJSHeapSize": 21951637
+          }
+        },
+        "debug": {
+          "fx": 3,
+          "captions": 3,
+          "damageTexts": 0,
+          "quality": "high",
+          "speed": "smart",
+          "visualTimeMs": 6100,
+          "holding": true,
+          "snapshotStorage": {
+            "rows": 901,
+            "cacheEntries": 4,
+            "archiveBytes": 271120,
+            "maxSnapshotBytes": 1502,
+            "maxAppliedDeltas": 15,
+            "lastInputExtraBytes": 991,
+            "reconstructionBufferBytes": 3004
+          },
+          "resource": {
+            "pending": false,
+            "ready": true,
+            "generation": 1,
+            "requested": {
+              "planRevision": 1,
+              "mediaMs": 6100,
+              "sceneMs": 5500,
+              "tailMs": 0,
+              "phase": "paused",
+              "pauseReason": null
+            },
+            "committed": {
+              "planRevision": 1,
+              "mediaMs": 6100,
+              "sceneMs": 5500,
+              "tailMs": 0,
+              "phase": "paused",
+              "pauseReason": null
+            },
+            "error": null
+          },
+          "residency": {
+            "destroyed": false,
+            "revision": 2,
+            "pool": {
+              "destroyed": false,
+              "imageBytes": 3877216,
+              "readyBytes": 3877216,
+              "pendingBytes": 0,
+              "coldBytes": 0,
+              "leasedBytes": 3877216,
+              "responseBytes": 0,
+              "activeLoads": 0,
+              "leaseCount": 1,
+              "requestCount": 0,
+              "peakImageBytes": 3877216,
+              "peakResponseBytes": 831197,
+              "maxBytes": 8388608,
+              "maxConcurrent": 2,
+              "maxResponseBytes": 2097152,
+              "images": [
+                {
+                  "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-160x180-7417b641a4f46225dbb96f0a992be64fb1dac876553a047d758d2c4c7b79ba0a.png",
+                  "size": [
+                    160,
+                    180
+                  ],
+                  "decodedBytes": 115200,
+                  "compressedBytes": 236674,
+                  "status": "ready",
+                  "abandoned": false,
+                  "leaseCount": 1,
+                  "waiterCount": 0
+                },
+                {
+                  "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-61x93-412bbab4aba2a11dbd3439d8dbad4b720f9109284deb8974559600f0ab8237fc.png",
+                  "size": [
+                    61,
+                    93
+                  ],
+                  "decodedBytes": 22692,
+                  "compressedBytes": 67918,
+                  "status": "ready",
+                  "abandoned": false,
+                  "leaseCount": 1,
+                  "waiterCount": 0
+                },
+                {
+                  "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-41x23-04617294474e43a9d36e222fafbd9b6238945c377a6fa5873b39dfca07645dde.png",
+                  "size": [
+                    41,
+                    23
+                  ],
+                  "decodedBytes": 3772,
+                  "compressedBytes": 66313,
+                  "status": "ready",
+                  "abandoned": false,
+                  "leaseCount": 1,
+                  "waiterCount": 0
+                },
+                {
+                  "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-52a4635a6ceb9941a3ca8c439927e44924213b7209d6c0dcd7bf622eb6982b1a.png",
+                  "size": [
+                    64,
+                    64
+                  ],
+                  "decodedBytes": 16384,
+                  "compressedBytes": 66412,
+                  "status": "ready",
+                  "abandoned": false,
+                  "leaseCount": 1,
+                  "waiterCount": 0
+                },
+                {
+                  "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-e1fd82ca73c97f8e449acf4a848146f918e7246f9f199db42fb16ac523e6ece2.png",
+                  "size": [
+                    64,
+                    64
+                  ],
+                  "decodedBytes": 16384,
+                  "compressedBytes": 66130,
+                  "status": "ready",
+                  "abandoned": false,
+                  "leaseCount": 1,
+                  "waiterCount": 0
+                },
+                {
+                  "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-da1fb65ef2577cc322faa17060b2dd5bb9fe65b93ca21d4d4c3622612c4543da.png",
+                  "size": [
+                    64,
+                    64
+                  ],
+                  "decodedBytes": 16384,
+                  "compressedBytes": 66808,
+                  "status": "ready",
+                  "abandoned": false,
+                  "leaseCount": 1,
+                  "waiterCount": 0
+                },
+                {
+                  "url": "/games/wizard/sprites/hall-formal-back.png",
+                  "size": [
+                    640,
+                    360
+                  ],
+                  "decodedBytes": 921600,
+                  "compressedBytes": 460459,
+                  "status": "ready",
+                  "abandoned": false,
+                  "leaseCount": 1,
+                  "waiterCount": 0
+                },
+                {
+                  "url": "/games/wizard/sprites/hall-formal-arena.png",
+                  "size": [
+                    640,
+                    360
+                  ],
+                  "decodedBytes": 921600,
+                  "compressedBytes": 370738,
+                  "status": "ready",
+                  "abandoned": false,
+                  "leaseCount": 1,
+                  "waiterCount": 0
+                },
+                {
+                  "url": "/games/wizard/sprites/hall-formal-environment.png",
+                  "size": [
+                    640,
+                    360
+                  ],
+                  "decodedBytes": 921600,
+                  "compressedBytes": 380320,
+                  "status": "ready",
+                  "abandoned": false,
+                  "leaseCount": 1,
+                  "waiterCount": 0
+                },
+                {
+                  "url": "/games/wizard/sprites/hall-formal-front.png",
+                  "size": [
+                    640,
+                    360
+                  ],
+                  "decodedBytes": 921600,
+                  "compressedBytes": 205573,
+                  "status": "ready",
+                  "abandoned": false,
+                  "leaseCount": 1,
+                  "waiterCount": 0
+                }
+              ]
+            },
+            "transport": {
+              "destroyed": false,
+              "inputBytes": 0,
+              "peakInputBytes": 1728724,
+              "activeLoads": 0,
+              "peakActive": 2,
+              "queued": 0,
+              "receivedBytes": 2731395,
+              "overruns": 0,
+              "maxInputBytes": 2097152,
+              "maxConcurrent": 2
+            },
+            "metadata": {
+              "serializedBytes": 768731,
+              "estimatedHeapBytes": 5140344,
+              "peakEstimatedHeapBytes": 10547266,
+              "groupCount": 2,
+              "groups": [
+                "handpainted-wizard-1",
+                "pixel-wizard-3"
+              ],
+              "stageCache": {
+                "limitBytes": 524288,
+                "retainedBytes": 115934,
+                "constructingBytes": 0,
+                "peakBytes": 157448,
+                "evictions": 0,
+                "keys": [
+                  "pixel-guardian-otter/guard",
+                  "pixel-spell-hang/cast",
+                  "pixel-spell-hang/flight",
+                  "pixel-spell-guardian/cast"
+                ]
+              },
+              "retainedOnlyWithin6MiB": true,
+              "estimate": "build-time structural estimates without cross-group sharing discounts; Chrome heap and track/helper overhead required separately"
+            },
+            "variantBytes": 0,
+            "faults": []
+          },
+          "canvas": {
+            "width": 992,
+            "height": 558,
+            "bytes": 2214144,
+            "budgetTier": "standard",
+            "requestedBudgetTier": "standard"
+          },
+          "variants": {
+            "bytes": 0,
+            "auxPeakBytes": 0
+          },
+          "cpuMs": 2.9000000059604645,
+          "waitMs": 39.899999998509884
+        },
+        "status": "paused",
+        "errors": [],
+        "sharedPool": {
+          "destroyed": false,
+          "imageBytes": 3877216,
+          "readyBytes": 3877216,
+          "pendingBytes": 0,
+          "coldBytes": 0,
+          "leasedBytes": 3877216,
+          "responseBytes": 0,
+          "activeLoads": 0,
+          "leaseCount": 1,
+          "requestCount": 0,
+          "peakImageBytes": 3877216,
+          "peakResponseBytes": 831197,
+          "maxBytes": 8388608,
+          "maxConcurrent": 2,
+          "maxResponseBytes": 2097152,
+          "images": [
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-160x180-7417b641a4f46225dbb96f0a992be64fb1dac876553a047d758d2c4c7b79ba0a.png",
+              "size": [
+                160,
+                180
+              ],
+              "decodedBytes": 115200,
+              "compressedBytes": 236674,
+              "status": "ready",
+              "abandoned": false,
+              "leaseCount": 1,
+              "waiterCount": 0
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-61x93-412bbab4aba2a11dbd3439d8dbad4b720f9109284deb8974559600f0ab8237fc.png",
+              "size": [
+                61,
+                93
+              ],
+              "decodedBytes": 22692,
+              "compressedBytes": 67918,
+              "status": "ready",
+              "abandoned": false,
+              "leaseCount": 1,
+              "waiterCount": 0
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-41x23-04617294474e43a9d36e222fafbd9b6238945c377a6fa5873b39dfca07645dde.png",
+              "size": [
+                41,
+                23
+              ],
+              "decodedBytes": 3772,
+              "compressedBytes": 66313,
+              "status": "ready",
+              "abandoned": false,
+              "leaseCount": 1,
+              "waiterCount": 0
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-52a4635a6ceb9941a3ca8c439927e44924213b7209d6c0dcd7bf622eb6982b1a.png",
+              "size": [
+                64,
+                64
+              ],
+              "decodedBytes": 16384,
+              "compressedBytes": 66412,
+              "status": "ready",
+              "abandoned": false,
+              "leaseCount": 1,
+              "waiterCount": 0
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-e1fd82ca73c97f8e449acf4a848146f918e7246f9f199db42fb16ac523e6ece2.png",
+              "size": [
+                64,
+                64
+              ],
+              "decodedBytes": 16384,
+              "compressedBytes": 66130,
+              "status": "ready",
+              "abandoned": false,
+              "leaseCount": 1,
+              "waiterCount": 0
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-da1fb65ef2577cc322faa17060b2dd5bb9fe65b93ca21d4d4c3622612c4543da.png",
+              "size": [
+                64,
+                64
+              ],
+              "decodedBytes": 16384,
+              "compressedBytes": 66808,
+              "status": "ready",
+              "abandoned": false,
+              "leaseCount": 1,
+              "waiterCount": 0
+            },
+            {
+              "url": "/games/wizard/sprites/hall-formal-back.png",
+              "size": [
+                640,
+                360
+              ],
+              "decodedBytes": 921600,
+              "compressedBytes": 460459,
+              "status": "ready",
+              "abandoned": false,
+              "leaseCount": 1,
+              "waiterCount": 0
+            },
+            {
+              "url": "/games/wizard/sprites/hall-formal-arena.png",
+              "size": [
+                640,
+                360
+              ],
+              "decodedBytes": 921600,
+              "compressedBytes": 370738,
+              "status": "ready",
+              "abandoned": false,
+              "leaseCount": 1,
+              "waiterCount": 0
+            },
+            {
+              "url": "/games/wizard/sprites/hall-formal-environment.png",
+              "size": [
+                640,
+                360
+              ],
+              "decodedBytes": 921600,
+              "compressedBytes": 380320,
+              "status": "ready",
+              "abandoned": false,
+              "leaseCount": 1,
+              "waiterCount": 0
+            },
+            {
+              "url": "/games/wizard/sprites/hall-formal-front.png",
+              "size": [
+                640,
+                360
+              ],
+              "decodedBytes": 921600,
+              "compressedBytes": 205573,
+              "status": "ready",
+              "abandoned": false,
+              "leaseCount": 1,
+              "waiterCount": 0
+            }
+          ]
+        },
+        "canvas": {
+          "width": 992,
+          "height": 558,
+          "cssWidth": 992,
+          "cssHeight": 557
+        },
+        "names": [
+          "本机巫师乙",
+          "本机巫师甲"
+        ]
+      },
+      "playback": {
+        "startMediaMs": 6100,
+        "endMediaMs": 7716.834000000012,
+        "frames": 210,
+        "cpuP95Ms": 1.8000000044703484,
+        "paintGapP95Ms": 22.100000001490116,
+        "coldWaits": 62,
+        "coldWaitP95Ms": 16.299999997019768
+      },
+      "fullscreen": [
+        {
+          "cssWidth": 960,
+          "deviceScaleFactor": 1,
+          "viewport": {
+            "width": 1280,
+            "height": 1000
+          },
+          "fullscreenMode": "native",
+          "width": 960,
+          "height": 540,
+          "bytes": 2073600,
+          "budgetTier": "compact",
+          "requestedBudgetTier": "compact"
+        },
+        {
+          "cssWidth": 960,
+          "deviceScaleFactor": 1,
+          "viewport": {
+            "width": 1280,
+            "height": 1000
+          },
+          "fullscreenMode": "native",
+          "width": 960,
+          "height": 540,
+          "bytes": 2073600,
+          "budgetTier": "standard",
+          "requestedBudgetTier": "standard"
+        },
+        {
+          "cssWidth": 1280,
+          "deviceScaleFactor": 1,
+          "viewport": {
+            "width": 1280,
+            "height": 1000
+          },
+          "fullscreenMode": "native",
+          "width": 1280,
+          "height": 720,
+          "bytes": 3686400,
+          "budgetTier": "compact",
+          "requestedBudgetTier": "compact"
+        },
+        {
+          "cssWidth": 1280,
+          "deviceScaleFactor": 1,
+          "viewport": {
+            "width": 1280,
+            "height": 1000
+          },
+          "fullscreenMode": "native",
+          "width": 1280,
+          "height": 720,
+          "bytes": 3686400,
+          "budgetTier": "standard",
+          "requestedBudgetTier": "standard"
+        },
+        {
+          "cssWidth": 1920,
+          "deviceScaleFactor": 1,
+          "viewport": {
+            "width": 1280,
+            "height": 1000
+          },
+          "fullscreenMode": "native",
+          "width": 1920,
+          "height": 1080,
+          "bytes": 8294400,
+          "budgetTier": "compact",
+          "requestedBudgetTier": "compact"
+        },
+        {
+          "cssWidth": 1920,
+          "deviceScaleFactor": 1,
+          "viewport": {
+            "width": 1280,
+            "height": 1000
+          },
+          "fullscreenMode": "native",
+          "width": 1920,
+          "height": 1080,
+          "bytes": 8294400,
+          "budgetTier": "standard",
+          "requestedBudgetTier": "standard"
+        }
+      ],
+      "stress": {
+        "slow": {
+          "before": {
+            "committed": 0,
+            "frames": 3,
+            "pending": false,
+            "errors": [],
+            "pixels": "458202cdc87ec07d81722dba9769ffafdf22f53e49c482518efbf869a4445b87"
+          },
+          "during": {
+            "committed": 0,
+            "frames": 3,
+            "pending": true,
+            "errors": [],
+            "pixels": "458202cdc87ec07d81722dba9769ffafdf22f53e49c482518efbf869a4445b87"
+          },
+          "after": {
+            "committed": 6100,
+            "frames": 4,
+            "pending": false,
+            "errors": [],
+            "pixels": "9867fc7e805105632658a6cd5f8b4ed1fcb435c2765653a81c6a70f50a62ef31"
+          },
+          "lastTargetSceneMs": 5500
+        },
+        "missing": {
+          "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-44x88-ea596c4d6d1404bc14e994165a73fd43102102e12bac6265471972bb36661aed.png",
+          "injected": 1,
+          "faults": [
+            {
+              "group": "wizard:1",
+              "stage": "pixel-wizard-1",
+              "message": "Resource HTTP 404: /games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-44x88-ea596c4d6d1404bc14e994165a73fd43102102e12bac6265471972bb36661aed.png"
+            }
+          ],
+          "position": {
+            "planRevision": 1,
+            "mediaMs": 0,
+            "sceneMs": 0,
+            "tailMs": 0,
+            "phase": "playing",
+            "pauseReason": null
+          },
+          "ready": true
+        }
+      },
+      "live": {
+        "start": {
+          "sceneMs": 0,
+          "pos": [
+            3,
+            3
+          ]
+        },
+        "moved": {
+          "sceneMs": 11,
+          "pos": [
+            3,
+            3.033
+          ]
+        },
+        "released": {
+          "status": "destroyed",
+          "canvas": [
+            0,
+            0
+          ],
+          "poolBytes": 0,
+          "errors": []
+        }
+      }
+    }
+  ],
+  "errors": [],
+  "cleanup": {
+    "browserClosed": true,
+    "serverExited": true,
+    "chromeExited": true,
+    "temporaryDatabaseDirectoryRemoved": true
+  },
+  "heapTimelineColumns": [
+    "epochMs",
+    "usedSize",
+    "backingStorageSize",
+    "embedderHeapUsedSize"
+  ],
+  "indices": {
+    "runtime": {
+      "rawBytes": 23090,
+      "estimatedRetainedBytes": 100210
+    },
+    "stages": {
+      "rawBytes": 70276,
+      "estimatedRetainedBytes": 300146
+    }
+  },
+  "unmeasured": [
+    "browser compositor cache and independent GPU allocation/release, including driver copies; not measured by the page or the JS heap API"
+  ],
+  "model": {
+    "extraImageCopyBytes": 8388608,
+    "extraCanvasCopyBytes": {
+      "compact": 14745600,
+      "standard": 33177600
+    },
+    "frameVariantsAndExtraCopy": [
+      2097152,
+      2097152
+    ],
+    "auxiliaryLimitBytes": 6291456,
+    "compactLimitBytes": 67108864,
+    "standardLimitBytes": 100663296
+  },
+  "chrome": "157.0.8103.79",
+  "graphicsContext": {
+    "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.101.7092)",
+    "canvas2d": "enabled",
+    "compositing": "enabled"
+  },
+  "processes": {
+    "server": 21980,
+    "chrome": [
+      28908
+    ]
+  },
+  "localCandidateScriptOverride": true,
+  "completed": true,
+  "finished": "2026-11-22T04:04:59.200Z"
+}
