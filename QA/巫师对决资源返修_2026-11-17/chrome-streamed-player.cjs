@@ -48,6 +48,29 @@ function readSources() {
   }));
 }
 const sources = readSources();
+// Change only the script buffers served by the diagnostic. Missing or ambiguous
+// anchors fail loudly when the runtime limit definitions change.
+const experimentOverride = {};
+function patchOnce(name, from, to) {
+  const source = sources[name].toString('utf8');
+  const at = source.indexOf(from);
+  assert.ok(at >= 0 && source.indexOf(from, at + 1) < 0, `${name}: expected exactly one "${from}"`);
+  sources[name] = Buffer.from(source.slice(0, at) + to + source.slice(at + from.length));
+}
+const poolMiB = argument('pool-mib');
+if (poolMiB !== undefined) {
+  assert.match(poolMiB, /^(8|16|24|32)$/);
+  patchOnce('frame-residency', 'maxBytes = 8 * MiB,', `maxBytes = ${poolMiB} * MiB,`);
+  patchOnce('frame-residency', 'maxBytes > 8 * MiB', `maxBytes > ${poolMiB} * MiB`);
+  experimentOverride.poolMiB = Number(poolMiB);
+}
+const stageKiB = argument('stage-kib');
+if (stageKiB !== undefined) {
+  assert.match(stageKiB, /^(512|2048)$/);
+  patchOnce('streamed-assets', 'options.stageCacheBytes ?? 512 * 1024;', `options.stageCacheBytes ?? ${stageKiB} * 1024;`);
+  patchOnce('streamed-assets', 'stageLimit > 512 * 1024', `stageLimit > ${stageKiB} * 1024`);
+  experimentOverride.stageKiB = Number(stageKiB);
+}
 const sourceDigests = () => Object.fromEntries(Object.entries(sources).map(([name, source]) =>
   [name, crypto.createHash('sha256').update(source).digest('hex')]));
 const report = {
@@ -63,6 +86,7 @@ report.indices = {
     estimatedRetainedBytes:require('../../games/wizard/public/stage-index').metadataBounds.indexBytes} : null,
 };
 report.unmeasured = ['browser compositor cache and independent GPU allocation/release, including driver copies; not measured by the page or the JS heap API'];
+report.experimentOverride = Object.keys(experimentOverride).length ? experimentOverride : null;
 report.model = { extraImageCopyBytes:8*1024**2, extraCanvasCopyBytes:{compact:2560*1440*4, standard:3840*2160*4}, frameVariantsAndExtraCopy:[2*1024**2,2*1024**2],
   auxiliaryLimitBytes:6*1024**2, compactLimitBytes:64*1024**2, standardLimitBytes:96*1024**2 };
 
@@ -110,7 +134,11 @@ async function install(context, service) {
 
 async function instrument(page) {
   await page.evaluate(() => {
-    const monitor = window.__resourceQa = { player: null, frame: null, resources: null, created: 0, frames: 0, errors: [] };
+    const monitor = window.__resourceQa = {
+      player: null, frame: null, resources: null, created: 0, frames: 0, errors: [],
+      liveStarts: 0, liveFrame: null,
+      fetches: { png: { total: 0, urls: new Set() }, json: { total: 0, urls: new Set() } },
+    };
     const mark = label => {
       if (monitor.phase && monitor.phase[label] == null) monitor.phase[label] = { time: performance.now(), wallMs: Date.now(), usedJSHeapSize: performance.memory?.usedJSHeapSize ?? null };
     };
@@ -122,12 +150,20 @@ async function instrument(page) {
     const fetch = window.fetch;
     window.fetch = function(input, ...args) {
       const url = typeof input === 'string' ? input : input.url;
-      if (url?.includes('/resources/') && url.endsWith('.json')) mark('firstMetadataFetch');
-      if (url?.includes('/resources/') && url.endsWith('.png')) mark('firstImageFetch');
+      if (url?.includes('/resources/')) {
+        const kind = url.endsWith('.png') ? 'png' : url.endsWith('.json') ? 'json' : null;
+        if (kind) {
+          mark(kind === 'png' ? 'firstImageFetch' : 'firstMetadataFetch');
+          monitor.fetches[kind].total++;
+          monitor.fetches[kind].urls.add(url);
+        }
+      }
       return fetch.call(this, input, ...args);
     };
     const render = window.WizardRender;
     window.WizardRender = { ...render, createLive(canvas, options, hooks) {
+      monitor.liveStarts++;
+      monitor.liveFrame = null;
       monitor.live = render.createLive(canvas, options, {
         ...hooks,
         onFrame(frame) {
@@ -240,6 +276,7 @@ async function measureWholeMatch(page, cdp, idle) {
     q.sample = null;
     return { frames: cpu.length, cpuP95Ms: quantile(cpu), paintGapP95Ms: quantile(gaps), coldSteps: waits.length,
       coldWaitP95Ms: quantile(waits), end: q.frame, endTick: q.player.endTick(), result: q.end,
+      fetches: Object.fromEntries(Object.entries(q.fetches).map(([kind, c]) => [kind, { total: c.total, unique: c.urls.size }])),
       speed: q.player.speed(), visibility: document.visibilityState,
       resultText: document.querySelector('#wzRpResult').textContent, errors: q.errors };
   });
@@ -640,7 +677,9 @@ async function runCase(browser, service, viewport, deviceScaleFactor, id, style 
 
 async function main() {
   const cleanup = [];
-  output = fs.mkdtempSync(path.join(root, '.superpowers/sdd/2026-11-17-wizard-handpainted-resource-repair-plan/chrome-player-'));
+  const outputParent = path.join(root, '.superpowers/sdd/2026-11-17-wizard-handpainted-resource-repair-plan');
+  fs.mkdirSync(outputParent, { recursive: true });
+  output = fs.mkdtempSync(path.join(outputParent, 'chrome-player-'));
   let service, browser;
   let chromeProcessIds = [];
   try {
