@@ -99,6 +99,39 @@ test('shared pool and transport keep total ownership across selection switch, in
 });
 
 const {createTransport}=require('../games/wizard/public/bounded-transport');
+
+test('visible stage JSON preempts an unrelated speculative PNG at the shared input ceiling', async t => {
+  const {createPool} = require('../games/wizard/public/frame-residency');
+  const bytes = pngBytes();
+  const requests = [];
+  let finish;
+  const started = new Promise(resolve => { finish = resolve; });
+  let finishDecode;
+  const transport = createTransport({
+    async fetch(url, {signal}) {
+      requests.push({url, signal});
+      return new Response(url === '/stage' ? '{}' : bytes);
+    },
+    createImageBitmap: () => new Promise(resolve => {
+      finishDecode = () => resolve({width: 128, height: 48, close() {}});
+      finish();
+    }),
+  });
+  const pool = createPool({loadImage: transport.loadImage});
+  t.after(() => { finishDecode?.(); pool.destroy(); transport.destroy(); });
+  const warm = pool.prefetch([{...descriptor(bytes, '/ahead'), fileBytes: bytes.length,
+    inputBound: 2 * 1048576 - 1, compressedBytes: 2 * 1048576 - 1}]);
+  await started;
+  const visible = transport.loadJson({url: '/stage', fileBytes: 2, inputBound: 65542});
+  visible.catch(() => {});
+  assert.equal(requests[0].signal.aborted, true);
+  assert.equal(transport.snapshot().inputBytes, 2 * 1048576 - 1);
+  assert.deepEqual(requests.map(job => job.url), ['/ahead']);
+  finishDecode();
+  assert.deepEqual(await visible, {});
+  assert.equal(await warm, false);
+  assert.deepEqual(requests.map(job => job.url), ['/ahead', '/stage']);
+});
 const pngBytes=()=>new Uint8Array(fs.readFileSync(path.join(__dirname,'../games/wizard/public/sprites/wizard-01.png')));
 function descriptor(bytes,id='/png'){return {url:id,size:[128,48],fileBytes:bytes.length,compressedBytes:bytes.length*3+65536};}
 test('transport globally gates JSON/PNG together to two concurrent requests and includes copies in 2MiB reservations',async()=>{

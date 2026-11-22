@@ -403,6 +403,14 @@
       return out;
     }
 
+    function peekMedia(ms) {
+      const at = Math.max(0, Math.min(endMediaMs(), Number(ms) || 0));
+      const future = sample(at);
+      const phase = final && at >= endMediaMs() ? 'ended'
+        : final && future.sceneMs === endTick * TICK_MS ? 'ending' : 'playing';
+      return {planRevision, mediaMs: at, ...future, phase, pauseReason: null};
+    }
+
     function advance(dtMs) {
       if (destroyed || state !== 'playing') return position();
       const delta = Math.max(0, Number(dtMs) || 0);
@@ -482,7 +490,7 @@
     addEvents(opts.events);
     rebuild({ sceneMs: 0, tailMs: 0 });
     return {
-      advance, setSpeed, seekMedia, position, extend, endMediaMs, sceneToMedia, snapshot, restore,
+      advance, setSpeed, seekMedia, position, peekMedia, extend, endMediaMs, sceneToMedia, snapshot, restore,
       seekState(n) {
         const tick = Math.max(0, Math.min(endTick, Math.floor(Number(n) || 0)));
         return seekMedia(sceneToMedia(tick * TICK_MS));

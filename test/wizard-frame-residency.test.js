@@ -17,12 +17,110 @@ function controlled() {
 }
 function pool(options = {}) { assert.equal(typeof api.createPool, 'function', 'pool implementation missing'); return api.createPool(options); }
 
+test('shared desktop limits are frozen and cap new pools', () => {
+  assert.deepEqual(api.LIMITS, { imageBytes: 24 * MiB, variantBytes: 2 * MiB, responseBytes: 2 * MiB,
+    auxiliaryJsBytes: 48 * MiB, totalBytes: 192 * MiB });
+  assert.ok(Object.isFrozen(api.LIMITS));
+  const loadImage = controlled().loadImage;
+  const p = pool({ loadImage });
+  assert.equal(p.snapshot().maxBytes, api.LIMITS.imageBytes);
+  assert.equal(p.snapshot().maxResponseBytes, api.LIMITS.responseBytes);
+  assert.throws(() => pool({ maxBytes: api.LIMITS.imageBytes + 1, loadImage }), /invalid pool limits/);
+  p.destroy();
+});
+
+test('speculation leaves eight MiB free, never evicts, and drops its image lease', async t => {
+  const p = pool({maxBytes: 10 * MiB, loadImage: async s => ({
+    width: s.size[0], height: s.size[1], close() {},
+  })});
+  t.after(() => p.destroy());
+  p.releaseLease((await p.prepare([spec('cold')])).lease);
+  assert.equal(await p.prefetch([spec('large', 1024, 512)]), false);
+  assert.equal(await p.prefetch([spec('extra')]), true);
+  const state = p.snapshot();
+  assert.deepEqual(state.images.map(e => e.url), ['cold', 'extra']);
+  assert.equal(state.leaseCount, 0);
+});
+
+test('a foreground frame shares the active image and starts before queued speculation', async t => {
+  const c = controlled(), p = pool({loadImage: c.loadImage});
+  t.after(() => p.destroy());
+  const warm = p.prefetch([spec('shared'), spec('later')]);
+  assert.deepEqual(c.calls.map(call => call.s.url), ['shared']);
+  const visible = p.prepare([spec('shared'), spec('visible')]);
+  assert.deepEqual(c.calls.map(call => call.s.url), ['shared', 'visible']);
+  c.calls[0].finish();
+  await tick();
+  assert.deepEqual(c.calls.map(call => call.s.url), ['shared', 'visible']);
+  c.calls[1].finish();
+  p.releaseLease((await visible).lease);
+  assert.equal(await warm, false);
+  assert.deepEqual(c.calls.map(call => call.s.url), ['shared', 'visible']);
+  assert.equal(p.snapshot().leaseCount, 0);
+});
+
+test('capacity pressure cancels unrelated speculation but waits for actual image cleanup', async t => {
+  const c = controlled(), p = pool({maxBytes: 10 * MiB, loadImage: c.loadImage});
+  t.after(() => p.destroy());
+  const warm = p.prefetch([spec('speculative')]);
+  assert.equal(c.calls.length, 1);
+  const visible = p.prepare([spec('full', 2048, 1280)]);
+  assert.equal(c.calls[0].options.signal.aborted, true);
+  assert.equal(p.snapshot().imageBytes, MiB);
+  assert.equal(c.calls.length, 1);
+  const discarded = c.calls[0].finish();
+  await tick();
+  assert.equal(discarded.closed, 1);
+  assert.equal(c.calls[1].s.url, 'full');
+  c.calls[1].finish();
+  p.releaseLease((await visible).lease);
+  assert.equal(await warm, false);
+});
+
+test('an unrelated speculative image yields a needed input allowance or pool slot', async t => {
+  for (const maxConcurrent of [1, 2]) {
+    const c = controlled(), p = pool({maxConcurrent, loadImage: c.loadImage});
+    t.after(() => p.destroy());
+    const reservedInput = maxConcurrent === 1 ? MiB : MiB + 1;
+    const warm = p.prefetch([spec('speculative', 512, 512, reservedInput)]);
+    const visible = p.prepare([spec('visible', 512, 512, MiB)]);
+    visible.catch(() => {});
+    assert.equal(c.calls[0].options.signal.aborted, true);
+    assert.equal(p.snapshot().responseBytes, reservedInput);
+    assert.deepEqual(c.calls.map(call => call.s.url), ['speculative']);
+    c.calls[0].finish();
+    await tick();
+    assert.deepEqual(c.calls.map(call => call.s.url), ['speculative', 'visible']);
+    c.calls[1].finish();
+    p.releaseLease((await visible).lease);
+    assert.equal(await warm, false);
+  }
+});
+
+test('an abandoned speculative bitmap whose disposal fails remains charged without blocking other frames', async t => {
+  let finish;
+  const p = pool({loadImage: s => s.url === 'ahead' ? new Promise(resolve => { finish = resolve; })
+    : {width: s.size[0], height: s.size[1], close() {}}});
+  t.after(() => p.destroy());
+  const controller = new AbortController();
+  const warm = p.prefetch([spec('ahead')], {signal: controller.signal});
+  controller.abort();
+  finish({width: 512, height: 512, close() { throw Error('failed'); }});
+  assert.equal(await warm, false);
+  await tick();
+  assert.equal(p.snapshot().images[0].status, 'release-failed');
+  assert.equal(p.snapshot().imageBytes, MiB);
+  assert.equal(p.hasAbandonedForeground(), false);
+  await assert.rejects(p.prepare([spec('ahead')]), /failed cleanup/);
+  p.releaseLease((await p.prepare([spec('visible')])).lease);
+});
+
 test('rejects unknown dimensions and oversized frames before invoking loader', async () => {
   const c = controlled(); const p = pool({ loadImage: c.loadImage });
   await assert.rejects(p.prepare([{ url: 'unknown', compressedBytes: 20 }]), /size/);
   await assert.rejects(p.prepare([{ url: 'unknown-input', size: [20, 20] }]), /input/);
   await assert.rejects(p.prepare([{ ...spec('wrong-bytes'), decodedBytes: 100 }]), /decoded/);
-  await assert.rejects(p.prepare([spec('huge', 2048, 2048)]), /capacity/);
+  await assert.rejects(p.prepare([spec('huge', 2561, 2561)]), /capacity/);
   await assert.rejects(p.prepare([spec('input', 32, 32, 2 * MiB + 1)]), /input/);
   assert.equal(c.calls.length, 0); assert.equal(p.snapshot().imageBytes, 0); p.destroy();
 });

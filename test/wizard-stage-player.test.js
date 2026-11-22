@@ -44,6 +44,90 @@ function fixture({beforeRead, limit = 3000, loader = streamed} = {}) {
 }
 const effects = (...entries) => ({fx: entries.map(([spell, stage]) => ({spell, stage}))});
 
+test('stage cache defaults to the raised 2 MiB ceiling and rejects one byte more', async () => {
+  const roomy = await fixture({limit: null}).open();
+  try { assert.equal(roomy.snapshot().metadata.stageCache.limitBytes, 2 * 1024 * 1024); }
+  finally { roomy.destroy(); }
+  await assert.rejects(fixture({limit: 2 * 1024 * 1024 + 1}).open(), /Invalid stage cache capacity/);
+});
+
+test('a shared stage is adopted by the foreground and its next stage goes first', {timeout: 3000}, async t => {
+  const deferred = [];
+  const f = fixture({limit: null, beforeRead: (spec, {signal}) => {
+    if (spec.url.startsWith('stage/')) return new Promise(resolve => deferred.push({spec, signal, resolve}));
+  }});
+  const s = await f.open();
+  t.after(() => { s.destroy(); deferred.forEach(call => call.resolve()); });
+  const shared = ['stun', 'impact'], later = ['stun', 'flight'], visible = ['shield', 'blocked'];
+  const warm = s.prefetch(() => effects(shared, later));
+  assert.equal(deferred.length, 1);
+  const current = s.prepareFrame(effects(shared, visible));
+  assert.equal(deferred[0].signal.aborted, false);
+  s.cancelPrefetch();
+  assert.equal(deferred[0].signal.aborted, false, 'pause must preserve the already visible manifest');
+  deferred[0].resolve();
+  while (deferred.length < 2) await new Promise(resolve => setTimeout(resolve, 5));
+  assert.match(deferred[1].spec.url, /shield\/blocked$/);
+  deferred[1].resolve();
+  assert.equal((await current).status, 'resample');
+  await warm;
+  assert.equal(f.requests.filter(url => url.startsWith('stage/')).length, 2);
+  assert.equal(s.faults.length, 0);
+});
+
+test('speculation respects stage headroom without fetching or evicting', async t => {
+  const f = fixture(), s = await f.open();
+  t.after(() => s.destroy());
+  await s.prepareFrame(effects(['stun', 'impact']));
+  const before = s.snapshot().metadata.stageCache;
+  assert.equal(await s.prefetch(() => effects(['shield', 'blocked'])), false);
+  assert.deepEqual(s.snapshot().metadata.stageCache, before);
+});
+
+test('unrelated speculative stage aborts without publishing and retains its reservation until actual cleanup', {timeout: 3000}, async t => {
+  let finish, oldSignal;
+  const f = fixture({limit: null, beforeRead: (spec, {signal}) => {
+    if (!spec.url.endsWith('stun/impact')) return;
+    oldSignal = signal;
+    return new Promise(resolve => { finish = resolve; });
+  }});
+  const s = await f.open();
+  t.after(() => { s.destroy(); finish?.(); });
+  const revision = s.revision;
+  const warm = s.prefetch(() => effects(['stun', 'impact'], ['stun', 'flight']));
+  assert.equal(await s.prefetch(() => effects(['stun', 'flight'])), false);
+  const current = s.prepareFrame(effects(['shield', 'blocked']));
+  assert.equal(oldSignal.aborted, true);
+  assert.equal(s.snapshot().metadata.stageCache.constructingBytes, 800);
+  assert.equal(f.requests.length, 2);
+  finish();
+  assert.equal(await warm, false);
+  assert.equal((await current).status, 'resample');
+  assert.deepEqual(s.snapshot().metadata.stageCache.keys, [qualified('spell', 'shield', 'blocked')]);
+  assert.equal(s.snapshot().metadata.stageCache.constructingBytes, 0);
+  assert.equal(s.revision, revision);
+  assert.equal(s.faults.length, 0);
+});
+
+test('a speculative stage failure is silent and a subsequent visible request uses normal fallback', async t => {
+  let failed = '';
+  const f = fixture({limit: null, beforeRead: spec => {
+    if (spec.url === failed) throw Error('stage unavailable');
+  }});
+  const s = await f.open();
+  t.after(() => s.destroy());
+  failed = 'stage/pixel-spell-stun/impact';
+  const sample = () => effects(['stun', 'impact']);
+  const revision = s.revision;
+  assert.equal(await s.prefetch(sample), false);
+  assert.equal(s.revision, revision);
+  assert.equal(s.faults.length, 0);
+  assert.equal(s.snapshot().metadata.stageCache.retainedBytes, 0);
+  assert.equal((await s.prepareFrame(sample())).status, 'resample');
+  assert.ok(s.revision > revision);
+  assert.equal(s.faults.length, 1);
+});
+
 test('registering deferred spells and guardians does not rebuild the wizard image lookup on opening', async t => {
   const writes = new Map();
   class ObservedMap extends Map {
@@ -128,6 +212,33 @@ test('a replaced seek releases its pending stage without publishing late metadat
 
 const {streamedPlayerHarness} = require('./helpers/wizard-streamed-player');
 const {makeInteractionScenarios, makeVisualReplay} = require('./helpers/wizard-full-scenarios');
+
+test('a real replay warms a stage and its decoded image before reaching that stage', async t => {
+  const scenario = makeInteractionScenarios({leftSeat: 'b'}).shieldReflection;
+  const h = streamedPlayerHarness({staged: true});
+  const player = h.replay({initialPlayback: {speed: 1}}, makeVisualReplay(scenario.replay));
+  t.after(() => { player.destroy(); h.transport.destroy(); h.pool.destroy(); });
+  let ready = false;
+  player.ready.then(() => { ready = true; });
+  await h.until(() => ready);
+  player.seekMedia(2800);
+  await h.until(() => player.mediaTime() === 2800);
+  const s = h.selection();
+  assert.equal(s.spells.shield.stages.has('status'), false);
+  player.play();
+  h.pump(0);
+  h.pump(25);
+  await h.until(() => player.mediaTime() === 2825);
+  const speculativeImage = () => {
+    const urls = new Set(s.spells.shield.stages.get('status')?.pages.map(page => page.url));
+    return h.pool.snapshot().images.find(image => urls.has(image.url) && image.status === 'ready');
+  };
+  await h.until(speculativeImage, {pump: false});
+  assert.equal(player.mediaTime(), 2825);
+  assert.equal(speculativeImage().leaseCount, 0);
+  assert.equal(s.images.has(speculativeImage().url), false);
+  assert.equal(s.faults.length, 0);
+});
 
 test('a real replay shows only the latest jump when stage metadata is late, including a second jump followed by close', async t => {
   const scenario = makeInteractionScenarios({leftSeat: 'b'}).shieldReflection;

@@ -6,6 +6,14 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
   const MiB = 1048576;
+  const LIMITS = Object.freeze({
+    imageBytes: 24 * MiB,
+    variantBytes: 2 * MiB,
+    responseBytes: 2 * MiB,
+    auxiliaryJsBytes: 48 * MiB,
+    totalBytes: 192 * MiB,
+  });
+  const PREFETCH_HEADROOM = 8 * MiB;
   const integer = n => Number.isSafeInteger(n) && n >= 0;
   function normalize(spec) {
     if (!spec || typeof spec.url !== 'string' || !spec.url) throw new Error('image URL required');
@@ -39,16 +47,17 @@
   // transport/blob/decode input cleanup. Abort alone is not cleanup acknowledgement.
   // Resolve an image or {image,dispose}; dimensions are checked here. Rejection must
   // dispose any unreturned image. No DOM loader is implicit; Task3 supplies transport.
-  function createPool({ maxBytes = 8 * MiB, maxConcurrent = 2, maxResponseBytes = 2 * MiB,
+  function createPool({ maxBytes = LIMITS.imageBytes, maxConcurrent = 2, maxResponseBytes = LIMITS.responseBytes,
     timeoutMs = 15000, loadImage, onState } = {}) {
-    if (!integer(maxBytes) || maxBytes <= 0 || maxBytes > 8 * MiB
+    if (!integer(maxBytes) || maxBytes <= 0 || maxBytes > LIMITS.imageBytes
       || !integer(maxConcurrent) || maxConcurrent < 1 || maxConcurrent > 2
-      || !integer(maxResponseBytes) || maxResponseBytes <= 0 || maxResponseBytes > 2 * MiB
+      || !integer(maxResponseBytes) || maxResponseBytes <= 0 || maxResponseBytes > LIMITS.responseBytes
       || !integer(timeoutMs) || timeoutMs <= 0) throw new Error('invalid pool limits');
     if (typeof loadImage !== 'function') throw new Error('bounded loadImage adapter required');
     const entries = new Map(), requests = new Set(), leases = new Map();
     let destroyed = false, clock = 0, activeLoads = 0, responseBytes = 0;
     let imageBytes = 0, peakImageBytes = 0, peakResponseBytes = 0;
+    let speculation = null;
     function snapshot() {
       let pendingBytes = 0, readyBytes = 0, coldBytes = 0, leasedBytes = 0;
       const images = [];
@@ -134,6 +143,7 @@
     }
     function settled(e, result, error) {
       clearTimeout(e.timer); activeLoads--; responseBytes -= e.spec.compressedBytes;
+      e.speculation = null;
       if (!error && !e.abandoned && !destroyed) {
         const img = result?.image || result;
         const w = img?.naturalWidth ?? img?.width, h = img?.naturalHeight ?? img?.height;
@@ -145,6 +155,16 @@
       } else readyRequests();
       emit(); pump();
     }
+    function speculativeOnly(e) {
+      if (!e?.speculation || e.status !== 'loading' || e.refs) return false;
+      for (const request of e.users) if (request.signal !== e.speculation.controller.signal) return false;
+      return true;
+    }
+    function yieldImage(e) {
+      if (!speculativeOnly(e) || e.speculation.controller.signal.aborted) return false;
+      e.speculation.controller.abort();
+      return true;
+    }
     function pump() {
       if (destroyed) return;
       for (const e of entries.values()) {
@@ -155,9 +175,22 @@
         e.timer = setTimeout(() => { failEntry(e, new Error(`image timeout: ${e.spec.url}`)); emit(); pump(); }, timeoutMs);
         emit();
         let operation;
-        try { operation = loadImage(e.spec, { signal: e.controller.signal, inputLimitBytes: e.spec.compressedBytes }); }
+        try { operation = loadImage(e.spec, { signal: e.controller.signal, inputLimitBytes: e.spec.compressedBytes,
+          yieldForForeground: e.speculation ? () => yieldImage(e) : undefined }); }
         catch (error) { operation = Promise.reject(error); }
-        Promise.resolve(operation).then(result => settled(e, result), error => settled(e, null, error));
+        e.done = Promise.resolve(operation).then(result => settled(e, result), error => settled(e, null, error));
+      }
+      const speculativeEntry = speculation?.entry;
+      if (speculativeOnly(speculativeEntry)) {
+        // A foreground load might fit the decoded cache but need this slot
+        // or compressed input. Keep the reservation until the adapter settles.
+        for (const waiting of entries.values()) {
+          if (waiting.status === 'queued' && waiting.users.size
+            && waiting.spec.compressedBytes <= maxResponseBytes - responseBytes + speculativeEntry.spec.compressedBytes) {
+            yieldImage(speculativeEntry);
+            break;
+          }
+        }
       }
     }
     function validate(specs, allowAbandoned = false) {
@@ -182,24 +215,56 @@
       if (found.some(e => !e || e.status !== 'ready')) return null;
       const result = hold(found, generation); emit(); return result;
     }
-    function prepare(specs, { signal, generation } = {}) {
+    function afterCleanup(entry, signal) {
+      return new Promise((resolve, reject) => {
+        const abort = () => finish(new Error('image request aborted'));
+        const timer = setTimeout(() => finish(new Error('Image cleanup not confirmed before timeout')), timeoutMs);
+        function finish(error) {
+          clearTimeout(timer);
+          signal?.removeEventListener('abort', abort);
+          if (error) reject(error);
+          else resolve();
+        }
+        signal?.addEventListener('abort', abort, { once: true });
+        if (signal?.aborted) abort();
+        entry.done.then(() => finish(), finish);
+      });
+    }
+    function prepare(specs, options = {}) {
       try {
-        const list = validate(specs);
+        const { signal, generation } = options;
+        const spare = signal && signal === speculation?.controller.signal;
+        const list = validate(specs, !spare);
         if (signal?.aborted) throw new Error('image request aborted');
         const wanted = new Set(list.map(s => s.url));
+        const abandoned = list.map(s => entries.get(s.url)).find(e => e?.abandoned && e.done);
+        if (abandoned) return afterCleanup(abandoned, signal).then(() => prepare(specs, options));
         const extra = list.reduce((sum, s) => sum + (entries.has(s.url) ? 0 : s.decodedBytes), 0);
-        const cold = [...entries.values()].filter(e => e.status === 'ready' && !e.refs && !e.users.size && !wanted.has(e.spec.url))
+        if (spare && imageBytes + extra > maxBytes - PREFETCH_HEADROOM) return Promise.resolve(null);
+        const cold = spare ? [] : [...entries.values()].filter(e => e.status === 'ready' && !e.refs && !e.users.size && !wanted.has(e.spec.url))
           .sort((a, b) => a.used - b.used);
         let required = imageBytes + extra - maxBytes;
-        if (required > cold.reduce((sum, e) => sum + e.spec.decodedBytes, 0)) throw new Error('image capacity exceeded');
+        const reclaimable = cold.reduce((sum, e) => sum + e.spec.decodedBytes, 0);
+        if (required > reclaimable) {
+          // Only unrelated speculation may be preempted. A shared decode keeps
+          // its foreground waiters and its input/decoded reservations.
+          const item = [...entries.values()].find(e => speculativeOnly(e) && !wanted.has(e.spec.url));
+          if (!spare && item && required <= reclaimable + item.spec.decodedBytes) {
+            yieldImage(item);
+            return afterCleanup(item, signal).then(() => prepare(specs, options));
+          }
+          throw new Error('image capacity exceeded');
+        }
         for (const e of cold) { if (required <= 0) break; required -= e.spec.decodedBytes; remove(e); }
         if (imageBytes + extra > maxBytes) throw new Error('image capacity exceeded after failed cleanup');
         const frameEntries = list.map(s => {
           let e = entries.get(s.url);
           if (!e) {
-            e = { spec: s, status: 'queued', users: new Set(), refs: 0, used: ++clock, abandoned: false };
+            e = { spec: s, status: 'queued', users: new Set(), refs: 0, used: ++clock, abandoned: false,
+              speculation: spare ? speculation : null, speculativeOrigin: !!spare };
             entries.set(s.url, e);
             imageBytes += s.decodedBytes;
+            if (spare) speculation.entry = e;
           }
           return e;
         });
@@ -211,6 +276,33 @@
           readyRequests(); emit(); pump();
         });
       } catch (error) { return Promise.reject(error); }
+    }
+    async function prefetch(specs, { signal, canStart = () => true } = {}) {
+      if (speculation || destroyed || activeLoads || requests.size || signal?.aborted || !canStart()) return false;
+      const work = { controller: new AbortController() };
+      const abort = () => work.controller.abort();
+      speculation = work;
+      signal?.addEventListener('abort', abort, { once: true });
+      try {
+        const needed = validate(specs).filter(spec => !entries.has(spec.url));
+        const bytes = needed.reduce((sum, spec) => sum + spec.decodedBytes, 0);
+        if (!needed.length || imageBytes + bytes > maxBytes - PREFETCH_HEADROOM) return false;
+        for (const spec of needed) {
+          // Admit a single image at a time. A foreground request may join that
+          // image or start immediately, but any remaining speculative images yield.
+          if (work.controller.signal.aborted || activeLoads || requests.size || !canStart()) return false;
+          const result = await prepare([spec], { signal: work.controller.signal });
+          if (!result) return false;
+          result.images.clear();
+          releaseLease(result.lease);
+        }
+        return !work.controller.signal.aborted;
+      } catch {
+        return false;
+      } finally {
+        signal?.removeEventListener('abort', abort);
+        speculation = null;
+      }
     }
     function releaseLease(lease) {
       const record = leases.get(lease); if (!record) return;
@@ -238,7 +330,11 @@
       emit();
     }
     emit();
-    return { prepare, acquireReady, releaseLease, cancel, trim, snapshot, destroy,
+    function hasAbandonedForeground() {
+      for (const entry of entries.values()) if (entry.abandoned && !entry.speculativeOrigin) return true;
+      return false;
+    }
+    return { prepare, prefetch, acquireReady, releaseLease, cancel, trim, snapshot, destroy, hasAbandonedForeground,
       get imageBytes() { return imageBytes; } };
   }
 
@@ -273,16 +369,17 @@
       metadataBytes: values.metadataBytes, responseBytes: values.responseBytes };
     // The existing variant cache always owns a two-MiB budget reservation,
     // including when currently empty; its modeled graphics copy reserves the same.
-    const reservations = { variantBytes: 2 * MiB };
+    const reservations = { variantBytes: LIMITS.variantBytes };
     const graphicsCopies = { imageBytes: items.imageBytes, canvasBytes: items.canvasBytes, variantBytes: reservations.variantBytes };
     const known = !Object.values(items).includes(null);
     const totalBytes = known ? Object.values(items).reduce((a, b) => a + b, 0) - items.variantBytes + reservations.variantBytes
       + Object.values(graphicsCopies).reduce((a, b) => a + b, 0) : null;
-    for (const [name, limit] of Object.entries({ imageBytes: 8 * MiB, variantBytes: 2 * MiB, metadataBytes: 6 * MiB, responseBytes: 2 * MiB })) {
+    for (const [name, limit] of Object.entries({ imageBytes: LIMITS.imageBytes, variantBytes: LIMITS.variantBytes,
+      metadataBytes: LIMITS.auxiliaryJsBytes, responseBytes: LIMITS.responseBytes })) {
       if (values[name] !== null && values[name] > limit) issues.push(`${name} exceeds ${limit}`);
     }
     const profiles = {};
-    for (const [name, limits] of Object.entries({ compact: [64 * MiB, 3686400], standard: [96 * MiB, 8294400] })) {
+    for (const [name, limits] of Object.entries({ compact: [LIMITS.totalBytes, 3686400], standard: [LIMITS.totalBytes, 8294400] })) {
       const reasons = issues.slice();
       if (values.canvasPixels !== null && values.canvasPixels > limits[1]) reasons.push('canvasPixels exceeds profile');
       if (totalBytes !== null && totalBytes > limits[0]) reasons.push('total exceeds profile');
@@ -294,5 +391,5 @@
     return { profile, items, reservations, graphicsCopies, totalBytes, profiles, pass: !!selected?.pass,
       headroomBytes: selected?.headroomBytes ?? null, issues: selected ? selected.issues : issues };
   }
-  return { createPool, collectFrameImages, measureResidencyBudget };
+  return { createPool, collectFrameImages, measureResidencyBudget, LIMITS };
 });

@@ -2090,6 +2090,7 @@
     let ready;
     let eventCursor = -1;
     let skippedThrough = -Infinity;
+    let prefetchBucket = -1;
     const emitted = new Set();
     const readyPromise = new Promise(resolve => { ready = resolve; });
     const controller = typeof root.AbortController === 'function' ? new root.AbortController() : null;
@@ -2151,8 +2152,17 @@
       if (destroyed) return null;
       return built;
     }
+    function warmNextFrame(position) {
+      if (!selection?.prefetch || !playingIntent || speed !== 1) return;
+      const bucket = Math.floor(position.mediaMs / 100);
+      const futureMs = position.mediaMs + 300;
+      if (bucket === prefetchBucket || futureMs >= playback.endMediaMs()) return;
+      prefetchBucket = bucket;
+      void selection.prefetch(() => track.sample(playback.peekMedia(futureMs), selection, playback));
+    }
     function paint(sample, position, fit, { seeking, advancing }) {
       const current = playback.position();
+      const advancesMedia = advancing && latest?.position.mediaMs < position.mediaMs;
       const events = seeking && frames.streamed() ? [] : eventsForFrame(track, playback, position,
         seeking ? position.sceneMs : eventCursor, seeking ? new Set() : emitted, seeking ? -Infinity : skippedThrough);
       sample.position = current;
@@ -2183,6 +2193,7 @@
         if (destroyed) return;
         hooks.onTick?.(tickInfo(sample, events, seeking));
         if (!advancing || destroyed) return;
+        if (advancesMedia) warmNextFrame(position);
         const outcomeMediaMs = outcomeEventId == null ? null : playback.eventMediaMs(outcomeEventId);
         const outcomeReady = outcomeMediaMs == null ? position.sceneMs >= track.endTick() * 100 : position.mediaMs >= outcomeMediaMs;
         if (!outcomeSent && track.outcome() && outcomeReady) {
@@ -2212,6 +2223,7 @@
       last = timestamp;
       const position = advancing ? playback.advance(dt) : playback.position();
       playingIntent = playback.playing();
+      if (advancing && !playingIntent) selection?.cancelPrefetch?.();
       frames.request(position, { advancing, cpuStart });
     }
     function replayIntegrity() {
@@ -2219,6 +2231,7 @@
     }
     function visibilityChanged() {
       if (!root.document.hidden || destroyed) return;
+      selection?.cancelPrefetch?.();
       playingIntent = false;
       if (playback) playback.pause('hidden');
       last = null;
@@ -2269,7 +2282,13 @@
         last = null;
         if (playback) { playback.play(); playingIntent = playback.playing(); frames.wake(); }
       },
-      pause() { playingIntent = false; last = null; if (playback) playback.pause(); redraw(); },
+      pause() {
+        selection?.cancelPrefetch?.();
+        playingIntent = false;
+        last = null;
+        if (playback) playback.pause();
+        redraw();
+      },
       toggle() { this.playing() ? this.pause() : this.play(); },
       playing: () => playingIntent,
       status: () => destroyed ? 'destroyed' : frames.status().error ? 'error' : latest ? latest.status : 'loading',
@@ -2277,6 +2296,7 @@
         const next = value === 'smart' ? 'smart' : Number(value);
         if (next === speed) return;
         if (!D.SPEEDS.includes(next)) throw new Error('不支持的播放速度');
+        selection?.cancelPrefetch?.();
         speed = next;
         // Keep the pending target's timeline intact through its commit, including end callbacks.
         if (frames.waiting()) return;
@@ -2366,9 +2386,11 @@
         holding: !playingIntent, snapshotStorage: track?.snapshotStorage?.() ?? null, ...frames.debug() }),
     };
     function afterSeek() {
+      prefetchBucket = -1;
       playingIntent = playback.playing();
       last = null;
       redraw(true, true);
+      selection?.cancelPrefetch?.();
     }
     return api;
   }

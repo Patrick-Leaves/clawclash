@@ -4,13 +4,15 @@
  const aborted=()=>Object.assign(new Error('Asset preparation aborted'),{name:'AbortError'});
  const boundValue = value => Number.isSafeInteger(value) && value > 0 ? value : null;
  const textBytes = value => typeof value === 'string' ? 32 + value.length * 2 : 0;
+ const STAGE_CACHE_BYTES = 2 * 1024 * 1024;
+ const STAGE_PREFETCH_HEADROOM = 512 * 1024;
  async function prepare(request={},options={}){
   const index=request.resourceIndex||root.WizardResourceIndex;
   if(index?.schemaVersion!==2||index.storage!=='frame-dictionary-v1'||!index.groups||!index.staticImages)throw Error('Invalid resource index schema/storage');
   const stageIndex = options.stageIndex || root.WizardStageIndex;
   if (stageIndex && (stageIndex.version !== index.version || !stageIndex.groups)) throw Error('Incompatible stage index version');
-  const stageLimit = options.stageCacheBytes ?? 512 * 1024;
-  if (!boundValue(stageLimit) || stageLimit > 512 * 1024) throw Error('Invalid stage cache capacity');
+  const stageLimit = options.stageCacheBytes ?? STAGE_CACHE_BYTES;
+  if (!boundValue(stageLimit) || stageLimit > STAGE_CACHE_BYTES) throw Error('Invalid stage cache capacity');
   // Iteration order is least recently used first. Bytes include unpublished
   // decoded slices and the one in-flight decode, even while it is cancelling.
   const stageEntries = new Map(), stagePages = new Map();
@@ -19,6 +21,7 @@
   const transport=options.transport||bounded.createTransport(options),loadJson=options.loadJson||transport.loadJson;
   const groups=new Map(),resources=new Map(),records=new Set(),metadata=new Map(),faults=[];
   let active=null,pending=null,serializedBytes=0;
+  let speculation = null;
   const bounds = index.metadataBounds?.version === 1 ? index.metadataBounds : {};
   const baseIndexBytes = boundValue(bounds.indexBytes);
   const stageIndexBytes = stageIndex ? boundValue(stageIndex.metadataBounds?.indexBytes) : 0;
@@ -95,8 +98,8 @@
     estimate: 'build-time structural estimates without cross-group sharing discounts; Chrome heap and track/helper overhead required separately',
    };
   }
-  async function readManifest(id, spec, stage, ownerCheck, ownerSignal) {
-    let packed = await loadJson(spec, { signal: ownerSignal });
+  async function readManifest(id, spec, stage, ownerCheck, ownerSignal, yieldForForeground) {
+    let packed = await loadJson(spec, { signal: ownerSignal, yieldForForeground });
     ownerCheck();
     const manifest = codec.decode(packed);
     packed = null;
@@ -284,7 +287,8 @@
   }
   function checkWork(work) {
     check();
-    if (pending !== work || work.controller.signal.aborted || work.revision !== selection.revision) throw aborted();
+    if ((work.speculative ? speculation : pending) !== work
+      || work.controller.signal.aborted || work.revision !== selection.revision) throw aborted();
   }
   function finishWork(work) {
     work.external?.removeEventListener('abort', work.abort);
@@ -307,12 +311,16 @@
     for (const item of frame.fx || []) if (item.stage) add('spell', item.spell, item.stage);
     return wanted;
   }
-  function touchStages(wanted) {
+  function touchStages(wanted, visible = true) {
     for (const key of wanted.keys()) {
       const entry = stageEntries.get(key);
       if (entry) {
         stageEntries.delete(key);
         stageEntries.set(key, entry);
+        const {state} = entry;
+        if (visible && state.group.startsWith('handpainted-') && !selection.handpainted.loaded.includes(state.key)) {
+          selection.handpainted.loaded.push(state.key);
+        }
       }
     }
   }
@@ -331,15 +339,7 @@
     stagePeak = Math.max(stagePeak, stageBytes + stageReserved);
     observeMetadataPeak();
   }
-  async function fillStages(wanted, work) {
-    const ownerCheck = () => checkWork(work);
-    // Serialise metadata construction across cancelled seeks. An adapter that
-    // ignores abort still owns its input and decode reservation until settlement.
-    while (staging) {
-      await waitUntil(() => !staging, {signal: work.controller.signal});
-      ownerCheck();
-    }
-    ownerCheck();
+  function planStages(wanted) {
     let pinned = 0;
     const missing = [];
     for (const [key, item] of wanted) {
@@ -349,7 +349,6 @@
       if (!bytes || !build || build < bytes) throw Error('Unknown stage cache capacity requirement: ' + key);
       missing.push({...item, bytes, build});
     }
-    if (!missing.length) return;
     // Build the largest temporary surplus first to minimize simultaneous bytes.
     missing.sort((a, b) => (b.build - b.bytes) - (a.build - a.bytes));
     let growth = 0, peakGrowth = 0;
@@ -357,6 +356,19 @@
       peakGrowth = Math.max(peakGrowth, growth + item.build);
       growth += item.bytes;
     }
+    return {pinned, missing, peakGrowth};
+  }
+  async function fillStages(wanted, work) {
+    const ownerCheck = () => checkWork(work);
+    // An adapter ignoring abort still owns its decode reservation until settlement.
+    while (staging) {
+      await waitUntil(() => !staging, {signal: work.controller.signal});
+      ownerCheck();
+    }
+    ownerCheck();
+    const {pinned, missing, peakGrowth} = planStages(wanted);
+    if (!missing.length) return true;
+    if (work.speculative && stageBytes + peakGrowth > stageLimit - STAGE_PREFETCH_HEADROOM) return false;
     if (pinned + peakGrowth > stageLimit) throw Error('Visible stages exceed stage cache capacity');
     let evicted = false;
     for (const [key, entry] of stageEntries) {
@@ -374,7 +386,8 @@
         ownerCheck();
         reserveStage(item.build);
         try {
-          item.manifest = await readManifest(item.state.group, item.spec, item.stage, ownerCheck, work.controller.signal);
+          item.manifest = await readManifest(item.state.group, item.spec, item.stage, ownerCheck, work.controller.signal,
+            work.speculative ? work.yieldForForeground : undefined);
         } catch (error) {
           ownerCheck();
           error.stageState = item.state;
@@ -390,11 +403,9 @@
         item.state.stages.set(item.stage, item.manifest);
         stageEntries.set(item.key, item);
         for (const page of item.manifest.pages) stagePages.set(page.url, page);
-        if (item.state.group.startsWith('handpainted-') && !selection.handpainted.loaded.includes(item.state.key)) {
-          selection.handpainted.loaded.push(item.state.key);
-        }
       }
-      touchStages(wanted);
+      touchStages(wanted, !work.speculative);
+      return true;
     } finally {
       stageReserved = 0;
       staging = false;
@@ -459,6 +470,7 @@
   async function frameFailure(error, work) {
     const ownerCheck = () => checkWork(work);
     ownerCheck();
+    cancelPrefetch({force: true});
     pool.cancel(work.token);
     const url = error.resourceUrl || work.specs?.find(({url}) =>
       error.message === 'image timeout: ' + url || error.message === 'image dimensions mismatch: ' + url)?.url;
@@ -503,11 +515,55 @@
    if(waitingSignal?.aborted)throw aborted();return {pool:pool.snapshot(),transport:transport.snapshot()};
   }
   function waitForIdle(options={}){return waitUntil(()=>{const p=pool.snapshot(),t=transport.snapshot();if(p.images.some(image=>image.status==='release-failed'))throw Error('Image disposal not confirmed');return !staging&&p.activeLoads===0&&p.requestCount===0&&t.activeLoads===0&&t.queued===0;},options);}
+  function cancelPrefetch({force = false} = {}) {
+    if (!speculation) return;
+    speculation.stopping = true;
+    // A foreground stage waiter joins the existing decode. Let that item
+    // finish when playback stops, without starting another speculative item.
+    if (force || !pending?.wanted?.has(speculation.stageKey)) speculation.controller.abort();
+  }
+  async function prefetch(sampleFuture) {
+    const transportIdle = () => {
+      const {activeLoads, queued} = transport.snapshot();
+      return activeLoads === 0 && queued === 0;
+    };
+    if (destroyed || speculation || pending || staging || !stageIndex || !transportIdle()) return false;
+    const work = {speculative: true, controller: new AbortController(), revision: selection.revision, stageKey: null};
+    work.yieldForForeground = () => {
+      if (work.controller.signal.aborted || pending?.wanted?.has(work.stageKey)) return false;
+      work.controller.abort();
+      return true;
+    };
+    speculation = work;
+    const canStart = () => !pending && !work.stopping && work.revision === selection.revision
+      && !work.controller.signal.aborted && transportIdle();
+    try {
+      let frame = sampleFuture();
+      const {missing, peakGrowth} = planStages(wantedStages(frame));
+      if (stageBytes + peakGrowth > stageLimit - STAGE_PREFETCH_HEADROOM) return false;
+      for (const item of missing) {
+        if (!canStart()) return false;
+        work.stageKey = item.key;
+        if (!await fillStages(new Map([[item.key, item]]), work)) return false;
+        work.stageKey = null;
+        checkWork(work);
+      }
+      if (!canStart()) return false;
+      if (missing.length) frame = sampleFuture();
+      return await pool.prefetch(collectFrameImages(frame), {signal: work.controller.signal, canStart});
+    } catch {
+      // Only a visible request can change the selection or record a fault.
+      return false;
+    } finally {
+      speculation = null;
+    }
+  }
   async function prepareFrame(frame, options = {}) {
     const work = begin(frame, options);
     try {
       if (stageIndex) {
         work.wanted = wantedStages(frame);
+        if (speculation?.stageKey && !work.wanted.has(speculation.stageKey)) cancelPrefetch();
         if ([...work.wanted.keys()].some(key => !stageEntries.has(key))) {
           await fillStages(work.wanted, work);
           checkWork(work);
@@ -516,10 +572,14 @@
         touchStages(work.wanted);
       }
       work.specs = collectFrameImages(frame);
-      await waitUntil(() => !pool.snapshot().images.some(image => image.abandoned), {
-        signal: work.controller.signal,
-        timeoutMs: options.cleanupTimeoutMs || 15000,
-      });
+      const needsCleanup = () => pool.hasAbandonedForeground?.() ?? pool.snapshot().images.some(image => image.abandoned);
+      if (needsCleanup()) {
+        await waitUntil(() => !needsCleanup(), {
+          signal: work.controller.signal,
+          timeoutMs: options.cleanupTimeoutMs || 15000,
+        });
+      }
+      checkWork(work);
       const result = await pool.prepare(work.specs, { signal: work.controller.signal, generation: work.token });
       return ready(work, result);
     } catch (error) {
@@ -560,6 +620,7 @@
   function destroy() {
     if (destroyed) return;
     destroyed = true;
+    cancelPrefetch({force: true});
     controller.abort();
     cancel();
     releaseFrame();
@@ -587,7 +648,7 @@
     equippedBySeat.a = [];
     equippedBySeat.b = [];
   }
-  Object.assign(selection,{prepareFrame,acquireReady,commitFrame,collectFrameImages,waitForIdle,releaseFrame,cancel,destroy,release:destroy,snapshot:()=>({destroyed,revision:selection.revision,pool:pool.snapshot(),transport:transport.snapshot(),metadata:metadataState(),variantBytes:selection.variantMemoryBytes,faults:faults.slice()})});
+  Object.assign(selection,{prepareFrame,prefetch,cancelPrefetch,acquireReady,commitFrame,collectFrameImages,waitForIdle,releaseFrame,cancel,destroy,release:destroy,snapshot:()=>({destroyed,revision:selection.revision,pool:pool.snapshot(),transport:transport.snapshot(),metadata:metadataState(),variantBytes:selection.variantMemoryBytes,faults:faults.slice()})});
   try{
    check();if(options.signal?.aborted)throw aborted();
    for(const seat of ['a','b']){

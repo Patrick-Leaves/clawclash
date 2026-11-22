@@ -14,6 +14,20 @@ const Spellbook = require('../games/wizard/engine/spellbook.js');
 const SPELLS = Bots.TRAINING[0].spells;
 const DIRECTOR = path.join(__dirname, '..', 'games', 'wizard', 'public', 'director.js');
 
+test('peeking at future replay media keeps the cursor, anchors and pause state intact', () => {
+  const playback = load().createPlayback({ events: [], endTick: 16, speed: 1 });
+  playback.seekMedia(250);
+  const saved = JSON.stringify(playback.snapshot());
+  const marks = JSON.stringify(playback.marks());
+  const future = playback.peekMedia(550);
+  assert.equal(future.mediaMs, 550);
+  assert.equal(future.sceneMs, 550);
+  assert.equal(future.phase, 'playing');
+  assert.equal(JSON.stringify(playback.snapshot()), saved);
+  assert.equal(JSON.stringify(playback.marks()), marks);
+  assert.equal(playback.position().phase, 'paused');
+});
+
 function load() {
   const context = vm.createContext({ Math, console });
   vm.runInContext(fs.readFileSync(DIRECTOR, 'utf8'), context, { filename: 'director.js' });

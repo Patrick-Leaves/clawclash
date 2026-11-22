@@ -5,8 +5,8 @@ const { streamedPlayerHarness } = require('./helpers/wizard-streamed-player');
 const { replayRecord, duelRecord, SPELLS } = require('./helpers/wizard-animation-player');
 const Engine = require('../games/wizard/engine/engine');
 
-function fixture(t) {
-  const h = streamedPlayerHarness();
+function fixture(t, options) {
+  const h = streamedPlayerHarness(options);
   const players = [];
   t.after(() => {
     for (const player of players) player.destroy();
@@ -16,6 +16,37 @@ function fixture(t) {
   });
   return { h, keep(player) { players.push(player); return player; } };
 }
+
+test('only committed 1x replay advancement schedules the next media bucket', async t => {
+  const {h, keep} = fixture(t, {staged: true});
+  const samples = [];
+  let ready = false;
+  const player = keep(h.replay({initialPlayback: {speed: 1}}));
+  player.ready.then(() => { ready = true; });
+  await h.until(() => ready);
+  const selection = h.selection();
+  let cancellations = 0;
+  selection.prefetch = async sample => {
+    samples.push([player.mediaTime(), sample().position.mediaMs]);
+    return false;
+  };
+  selection.cancelPrefetch = () => { cancellations++; };
+  assert.deepEqual(samples, []);
+  player.play();
+  h.pump(0);
+  assert.deepEqual(samples, []);
+  h.pump(20);
+  assert.deepEqual(samples, [[20, 320]]);
+  h.pump(20);
+  h.pump(20);
+  assert.equal(samples.length, 1);
+  player.setSpeed(2);
+  h.pump(20);
+  assert.equal(samples.length, 1);
+  player.pause();
+  player.seekMedia(250);
+  assert.equal(cancellations, 3);
+});
 
 test('streamed replay draws the entire first target before notifying ready, and defers backing resize', async t => {
   const { h, keep } = fixture(t);
