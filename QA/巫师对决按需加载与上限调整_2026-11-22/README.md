@@ -54,3 +54,5 @@ node "QA/巫师对决按需加载与上限调整_2026-11-22/experiment-summary.c
 
 
 原始证据见 [16 组对照归档](raw/experiment/) 和 [单组试跑归档](raw/smoke/smoke-pixel-pool16-stage2048.json.gz)。汇总退出值 2 代表全部数据已校验、没有组合过速度门槛。
+
+后续实验见 [900 步回放提前加载对照](prefetch/README.md)，沿用 32 MiB 图片池及 2048 KiB 阶段清单上限。

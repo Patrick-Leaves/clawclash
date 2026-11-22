@@ -71,6 +71,15 @@ if (stageKiB !== undefined) {
   patchOnce('streamed-assets', 'stageLimit > 512 * 1024', `stageLimit > ${stageKiB} * 1024`);
   experimentOverride.stageKiB = Number(stageKiB);
 }
+const prefetch = argument('prefetch');
+if (prefetch !== undefined) {
+  assert.match(prefetch, /^(off|next)$/);
+  assert.ok(modules.includes('stage-index') && historyModule.length && process.argv.includes('--long-only'));
+  experimentOverride.prefetch = prefetch;
+  if (prefetch === 'next') {
+    require('../巫师对决按需加载与上限调整_2026-11-22/prefetch/browser-patch.cjs').install(patchOnce);
+  }
+}
 const sourceDigests = () => Object.fromEntries(Object.entries(sources).map(([name, source]) =>
   [name, crypto.createHash('sha256').update(source).digest('hex')]));
 const report = {
@@ -260,13 +269,15 @@ async function measureWholeMatch(page, cdp, idle) {
   await page.waitForFunction(() => window.__resourceQa.frame?.sceneMs === 0 && !window.__resourceQa.resources.pending);
   const started = Date.now();
   const heap = await measure(cdp, async () => {
-    await page.evaluate(() => {
+    await page.evaluate(prefetchMode => {
       const q = window.__resourceQa;
       if (document.visibilityState !== 'visible') throw Error('Playback document is not visible');
       q.sample = { cpu: [], gaps: [], waits: [], last: null };
       q.player.setSpeed(1);
+      if (prefetchMode) q.prefetch = { mode: prefetchMode, jobs: 0, stages: 0, images: 0, skips: 0, failures: [], examples: [],
+        sampleCpuMs: [] };
       q.player.play();
-    });
+    }, prefetch);
     await page.waitForFunction(() => window.__resourceQa.frame?.phase === 'ended' || window.__resourceQa.errors.length > 0, null, {timeout: 360_000, polling: 500});
   }, 100);
   const samples = await page.evaluate(() => {
@@ -275,6 +286,8 @@ async function measureWholeMatch(page, cdp, idle) {
     const quantile = a => a.length ? a.sort((x, y) => x - y)[Math.ceil(a.length * 0.95) - 1] : null;
     q.sample = null;
     return { frames: cpu.length, cpuP95Ms: quantile(cpu), paintGapP95Ms: quantile(gaps), coldSteps: waits.length,
+      ...(q.prefetch ? { prefetch: q.prefetch, coldWaitTotalMs: waits.reduce((sum, ms) => sum + ms, 0),
+        paintGapMaxMs: Math.max(...gaps) } : {}),
       coldWaitP95Ms: quantile(waits), end: q.frame, endTick: q.player.endTick(), result: q.end,
       fetches: Object.fromEntries(Object.entries(q.fetches).map(([kind, c]) => [kind, { total: c.total, unique: c.urls.size }])),
       speed: q.player.speed(), visibility: document.visibilityState,
