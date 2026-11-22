@@ -16,6 +16,30 @@ function record(seed = 11) {
   });
 }
 
+function recordWithCast(version, spell, aim) {
+  const spellsA = SET_A.slice();
+  if (spell === 'dispel') spellsA[2] = 'dispel';
+  if (spell === 'guardian') spellsA[5] = 'guardian';
+  let calls = 0;
+  const caster = {
+    onTurn() {
+      calls++;
+      if (calls !== 1) return null;
+      return { cast: aim === undefined ? { spell } : { spell, aim } };
+    },
+  };
+  return E.playMatch({ a: caster, b: { onTurn() { return null; } } }, 23, {
+    version, spells: { a: spellsA, b: SET_B }, maxTicks: 18, log: true, timing: false,
+  });
+}
+
+function replayOutcome(result) {
+  return {
+    winner: result.winner, reason: result.reason, ticks: result.ticks,
+    hp: result.hp, damage: result.damage, hits: result.hits, stats: result.stats, endHash: result.endHash,
+  };
+}
+
 test('记录一场对局后重放：胜者、回合、血量、终局校验码完全一致', () => {
   const rec = record();
   assert.ok(rec.decisionLog && rec.decisionLog.length > 0);
@@ -94,6 +118,61 @@ test('回放校验拒绝未拥有的咒语与非法瞄准点', () => {
   assert.ok(cast2, '测试记录应包含带瞄准点的施法决定');
   cast2[3][1] = [18001, 0];
   assert.throws(() => E.replayFrom(badAim), /瞄准|范围|坐标/);
+});
+
+test('v1/v2 自我与召唤施法保留合法 aim 并可回放，旧无 aim 记录结果不变', () => {
+  for (const version of [1, 2]) {
+    for (const spell of ['shield', 'dispel', 'guardian']) {
+      const aimed = recordWithCast(version, spell, [9, 3]);
+      const entry = aimed.decisionLog.find((item) => Array.isArray(item[3]) && item[3][0] === spell);
+      assert.ok(entry, `v${version} ${spell} 应写入真实决定日志`);
+      assert.deepEqual(entry[3], [spell, [9000, 3000]], '引擎应将 aim 规范化后保留在决定日志');
+      const decisionLogBeforeReplay = structuredClone(aimed.decisionLog);
+      const rngLogBeforeReplay = aimed.rngLog.slice();
+      const replayed = E.replayFrom(aimed);
+      assert.deepEqual(replayOutcome(replayed), replayOutcome(aimed), `v${version} ${spell} 终局应一致`);
+      assert.deepEqual(aimed.decisionLog, decisionLogBeforeReplay, '回放不得改写原决定日志');
+      assert.deepEqual(aimed.rngLog, rngLogBeforeReplay, '回放不得改写原随机日志');
+
+      const legacy = recordWithCast(version, spell);
+      const legacyEntry = legacy.decisionLog.find((item) => Array.isArray(item[3]) && item[3][0] === spell);
+      assert.ok(legacyEntry);
+      assert.deepEqual(legacyEntry[3], [spell, null], '旧格式无 aim 记录仍应保持 null');
+      assert.deepEqual(replayOutcome(E.replayFrom(legacy)), replayOutcome(legacy));
+      assert.deepEqual(legacy.rngLog, aimed.rngLog, '忽略的 aim 不应改变引擎随机流');
+      assert.deepEqual(replayOutcome(legacy), replayOutcome(aimed), '忽略的 aim 不应改变规则结算');
+    }
+  }
+});
+
+test('v1/v2 自我与召唤施法仅接受格式正确且舞台内的 aim', () => {
+  const invalidAims = [
+    ['short pair', [9000]],
+    ['long pair', [9000, 3000, 1]],
+    ['string coordinate', ['9000', 3000]],
+    ['NaN coordinate', [Number.NaN, 3000]],
+    ['infinite coordinate', [9000, Number.POSITIVE_INFINITY]],
+    ['negative x', [-1, 3000]],
+    ['x past stage', [18001, 3000]],
+    ['y past stage', [9000, 6001]],
+  ];
+  for (const version of [1, 2]) {
+    for (const spell of ['shield', 'dispel', 'guardian']) {
+      const validRecord = recordWithCast(version, spell, [9, 3]);
+      const validAimAtStageEdge = structuredClone(validRecord);
+      const validEntry = validAimAtStageEdge.decisionLog.find((item) => Array.isArray(item[3]) && item[3][0] === spell);
+      validEntry[3][1] = [18000, 6000];
+      assert.equal(validateReplayRecord(validAimAtStageEdge), true, `v${version} ${spell} 应接受舞台边界 aim`);
+
+      for (const [label, aim] of invalidAims) {
+        const invalidRecord = structuredClone(validRecord);
+        const invalidEntry = invalidRecord.decisionLog.find((item) => Array.isArray(item[3]) && item[3][0] === spell);
+        invalidEntry[3][1] = aim;
+        assert.throws(() => validateReplayRecord(invalidRecord), /瞄准/, `v${version} ${spell}: ${label}`);
+        assert.throws(() => E.replayFrom(invalidRecord), /瞄准/, `v${version} ${spell}: replay ${label}`);
+      }
+    }
+  }
 });
 
 test('回放校验拒绝超出 0..3 的角力出价', () => {

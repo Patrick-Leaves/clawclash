@@ -47,14 +47,9 @@ function validateCast(cast, spells, version) {
   const spell = S.book(version)[cast[0]];
   if (!spell || !spells.includes(cast[0])) fail('施放了不属于本命咒的咒语');
   const aim = cast[1];
-  const needsAim = spell.type !== 'self' && spell.type !== 'summon';
-  if (needsAim) {
-    // 缺少瞄准点是合法的「无效施法」记录：正式引擎会记 invalidCast，
-    // 对局继续，回放必须保留这条决定而不能把历史记录误判为损坏。
-    if (aim != null) validateAim(aim);
-  } else if (aim != null) {
-    fail('自身/召唤类咒语不应带瞄准点');
-  }
+  // 引擎会将任意输入 aim 规范化后记录；self/summon 结算时忽略它，但回放须保留并校验。
+  // 定向咒语缺 aim 仍是可记录的 invalidCast，不能据此拒绝整条回放。
+  if (aim != null) validateAim(aim);
 }
 
 function validateReplayRecord(rec) {
