@@ -1,0 +1,34 @@
+diff --git a/games/wizard/public/presentation.js b/games/wizard/public/presentation.js
+index 0fc4598..b1787fb 100644
+--- a/games/wizard/public/presentation.js
++++ b/games/wizard/public/presentation.js
+@@ -731,11 +731,8 @@
+       const flash = { left: 0, right: 0 };
+       let edge = null;
+       let particleCount = 0;
+-      for (const event of allEvents) {
+-        if (event.sceneMs > position.sceneMs) continue;
+-        const anchor = eventAnchor(event, timeline);
+-        const age = position.mediaMs - anchor;
+-        if (age < 0 || age >= 1200) continue;
++
++      function addRecentEventEffects(event, anchor, age) {
+         const caster = event.actorSeat || event.seat || 'a';
+         // Captions and effects with an explicit contact do not need to
+         // reconstruct a historical position merely for a fallback.
+@@ -884,6 +881,15 @@
+         const captionSide = event.type === 'blocked' && event.targetSeat ? sideOf(event.targetSeat) : side;
+         if (caption) captions.push({ eventId: event.eventId, slot: captionSide, text: caption, time: age, until: anchor + 1200 });
+       }
++
++      // Only create the effect callbacks for events that pass both time filters.
++      for (const event of allEvents) {
++        if (event.sceneMs > position.sceneMs) continue;
++        const anchor = eventAnchor(event, timeline);
++        const age = position.mediaMs - anchor;
++        if (age < 0 || age >= 1200) continue;
++        addRecentEventEffects(event, anchor, age);
++      }
+       for (const seat of SEATS) {
+         const actor = actors[seat];
+         for (const key of Object.keys(STATUS_SPELL)) {
