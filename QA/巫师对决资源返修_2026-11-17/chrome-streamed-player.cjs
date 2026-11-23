@@ -1052,5 +1052,5 @@ async function main() {
 
 function setReplay(value) { replay = value; }
 
-module.exports = { install, instrument, state, openReplay, measure, runCase, report, setReplay };
+module.exports = { install, instrument, state, openReplay, measure, runCase, report, setReplay, openPage, setDenseOpponent, snapshotLive, verifyRelease, liveActions, liveSpells, liveOpponentSpells };
 if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });
