@@ -27,9 +27,16 @@ function runHarness(name, args, outDir) {
     if (run.status !== 0 || summary.completed !== true || summary.errors.length) {
       throw Error(summary.errors.join('\n') || '诊断未完成');
     }
+    if (args.includes('--native')) {
+      for (const filename of fs.readdirSync(summary.output).filter(filename => filename.endsWith('.png'))) {
+        const screenshot = path.join(outDir, filename);
+        if (!fs.existsSync(screenshot)) fs.copyFileSync(path.join(summary.output, filename), screenshot, fs.constants.COPYFILE_EXCL);
+      }
+    }
   } catch (error) {
     const evidence = path.join(outDir, name + '-' + randomUUID() + '.FAILED.json.gz');
     fs.writeFileSync(evidence, gzipSync(report ?? JSON.stringify({
+      recordedAt: new Date().toISOString(),
       error: run.error?.message ?? error.message, status: run.status, signal: run.signal,
       stdout: run.stdout, stderr: run.stderr,
     })), { flag: 'wx' });

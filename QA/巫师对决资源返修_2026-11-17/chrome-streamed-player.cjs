@@ -12,6 +12,10 @@ const { chromium } = require(process.env.WIZARD_PLAYWRIGHT || 'C:/Users/Patri/.c
 const root = path.resolve(__dirname, '../..');
 const argument = name => process.argv.find(arg => arg.startsWith('--' + name + '='))?.slice(name.length + 3);
 const revision = argument('revision');
+const native = process.argv.includes('--native');
+const liveLong = process.argv.includes('--live-long');
+if (native) assert.ok(!revision && ['pool-mib', 'stage-kib', 'prefetch'].every(name => argument(name) === undefined));
+if (liveLong) assert.ok(native);
 if (revision) assert.match(revision, /^[0-9a-f]{7,40}$/);
 const layouts = {
   desktop: { viewport: { width: 1280, height: 1000 }, deviceScaleFactor: 1 },
@@ -26,8 +30,8 @@ const Book = require('../../games/wizard/engine/spellbook');
 const index = require('../../games/wizard/public/resource-index');
 
 const modules = ['resource-codec', 'frame-residency', 'bounded-transport', 'resource-index', 'streamed-assets'];
-if (process.argv.includes('--staged')) modules.splice(modules.indexOf('streamed-assets'), 0, 'stage-index');
-const historyModule = process.argv.includes('--history') ? ['snapshot-history'] : [];
+if (native || process.argv.includes('--staged')) modules.splice(modules.indexOf('streamed-assets'), 0, 'stage-index');
+const historyModule = native || process.argv.includes('--history') ? ['snapshot-history'] : [];
 const sourceNames = ['visual', ...modules, 'assets', ...historyModule, 'presentation', 'director', 'render', 'app'];
 const replaced = ['motion', 'effects', 'handpainted'];
 const script = name => `<script src="/games/wizard/${name}.js"></script>`;
@@ -99,6 +103,54 @@ report.experimentOverride = Object.keys(experimentOverride).length ? experimentO
 report.model = { extraImageCopyBytes:8*1024**2, extraCanvasCopyBytes:{compact:2560*1440*4, standard:3840*2160*4}, frameVariantsAndExtraCopy:[2*1024**2,2*1024**2],
   auxiliaryLimitBytes:6*1024**2, compactLimitBytes:64*1024**2, standardLimitBytes:96*1024**2 };
 
+if (native) {
+  const limits = require('../../games/wizard/public/frame-residency').LIMITS;
+  assert.ok(limits);
+  const canvasBytes = 3840 * 2160 * 4;
+  report.model = { contract: 'desktop-single-tier-2026-11-22', limits, stageBytes: 2 * 1024 ** 2,
+    canvasBytes, graphicsAllowanceBytes: 2 * limits.imageBytes + 2 * canvasBytes + 2 * limits.variantBytes,
+    auxiliaryLimitBytes: limits.auxiliaryJsBytes, totalLimitBytes: limits.totalBytes };
+  report.native = { mode: 'ordinary-entry', htmlOverride: false, scriptOverride: false, apiFixtures: true,
+    commit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim() };
+}
+
+async function openPage(page, service, row) {
+  const responses = new Map();
+  if (native) page.on('response', response => {
+    const pathname = new URL(response.url()).pathname;
+    if (pathname === '/wizard-engine.js' || /^\/games\/wizard\/[^/]+\.js$/.test(pathname)) responses.set(pathname, response);
+  });
+  const html = await page.goto(service.base + '/g/wizard', { waitUntil: 'networkidle' });
+  if (!native) return;
+  assert.equal(html.status(), 200);
+  const expected = ['/wizard-engine.js', ...[...sourceNames.slice(0, -1), 'pixelate', 'app']
+    .map(name => '/games/wizard/' + name + '.js')];
+  const observed = await page.evaluate(() => ({
+    scripts: Array.from(document.scripts, script => script.src ? new URL(script.src).pathname : null)
+      .filter(p => p === '/wizard-engine.js' || p?.startsWith('/games/wizard/')),
+    oldGlobals: !!(window.WizardMotion || window.WizardSpellEffects || window.WizardHandPainted),
+    limits: window.WizardFrameResidency?.LIMITS,
+    version: window.WizardResourceIndex?.version,
+    visibility: document.visibilityState,
+  }));
+  assert.deepEqual(observed.scripts, expected);
+  assert.equal(observed.oldGlobals, false);
+  assert.deepEqual(observed.limits, report.model.limits);
+  assert.equal(observed.version, index.version);
+  assert.equal(observed.visibility, 'visible');
+  observed.htmlSha256 = crypto.createHash('sha256').update(await html.body()).digest('hex');
+  observed.sha256 = {};
+  for (const pathname of expected) {
+    const response = responses.get(pathname);
+    assert.equal(response?.status(), 200, pathname);
+    const digest = crypto.createHash('sha256').update(await response.body()).digest('hex');
+    const name = path.basename(pathname, '.js');
+    if (Object.hasOwn(report.sourceDigests, name)) assert.equal(digest, report.sourceDigests[name], pathname);
+    observed.sha256[pathname] = digest;
+  }
+  row.native = observed;
+}
+
 const rawReopens = process.argv.find(arg => arg.startsWith('--reopens='));
 const reopens = rawReopens == null ? 1 : Number(rawReopens.slice('--reopens='.length));
 assert.ok(Number.isInteger(reopens) && reopens >= 1 && reopens <= 20);
@@ -106,6 +158,11 @@ let output;
 const summary = { id: 1, name: '本机巫师甲', currentVersion: 1, status: 'published', rp: 100, wins: 1, losses: 0, draws: 0, avatar: 'preset:1' };
 
 async function install(context, service) {
+  if (!native) await installCandidate(context, service);
+  await installFixtures(context, service);
+}
+
+async function installCandidate(context, service) {
   for (const [name, source] of Object.entries(sources)) {
     await context.route(service.base + '/games/wizard/' + name + '.js', route => route.fulfill({ contentType: 'text/javascript', body: source }));
   }
@@ -126,12 +183,15 @@ async function install(context, service) {
     }
     await route.fulfill({ response, body: html });
   });
+}
+
+async function installFixtures(context, service) {
   await context.route(`${service.base}/api/**`, async route => {
     const routePath = new URL(route.request().url()).pathname;
     let body;
     if (routePath === '/api/me') body = { ok: true, account: { id: 1, nickname: '本机验收' }, players: { wizard: summary } };
     else if (routePath === '/api/games/wizard/me') body = { ok: true, wizard: summary };
-    else if (routePath.endsWith('/players/1/spells')) body = { ok: true, guardian: 'deer', spells: replay.spells.a.map(id => ({ id, ...Engine.publicBook(Book.book(2))[id] })) };
+    else if (routePath.endsWith('/players/1/spells')) body = { ok: true, guardian: 'deer', spells: (liveLong ? liveSpells : replay.spells.a).map(id => ({ id, ...Engine.publicBook(Book.book(2))[id] })) };
     else if (routePath.endsWith('/players/1/appearance')) body = { ok: true, kind: 'preset', preset: 1, guardian: 'deer' };
     else if (routePath.endsWith('/me/versions')) body = { ok: true, versions: [] };
     else if (routePath.endsWith('/me/matches')) body = { ok: true, battles: [{ matchUrlId: 'local900', opponentName: '本机巫师乙', result: 'win', reason: 'time' }] };
@@ -142,7 +202,7 @@ async function install(context, service) {
 }
 
 async function instrument(page) {
-  await page.evaluate(() => {
+  await page.evaluate(native => {
     const monitor = window.__resourceQa = {
       player: null, frame: null, resources: null, created: 0, frames: 0, errors: [],
       liveStarts: 0, liveFrame: null,
@@ -169,6 +229,13 @@ async function instrument(page) {
       }
       return fetch.call(this, input, ...args);
     };
+    function recordMetrics(sample, metrics) {
+      const stamp = performance.now();
+      if (sample.last != null) sample.gaps.push(stamp - sample.last);
+      sample.last = stamp;
+      sample.cpu.push(metrics.cpuMs);
+      if (metrics.cold) sample.waits.push(metrics.waitMs);
+    }
     const render = window.WizardRender;
     window.WizardRender = { ...render, createLive(canvas, options, hooks) {
       monitor.liveStarts++;
@@ -176,8 +243,31 @@ async function instrument(page) {
       monitor.live = render.createLive(canvas, options, {
         ...hooks,
         onFrame(frame) {
+          if (native && monitor.liveFirst == null) {
+            monitor.liveFirst = performance.now();
+            monitor.liveFirstEpoch = Date.now();
+          }
+          if (monitor.liveSample) {
+            const tick = monitor.live.state().simulationTick;
+            if (tick === 900 && monitor.liveRuleEnd == null) monitor.liveRuleEnd = performance.now();
+            if (frame.status === 'paused') monitor.livePauses.add(frame.pauseReason);
+          }
           monitor.liveFrame = { sceneMs: frame.position.sceneMs, pos: frame.view.me.pos };
           hooks.onFrame?.(frame);
+        },
+        onEnd(end) {
+          monitor.liveEnd = { at: performance.now(), over: end.over };
+          hooks.onEnd?.(end);
+        },
+        onFrameMetrics(metrics) {
+          if (monitor.liveSample) recordMetrics(monitor.liveSample, metrics);
+          hooks.onFrameMetrics?.(metrics);
+        },
+        onTick(info) {
+          if (monitor.liveSample) for (const event of info.events) {
+            if (event.type === 'release' && event.seat === 'a') monitor.liveReleases.add(event.spell);
+          }
+          hooks.onTick?.(info);
         },
         onError(error) {
           monitor.errors.push(error.message);
@@ -204,6 +294,7 @@ async function instrument(page) {
           mark('firstCommittedFrame');
           monitor.frames++;
           monitor.frame = frame.position;
+          if (native && monitor.sample && frame.position.phase === 'ended') monitor.sample.endAt ??= performance.now();
           hooks.onFrame?.(frame);
         },
         onResourceState(state) {
@@ -211,14 +302,7 @@ async function instrument(page) {
           hooks.onResourceState?.(state);
         },
         onFrameMetrics(metrics) {
-          if (monitor.sample) {
-            const stamp = performance.now();
-            const sample = monitor.sample;
-            if (sample.last != null) sample.gaps.push(stamp - sample.last);
-            sample.last = stamp;
-            sample.cpu.push(metrics.cpuMs);
-            if (metrics.cold) sample.waits.push(metrics.waitMs);
-          }
+          if (monitor.sample) recordMetrics(monitor.sample, metrics);
           hooks.onFrameMetrics?.(metrics);
         },
         onError(error) {
@@ -232,7 +316,7 @@ async function instrument(page) {
       });
       return monitor.player;
     } };
-  });
+  }, native);
 }
 
 async function measurePlayback(page) {
@@ -266,26 +350,31 @@ async function measureWholeMatch(page, cdp, idle) {
     q.player.pause();
     q.player.seek(0);
   });
-  await page.waitForFunction(() => window.__resourceQa.frame?.sceneMs === 0 && !window.__resourceQa.resources.pending);
+  await page.waitForFunction(requireZeroMedia => {
+    const q = window.__resourceQa;
+    return q.frame?.sceneMs === 0 && (!requireZeroMedia || q.frame.mediaMs === 0) && !q.resources.pending;
+  }, native);
   const started = Date.now();
   const heap = await measure(cdp, async () => {
     await page.evaluate(prefetchMode => {
       const q = window.__resourceQa;
       if (document.visibilityState !== 'visible') throw Error('Playback document is not visible');
       q.sample = { cpu: [], gaps: [], waits: [], last: null };
+      q.sample.startMediaMs = q.frame.mediaMs;
       q.player.setSpeed(1);
       if (prefetchMode) q.prefetch = { mode: prefetchMode, jobs: 0, stages: 0, images: 0, skips: 0, failures: [], examples: [],
         sampleCpuMs: [] };
+      q.sample.startAt = performance.now();
       q.player.play();
     }, prefetch);
     await page.waitForFunction(() => window.__resourceQa.frame?.phase === 'ended' || window.__resourceQa.errors.length > 0, null, {timeout: 360_000, polling: 500});
   }, 100);
   const samples = await page.evaluate(() => {
     const q = window.__resourceQa;
-    const {cpu, gaps, waits} = q.sample;
+    const {cpu, gaps, waits, startAt, endAt, startMediaMs} = q.sample;
     const quantile = a => a.length ? a.sort((x, y) => x - y)[Math.ceil(a.length * 0.95) - 1] : null;
     q.sample = null;
-    return { frames: cpu.length, cpuP95Ms: quantile(cpu), paintGapP95Ms: quantile(gaps), coldSteps: waits.length,
+    return { ...(Number.isFinite(endAt) ? { nativeWallMs: endAt - startAt, startAt, endAt, startMediaMs } : {}), frames: cpu.length, cpuP95Ms: quantile(cpu), paintGapP95Ms: quantile(gaps), coldSteps: waits.length,
       ...(q.prefetch ? { prefetch: q.prefetch, coldWaitTotalMs: waits.reduce((sum, ms) => sum + ms, 0),
         paintGapMaxMs: Math.max(...gaps) } : {}),
       coldWaitP95Ms: quantile(waits), end: q.frame, endTick: q.player.endTick(), result: q.end,
@@ -430,10 +519,21 @@ async function state(page) {
   });
 }
 
+function verifyRelease(released) {
+  const { sharedPool, debug, canvas } = released;
+  const { metadata, transport } = debug.residency;
+  assert.equal(released.status, 'destroyed');
+  assert.deepEqual([canvas.width, canvas.height], [0, 0]);
+  assert.deepEqual([sharedPool.imageBytes, sharedPool.responseBytes, sharedPool.activeLoads,
+    sharedPool.leaseCount, sharedPool.requestCount, transport.inputBytes, transport.activeLoads, transport.queued,
+    metadata.stageCache.retainedBytes, metadata.stageCache.constructingBytes, debug.variants.bytes], Array(11).fill(0));
+}
+
 async function verifyLive(page) {
   await page.locator('#wzOppSel option').first().waitFor({ state: 'attached' });
   await page.locator('#wzOppSel').selectOption({ index: 0 });
   await page.locator('#wzStartBtn').click();
+  if (native) await page.evaluate(() => document.activeElement?.blur());
   await page.waitForFunction(() => !!window.__resourceQa.liveFrame || window.__resourceQa.errors.length > 0);
   const start = await page.evaluate(() => window.__resourceQa.liveFrame);
   assert.ok(start, 'live never committed its first full frame');
@@ -456,6 +556,138 @@ async function verifyLive(page) {
   assert.deepEqual(released.canvas, [0, 0]);
   assert.deepEqual(released.errors, []);
   return { start, moved, released };
+}
+
+const liveSpells = ['fireball', 'frost', 'shield', 'petrify', 'guardian', 'blast'];
+const liveOpponentSpells = ['fireball', 'frost', 'shield', 'dispel', 'blast', 'hellfire'];
+const liveActions = [[24, 1], [72, 2], [132, 6], [180, 4], [240, 5], [570, 5]];
+for (let tick = 12; tick < 900; tick += 96) liveActions.push([tick, 3]);
+liveActions.sort((a, b) => a[0] - b[0]);
+
+async function setDenseOpponent(page) {
+  await page.evaluate(spells => {
+    const def = {
+      id: 'qa-dense', name: '长局训练巫师', spells,
+      make() {
+        let next = 0;
+        return { onTurn(me, opponent, game) {
+          if (me.casting || me.shield > 0) return {};
+          const available = new Set(me.spells.filter(spell => spell.cooldown === 0).map(spell => spell.id));
+          for (let offset = 0; offset < spells.length; offset++) {
+            const i = (next + offset) % spells.length;
+            const spell = spells[i];
+            if (!available.has(spell)) continue;
+            next = (i + 1) % spells.length;
+            const type = game.spellbook[spell].type;
+            const aim = type === 'area' ? [9, 0.4] : type === 'proj' ? [opponent.pos[0], 0.4] : undefined;
+            return { cast: aim ? { spell, aim } : { spell } };
+          }
+          return {};
+        } };
+      },
+    };
+    window.WizardTrainingBots.TRAINING.push(def);
+    document.querySelector('#wzOppSel').add(new Option(def.name, def.id));
+  }, liveOpponentSpells);
+  await page.locator('#wzOppSel').selectOption('qa-dense');
+}
+
+async function snapshotLive(page) {
+  return page.evaluate(() => {
+    const q = window.__resourceQa;
+    const c = document.querySelector('#wzPlayCanvas');
+    return { status: q.live.status(), sharedPool: q.pool.snapshot(), debug: q.live._debug(),
+      canvas: { width: c.width, height: c.height, cssWidth: c.clientWidth, cssHeight: c.clientHeight } };
+  });
+}
+
+async function runLiveLong(browser, service, layoutName, style) {
+  assert.ok(['pixel', 'handpainted'].includes(style), `Unknown art style: ${style}`);
+  const row = { id: `live-${style}-${layoutName}`, ...layouts[layoutName], style,
+    games: [], errors: [], consoleErrors: [], requestFailures: [],
+    workload: { spells: liveSpells, opponentSpells: liveOpponentSpells, actions: liveActions } };
+  report.cases.push(row);
+  const context = await browser.newContext(layouts[layoutName]);
+  try {
+    await install(context, service);
+    const page = await context.newPage();
+    page.on('pageerror', error => row.errors.push(error.message));
+    page.on('console', message => { if (message.type() === 'error') row.consoleErrors.push(message.text()); });
+    page.on('requestfailed', request => row.requestFailures.push({ path: new URL(request.url()).pathname, error: request.failure()?.errorText }));
+    await openPage(page, service, row);
+    await instrument(page);
+    const cdp = await context.newCDPSession(page);
+    await setDenseOpponent(page);
+    await page.locator('#wzPlayArtStyle').selectOption(style);
+    const actions = [];
+    row.heap = await measure(cdp, async () => {
+      await page.evaluate(() => {
+        const q = window.__resourceQa;
+        q.liveSample = { cpu: [], gaps: [], waits: [], last: null, requestedAt: performance.now() };
+        q.livePauses = new Set();
+        q.liveReleases = new Set();
+      });
+      await page.locator('#wzStartBtn').click();
+      await page.evaluate(() => document.activeElement?.blur());
+      await page.waitForFunction(() => window.__resourceQa.liveFrame || window.__resourceQa.errors.length > 0,
+        null, { timeout: 60_000 });
+      assert.deepEqual(await page.evaluate(() => window.__resourceQa.errors), []);
+      row.first = await snapshotLive(page);
+      for (const [targetTick, key] of liveActions) {
+        await page.waitForFunction(tick => {
+          const q = window.__resourceQa;
+          return q.live.state().simulationTick >= tick || q.liveEnd || q.errors.length || q.livePauses.size;
+        }, targetTick, { timeout: 60_000, polling: 20 });
+        const progress = await page.evaluate(() => {
+          const q = window.__resourceQa;
+          return { beforeKeyTick: q.live.state().simulationTick,
+            stopped: !!(q.liveEnd || q.errors.length || q.livePauses.size) };
+        });
+        if (progress.stopped) break;
+        await page.keyboard.press(String(key));
+        actions.push({ targetTick, key, beforeKeyTick: progress.beforeKeyTick });
+      }
+      await page.waitForFunction(() => {
+        const q = window.__resourceQa;
+        return q.liveEnd || q.errors.length || q.livePauses.size;
+      }, null, { timeout: 180_000, polling: 250 });
+    }, 100);
+    const game = await page.evaluate(() => {
+      const q = window.__resourceQa;
+      const { cpu, gaps, waits, requestedAt } = q.liveSample;
+      q.liveSample = null;
+      return { ...q.live.state(), ruleStartAt: q.liveFirst, ruleEndAt: q.liveRuleEnd, end: q.liveEnd, firstFrameEpoch: q.liveFirstEpoch,
+        openMs: q.liveFirst - requestedAt, ruleWallMs: q.liveRuleEnd - q.liveFirst, wallMs: q.liveEnd?.at - q.liveFirst,
+        tailWallMs: q.liveEnd?.at - q.liveRuleEnd, frames: cpu.length, coldFrames: waits.length,
+        cpu, gaps, waits, releases: [...q.liveReleases], pauses: [...q.livePauses],
+        resultText: document.querySelector('#wzPlayStatus').textContent, errors: q.errors };
+    });
+    const p95 = list => list.toSorted((a, b) => a - b)[Math.ceil(list.length * 0.95) - 1] ?? null;
+    game.cpuP95Ms = p95(game.cpu);
+    game.paintGapP95Ms = p95(game.gaps);
+    game.actions = actions;
+    row.games.push(game);
+    row.idleHeap = row.heap.initial.usedSize;
+    const afterOpen = row.heap.timeline.findIndex(sample => sample[0] >= game.firstFrameEpoch);
+    if (afterOpen >= 0) {
+      const openingTimeline = row.heap.timeline.slice(0, afterOpen + 1);
+      row.openingHeap = { timeline: openingTimeline,
+        jsPeakDelta: Math.max(row.idleHeap, ...openingTimeline.map(sample => sample[1])) - row.idleHeap };
+    }
+    row.jsPeakDeltaFromIdle = row.heap.jsPeakDelta;
+    row.afterLong = await snapshotLive(page);
+    row.poolPeak = row.afterLong.sharedPool.peakImageBytes;
+    await page.locator('[data-navkey="wzguide"]').click();
+    await page.waitForFunction(() => {
+      const pool = window.__resourceQa.pool.snapshot();
+      return pool.imageBytes === 0 && pool.activeLoads === 0 && pool.requestCount === 0;
+    });
+    row.released = await snapshotLive(page);
+    verifyRelease(row.released);
+    assert.deepEqual(row.errors, []);
+    assert.deepEqual(row.consoleErrors, []);
+    assert.deepEqual(row.requestFailures.filter(r => r.error !== 'net::ERR_ABORTED'), []);
+  } finally { await context.close(); }
 }
 
 async function measure(cdp, action, interval = 8) {
@@ -503,6 +735,8 @@ async function openReplay(page, style = 'handpainted') {
 async function checkEventFrames(browser, service, layoutName) {
   const {makeInteractionScenarios} = require('../../test/helpers/wizard-full-scenarios');
   const {replayFor} = require('../../test/helpers/wizard-presentation-storage');
+  const referenceFile = 'Chrome_2026-11-22/events-ca8692a.json.gz';
+  const reference = native ? JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(path.join(__dirname, referenceFile)))) : null;
   const interactions = makeInteractionScenarios({leftSeat: 'b'});
   const moving = replayFor('knock900', 'b');
   const cases = [
@@ -513,14 +747,25 @@ async function checkEventFrames(browser, service, layoutName) {
   for (const [id, match, types] of cases) {
     replay = makeVisualReplay(match.replay);
     assert.equal(Engine.replayFrom(replay).endHash, replay.endHash);
-    const row = {id, layout: layoutName, endHash: replay.endHash, ticks: replay.ticks, frames: [], errors: []};
+    const row = {id, layout: layoutName, ...layouts[layoutName], endHash: replay.endHash, ticks: replay.ticks, frames: [], errors: []};
+    const expected = reference?.cases.find(c => c.id === id && c.layout === layoutName);
+    if (native) {
+      assert.equal(expected?.endHash, replay.endHash);
+      row.reference = { file: referenceFile, frames: expected.frames.length, endHash: expected.endHash };
+      row.consoleErrors = [];
+      row.requestFailures = [];
+    }
     report.cases.push(row);
     const context = await browser.newContext(layouts[layoutName]);
     try {
       await install(context, service);
       const page = await context.newPage();
       page.on('pageerror', e => row.errors.push(e.message));
-      await page.goto(service.base + '/g/wizard', {waitUntil: 'networkidle'});
+      if (native) {
+        page.on('console', msg => { if (msg.type() === 'error') row.consoleErrors.push(msg.text()); });
+        page.on('requestfailed', request => row.requestFailures.push({ path: new URL(request.url()).pathname, error: request.failure()?.errorText }));
+      }
+      await openPage(page, service, row);
       await instrument(page);
       await openReplay(page);
       const start = await page.evaluate(() => {
@@ -559,13 +804,25 @@ async function checkEventFrames(browser, service, layoutName) {
               pixels: Array.from(sha, n => n.toString(16).padStart(2, '0')).join('')};
           });
           assert.deepEqual(observed.faults, []);
-          row.frames.push({type, eventId: event.eventId, offset, ...observed});
+          const record = {type, eventId: event.eventId, offset, ...observed};
+          if (native) {
+            const before = expected.frames.find(f => f.type === type && f.eventId === event.eventId && f.offset === offset);
+            assert.ok(before);
+            record.baseline = { pixels: before.pixels, width: before.width, height: before.height, position: before.position,
+              samePixels: before.pixels === observed.pixels, samePosition: ['mediaMs', 'sceneMs', 'tailMs', 'phase']
+                .every(key => before.position[key] === observed.position[key]) };
+          }
+          row.frames.push(record);
           if (offset === 0 && ((id === 'reflection' && type === 'reflect') || (id === 'knockback' && type === 'hit'))) {
             await page.screenshot({ path: path.join(output, `${id}-${type}-${layoutName}.png`) });
           }
         }
       }
       assert.deepEqual(row.errors, []);
+      if (native) {
+        assert.deepEqual(row.consoleErrors, []);
+        assert.deepEqual(row.requestFailures.filter(r => r.error !== 'net::ERR_ABORTED'), []);
+      }
     } finally { await context.close(); }
   }
 }
@@ -593,7 +850,7 @@ async function runCase(browser, service, viewport, deviceScaleFactor, id, style 
         row.responses[key] = (row.responses[key] || 0) + 1;
       }
     });
-    await page.goto(`${service.base}/g/wizard`, { waitUntil: 'networkidle' });
+    await openPage(page, service, row);
     assert.ok(await page.evaluate(() => !window.WizardMotion && !window.WizardSpellEffects && !window.WizardHandPainted));
     await instrument(page);
     const cdp = await context.newCDPSession(page);
@@ -613,8 +870,15 @@ async function runCase(browser, service, viewport, deviceScaleFactor, id, style 
         jsPeakDeltaFromIdle: row.longPlayback.jsPeakDeltaFromIdle }));
       await page.screenshot({ path: path.join(output, `${id}-final.png`) });
       await page.locator('[data-navkey="wzplay"]').click();
-      await page.waitForFunction(() => window.__resourceQa.pool.snapshot().imageBytes === 0);
+      await page.waitForFunction(() => {
+        const pool = window.__resourceQa.pool.snapshot();
+        return pool.imageBytes === 0 && pool.activeLoads === 0 && pool.requestCount === 0;
+      });
       const released = await state(page);
+      if (native) {
+        verifyRelease(released);
+        assert.equal(released.debug.snapshotStorage, null);
+      }
       assert.equal(released.status, 'destroyed');
       assert.deepEqual([released.canvas.width, released.canvas.height], [0, 0]);
       row.reopens.push({ count: 1, released, heap: await cdp.send('Runtime.getHeapUsage') });
@@ -653,9 +917,13 @@ async function runCase(browser, service, viewport, deviceScaleFactor, id, style 
 
     for (let count = 1; count <= reopens; count++) {
       await page.locator('[data-navkey="wzplay"]').click();
-      if ([1, 10, 20].includes(count)) {
-        await page.waitForFunction(() => window.__resourceQa.pool.snapshot().imageBytes === 0);
+      if (native || [1, 10, 20].includes(count)) {
+        await page.waitForFunction(requireIdle => {
+          const pool = window.__resourceQa.pool.snapshot();
+          return pool.imageBytes === 0 && (!requireIdle || (pool.activeLoads === 0 && pool.requestCount === 0));
+        }, native);
         const released = await state(page);
+        if (native) verifyRelease(released);
         assert.ok(released.frames > 0);
         assert.equal(released.status, 'destroyed');
         if (historyModule.length) assert.equal(released.debug.snapshotStorage, null);
@@ -719,6 +987,17 @@ async function main() {
       canvas2d: gpu.featureStatus?.['2d_canvas'] ?? null, compositing: gpu.featureStatus?.gpu_compositing ?? null };
     await browserCdp.detach();
     report.processes = { server: service.pid, chrome: chromeProcessIds };
+    if (liveLong) {
+      for (const style of argument('only') ? [argument('only')] : ['pixel', 'handpainted']) {
+        try { await runLiveLong(browser, service, layout || 'desktop', style); }
+        catch (error) {
+          report.errors.push(error.stack || error.message);
+          process.exitCode = 1;
+        }
+      }
+      report.completed = report.errors.length === 0;
+      return;
+    }
     if (process.argv.includes('--event-frames')) {
       for (const name of layout ? [layout] : process.argv.includes('--both-viewports') ? Object.keys(layouts) : ['desktop']) {
         await checkEventFrames(browser, service, name);
@@ -738,11 +1017,16 @@ async function main() {
       const style = name === 'pixel' ? 'pixel' : 'handpainted';
       for (const layoutName of layout ? [layout] : Object.keys(layouts)) {
         const { viewport, deviceScaleFactor } = layouts[layoutName];
-        await runCase(browser, service, viewport, deviceScaleFactor, name + '-' + layoutName, style, fixture);
+        try { await runCase(browser, service, viewport, deviceScaleFactor, name + '-' + layoutName, style, fixture); }
+        catch (error) {
+          if (!native) throw error;
+          report.errors.push(error.stack || error.message);
+          process.exitCode = 1;
+        }
       }
     }
     assert.ok(report.cases.length > 0);
-    report.completed = true;
+    report.completed = report.errors.length === 0;
   } catch (error) {
     report.errors.push(error.stack || error.message);
     process.exitCode = 1;
