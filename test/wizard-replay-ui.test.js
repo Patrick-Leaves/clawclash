@@ -40,20 +40,24 @@ function extractRule(css, selector) {
   assert.fail(`${selector} 规则未闭合`);
 }
 
-test('manifest 先载入导播再载入渲染，其它三款游戏不受影响', () => {
+test('巫师脚本清单先载入按需组件再准备资源，导播早于渲染', () => {
   assert.deepEqual(require('../games/wizard').client.scripts, [
     '/wizard-engine.js',
     '/games/wizard/visual.js',
-    '/games/wizard/motion.js',
-    '/games/wizard/effects.js',
-    '/games/wizard/handpainted.js',
+    '/games/wizard/resource-codec.js',
+    '/games/wizard/frame-residency.js',
+    '/games/wizard/bounded-transport.js',
+    '/games/wizard/resource-index.js',
+    '/games/wizard/stage-index.js',
+    '/games/wizard/streamed-assets.js',
     '/games/wizard/assets.js',
+    '/games/wizard/snapshot-history.js',
     '/games/wizard/presentation.js',
     '/games/wizard/director.js',
     '/games/wizard/render.js',
     '/games/wizard/pixelate.js',
     '/games/wizard/app.js',
-  ], '导演层必须排在渲染层之前，否则 createReplay/createLive 会抛错');
+  ], '按需加载模块须早于 assets.js，导演层须早于渲染层');
   for (const id of ['clawclash', 'darkchess', 'reversi']) {
     const scripts = require('../games/' + id).client.scripts.join(',');
     assert.ok(!scripts.includes('director.js'), `${id} 不应载入巫师导播层`);

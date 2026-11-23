@@ -37,15 +37,20 @@ module.exports = {
   guidePath: '/games/wizard/agent-guide',
   guideMarkdown: buildGuide({ scoredLimit: SCORED_LIMIT }),
   client: {
-    // 加载顺序：引擎 → 导播层 → 渲染器 → 像素化编辑器 → 页面插件。
+    // 加载顺序：引擎 → 外观数据 → 按需加载 → 资源准备 → 导播层 → 渲染器 → 像素化编辑器 → 页面插件。
+    // 正式页面使用资源索引按需加载，旧的整套清单供测试与制作工具使用。
     // director.js 必须早于 render.js：两个播放器创建时都会读全局 WizardDirector。
     scripts: [
       '/wizard-engine.js',
       '/games/wizard/visual.js',
-      '/games/wizard/motion.js',
-      '/games/wizard/effects.js',
-      '/games/wizard/handpainted.js',
+      '/games/wizard/resource-codec.js',
+      '/games/wizard/frame-residency.js',
+      '/games/wizard/bounded-transport.js',
+      '/games/wizard/resource-index.js',
+      '/games/wizard/stage-index.js',
+      '/games/wizard/streamed-assets.js',
       '/games/wizard/assets.js',
+      '/games/wizard/snapshot-history.js',
       '/games/wizard/presentation.js',
       '/games/wizard/director.js',
       '/games/wizard/render.js',
