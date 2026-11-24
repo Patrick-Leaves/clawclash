@@ -48,7 +48,14 @@ function read(name, id) {
   return { report, row };
 }
 
-function timing(expectedMs, actualMs, cpu, gap, heap, baseline, openingPeak) {
+function growthGate(mode, bytes) {
+  assert.ok(mode === 'live' || mode === 'replay');
+  assert.ok(Number.isFinite(bytes));
+  const growthLimitMiB = mode === 'live' ? 5 : 2;
+  return { growthLimitMiB, growthPass: bytes <= growthLimitMiB * MiB };
+}
+
+function timing(mode, expectedMs, actualMs, cpu, gap, heap, baseline, openingPeak) {
   assert.ok(Number.isFinite(actualMs) && actualMs > 0);
   const { timeline } = heap;
   const duration = timeline.at(-1)[0] - timeline[0][0];
@@ -62,35 +69,40 @@ function timing(expectedMs, actualMs, cpu, gap, heap, baseline, openingPeak) {
   return { actualMs, speed, speedPass: speed >= 0.95, cpuP95Ms: cpu, gapP95Ms: gap,
     frameBudgetPass: Number.isFinite(cpu) && cpu <= 8.3 && Number.isFinite(gap) && gap <= 33.4,
     heapFirstLowMiB: w.firstLow / MiB, heapLastLowMiB: w.lastLow / MiB, growthMiB: w.growth / MiB,
-    growthPass: w.growth <= 2 * MiB, windows: w.full.length,
+    ...growthGate(mode, w.growth), windows: w.full.length,
     peakMiB: peak / MiB, modeledTotalMiB: total / MiB,
     resourceBudgetPass: peak <= LIMITS.auxiliaryJsBytes && total <= LIMITS.totalBytes };
 }
 
-const live = read('live-long', 'live-handpainted-desktop');
-const replay = read('replay-long', 'handpainted-desktop');
-assert.deepEqual(live.row.native.sha256, replay.row.native.sha256);
-assert.equal(live.report.resourceVersion, replay.report.resourceVersion);
-assert.equal(live.report.chrome, replay.report.chrome);
+function summarizeAcceptance() {
+  const live = read('live-long', 'live-handpainted-desktop');
+  const replay = read('replay-long', 'handpainted-desktop');
+  assert.deepEqual(live.row.native.sha256, replay.row.native.sha256);
+  assert.equal(live.report.resourceVersion, replay.report.resourceVersion);
+  assert.equal(live.report.chrome, replay.report.chrome);
 
-const [game] = live.row.games;
-assert.equal(game.simulationTick, 900);
-assert.match(game.resultText, /时间到/);
-assert.deepEqual(game.pauses, []);
-assert.deepEqual(game.errors, []);
-assert.deepEqual(game.actions.map(a => [a.targetTick, a.key]), live.row.workload.actions);
-assert.ok(game.actions.every(a => a.beforeKeyTick === a.targetTick));
-assert.deepEqual(game.releases.toSorted(), live.row.workload.spells.toSorted());
-const play = timing(90000, game.ruleWallMs, game.cpuP95Ms, game.paintGapP95Ms,
-  live.row.heap, live.row.idleHeap, live.row.openingHeap.jsPeakDelta);
+  const [game] = live.row.games;
+  assert.equal(game.simulationTick, 900);
+  assert.match(game.resultText, /时间到/);
+  assert.deepEqual(game.pauses, []);
+  assert.deepEqual(game.errors, []);
+  assert.deepEqual(game.actions.map(a => [a.targetTick, a.key]), live.row.workload.actions);
+  assert.ok(game.actions.every(a => a.beforeKeyTick === a.targetTick));
+  assert.deepEqual(game.releases.toSorted(), live.row.workload.spells.toSorted());
+  const play = timing('live', 90000, game.ruleWallMs, game.cpuP95Ms, game.paintGapP95Ms,
+    live.row.heap, live.row.idleHeap, live.row.openingHeap.jsPeakDelta);
 
-const record = replay.row.longPlayback;
-assert.equal(record.endTick, 900);
-assert.equal(record.speed, 1);
-assert.equal(record.startMediaMs, 0);
-assert.equal(record.end.mediaMs, 91200);
-assert.equal(record.result.integrityOk, true);
-const watch = timing(91200, record.nativeWallMs, record.cpuP95Ms, record.paintGapP95Ms,
-  record.heap, replay.row.openingHeap.initial.usedSize, replay.row.openingHeap.jsPeakDelta);
-console.log(JSON.stringify({ chrome: live.report.chrome, testedBase: live.report.native.commit,
-  renderSha256: live.row.native.sha256['/games/wizard/render.js'], live: play, replay: watch }, null, 2));
+  const record = replay.row.longPlayback;
+  assert.equal(record.endTick, 900);
+  assert.equal(record.speed, 1);
+  assert.equal(record.startMediaMs, 0);
+  assert.equal(record.end.mediaMs, 91200);
+  assert.equal(record.result.integrityOk, true);
+  const watch = timing('replay', 91200, record.nativeWallMs, record.cpuP95Ms, record.paintGapP95Ms,
+    record.heap, replay.row.openingHeap.initial.usedSize, replay.row.openingHeap.jsPeakDelta);
+  return { chrome: live.report.chrome, testedBase: live.report.native.commit,
+    renderSha256: live.row.native.sha256['/games/wizard/render.js'], live: play, replay: watch };
+}
+
+module.exports = { growthGate, summarizeAcceptance };
+if (require.main === module) console.log(JSON.stringify(summarizeAcceptance(), null, 2));

@@ -4,7 +4,6 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { performance } = require('node:perf_hooks');
 const { setTimeout: delay } = require('node:timers/promises');
 const { gzipSync } = require('node:zlib');
 const { chromium } = require(process.env.WIZARD_PLAYWRIGHT || 'C:/Users/Patri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
@@ -20,7 +19,9 @@ const intervalMs = 100;
 const browserContext = { viewport: { width: 1280, height: 1000 }, deviceScaleFactor: 1 };
 const minimumIdleMs = 10_300;
 const cooldownMs = 20_300;
-const clock = () => performance.timeOrigin + performance.now();
+// An absolute system clock shared by the browser and Node sampler. The two
+// processes' performance.timeOrigin values need not agree on the same epoch.
+const clock = Date.now;
 
 async function attachObserver(page, cdp, firstFrameSamples) {
   await page.exposeBinding('__liveHeapFirstFrame', async (_, index) => {
@@ -32,7 +33,7 @@ async function attachObserver(page, cdp, firstFrameSamples) {
     const q = window.__resourceQa = {
       live: null, pool: null, index: -1, start: null, first: null, end: null, leave: null, paused: null, error: null,
     };
-    const now = () => performance.timeOrigin + performance.now();
+    const now = Date.now;
     document.getElementById('wzStartBtn').addEventListener('click', () => {
       q.index++;
       q.start = now();
@@ -145,7 +146,8 @@ async function playGame(page, row) {
     fixture.seedCalls = 0;
     fixture.inputs.length = fixture.events.length = fixture.jobs.length = fixture.errors.length = 0;
     fixture.final = null;
-    return { leave: q.leave, discarded: performance.timeOrigin + performance.now() };
+    return { leave: q.leave, discarded: Date.now(),
+      playerReferenceCleared: q.live === null, poolReferenceCleared: q.pool === null };
   });
   await delay(cooldownMs);
   game.cooldownEnd = clock();
@@ -169,7 +171,7 @@ async function runStyle(browser, service, style, row) {
     await attachObserver(page, cdp, row.firstFrameSamples);
     await attachLiveFixture(page, 'off', false);
     await page.locator('[data-navkey="wzplay"]').click();
-    await page.locator('#wzOppSel option').first().waitFor({ state: 'attached' });
+    await page.locator('#wzOppSel[data-loaded="1"]').waitFor({ state: 'attached' });
     await setDenseOpponent(page);
 
     let stopped = false;
@@ -206,12 +208,12 @@ async function runStyle(browser, service, style, row) {
   }
 }
 
-async function main() {
+async function main(out = path.join(__dirname, 'raw', 'heap')) {
   assert.ok(report.native && (!only || styles.includes(only)), 'node heap-session.cjs --native --live-long [--art=pixel|handpainted]');
-  const out = path.join(__dirname, 'raw', 'heap');
   fs.mkdirSync(out, { recursive: true });
   const series = {
     commit: report.native.commit, mode: 'off', browserContext, intervalMs, cleanup: {}, rows: [],
+    observation: { sharedClock: 'Date.now', screenshots: false, manualGc: false, heapSnapshots: false },
     timelineColumns: ['epochMs', 'usedSize', 'backingStorageSize', 'embedderHeapUsedSize', 'sampleRequestDurationMs'],
     firstFrameColumns: ['epochMs', 'usedSize', 'sampleRequestDurationMs'],
     workload: { actions: liveActions, spells: liveSpells, opponentSpells: liveOpponentSpells, movement: false },
@@ -258,4 +260,5 @@ async function main() {
     console.log(JSON.stringify({ output, errors: series.rows.map(row => row.failure).filter(Boolean), cleanup: series.cleanup, failure: series.failure }));
   }
 }
-main().catch(error => { console.error(error); process.exitCode = 1; });
+module.exports = { main };
+if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });
