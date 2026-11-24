@@ -7,7 +7,7 @@ const { gunzipSync } = require('node:zlib');
 const { LIMITS } = require('../../games/wizard/public/frame-residency');
 const { MiB, heapWindows } = require('../巫师对决按需加载与上限调整_2026-11-22/heap-windows.cjs');
 
-function read(name, id) {
+function read(name, id, { handpainted = true } = {}) {
   const report = JSON.parse(gunzipSync(fs.readFileSync(path.join(__dirname, 'raw', name + '.json.gz'))));
   assert.equal(report.completed, true);
   assert.deepEqual(report.errors, []);
@@ -28,7 +28,7 @@ function read(name, id) {
     .every(key => report.cleanup[key] === true));
   const { debug, sharedPool } = row.afterLong;
   const { transport, metadata, faults, variantBytes } = debug.residency;
-  assert.ok(metadata.groups.some(key => key.startsWith('handpainted-wizard-')));
+  assert.equal(metadata.groups.some(key => key.startsWith('handpainted-wizard-')), handpainted);
   assert.ok(metadata.groups.some(key => key.startsWith('pixel-wizard-')));
   assert.deepEqual(faults, []);
   assert.equal(transport.overruns, 0);
@@ -74,13 +74,8 @@ function timing(mode, expectedMs, actualMs, cpu, gap, heap, baseline, openingPea
     resourceBudgetPass: peak <= LIMITS.auxiliaryJsBytes && total <= LIMITS.totalBytes };
 }
 
-function summarizeAcceptance() {
-  const live = read('live-long', 'live-handpainted-desktop');
-  const replay = read('replay-long', 'handpainted-desktop');
-  assert.deepEqual(live.row.native.sha256, replay.row.native.sha256);
-  assert.equal(live.report.resourceVersion, replay.report.resourceVersion);
-  assert.equal(live.report.chrome, replay.report.chrome);
-
+function summarizeLive(live) {
+  assert.equal(live.row.games.length, 1);
   const [game] = live.row.games;
   assert.equal(game.simulationTick, 900);
   assert.match(game.resultText, /时间到/);
@@ -89,8 +84,16 @@ function summarizeAcceptance() {
   assert.deepEqual(game.actions.map(a => [a.targetTick, a.key]), live.row.workload.actions);
   assert.ok(game.actions.every(a => a.beforeKeyTick === a.targetTick));
   assert.deepEqual(game.releases.toSorted(), live.row.workload.spells.toSorted());
-  const play = timing('live', 90000, game.ruleWallMs, game.cpuP95Ms, game.paintGapP95Ms,
+  return timing('live', 90000, game.ruleWallMs, game.cpuP95Ms, game.paintGapP95Ms,
     live.row.heap, live.row.idleHeap, live.row.openingHeap.jsPeakDelta);
+}
+
+function summarizeAcceptance({ pixelLive = false } = {}) {
+  const live = read('live-long', 'live-handpainted-desktop');
+  const replay = read('replay-long', 'handpainted-desktop');
+  assert.deepEqual(live.row.native.sha256, replay.row.native.sha256);
+  assert.equal(live.report.resourceVersion, replay.report.resourceVersion);
+  assert.equal(live.report.chrome, replay.report.chrome);
 
   const record = replay.row.longPlayback;
   assert.equal(record.endTick, 900);
@@ -100,9 +103,17 @@ function summarizeAcceptance() {
   assert.equal(record.result.integrityOk, true);
   const watch = timing('replay', 91200, record.nativeWallMs, record.cpuP95Ms, record.paintGapP95Ms,
     record.heap, replay.row.openingHeap.initial.usedSize, replay.row.openingHeap.jsPeakDelta);
-  return { chrome: live.report.chrome, testedBase: live.report.native.commit,
-    renderSha256: live.row.native.sha256['/games/wizard/render.js'], live: play, replay: watch };
+  const result = { chrome: live.report.chrome, testedBase: live.report.native.commit,
+    renderSha256: live.row.native.sha256['/games/wizard/render.js'], live: summarizeLive(live), replay: watch };
+  if (pixelLive) {
+    const pixel = read('pixel-live-long', 'live-pixel-desktop', { handpainted: false });
+    assert.deepEqual(pixel.row.native.sha256, live.row.native.sha256);
+    assert.equal(pixel.report.resourceVersion, live.report.resourceVersion);
+    result.pixelLive = { commit: pixel.report.native.commit, chrome: pixel.report.chrome, ...summarizeLive(pixel) };
+  }
+  return result;
 }
 
 module.exports = { growthGate, summarizeAcceptance };
-if (require.main === module) console.log(JSON.stringify(summarizeAcceptance(), null, 2));
+if (require.main === module) console.log(JSON.stringify(
+  summarizeAcceptance({ pixelLive: process.argv.includes('--pixel-live') }), null, 2));
