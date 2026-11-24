@@ -104,10 +104,15 @@ test('streamed live retains its last frame and held input during a cold target, 
   assert.equal(h.canvas.clears, previousClears);
   h.slow = () => false;
   h.flushImages();
-  await h.until(() => !player._debug().resource.pending);
+  await h.until(() => !player._debug().resource.pending, { pump: false });
   const resumed = player._debug().resource.committed.mediaMs;
+  assert.ok(resumed > committed, 'a ready advancing frame is painted without another animation callback');
+  assert.equal(ticks.length, previousTicks + 1);
+  assert.equal(h.queuedFrames(), 1, 'resume through one normal animation callback');
+  const resumedRuleTick = player.state().simulationTick;
   h.pump(0);
   assert.equal(player._debug().resource.committed.mediaMs, resumed);
+  assert.equal(player.state().simulationTick, resumedRuleTick);
   for (let index = 0; index < 8; index++) {
     h.pump(100);
     await h.until(() => !player._debug().resource.pending);

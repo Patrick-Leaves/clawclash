@@ -2008,7 +2008,11 @@
         if (prepared.status === 'resample') attempt(target);
         else {
           target.prepared = prepared;
-          wake();
+          // Only hand over the ready live frame. The normal animation callback
+          // still advances the rule and media clocks after submit resets them.
+          if (player.submitPreparedOnReady && waiting === target && raf === null
+              && target.advancing && player.playing()) submit(target, prepared);
+          else wake();
         }
       }).catch(reason => {
         if (target.generation === generation) failed(reason);
@@ -2431,6 +2435,7 @@
     const frames = createFrameCommitter(canvas, hooks, {
       artStyle, budgetTier: opts?.budgetTier || hooks.budgetTier || 'standard',
       sample: position => track.sample(position, selection, playback), paint, frame,
+      submitPreparedOnReady: true,
       playing: () => pendingPlay,
       resetClock() { last = null; },
       ready() { hooks.onReady?.(api); ready(api); },

@@ -120,16 +120,16 @@ const PATCHES = {
 function count(source, needle) {
   return source.split(needle).length - 1;
 }
-function prepareSources(candidateMode = candidate) {
+function prepareSources(candidateMode = candidate, historicalSources = null) {
   const sourceDigests = Object.create(null);
   const patchedDigests = Object.create(null);
   const anchors = [];
   const sources = Object.create(null);
   for (const [name, edits] of Object.entries(PATCHES)) {
     const file = path.join(ROOT, 'games/wizard/public', `${name}.js`);
-    let source = fs.readFileSync(file, 'utf8');
+    let source = historicalSources ? historicalSources[name] : fs.readFileSync(file, 'utf8');
     const pristineHash = hash(source);
-    if (nativeTools.report.sourceDigests[name]) assert.equal(pristineHash, nativeTools.report.sourceDigests[name], `${name} differs from page preflight`);
+    if (!historicalSources) assert.equal(pristineHash, nativeTools.report.sourceDigests[name], `${name} differs from page preflight`);
     sourceDigests[name] = pristineHash;
     for (const [from, to] of edits) {
       let anchor = from, replacement = to;

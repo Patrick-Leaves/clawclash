@@ -1,8 +1,17 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
+const path = require('node:path');
 const { prepareSources, PATCHES, BASE_COMMIT, parseCase } = require('./wait-session.cjs');
 const nativeFixture = require('../../巫师对决资源返修_2026-11-17/chrome-streamed-player.cjs');
+const root = path.resolve(__dirname, '../../..');
+function historicalSources() {
+  // The experiment is overlaid on the original baseline, not on a later
+  // renderer that may already implement the behavior under test.
+  return Object.fromEntries(Object.keys(PATCHES).map(name => [name,
+    execFileSync('git', ['show', `${BASE_COMMIT}:games/wizard/public/${name}.js`], { cwd: root, encoding: 'utf8' })]));
+}
 
 test('documented case names parse without an extra style suffix', () => {
   assert.deepEqual(parseCase('smoke-pixel'), { condition: 'smoke', style: 'pixel', pair: null });
@@ -19,7 +28,7 @@ test('legacy fixture is loaded in read-only native mode with a real source basel
   assert.equal(typeof nativeFixture.report.sourceDigests?.render, 'string');
 });
 test('baseline diagnostic rewrites only the exact guarded source anchors', () => {
-  const prepared = prepareSources(false);
+  const prepared = prepareSources(false, historicalSources());
   assert.equal(Object.keys(prepared.sources).length, Object.keys(PATCHES).length);
   assert.ok(prepared.anchors.length >= 15);
   assert.ok(prepared.anchors.every(anchor => anchor.occurrences === 1));
@@ -28,8 +37,9 @@ test('baseline diagnostic rewrites only the exact guarded source anchors', () =>
 });
 
 test('candidate submits a current prepared frame without touching the RAF handle or driving rule ticks', () => {
-  const baseline = prepareSources(false);
-  const candidate = prepareSources(true);
+  const source = historicalSources();
+  const baseline = prepareSources(false, source);
+  const candidate = prepareSources(true, source);
   const extra = candidate.anchors.filter(anchor => anchor.candidate === 'submit-prepared-on-ready');
   assert.equal(extra.length, 1);
   const modified = candidate.sources.render.toString();
