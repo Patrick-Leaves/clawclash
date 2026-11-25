@@ -14,8 +14,10 @@ const argument = name => process.argv.find(arg => arg.startsWith('--' + name + '
 const revision = argument('revision');
 const native = process.argv.includes('--native');
 const liveLong = process.argv.includes('--live-long');
+const threeSpells = process.argv.includes('--three-spell-samples');
 if (native) assert.ok(!revision && ['pool-mib', 'stage-kib', 'prefetch'].every(name => argument(name) === undefined));
 if (liveLong) assert.ok(native);
+if (threeSpells) assert.ok(native && (argument('only') || argument('art')) === 'handpainted');
 if (revision) assert.match(revision, /^[0-9a-f]{7,40}$/);
 const layouts = {
   desktop: { viewport: { width: 1280, height: 1000 }, deviceScaleFactor: 1 },
@@ -31,6 +33,21 @@ const index = require('../../games/wizard/public/resource-index');
 
 const modules = ['resource-codec', 'frame-residency', 'bounded-transport', 'resource-index', 'streamed-assets'];
 if (native || process.argv.includes('--staged')) modules.splice(modules.indexOf('streamed-assets'), 0, 'stage-index');
+const sampleIndex = native ? require('../../games/wizard/public/handpainted-samples-index').resources : null;
+if (sampleIndex) modules.splice(modules.indexOf('streamed-assets'), 0, 'handpainted-samples-index');
+const sampleDrawSources = {};
+if (threeSpells) {
+  const codec = require('../../games/wizard/public/resource-codec');
+  for (const [spell, stage] of Object.entries({ stun: 'flight', frost: 'flight', hellfire: 'status' })) {
+    const groupFile = sampleIndex.groups['handpainted-spell-' + spell].url.split('/').at(-1);
+    const manifest = codec.decode(JSON.parse(fs.readFileSync(path.join(root, 'games/wizard/public/resources',
+      sampleIndex.version, 'groups', groupFile), 'utf8')));
+    const pages = new Map(manifest.pages.map(page => [page.id, page.url]));
+    for (const { id } of manifest.clips[stage].frames) {
+      if (id.startsWith(stage + '/')) sampleDrawSources[pages.get(manifest.frames[id].page)] = { spell, stage };
+    }
+  }
+}
 const historyModule = native || process.argv.includes('--history') ? ['snapshot-history'] : [];
 const sourceNames = ['visual', ...modules, 'assets', ...historyModule, 'presentation', 'director', 'render', 'app'];
 const replaced = ['motion', 'effects', 'handpainted'];
@@ -100,6 +117,10 @@ report.indices = {
 };
 report.unmeasured = ['browser compositor cache and independent GPU allocation/release, including driver copies; not measured by the page or the JS heap API'];
 report.experimentOverride = Object.keys(experimentOverride).length ? experimentOverride : null;
+if (threeSpells) {
+  report.sampleResourceVersion = sampleIndex.version;
+  report.observation = { screenshots: false, manualGc: false };
+}
 report.model = { extraImageCopyBytes:8*1024**2, extraCanvasCopyBytes:{compact:2560*1440*4, standard:3840*2160*4}, frameVariantsAndExtraCopy:[2*1024**2,2*1024**2],
   auxiliaryLimitBytes:6*1024**2, compactLimitBytes:64*1024**2, standardLimitBytes:96*1024**2 };
 
@@ -202,12 +223,53 @@ async function installFixtures(context, service) {
 }
 
 async function instrument(page) {
-  await page.evaluate(native => {
+  await page.evaluate(({ native, sampleDrawSources, liveSeed }) => {
     const monitor = window.__resourceQa = {
       player: null, frame: null, resources: null, created: 0, frames: 0, errors: [],
       liveStarts: 0, liveFrame: null,
       fetches: { png: { total: 0, urls: new Set() }, json: { total: 0, urls: new Set() } },
     };
+    let recordSampleDraws = () => {};
+    if (Object.keys(sampleDrawSources).length) {
+      const trackedImages = new WeakMap();
+      const queued = new Map();
+      const recorded = new Set();
+      const bounded = window.WizardBoundedTransport;
+      window.WizardBoundedTransport = { ...bounded, createTransport(...args) {
+        const transport = bounded.createTransport(...args);
+        return { ...transport, async loadImage(spec, options) {
+          const image = await transport.loadImage(spec, options);
+          if (Object.hasOwn(sampleDrawSources, spec.url)) {
+            trackedImages.set(image, { ...sampleDrawSources[spec.url], url: spec.url });
+          }
+          return image;
+        } };
+      } };
+      const drawImage = CanvasRenderingContext2D.prototype.drawImage;
+      CanvasRenderingContext2D.prototype.drawImage = function (image, ...coords) {
+        const result = drawImage.call(this, image, ...coords);
+        const identity = trackedImages.get(image);
+        if (identity && !recorded.has(identity.spell)) {
+          const isMeasuredCanvas = this.canvas.id === 'wzPlayCanvas' ? monitor.liveSample
+            : this.canvas.id === 'wzReplayCanvas' ? monitor.sample : null;
+          if (isMeasuredCanvas) {
+            queued.set(identity.spell, identity);
+            recorded.add(identity.spell);
+            if (recorded.size === 3) CanvasRenderingContext2D.prototype.drawImage = drawImage;
+          }
+        }
+        return result;
+      };
+      monitor.sampleArtDraws = [];
+      recordSampleDraws = frame => {
+        if (!queued.size) return;
+        for (const identity of queued.values()) {
+          monitor.sampleArtDraws.push({ ...identity, sceneMs: frame.position.sceneMs, mediaMs: frame.position.mediaMs });
+        }
+        queued.clear();
+        if (recorded.size === 3) recordSampleDraws = () => {};
+      };
+    }
     const mark = label => {
       if (monitor.phase && monitor.phase[label] == null) monitor.phase[label] = { time: performance.now(), wallMs: Date.now(), usedJSHeapSize: performance.memory?.usedJSHeapSize ?? null };
     };
@@ -240,9 +302,10 @@ async function instrument(page) {
     window.WizardRender = { ...render, createLive(canvas, options, hooks) {
       monitor.liveStarts++;
       monitor.liveFrame = null;
-      monitor.live = render.createLive(canvas, options, {
+      const liveHooks = {
         ...hooks,
         onFrame(frame) {
+          recordSampleDraws(frame);
           if (native && monitor.liveFirst == null) {
             monitor.liveFirst = performance.now();
             monitor.liveFirstEpoch = Date.now();
@@ -273,7 +336,16 @@ async function instrument(page) {
           monitor.errors.push(error.message);
           hooks.onError?.(error);
         },
-      });
+      };
+      const random = Math.random;
+      if (liveSeed != null) {
+        Math.random = () => {
+          Math.random = random;
+          return (liveSeed + 0.25) / 1e9;
+        };
+      }
+      try { monitor.live = render.createLive(canvas, options, liveHooks); }
+      finally { Math.random = random; }
       monitor.pool = hooks.assetOptions?.pool;
       return monitor.live;
     }, createReplay(canvas, payload, hooks) {
@@ -290,6 +362,7 @@ async function instrument(page) {
       monitor.player = render.createReplay(canvas, payload, {
         ...hooks,
         onFrame(frame) {
+          recordSampleDraws(frame);
           monitor.firstFrameMs ??= performance.now() - start;
           mark('firstCommittedFrame');
           monitor.frames++;
@@ -316,7 +389,7 @@ async function instrument(page) {
       });
       return monitor.player;
     } };
-  }, native);
+  }, { native, sampleDrawSources, liveSeed: threeSpells ? liveSeed : null });
 }
 
 async function measurePlayback(page) {
@@ -369,19 +442,21 @@ async function measureWholeMatch(page, cdp, idle) {
     }, prefetch);
     await page.waitForFunction(() => window.__resourceQa.frame?.phase === 'ended' || window.__resourceQa.errors.length > 0, null, {timeout: 360_000, polling: 500});
   }, 100);
-  const samples = await page.evaluate(() => {
+  const samples = await page.evaluate(saveFrames => {
     const q = window.__resourceQa;
     const {cpu, gaps, waits, startAt, endAt, startMediaMs} = q.sample;
     const quantile = a => a.length ? a.sort((x, y) => x - y)[Math.ceil(a.length * 0.95) - 1] : null;
     q.sample = null;
-    return { ...(Number.isFinite(endAt) ? { nativeWallMs: endAt - startAt, startAt, endAt, startMediaMs } : {}), frames: cpu.length, cpuP95Ms: quantile(cpu), paintGapP95Ms: quantile(gaps), coldSteps: waits.length,
+    return { ...(Number.isFinite(endAt) ? { nativeWallMs: endAt - startAt, startAt, endAt, startMediaMs } : {}), frames: cpu.length,
+      ...(saveFrames ? { cpu: cpu.slice(), gaps: gaps.slice(), waits: waits.slice() } : {}),
+      cpuP95Ms: quantile(cpu), paintGapP95Ms: quantile(gaps), coldSteps: waits.length,
       ...(q.prefetch ? { prefetch: q.prefetch, coldWaitTotalMs: waits.reduce((sum, ms) => sum + ms, 0),
         paintGapMaxMs: Math.max(...gaps) } : {}),
       coldWaitP95Ms: quantile(waits), end: q.frame, endTick: q.player.endTick(), result: q.end,
       fetches: Object.fromEntries(Object.entries(q.fetches).map(([kind, c]) => [kind, { total: c.total, unique: c.urls.size }])),
       speed: q.player.speed(), visibility: document.visibilityState,
       resultText: document.querySelector('#wzRpResult').textContent, errors: q.errors };
-  });
+  }, threeSpells);
   assert.equal(samples.end.phase, 'ended');
   assert.equal(samples.endTick, 900);
   assert.equal(samples.end.sceneMs, 90_000);
@@ -558,9 +633,11 @@ async function verifyLive(page) {
   return { start, moved, released };
 }
 
-const liveSpells = ['fireball', 'frost', 'shield', 'petrify', 'guardian', 'blast'];
+const liveSpells = threeSpells ? ['stun', 'frost', 'shield', 'petrify', 'hellfire', 'blast']
+  : ['fireball', 'frost', 'shield', 'petrify', 'guardian', 'blast'];
+const liveSeed = 417031;
 const liveOpponentSpells = ['fireball', 'frost', 'shield', 'dispel', 'blast', 'hellfire'];
-const liveActions = [[24, 1], [72, 2], [132, 6], [180, 4], [240, 5], [570, 5]];
+const liveActions = [[24, 1], [72, 2], [132, 6], [180, 4], [240, 5], [570, threeSpells ? 4 : 5]];
 for (let tick = 12; tick < 900; tick += 96) liveActions.push([tick, 3]);
 liveActions.sort((a, b) => a[0] - b[0]);
 
@@ -606,6 +683,7 @@ async function runLiveLong(browser, service, layoutName, style) {
   const row = { id: `live-${style}-${layoutName}`, ...layouts[layoutName], style,
     games: [], errors: [], consoleErrors: [], requestFailures: [],
     workload: { spells: liveSpells, opponentSpells: liveOpponentSpells, actions: liveActions } };
+  if (threeSpells) row.workload.seed = liveSeed;
   report.cases.push(row);
   const context = await browser.newContext(layouts[layoutName]);
   try {
@@ -667,6 +745,7 @@ async function runLiveLong(browser, service, layoutName, style) {
     game.paintGapP95Ms = p95(game.gaps);
     game.actions = actions;
     row.games.push(game);
+    if (threeSpells) row.sampleArtDraws = await page.evaluate(() => window.__resourceQa.sampleArtDraws);
     row.idleHeap = row.heap.initial.usedSize;
     const afterOpen = row.heap.timeline.findIndex(sample => sample[0] >= game.firstFrameEpoch);
     if (afterOpen >= 0) {
@@ -868,7 +947,8 @@ async function runCase(browser, service, viewport, deviceScaleFactor, id, style 
       row.afterLong = await state(page);
       console.log(JSON.stringify({ event: 'end-of-replay', id, result: row.longPlayback.result, wallMs: row.longPlayback.wallMs,
         jsPeakDeltaFromIdle: row.longPlayback.jsPeakDeltaFromIdle }));
-      await page.screenshot({ path: path.join(output, `${id}-final.png`) });
+      if (threeSpells) row.sampleArtDraws = await page.evaluate(() => window.__resourceQa.sampleArtDraws);
+      else await page.screenshot({ path: path.join(output, `${id}-final.png`) });
       await page.locator('[data-navkey="wzplay"]').click();
       await page.waitForFunction(() => {
         const pool = window.__resourceQa.pool.snapshot();
@@ -1006,7 +1086,9 @@ async function main() {
       return;
     }
     const { workload } = require('./chrome-legal-loadouts.cjs');
-    const matrix = process.argv.includes('--opening-order') ? [
+    const matrix = threeSpells ? [
+      ['handpainted', require('../巫师对决三咒手绘小样_2026-11-24/performance-workload.cjs').makeSampleReplay()],
+    ] : process.argv.includes('--opening-order') ? [
       ['pixel', workload(index, 'pixel', false, true)], ['handpainted', workload(index, 'handpainted', false, true)],
     ] : process.argv.includes('--matrix') ? [
       ['pixel', workload(index, 'pixel')], ['handpainted', workload(index, 'handpainted')], ['historical', workload(index, 'handpainted', true)],

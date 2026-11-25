@@ -218,6 +218,7 @@ async function main(out = path.join(__dirname, 'raw', 'heap')) {
     firstFrameColumns: ['epochMs', 'usedSize', 'sampleRequestDurationMs'],
     workload: { actions: liveActions, spells: liveSpells, opponentSpells: liveOpponentSpells, movement: false },
   };
+  if (report.sampleResourceVersion) series.sampleResourceVersion = report.sampleResourceVersion;
   const cleanup = [];
   let service, browser, chromePids = [];
   try {
