@@ -25,6 +25,33 @@ const turn=()=>new Promise(r=>setImmediate(r));
 const image=spec=>({width:spec.size[0],height:spec.size[1],closed:0,close(){this.closed++;}});
 const indexed=()=>({...structuredClone(request),resourceIndex:require('../games/wizard/public/resource-index')});
 
+test('live lookahead warms the next pose without replacing the visible pose', async t => {
+  const loads = [];
+  const selection = await api().prepare(indexed(), {
+    ...disk(), stageIndex: require('../games/wizard/public/stage-index'),
+    loadImage: async spec => { loads.push(spec.url); return image(spec); },
+  });
+  t.after(() => selection.destroy());
+  const manifest = selection.actors.a.manifest;
+  const clip = Object.keys(manifest.clips).find(name => {
+    const [first, next] = manifest.clips[name].frames;
+    return next && manifest.frames[first.id].page !== manifest.frames[next.id].page;
+  });
+  const transition = manifest.clips[clip].frames[0].durationMs;
+  const frame = sample(selection);
+  const prior = visual.sampleMotionFrame(manifest, clip, transition - 1);
+  const next = visual.sampleMotionFrame(manifest, clip, transition);
+  frame.actors.a = { action: { clip }, motion: prior };
+  assert.ok(selection.commitFrame(await selection.prepareFrame(frame)));
+  assert.deepEqual(loads.filter(url => url === next.url), []);
+  assert.equal(await selection.prefetch(() => frame, { adjacentPoses: true }), true);
+  assert.equal(selection.images.has(prior.url), true);
+  assert.equal(selection.images.has(next.url), false);
+  const target = { ...frame, actors: { ...frame.actors, a: { ...frame.actors.a, motion: next } } };
+  assert.ok(selection.commitFrame(selection.acquireReady(target)));
+  assert.deepEqual(loads.filter(url => url === next.url), [next.url]);
+});
+
 test('warm frame handoffs read the image byte counter without copying pool diagnostics', async () => {
   const pool = require('../games/wizard/public/frame-residency').createPool({ loadImage: async spec => image(spec) });
   const selection = await api().prepare(indexed(), { ...disk(), pool });

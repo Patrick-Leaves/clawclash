@@ -219,6 +219,10 @@
   }
   observeMetadataPeak();
   function staticSpec(url){const descriptor=index.staticImages[url];if(!descriptor)throw Error('Missing registered static image metadata: '+url);return descriptor;}
+  function withInputBound(spec) {
+   return spec.inputBound && spec.compressedBytes !== spec.inputBound
+     ? Object.freeze({ ...spec, compressedBytes: spec.inputBound }) : spec;
+  }
   function collectFrameImages(frame){
    check();const staticImages=[],compatibilityImages=[];
    if(selection.assetMode.scene==='formal')for(const item of Object.values(visual.formalManifest().scene))staticImages.push(staticSpec(item.url));
@@ -234,7 +238,7 @@
     const impact=item.type==='fireball-impact'||item.stage==='impact'||item.kind==='impact';
     const atlas=selection.assetMode.fireball==='formal'?visual.formalFireballFrame(impact?'impact':'flight',0).atlas:visual.fireballFrame(impact?'impact':'flight',0).atlas;compatibilityImages.push(staticSpec(atlas));
    }
-   return residency.collectFrameImages(frame,{resources,stageResources:stagePages,staticImages,compatibilityImages}).map(spec=>spec.inputBound&&spec.compressedBytes!==spec.inputBound?Object.freeze({...spec,compressedBytes:spec.inputBound}):spec);
+   return residency.collectFrameImages(frame,{resources,stageResources:stagePages,staticImages,compatibilityImages}).map(withInputBound);
   }
   function disposeRecord(record) {
     if (!records.has(record)) return;
@@ -522,12 +526,44 @@
     // finish when playback stops, without starting another speculative item.
     if (force || !pending?.wanted?.has(speculation.stageKey)) speculation.controller.abort();
   }
-  async function prefetch(sampleFuture) {
-    const transportIdle = () => {
-      const {activeLoads, queued} = transport.snapshot();
-      return activeLoads === 0 && queued === 0;
-    };
-    if (destroyed || speculation || pending || staging || !stageIndex || !transportIdle()) return false;
+  function transportIdle() {
+    const {activeLoads, queued} = transport.snapshot();
+    return activeLoads === 0 && queued === 0;
+  }
+  function canPrefetch() {
+    return !destroyed && !speculation && !pending && !staging && !!stageIndex && transportIdle();
+  }
+  function nextPoseImages(frame) {
+    const next = [];
+    function add(item, manifest, clipName) {
+      const current = item?.motion;
+      const clip = manifest?.clips?.[clipName];
+      if (!current || !clip || current.durationMs - current.elapsedMs > 100) return;
+      const index = current.index + 1;
+      const wrapEnd = clip.loopRange?.[1] ?? clip.frames.length - 1;
+      const pose = clip.frames[clip.loop && index > wrapEnd ? clip.loopRange?.[0] ?? 0 : index];
+      if (!pose) return;
+      const key = manifest.frames[pose.id].page;
+      const page = manifest.pages.find(item => item.id === key);
+      const spec = page && (resources.get(page.url) || stagePages.get(page.url));
+      if (spec && spec.url !== current.url) next.push(withInputBound(spec));
+    }
+    for (const seat of ['a', 'b']) {
+      const actor = frame.actors[seat];
+      add(actor, selection.actors[seat]?.manifest, actor?.action?.clip);
+    }
+    function spell(item, stage) {
+      const group = selection.spells[item.spell];
+      add(item, group?.stages?.get(stage) || group?.manifest, stage);
+    }
+    const game = frame.view?.game;
+    for (const item of game?.projectiles || []) spell(item, 'flight');
+    for (const item of game?.zones || []) spell(item, item.spell === 'blast' ? 'flight' : 'status');
+    for (const item of frame.fx || []) if (item.stage && !item.replacedBySpell) spell(item, item.stage);
+    return next;
+  }
+  async function prefetch(sampleFuture, { adjacentPoses = false } = {}) {
+    if (!canPrefetch()) return false;
     const work = {speculative: true, controller: new AbortController(), revision: selection.revision, stageKey: null};
     work.yieldForForeground = () => {
       if (work.controller.signal.aborted || pending?.wanted?.has(work.stageKey)) return false;
@@ -550,7 +586,11 @@
       }
       if (!canStart()) return false;
       if (missing.length) frame = sampleFuture();
-      return await pool.prefetch(collectFrameImages(frame), {signal: work.controller.signal, canStart});
+      const specs = collectFrameImages(frame);
+      if (adjacentPoses) specs.push(...nextPoseImages(frame));
+      return await pool.prefetch(specs, {
+        signal: work.controller.signal, canStart, reclaimIdle: selection.artStyle === 'handpainted',
+      });
     } catch {
       // Only a visible request can change the selection or record a fault.
       return false;
@@ -648,7 +688,7 @@
     equippedBySeat.a = [];
     equippedBySeat.b = [];
   }
-  Object.assign(selection,{prepareFrame,prefetch,cancelPrefetch,acquireReady,commitFrame,collectFrameImages,waitForIdle,releaseFrame,cancel,destroy,release:destroy,snapshot:()=>({destroyed,revision:selection.revision,pool:pool.snapshot(),transport:transport.snapshot(),metadata:metadataState(),variantBytes:selection.variantMemoryBytes,faults:faults.slice()})});
+  Object.assign(selection,{prepareFrame,prefetch,canPrefetch,cancelPrefetch,acquireReady,commitFrame,collectFrameImages,waitForIdle,releaseFrame,cancel,destroy,release:destroy,snapshot:()=>({destroyed,revision:selection.revision,pool:pool.snapshot(),transport:transport.snapshot(),metadata:metadataState(),variantBytes:selection.variantMemoryBytes,faults:faults.slice()})});
   try{
    check();if(options.signal?.aborted)throw aborted();
    for(const seat of ['a','b']){

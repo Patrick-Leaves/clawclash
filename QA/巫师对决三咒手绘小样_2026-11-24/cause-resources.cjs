@@ -71,7 +71,10 @@ async function attachResourceTrace(page) {
         }
         try {
           const result = await (isImage ? transport.loadImage(spec, requestOptions) : transport.loadJson(spec, requestOptions));
-          if (row) row.outcome = 'ok';
+          if (row) {
+            row.outcome = 'ok';
+            if (isImage && row.fetchAt === undefined) row.reusedPng = true;
+          }
           if (isImage) {
             const image = result.image ?? result;
             resident.set(image, identity);
@@ -129,8 +132,12 @@ async function attachResourceTrace(page) {
         try {
           const result = await fetchAhead(specs, requestOptions);
           row.outcome = result ? 'ok' : 'declined';
+          const reclaim = requestOptions?.reclaimIdle;
+          const reclaimable = reclaim ? (state.encodedBytes ?? 0) + state.images
+            .filter(image => image.status === 'ready' && !image.leaseCount && !image.waiterCount && !unique.has(image.url))
+            .reduce((sum, image) => sum + image.decodedBytes, 0) : 0;
           row.headroomBlocked = !result && missingBytes > 0 && !state.activeLoads && !state.requestCount
-            && state.imageBytes + missingBytes > state.maxBytes - 8 * 1024 * 1024;
+            && state.imageBytes + missingBytes - reclaimable > state.maxBytes - 8 * 1024 * 1024;
           return result;
         } catch (error) {
           row.outcome = 'error';

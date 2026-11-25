@@ -14,6 +14,7 @@
     totalBytes: 192 * MiB,
   });
   const PREFETCH_HEADROOM = 8 * MiB;
+  const RECENT_FRAME_WINDOW = 120;
   const integer = n => Number.isSafeInteger(n) && n >= 0;
   function normalize(spec) {
     if (!spec || typeof spec.url !== 'string' || !spec.url) throw new Error('image URL required');
@@ -58,6 +59,7 @@
     let destroyed = false, clock = 0, activeLoads = 0, responseBytes = 0;
     let imageBytes = 0, peakImageBytes = 0, peakResponseBytes = 0;
     let speculation = null;
+    let visibleFrame = 0;
     function snapshot() {
       let pendingBytes = 0, readyBytes = 0, coldBytes = 0, leasedBytes = 0;
       const images = [];
@@ -123,17 +125,26 @@
       for (const e of r.entries) orphan(e);
     }
     function reject(r, error) { detach(r); r.reject(error); }
-    function hold(list, generation) {
+    function hold(list, generation, speculative = false) {
       const lease = Object.freeze({});
       const images = new Map();
-      for (const e of list) { e.refs++; e.used = ++clock; images.set(e.spec.url, e.image); }
+      if (!speculative) visibleFrame++;
+      for (const e of list) {
+        e.refs++;
+        e.used = ++clock;
+        if (!speculative) {
+          if (e.visibleAt && (e.visibleAt < visibleFrame - 1 || e.reusedAt)) e.reusedAt = visibleFrame;
+          e.visibleAt = visibleFrame;
+        }
+        images.set(e.spec.url, e.image);
+      }
       leases.set(lease, { entries: list, generation });
       return { images, lease };
     }
     function readyRequests() {
       for (const r of [...requests]) {
         if (r.entries.every(e => e.status === 'ready')) {
-          const result = hold(r.entries, r.generation); detach(r); r.resolve(result);
+          const result = hold(r.entries, r.generation, r.speculative); detach(r); r.resolve(result);
         }
       }
     }
@@ -230,21 +241,29 @@
         entry.done.then(() => finish(), finish);
       });
     }
+    function idleEntries(wanted) {
+      return [...entries.values()].filter(e => e.status === 'ready' && !e.refs && !e.users.size && !wanted.has(e.spec.url));
+    }
+    function prioritizeIdle(cold) {
+      const recent = e => e.reusedAt > 0 && visibleFrame - e.reusedAt <= RECENT_FRAME_WINDOW;
+      return cold.sort((a, b) => Number(recent(a)) - Number(recent(b)) || a.used - b.used);
+    }
     function prepare(specs, options = {}) {
       try {
         const { signal, generation } = options;
         const spare = signal && signal === speculation?.controller.signal;
         const list = validate(specs, !spare);
         if (signal?.aborted) throw new Error('image request aborted');
-        const wanted = new Set(list.map(s => s.url));
+        const reclaim = spare && speculation.reclaimIdle;
+        const wanted = reclaim ? speculation.wanted : new Set(list.map(s => s.url));
         const abandoned = list.map(s => entries.get(s.url)).find(e => e?.abandoned && e.done);
         if (abandoned) return afterCleanup(abandoned, signal).then(() => prepare(specs, options));
         const extra = list.reduce((sum, s) => sum + (entries.has(s.url) ? 0 : s.decodedBytes), 0);
-        if (spare && imageBytes + extra > maxBytes - PREFETCH_HEADROOM) return Promise.resolve(null);
-        const cold = spare ? [] : [...entries.values()].filter(e => e.status === 'ready' && !e.refs && !e.users.size && !wanted.has(e.spec.url))
-          .sort((a, b) => a.used - b.used);
+        if (spare && !reclaim && imageBytes + extra > maxBytes - PREFETCH_HEADROOM) return Promise.resolve(null);
         let required = imageBytes + extra - maxBytes;
+        const cold = reclaim || (!spare && required > 0) ? idleEntries(wanted) : [];
         const reclaimable = cold.reduce((sum, e) => sum + e.spec.decodedBytes, 0);
+        if (reclaim && required + PREFETCH_HEADROOM > reclaimable) return Promise.resolve(null);
         if (required > reclaimable) {
           // Only unrelated speculation may be preempted. A shared decode keeps
           // its foreground waiters and its input/decoded reservations.
@@ -255,7 +274,10 @@
           }
           throw new Error('image capacity exceeded');
         }
-        for (const e of cold) { if (required <= 0) break; required -= e.spec.decodedBytes; remove(e); }
+        if (required > 0) for (const e of prioritizeIdle(cold)) {
+          if (required <= 0) break;
+          if (remove(e)) required -= e.spec.decodedBytes;
+        }
         if (imageBytes + extra > maxBytes) throw new Error('image capacity exceeded after failed cleanup');
         const frameEntries = list.map(s => {
           let e = entries.get(s.url);
@@ -269,7 +291,7 @@
           return e;
         });
         return new Promise((resolve, rejectPromise) => {
-          const r = { entries: frameEntries, signal, generation, resolve, reject: rejectPromise };
+          const r = { entries: frameEntries, signal, generation, speculative: !!spare, resolve, reject: rejectPromise };
           r.abort = () => { reject(r, new Error('image request aborted')); emit(); pump(); };
           requests.add(r); frameEntries.forEach(e => e.users.add(r));
           signal?.addEventListener('abort', r.abort, { once: true });
@@ -277,16 +299,21 @@
         });
       } catch (error) { return Promise.reject(error); }
     }
-    async function prefetch(specs, { signal, canStart = () => true } = {}) {
+    async function prefetch(specs, { signal, canStart = () => true, reclaimIdle = false } = {}) {
       if (speculation || destroyed || activeLoads || requests.size || signal?.aborted || !canStart()) return false;
-      const work = { controller: new AbortController() };
+      const work = { controller: new AbortController(), reclaimIdle };
       const abort = () => work.controller.abort();
       speculation = work;
       signal?.addEventListener('abort', abort, { once: true });
       try {
-        const needed = validate(specs).filter(spec => !entries.has(spec.url));
+        const upcoming = validate(specs);
+        const needed = upcoming.filter(spec => !entries.has(spec.url));
         const bytes = needed.reduce((sum, spec) => sum + spec.decodedBytes, 0);
-        if (!needed.length || imageBytes + bytes > maxBytes - PREFETCH_HEADROOM) return false;
+        if (!needed.length) return false;
+        work.wanted = new Set(upcoming.map(spec => spec.url));
+        // Foreground room includes idle images that it can reclaim safely.
+        const reclaimable = reclaimIdle ? idleEntries(work.wanted).reduce((sum, entry) => sum + entry.spec.decodedBytes, 0) : 0;
+        if (imageBytes + bytes - reclaimable > maxBytes - PREFETCH_HEADROOM) return false;
         for (const spec of needed) {
           // Admit a single image at a time. A foreground request may join that
           // image or start immediately, but any remaining speculative images yield.

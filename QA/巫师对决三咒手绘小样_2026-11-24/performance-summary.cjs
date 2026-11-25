@@ -292,7 +292,11 @@ function summarize(dir = archiveDir, repeatedRecord) {
 
 module.exports = { summarize };
 if (require.main === module) {
-  const result = summarize(archiveDir, process.argv[2]);
+  const archiveArgument = process.argv.slice(2).find(argument => argument.startsWith('--archive='));
+  const archive = archiveArgument?.slice(10) ?? 'performance';
+  if (!/^performance(?:-[a-z0-9]+)*$/.test(archive)) throw Error('无效的归档名');
+  const repeated = process.argv.slice(2).find(argument => argument !== archiveArgument);
+  const result = summarize(path.join(__dirname, 'raw', archive), repeated);
   console.log(JSON.stringify(result, null, 2));
   if (!result.passed) process.exitCode = 1;
 }

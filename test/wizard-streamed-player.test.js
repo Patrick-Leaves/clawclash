@@ -79,6 +79,47 @@ test('streamed replay draws the entire first target before notifying ready, and 
   assert.equal(h.pool.snapshot().leaseCount, 1);
 });
 
+test('streamed replay commits a ready advancing frame immediately and only counts time after that commit', async t => {
+  const { h, keep } = fixture(t);
+  const player = keep(h.replay({ initialPlayback: { speed: 1 } }));
+  await h.until(() => player._debug().resource.ready);
+  const blocked = Promise.withResolvers();
+  const selection = h.selection();
+  const acquire = selection.acquireReady;
+  const prepare = selection.prepareFrame;
+  let firstAttempt = true;
+  selection.acquireReady = (frame, options) => {
+    if (firstAttempt && frame.position.mediaMs === 20) {
+      firstAttempt = false;
+      return null;
+    }
+    return acquire(frame, options);
+  };
+  selection.prepareFrame = async (frame, options) => {
+    if (frame.position.mediaMs === 20) await blocked.promise;
+    return prepare(frame, options);
+  };
+  player.play();
+  h.pump();
+  h.pump(20);
+  assert.equal(player._debug().resource.pending, true);
+  h.pump(1250);
+  assert.equal(player.mediaTime(), 0, 'the request wait must not advance the painted replay');
+
+  const now = h.sandbox.performance.now;
+  h.sandbox.performance.now = () => now() + 4;
+  blocked.resolve();
+  await h.until(() => !player._debug().resource.pending, { pump: false });
+  assert.equal(player.mediaTime(), 20, 'the completed request must paint before the next animation callback');
+  h.sandbox.performance.now = now;
+  h.pump(0);
+  assert.equal(player.mediaTime(), 20, 'a refresh timestamp earlier than the commit must not advance or rebase the clock');
+  h.pump(20);
+  assert.equal(player._debug().resource.requested.mediaMs, 36);
+  await h.until(() => !player._debug().resource.pending, { pump: false });
+  assert.equal(player.mediaTime(), 36, 'the next frame credits only the elapsed time since commit');
+});
+
 test('streamed live retains its last frame and held input during a cold target, then resumes from fresh wall time', async t => {
   const { h, keep } = fixture(t);
   const frames = [], ticks = [];
@@ -110,8 +151,10 @@ test('streamed live retains its last frame and held input during a cold target, 
   assert.equal(ticks.length, previousTicks + 1);
   assert.equal(h.queuedFrames(), 1, 'resume through one normal animation callback');
   const resumedRuleTick = player.state().simulationTick;
-  h.pump(0);
-  assert.equal(player._debug().resource.committed.mediaMs, resumed);
+  const resumedElapsed = player._debug().elapsedMs;
+  h.pump(16);
+  await h.until(() => !player._debug().resource.pending, { pump: false });
+  assert.equal(player._debug().elapsedMs, resumedElapsed + 16);
   assert.equal(player.state().simulationTick, resumedRuleTick);
   for (let index = 0; index < 8; index++) {
     h.pump(100);

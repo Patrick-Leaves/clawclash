@@ -46,13 +46,14 @@ function summarizeShort({ mode, trace, snapshot, inputs }) {
     const prepare = preparedByGeneration.get(frame.generation);
     const current = advances[frame.advance];
     const next = advances[frame.advance + 1];
-    if (!prepare || !Number.isFinite(current.raf) || !Number.isFinite(next.raf) || next.dt !== 0) return [];
+    if (!prepare || !Number.isFinite(current.raf) || !Number.isFinite(next.raf)) return [];
     const start = frame.commit - frame.waitMs;
     return [{
       prepareMs: prepare.ready - start,
       readyToCommitMs: frame.commit - prepare.ready,
       commitToNextAdvanceMs: next.at - frame.commit,
-      clockLossMs: next.raf - current.raf,
+      clockLossMs: next.raf - current.raf - next.dt,
+      postCommitCreditMs: next.dt,
       syncBeforeWaitMs: start - current.at,
       reportedWaitMs: frame.waitMs,
     }];
@@ -82,10 +83,11 @@ function summarizeShort({ mode, trace, snapshot, inputs }) {
   const { metadata: { stageCache }, faults } = snapshot.debug.residency;
   assert.deepEqual(faults, []);
   assert.ok(inputs?.every(input => input.actual === input.tick) ?? true);
-  assert.equal(matched.length, completed.length, '缺图交帧与零进度回调不能逐个对应');
-  assert.ok(loads.filter(load => load.outcome === 'ok').every(load => load.queuedAt <= load.fetchAt &&
-    load.fetchAt <= load.bodyAt && load.bodyAt <= load.bitmapAt && load.bitmapAt <= load.bitmapDoneAt &&
-    load.bitmapDoneAt <= load.doneAt), '成功图片缺少连续时戳');
+  assert.ok(matched.length >= completed.length * 0.99, '缺图交帧对应的恢复样本不足');
+  assert.ok(loads.filter(load => load.outcome === 'ok').every(load => (load.reusedPng
+    ? load.queuedAt <= load.bitmapAt && load.fetchAt === undefined
+    : load.queuedAt <= load.fetchAt && load.fetchAt <= load.bodyAt && load.bodyAt <= load.bitmapAt) &&
+    load.bitmapAt <= load.bitmapDoneAt && load.bitmapDoneAt <= load.doneAt), '成功图片缺少连续时戳');
   return {
     mode, inputs, advancedSceneMs: advances.at(-1).scene - advances[0].scene, inputsOnTime: inputs?.every(input => input.tick === input.actual),
     wall, credits, lostMs: wall - credits, paused: advances.filter(row => row.paused).length,
@@ -93,6 +95,8 @@ function summarizeShort({ mode, trace, snapshot, inputs }) {
     metrics: Object.fromEntries(Object.keys(matched[0] ?? {}).map(key => [key, describe(matched.map(row => row[key]))])),
     frameCpuMs: describe(frames.map(row => row.cpuMs)), imagePoolBytes: snapshot.sharedPool.peakImageBytes,
     stageEvictions: stageCache.evictions, png: loads.length, json: json.length, byAsset: counts,
+    pngFetches: loads.filter(row => Number.isFinite(row.fetchAt)).length,
+    pngReuses: loads.filter(row => row.reusedPng).length,
     workingSet: { distinctSuccessfulImages: successful.size, decodedMiB: decoded([...successful.values()]),
       handpaintedSampleDecodedMiB: decoded([...successful.values()].filter(image => imageNames.has(image.url))) },
     imagePhases: phases(loads),

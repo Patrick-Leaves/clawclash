@@ -42,6 +42,35 @@ test('speculation leaves eight MiB free, never evicts, and drops its image lease
   assert.equal(state.leaseCount, 0);
 });
 
+test('playback lookahead can reclaim an idle image without displacing any visible or imminent image', async t => {
+  const p = pool({ maxBytes: 12 * MiB, loadImage: async s => ({
+    width: s.size[0], height: s.size[1], close() {},
+  }) });
+  t.after(() => p.destroy());
+  const idle = spec('idle', 1536, 1536);
+  const visible = spec('visible', 1024, 512);
+  const next = spec('next');
+  const missing = spec('missing');
+  p.releaseLease((await p.prepare([idle, next])).lease);
+  const showing = await p.prepare([visible]);
+  assert.equal(p.snapshot().imageBytes, 12 * MiB);
+  assert.equal(await p.prefetch([next, missing], { reclaimIdle: true }), true);
+  assert.deepEqual(p.snapshot().images.map(({ url }) => url).sort(), ['missing', 'next', 'visible']);
+  assert.equal(p.snapshot().leaseCount, 1);
+  assert.equal(p.snapshot().peakImageBytes, 12 * MiB);
+  p.releaseLease(showing.lease);
+});
+
+test('evicts a single-use idle image before a recently recurring animation frame', async t => {
+  const p = pool({ maxBytes: 3 * MiB, loadImage: async s => ({
+    width: s.size[0], height: s.size[1], close() {},
+  }) });
+  t.after(() => p.destroy());
+  const show = async url => p.releaseLease((await p.prepare([spec(url)])).lease);
+  for (const id of ['reused', 'once-1', 'reused', 'once-2', 'once-2', 'once-1', 'incoming']) await show(id);
+  assert.deepEqual(p.snapshot().images.map(({ url }) => url).sort(), ['incoming', 'once-1', 'reused']);
+});
+
 test('a foreground frame shares the active image and starts before queued speculation', async t => {
   const c = controlled(), p = pool({loadImage: c.loadImage});
   t.after(() => p.destroy());

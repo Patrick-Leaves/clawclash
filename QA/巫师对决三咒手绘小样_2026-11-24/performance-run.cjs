@@ -2,8 +2,11 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const assert = require('node:assert/strict');
 const { runHarness } = require('../巫师对决按需加载与上限调整_2026-11-22/harness-run.cjs');
-const output = path.join(__dirname, 'raw', 'performance');
+const archive = process.argv.find(argument => argument.startsWith('--archive='))?.slice(10) ?? 'performance';
+assert.match(archive, /^performance(?:-[a-z0-9]+)*$/);
+const output = path.join(__dirname, 'raw', archive);
 const desktop = ['--native', '--layout=desktop', '--only=handpainted', '--three-spell-samples'];
 
 async function run() {

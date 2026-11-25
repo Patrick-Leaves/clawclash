@@ -1991,6 +1991,7 @@
       budgetTier: player.budgetTier, onResize() { pendingResize = true; wake(); } };
     const size = watchCanvas(canvas, canvasOptions);
     const streamed = () => typeof selection?.prepareFrame === 'function';
+    const continuing = target => target.advancing && !target.seeking && player.playing();
     const status = () => ({ pending: !destroyed && !error && (!committed || !!waiting),
       ready: !!committed, generation, requested, committed, error });
     function notify() { hooks.onResourceState?.({ ...status(), selection }); }
@@ -2026,7 +2027,9 @@
       if (cold) {
         waitMs = start - (target.waitStart ?? start);
         waiting = null;
-        player.resetClock();
+        // Exclude all time spent waiting, but let the next animation callback
+        // count the interval after this frame starts committing.
+        player.resetClock(continuing(target) && root.performance?.now ? start : null);
       } else waitMs = 0;
       pendingResize = false;
       const first = !committed;
@@ -2041,6 +2044,13 @@
       if (first) player.ready();
       if (player.playing() || !streamed()) wake();
     }
+    function acceptPrepared(target, prepared) {
+      target.prepared = prepared;
+      // Playback time still advances only in animation callbacks. Completing
+      // an already sampled frame never steps the rule or media clock itself.
+      if (waiting === target && raf === null && continuing(target)) submit(target, prepared);
+      else wake();
+    }
     function attempt(target) {
       const start = now();
       target.frame = player.sample(target.position);
@@ -2053,7 +2063,7 @@
       const hit = selection.acquireReady(target.frame, options);
       if (hit) {
         target.cpuMs += now() - start;
-        if (waiting === target) { target.prepared = hit; wake(); }
+        if (waiting === target) acceptPrepared(target, hit);
         else submit(target, hit);
         return;
       }
@@ -2066,14 +2076,7 @@
       preparation.then(prepared => {
         if (destroyed || error || target.generation !== generation) return;
         if (prepared.status === 'resample') attempt(target);
-        else {
-          target.prepared = prepared;
-          // Only hand over the ready live frame. The normal animation callback
-          // still advances the rule and media clocks after submit resets them.
-          if (player.submitPreparedOnReady && waiting === target && raf === null
-              && target.advancing && player.playing()) submit(target, prepared);
-          else wake();
-        }
+        else acceptPrepared(target, prepared);
       }).catch(reason => {
         if (target.generation === generation) failed(reason);
       });
@@ -2162,7 +2165,7 @@
       artStyle: hooks.artStyle, budgetTier: initial.budgetTier || hooks.budgetTier || 'standard',
       sample: position => track.sample(position, selection, playback), paint, frame,
       playing: () => playingIntent,
-      resetClock() { last = null; },
+      resetClock(commitTime = null) { last = commitTime; },
       ready() { hooks.onReady?.(api); ready(api); },
       failed(error) { playingIntent = false; controller?.abort(); ready(api); hooks.onError?.(error); },
     });
@@ -2218,9 +2221,10 @@
     }
     function warmNextFrame(position) {
       if (!selection?.prefetch || !playingIntent || speed !== 1) return;
-      const bucket = Math.floor(position.mediaMs / 100);
-      const futureMs = position.mediaMs + 300;
-      if (bucket === prefetchBucket || futureMs >= playback.endMediaMs()) return;
+      const handpainted = selection.artStyle === 'handpainted';
+      const futureMs = position.mediaMs + (handpainted ? 72 : 300);
+      const bucket = Math.floor(position.mediaMs / (handpainted ? 40 : 100));
+      if (bucket === prefetchBucket || futureMs >= playback.endMediaMs() || selection.canPrefetch?.() === false) return;
       prefetchBucket = bucket;
       void selection.prefetch(() => track.sample(playback.peekMedia(futureMs), selection, playback));
     }
@@ -2284,7 +2288,7 @@
       const cpuStart = frames.now();
       const advancing = playingIntent;
       const dt = last === null ? 0 : Math.max(0, timestamp - last);
-      last = timestamp;
+      last = Math.max(last ?? timestamp, timestamp);
       const position = advancing ? playback.advance(dt) : playback.position();
       playingIntent = playback.playing();
       if (advancing && !playingIntent) selection?.cancelPrefetch?.();
@@ -2482,6 +2486,7 @@
     let pendingPlay = false;
     let last = null;
     let elapsedMs = 0;
+    let prefetchBucket = -1;
     let committedElapsedMs = 0;
     let committedRuleTick = 0;
     let eventCursor = -1;
@@ -2495,9 +2500,8 @@
     const frames = createFrameCommitter(canvas, hooks, {
       artStyle, budgetTier: opts?.budgetTier || hooks.budgetTier || 'standard',
       sample: position => track.sample(position, selection, playback), paint, frame,
-      submitPreparedOnReady: true,
       playing: () => pendingPlay,
-      resetClock() { last = null; },
+      resetClock(commitTime = null) { last = commitTime; },
       ready() { hooks.onReady?.(api); ready(api); },
       failed(error) { pendingPlay = false; controller?.abort(); ready(api); hooks.onError?.(error); },
     });
@@ -2550,6 +2554,13 @@
         if (destroyed) return;
         hooks.onTick?.(tickInfo(sample, events));
         if (!advancing || destroyed) return;
+        // Reuse the committed animation clips to predict resource demand only.
+        // Do not run the next rule step or guess the next input.
+        const bucket = Math.floor(position.mediaMs / 40);
+        if (pendingPlay && selection?.artStyle === 'handpainted' && bucket !== prefetchBucket && selection.canPrefetch?.()) {
+          prefetchBucket = bucket;
+          void selection.prefetch(() => sample, { adjacentPoses: true });
+        }
         const outcomeReady = outcomeMediaMs == null ? position.sceneMs >= st.tick * 100 : position.mediaMs >= outcomeMediaMs;
         if (st.over && !outcomeSent && outcomeReady) {
           outcomeSent = true;
@@ -2568,7 +2579,7 @@
       if (!pendingPlay && !resized && frames.streamed()) return;
       const cpuStart = frames.now();
       const dt = last === null ? 0 : Math.max(0, timestamp - last);
-      last = timestamp;
+      last = Math.max(last ?? timestamp, timestamp);
       const advancing = pendingPlay && dt <= 250;
       if (pendingPlay && !advancing) pauseFor('stall');
       if (advancing) {
@@ -2582,6 +2593,8 @@
       frames.request(playback.position(), { advancing, cpuStart });
     }
     function pauseFor(reason = null) {
+      selection?.cancelPrefetch?.();
+      prefetchBucket = -1;
       pendingPlay = false;
       playback.pause(reason);
       input.dir = null; input.cast = null;
