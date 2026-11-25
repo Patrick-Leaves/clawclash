@@ -71,7 +71,7 @@ function matches(file, bytes) {
   if (!stat.isFile() || stat.isSymbolicLink() || !fs.readFileSync(file).equals(bytes)) throw Error('Output conflict: ' + file);
   return true;
 }
-function writeNew(file, bytes) {
+function writeNew(file, bytes, { allowExclusiveCopy = false } = {}) {
   if (matches(file, bytes)) return;
   fs.mkdirSync(path.dirname(file), {recursive: true});
   const temp = path.join(path.dirname(file), '.wizard-stage-' + crypto.randomUUID() + '.tmp');
@@ -79,17 +79,21 @@ function writeNew(file, bytes) {
   try {
     try { fs.writeFileSync(fd, bytes); } finally { fs.closeSync(fd); }
     try { fs.linkSync(temp, file); } catch (error) {
-      if (error.code !== 'EEXIST' || !matches(file, bytes)) throw error;
+      if (allowExclusiveCopy && ['EPERM', 'ENOTSUP'].includes(error.code)) {
+        // Some Windows sandboxes block hard links even inside the workspace.
+        // The caller keeps the bundle unregistered until its files are complete.
+        try { fs.copyFileSync(temp, file, fs.constants.COPYFILE_EXCL); } catch (copyError) {
+          if (copyError.code !== 'EEXIST' || !matches(file, bytes)) throw copyError;
+        }
+      } else if (error.code !== 'EEXIST' || !matches(file, bytes)) throw error;
     }
   } finally {
     fs.unlinkSync(temp);
   }
 }
 
-function buildStages({outputRoot, checkOnly = false} = {}) {
-  if (!outputRoot) throw Error('Explicit outputRoot required');
+function compileStages(index, versionRoot) {
   const prefix = '/games/wizard/resources/' + index.version + '/';
-  const versionRoot = path.join(PUBLIC, 'resources', index.version);
   const sidecar = {version: index.version, groups: {}, metadataBounds: {indexBytes: 0}};
   let offset = 0, stageCount = 0, largestStageBytes = 0;
   const chunks = [];
@@ -119,6 +123,12 @@ function buildStages({outputRoot, checkOnly = false} = {}) {
   const pack = Buffer.concat(chunks);
   sidecar.pack = 'stages-v1-' + hash(pack) + '.pack';
   sidecar.metadataBounds.indexBytes = estimatedBytes(sidecar) + 4096;
+  return { sidecar, pack, stageCount, largestStageBytes };
+}
+
+function buildStages({outputRoot, checkOnly = false} = {}) {
+  if (!outputRoot) throw Error('Explicit outputRoot required');
+  const {sidecar, pack, stageCount, largestStageBytes} = compileStages(index, path.join(PUBLIC, 'resources', index.version));
   const script = Buffer.from("(function(r,v){if(typeof module==='object'&&module.exports)module.exports=v;else r.WizardStageIndex=v;})(typeof globalThis!=='undefined'?globalThis:this," +
     JSON.stringify(sidecar) + ");\n");
   const outputs = [[path.resolve(outputRoot, 'resources', sidecar.pack), pack], [path.resolve(outputRoot, 'stage-index.js'), script]];
@@ -135,4 +145,4 @@ if (require.main === module) {
   if (args.length && !(args.length === 1 && args[0] === '--check')) throw Error('Expected only --check or no arguments');
   console.log(JSON.stringify(buildStages({outputRoot: PUBLIC, checkOnly: args[0] === '--check'})));
 }
-module.exports = {buildStages};
+module.exports = {buildStages, compileStages, writeNew};

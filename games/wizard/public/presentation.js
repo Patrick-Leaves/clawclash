@@ -540,6 +540,24 @@
       const from = screenSocket(event.actorSeat, event.from || event.segment[0], assetSelection, caster.action, 'wand');
       const offset = subtract(candidate, from);
       const forward = offset[0] * direction[0] + offset[1] * direction[1];
+      if (event.spell === 'stun' && event.type === 'blocked' && event.reason === 'shield'
+        && assetSelection?.artStyle === 'handpainted' && assetSelection.spells?.stun?.stages) {
+        // Map the rule's center contact to the painted shield face along the same incoming ray.
+        const { left, right, top, bottom } = actor.bodyBounds;
+        const rx = (right - left + 14) / 2;
+        const ry = (bottom - top + 12) / 2;
+        const x = (from[0] - (left + right) / 2) / rx;
+        const y = (from[1] - (top + bottom) / 2) / ry;
+        const u = direction[0] / rx;
+        const v = direction[1] / ry;
+        const a = u * u + v * v;
+        const b = x * u + y * v;
+        const discriminant = b * b - a * (x * x + y * y - 1);
+        if (discriminant >= 0) {
+          const entry = (-b - Math.sqrt(discriminant)) / a;
+          if (entry >= 1 && entry <= forward) return add(from, direction.map(value => value * entry));
+        }
+      }
       // Keep beam geometry on its true ray. A close target can sit behind the extended wand.
       return add(from, direction.map(value => value * Math.max(1, forward)));
     }
@@ -731,6 +749,7 @@
       const flash = { left: 0, right: 0 };
       let edge = null;
       let particleCount = 0;
+      const groundedHellfire = assetSelection?.artStyle === 'handpainted' && !!assetSelection.spells?.hellfire?.stages;
       for (const event of allEvents) {
         if (event.sceneMs > position.sceneMs) continue;
         const anchor = eventAnchor(event, timeline);
@@ -757,12 +776,20 @@
             : add(project(item.to.map(value => value * 1000)), subtract(item.fromScreen, project(from)));
           if (isContact(event) && event.targetSeat) item.contactScreen = contactScreen(event, assetSelection);
           if (effect.type === 'fireball-cast') item.contactScreen = item.fromScreen;
-          if (effect.stage && effect.spell) {
+          if (effect.stage && effect.spell && !effect.replacedBySpell) {
             const manifest = manifestOf(assetSelection?.spells?.[effect.spell], effect.stage);
             if (manifest?.clips?.[effect.stage]) {
               item.motion = Visual.sampleMotionFrame(manifest, effect.stage, age);
               if (Array.isArray(manifest.contact)) item.motion.contact = manifest.contact.slice();
               item.motion.stage = effect.stage;
+              if (effect.contactKind && item.motion.sockets.fitOrigin) {
+                const [incomingFrom, incomingTo] = event.segment || [event.from, event.aim];
+                if (incomingFrom && incomingTo) {
+                  const [dx, dy] = Visual.projectVector(grid(subtract(incomingTo, incomingFrom)));
+                  item.flipContact = dx < 0;
+                  item.angle = Math.atan2(item.flipContact ? -dy : dy, Math.abs(dx));
+                }
+              }
             }
           }
           if (effect.flightMs) {
@@ -794,7 +821,9 @@
             && (item.entityId ?? null) === (event.entityId ?? null));
           const segment = event.segment;
           const to = hit ? visibleContact(hit) : segment?.[1] || event.aim || from;
-          if (spec.type !== 'cone' && !flight?.fromEventId) addEffect({ type: 'spell-phase', spell: event.spell, stage: 'cast', at: grid(from), from: grid(from), attach: 'wand', side }, 360);
+          if (spec.type !== 'cone' && !(groundedHellfire && event.spell === 'hellfire') && !flight?.fromEventId) {
+            addEffect({ type: 'spell-phase', spell: event.spell, stage: 'cast', at: grid(from), from: grid(from), attach: 'wand', side }, 360);
+          }
           if (event.spell === 'fireball') addEffect({ type: 'fireball-cast', at: grid(from), from: grid(from), side, replacedBySpell: true }, 180);
           else if (spec.type === 'beam' || segment) {
             const clash = allEvents.some(item => item.stepTick === event.stepTick && item.type === 'clash');
@@ -825,6 +854,11 @@
             addEffect({ type: 'self', spell: event.spell, stage: 'cast', radius: finite(spec.radius), at: grid(from), ground: event.spell === 'dispel', side });
           }
         }
+        if (groundedHellfire && event.type === 'entitySpawn' && event.entityKind === 'zone' && event.spell === 'hellfire') {
+          // The ground pass plays the formation poses as the beginning of this one zone.
+          addEffect({ type: 'spell-phase', spell: 'hellfire', stage: 'cast', at: grid(event.center), ground: true,
+            entityId: event.entityId, replacedBySpell: true }, 360);
+        }
         if (isContact(event)) {
           const target = event.targetSeat || (event.type === 'hit' ? other(caster) : event.actorSeat || event.seat);
           const at = ['burn', 'bleed'].includes(event.type) && target ? actors[target].pos
@@ -848,7 +882,9 @@
         }
         if (event.type === 'interrupt') {
           const at = actors[caster].pos;
-          addEffect({ type: 'spell-phase', spell: event.spell, stage: 'end', at });
+          if (!(groundedHellfire && event.spell === 'hellfire')) {
+            addEffect({ type: 'spell-phase', spell: event.spell, stage: 'end', at });
+          }
           addEffect({ type: 'text', at, text: '打断' }, 1200);
         }
         if (event.type === 'entityEnd' && !['hit', 'blocked'].includes(event.endReason)) {
@@ -902,7 +938,7 @@
             time: ageMs, life: Infinity, remaining: active, color: options.colors?.[spell] || '#cdeaff',
             castId: start?.castId, motion: manifest?.clips?.status ? Visual.sampleMotionFrame(manifest, 'status', ageMs) : null });
         }
-        if (actor.casting) {
+        if (actor.casting && !(groundedHellfire && actor.casting.spell === 'hellfire')) {
           const spell = actor.casting.spell;
           const manifest = manifestOf(assetSelection?.spells?.[spell], 'cast');
           const ageMs = actor.action.ageMs;
@@ -938,9 +974,16 @@
       const snapshot = snapshotAt(index);
       const zones = (snapshot.zones || []).map(zone => {
         const spawn = allEvents.find(event => event.type === 'entitySpawn' && event.entityId === zone.id);
+        const ageMs = Math.max(0, sceneMs - (spawn?.sceneMs || 0));
+        if (zone.spell === 'hellfire') {
+          const manifest = manifestOf(assetSelection?.spells?.hellfire, 'status');
+          return { ...clone(zone), ownerSeat: zone.owner, owner: zone.owner === display.left ? 'me' : 'opponent',
+            center: grid(zone.center), screen: project(zone.center), radius: finite(zone.radius) / 1000, ageMs,
+            motion: manifest?.clips?.status ? Visual.sampleMotionFrame(manifest, 'status', ageMs) : null,
+            timeLeft: Math.max(0, ((zone.end ?? -1) + 1) * STEP_MS - sceneMs) / 1000 };
+        }
         const next = snapshotAt(index + 1)?.zones?.find(item => item.id === zone.id);
         const center = next ? mix(zone.center, next.center, sceneMs / STEP_MS - index) : zone.center;
-        const ageMs = Math.max(0, sceneMs - (spawn?.sceneMs || 0));
         const landsAt = zone.land == null ? null : (zone.land + 1) * STEP_MS;
         const progress = landsAt == null ? 1 : clamp(ageMs / Math.max(1, landsAt - (spawn?.sceneMs || 0)), 0, 1);
         const from = spawn?.from || zone.center;

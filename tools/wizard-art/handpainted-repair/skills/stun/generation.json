@@ -1,0 +1,65 @@
+{
+  "date": "2026-11-24",
+  "tool": "image_gen.imagegen",
+  "mode": "built-in",
+  "spell": "stun",
+  "records": [
+    {
+      "id": "sheet-1",
+      "file": "source/sheet-1.png",
+      "sourceOutput": "exec-db55ccaa-0ea7-412d-8444-39c799754ba1.png",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "sha256": "3c29bfcebd3976a6a2b7b53026cf58b8ff04154e99630be06946ad0974915279",
+      "transparentBackground": true,
+      "referencedSheet": null,
+      "alphaPixels": {
+        "transparent": 804988,
+        "partial": 767528,
+        "opaque": 0,
+        "below8": 544054
+      },
+      "prompt": "Create a production 2D hand-painted VFX sprite CONTACT SHEET on real transparent alpha for a polished fantasy wizard duel, drawn as luminous pigment, fine enamel edges and nuanced translucent color. Square canvas at highest available resolution. Precisely 3 columns by 3 rows of independently drawn and visibly different key poses, uniformly spaced in a strict invisible grid. The exact centers of rows and columns are 1/6, 1/2, and 5/6 of the canvas dimensions. Open transparent 10% safety margins on all four sides of EVERY cell. Keep all artwork and stray tiny sparks strictly inside its own cell. Each cell contains one effect and nothing else. Do not draw the grid, text, labels, captions, marks, borders, frames, scenery, characters, wands, or any sheet backing. Production RGBA, zero alpha between sprites, no painted checkerboard or vignette. Crisp silhouette and restrained glow tuned to read on a dark purple arena. Respect consistent camera and anchor across frames; the sequence is redrawn shape evolution with readable material, depth and motion. Each row listed left to right.\n\n昏雷, stunning magic, violet and rose-magenta with a white-lilac live filament. Distinguish dark violet dry brush and the hairline bright charge, restrained amber-purple interference only. The first row is a centered wand-tip charge with subtly rightward intention: 1 tiny paired crescent filaments approaching a bare center, 2 three asymmetrical wrapped branches contracting toward a brilliant small knot, 3 tight near-white knot with branching tails peeling away to the right. Second row establishes the directional beam: 4 left emitter at horizontal midpoint and short angular bolt shooting right with branching fork, 5 leaping angular beam full-width with a thin branch below and isolated ion flecks, 6 different jagged full-width beam splitting into two swept rightward forks and rejoining at its sharp right endpoint. Third row is high-energy driven propagation: 7 full-width bright zigzag electrical channel with multiple lateral split branches, 8 full-width forceful channel with three interlaced arcs and pointed right endpoint, 9 full-width thinning axial arc with big bridge and a sharply defined right endpoint. In all full-width cells use horizontal layout, origin near x=10% and tip near x=90% at the same midline, authentic jagged paths, painterly tapered branches, no round projectile."
+    },
+    {
+      "id": "sheet-2",
+      "file": "source/sheet-2.png",
+      "sourceOutput": "exec-ba9f03f1-a4a9-45b5-8565-1398f6724b1c.png",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "sha256": "bab0350aac15efa44373ad11380df82ce7d91244f22e40052d689aa31d59a21c",
+      "transparentBackground": true,
+      "referencedSheet": "source/sheet-1.png",
+      "alphaPixels": {
+        "transparent": 930063,
+        "partial": 642453,
+        "opaque": 0,
+        "below8": 406563
+      },
+      "prompt": "Create a production 2D hand-painted VFX sprite CONTACT SHEET on real transparent alpha for a polished fantasy wizard duel. The provided image is a palette and paint-texture reference only. Create a brand new sheet with the shapes below. Make a square high-resolution canvas with exactly 3 columns by 3 rows, uniformly spaced in a strict invisible grid. The exact centers of rows and columns are 1/6, 1/2, and 5/6 of the canvas dimensions. Leave 10% truly blank transparent margin on all four sides of EVERY cell. Never allow even tiny sparks or vapor to cross its own cell. Each cell contains one independently painted effect in a distinct silhouette. No grid, lettering, symbols, captions, borders, characters, wands, props, floor scene, or sheet backing. Genuine empty alpha between effects, no checkerboard or matte. Crisp readable contours, vivid painted highlights, layered atmospheric edges, floating in transparency. Consistent camera and hotspot across each phase. Here are the nine cells in row-major order, three per row.\n\nViolet/rose-magenta hand-painted electrical channel abruptly hits, with branching white-lilac filaments and subdued purple haze. All impacts compact, no disk, with exact center as point of origin. Row 1: (1) tiny sharp electrical contact star, six violently kinked filaments jump outward; (2) broader sheet of jagged purple-white branching arcs radiating around where the strike lands, angular profile; (3) asymmetric open snap of branching forks, tips thin and frayed, electric center starts to split into two thin branches. Row 2: (4) hit aftermath as a few broken forked arcs and tiny lavender embers, no solid central mass; (5) first SHIELD CONTACT, center-hot glancing wedge and hairline branches bent back along an implied upright shield, no actual shield depicted; (6) maximum SHIELD CONTACT, compact fractured semicircular purple electric spray rapidly fanning back from the pinpoint contact and glancing horizontally, no shield or defensive bubble. Row 3: (7) dissipation at shield contact, two short split hooks and a few fast escaping sparks; (8) fading electrical after-image, two unequal crossed long wisps centered on contact; (9) fragile tangled residual strip of branching purple threads fading on both sides."
+    },
+    {
+      "id": "sheet-3",
+      "file": "source/sheet-3.png",
+      "sourceOutput": "exec-61ddd25a-1eb2-426e-947b-1a2e76b72bb6.png",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "sha256": "8d55ba5458b3877fb893398db7bbd2ec51dd7bb653c2d55c659d769bf57dff6b",
+      "transparentBackground": true,
+      "referencedSheet": "source/sheet-1.png",
+      "alphaPixels": {
+        "transparent": 1313434,
+        "partial": 259082,
+        "opaque": 0,
+        "below8": 183398
+      },
+      "prompt": "Create a production 2D hand-painted VFX sprite CONTACT SHEET on real transparent alpha for a polished fantasy wizard duel. The provided image is a palette and paint-texture reference only. Create a brand new sheet with the shapes below. Make a square high-resolution canvas with exactly 3 columns by 3 rows, uniformly spaced in a strict invisible grid. The exact centers of rows and columns are 1/6, 1/2, and 5/6 of the canvas dimensions. Leave 10% truly blank transparent margin on all four sides of EVERY cell. Never allow even tiny sparks or vapor to cross its own cell. Each cell contains one independently painted effect in a distinct silhouette. No grid, lettering, symbols, captions, borders, characters, wands, props, floor scene, or sheet backing. Genuine empty alpha between effects, no checkerboard or matte. Crisp readable contours, vivid painted highlights, layered atmospheric edges, floating in transparency. Consistent camera and hotspot across each phase. Here are the nine cells in row-major order, three per row.\n\nPaint refined residual violet rose electric filaments, white lilac sparse pinpoint, all strong custom branching silhouettes with sparse clean alpha, no persistent ball. Row 1: (1) dwindling thin branching aftershock, two opposing jagged wisps on a short horizontal disappearing line; (2) barely present receding electrical curls twisting away in the white-violet; (3) STUNNED character status overlay without character, an open narrow upright envelope around an invisible tall wizard, bright little zig-zag sections on the sides and a tiny upper pair of disconnected forks, fully transparent center. Row 2: (4) alternate shocked character envelope, upright with a sparse diagonal electric tracery around the shoulders and open face, different silhouette and hollow center; (5) status release with smaller, receding three threads near shoulder height, centered in cell; (6) last faint single violet fork and 2 small spark flecks, centered in same cell position. Row 3 alternate finales: (7) separated low paired curved ion arcs; (8) tiny fork of lavender short strokes; (9) two crossing angular threads in a short dissipating cluster. Preserve lots of empty space and distinct angular lightning."
+    }
+  ]
+}

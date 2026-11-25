@@ -1,0 +1,65 @@
+{
+  "date": "2026-11-24",
+  "tool": "image_gen.imagegen",
+  "mode": "built-in",
+  "spell": "frost",
+  "records": [
+    {
+      "id": "sheet-1",
+      "file": "source/sheet-1.png",
+      "sourceOutput": "exec-2f749a4a-0084-40b2-be5b-4c0c651c5a78.png",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "sha256": "690802d456150e0f7319b4485d51233d10461abedd60d1c5bd931b76e933c047",
+      "transparentBackground": true,
+      "referencedSheet": null,
+      "alphaPixels": {
+        "transparent": 227257,
+        "partial": 1345249,
+        "opaque": 10,
+        "below8": 1034967
+      },
+      "prompt": "Create a production 2D hand-painted VFX sprite CONTACT SHEET on real transparent alpha for a polished fantasy wizard duel, drawn as luminous pigment, fine enamel edges and nuanced translucent color. Square canvas at highest available resolution. Precisely 3 columns by 3 rows of independently drawn and visibly different key poses, uniformly spaced in a strict invisible grid. The exact centers of rows and columns are 1/6, 1/2, and 5/6 of the canvas dimensions. Open transparent 10% safety margins on all four sides of EVERY cell. Keep all artwork and stray tiny sparks strictly inside its own cell. Each cell contains one effect and nothing else. Do not draw the grid, text, labels, captions, marks, borders, frames, scenery, characters, wands, or any sheet backing. Production RGBA, zero alpha between sprites, no painted checkerboard or vignette. Crisp silhouette and restrained glow tuned to read on a dark purple arena. Respect consistent camera and anchor across frames; the sequence is redrawn shape evolution with readable material, depth and motion. Each row listed left to right.\n\n霜冻 ice spear spell. Real ice facets and irregular frost fringes in palest glacial teal, desaturated periwinkle shadows, cold white highlights. Distinguish glassy fractured planes, sharp structural edges, powdered ice and a restrained transparent vapor. First row charge poses around a wand-tip center: 1 a few slender seed crystals suspended as an interrupted spiral, 2 irregular toothed crystals coming together into asymmetric ice arrow head, 3 compact sharp icy knuckle central with branching hoarfrost feathers. Second row developing directional projectile: 4 spear bursting right from a broad fan of long translucent shards, 5 long narrow crystalline lance aimed strictly to the right with three prismatic flat facets and broken powder shards behind, 6 more compact thick asymmetric ice spear pointed right with wedge fin extended downward and a broken short vapor tail. Third row in-flight: 7 elongated split-point spear with prominent interior crack and compressed nose pointed right, 8 wider sharp arrowhead shape with sweep-back broken fins and scattered crystals behind left, 9 compact heavy pointed wedge with partly chipped top edge and a powdered ice ribbon breaking to the left. The point is always rightward; no round or furled form. Effects have opaque blue-white internal facets and translucent edges."
+    },
+    {
+      "id": "sheet-2",
+      "file": "source/sheet-2.png",
+      "sourceOutput": "exec-3457e4ea-6d74-4ac8-8653-128bf9785096.png",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "sha256": "954be19ad979ceba8a25f05440c2652e3fa52019caa01b7d4a9a4b766643813f",
+      "transparentBackground": true,
+      "referencedSheet": "source/sheet-1.png",
+      "alphaPixels": {
+        "transparent": 248384,
+        "partial": 1324118,
+        "opaque": 14,
+        "below8": 953785
+      },
+      "prompt": "Create a production 2D hand-painted VFX sprite CONTACT SHEET on real transparent alpha for a polished fantasy wizard duel. The provided image is a palette and paint-texture reference only. Create a brand new sheet with the shapes below. Make a square high-resolution canvas with exactly 3 columns by 3 rows, uniformly spaced in a strict invisible grid. The exact centers of rows and columns are 1/6, 1/2, and 5/6 of the canvas dimensions. Leave 10% truly blank transparent margin on all four sides of EVERY cell. Never allow even tiny sparks or vapor to cross its own cell. Each cell contains one independently painted effect in a distinct silhouette. No grid, lettering, symbols, captions, borders, characters, wands, props, floor scene, or sheet backing. Genuine empty alpha between effects, no checkerboard or matte. Crisp readable contours, vivid painted highlights, layered atmospheric edges, floating in transparency. Consistent camera and hotspot across each phase. Here are the nine cells in row-major order, three per row.\n\nIce lance has just struck, cold white, glassy facets with pale cyan and lavender-gray shadows, torn crystalline edges in luminous gouache. Very restrained vapor and distinct pointed shards, far more angular and material than magic smoke. Precise central contact hotspot within the cell. Row 1 (1) the first tiny ringless star of pointed ice shards in tight radial group; (2) explosive impact as a sudden flattened fan of broken transparent ice splinters with sharp dry flurries; (3) wide outward-turning shards that expose cracked planes and a finely painted cold powder plume. Row 2 (4) falling chunky triangular fragments with airy pale frost dust; (5) last few separately turning broken flakes and cooling suspended mist; (6) a blocked ICE strike, crushed faceted nose near center, fragments flatten and spray vertically along an invisible shield surface; never depict the shield itself. Row 3 (7) stronger shield frost scatter with shards fanning vertically from center and granular wet ice powder; (8) blocked aftermath, two downward-slipping tooth-like splinters broken off and glittering fractured ice dust; (9) a thin shrinking meandering set of low cold ribbons and two tumbling fragments. Impact silhouettes must be materially distinct in each cell and composition self-contained."
+    },
+    {
+      "id": "sheet-3",
+      "file": "source/sheet-3.png",
+      "sourceOutput": "exec-f59060e7-6040-49ad-ad19-708379579eb9.png",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "sha256": "b9d05f3d13eb8f9dad2d135a56534928b0f517b11dfc081d922e3111dc970523",
+      "transparentBackground": true,
+      "referencedSheet": "source/sheet-1.png",
+      "alphaPixels": {
+        "transparent": 524444,
+        "partial": 1048066,
+        "opaque": 6,
+        "below8": 845502
+      },
+      "prompt": "Create a production 2D hand-painted VFX sprite CONTACT SHEET on real transparent alpha for a polished fantasy wizard duel. The provided image is a palette and paint-texture reference only. Create a brand new sheet with the shapes below. Make a square high-resolution canvas with exactly 3 columns by 3 rows, uniformly spaced in a strict invisible grid. The exact centers of rows and columns are 1/6, 1/2, and 5/6 of the canvas dimensions. Leave 10% truly blank transparent margin on all four sides of EVERY cell. Never allow even tiny sparks or vapor to cross its own cell. Each cell contains one independently painted effect in a distinct silhouette. No grid, lettering, symbols, captions, borders, characters, wands, props, floor scene, or sheet backing. Genuine empty alpha between effects, no checkerboard or matte. Crisp readable contours, vivid painted highlights, layered atmospheric edges, floating in transparency. Consistent camera and hotspot across each phase. Here are the nine cells in row-major order, three per row.\n\nHand-painted high-quality cold effects with true faceted ice, dry icy powder and gentle teal-periwinkle translucent haze. Row 1: (1) contact aftermath with an open very thin vapor curve and three small icy chips, softly dying; (2) last tiny glistening flecks in two narrow wisps of translucent cold fog; (3) frost status for attaching over an upright robe-wearing game wizard without a figure: a narrow tall asymmetrical open transparent center, thin featherlike clusters of hoarfrost crystals on the shoulder sides and shin edges, dense crystals near feet, clear face and waist center. Row 2 is all status overlays with a consistent tall upright silhouette and open middle: (4) hoarfrost growth as staggered branching spikes and thin white icy side feathers, lower edges anchored around boot, few glints; (5) severe freeze residue with sharp interlocking small facets by outer calves and frosted rim up one whole side, no character obscuring opaque middle; (6) quieter hold silhouette, angular frosty crystal fans at asymmetric heights, open air in the center, lower cluster still dominant. Row 3: (7) character frost vanishes as a few split flakes breaking outward from edges and clear wispy powder falling downward; (8) late thaw with just vapor threads at feet and melting crystals dissolving into transparency, tall faint scattered trace; (9) alternate feet-only hoarfrost growth. The status feels like crystal settling on a moving silhouette, no person, no ice pillar, no solid circular ring, no opaque backdrop or fog disk."
+    }
+  ]
+}

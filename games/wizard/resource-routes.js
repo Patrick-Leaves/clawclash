@@ -2,15 +2,13 @@
 // Main-process-only, exact generated whitelist. No URL is used as an arbitrary path.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 
-// Only the local candidate uses the sidecar. Keep the ordinary game's startup
-// independent of it. The pack itself is never registered as a public asset.
-function sendStage(req, res, match, index) {
+// The pack itself is never registered as a public asset.
+function sendStage(req, res, match, versions) {
  const denied = () => { res.writeHead(404, {'Cache-Control': 'no-store'}); res.end('Not Found'); };
- if (match[1] !== index.version || req.url.split('?')[0].includes('%')) return denied();
+ const stages = versions.get(match[1])?.stages;
+ if (!stages || req.url.split('?')[0].includes('%')) return denied();
  try {
-  const stages = require('./public/stage-index');
-  if (stages.version !== index.version || !/^stages-v1-[a-f0-9]{64}\.pack$/.test(stages.pack) ||
-      !Object.hasOwn(stages.groups, match[2])) return denied();
+  if (!Object.hasOwn(stages.groups, match[2])) return denied();
   const group = stages.groups[match[2]];
   if (!Object.hasOwn(group.stages, match[3])) return denied();
   const spec = group.stages[match[3]];
@@ -39,16 +37,26 @@ function sendStage(req, res, match, index) {
  } catch { return denied(); }
 }
 function mountResourceRoutes(route){
- const index=require('./public/resource-index'),versionRoot=path.resolve(__dirname,'public/resources',index.version);
- const whitelist=JSON.parse(fs.readFileSync(path.join(versionRoot,'http-whitelist.json'),'utf8'));
- if(whitelist.version!==index.version||fs.realpathSync(versionRoot)!==versionRoot)throw Error('Invalid registered resource version root');
+ const versions = new Map();
+ const registered = [{resources: require('./public/resource-index'), stages: require('./public/stage-index')},
+  require('./public/handpainted-samples-index')];
+ for (const {resources, stages} of registered) {
+  const {version} = resources;
+  if (!/^runtime-v1-[a-f0-9]{64}$/.test(version) || versions.has(version) || stages.version !== version ||
+      !/^stages-v1-[a-f0-9]{64}\.pack$/.test(stages.pack)) throw Error('Invalid registered resource version');
+  const root = path.resolve(__dirname, 'public/resources', version);
+  const whitelist = JSON.parse(fs.readFileSync(path.join(root, 'http-whitelist.json'), 'utf8'));
+  if (whitelist.version !== version || fs.realpathSync(root) !== root) throw Error('Invalid registered resource version root');
+  versions.set(version, {root, whitelist, stages});
+ }
  route('GET', /^\/games\/wizard\/resources\/([a-z0-9-]+)\/stages\/([a-z0-9_-]+)\/([a-z0-9_-]+)\.json$/,
-  (req, res, match) => sendStage(req, res, match, index));
+  (req, res, match) => sendStage(req, res, match, versions));
  route('GET',/^\/games\/wizard\/resources\/([a-z0-9-]+)\/((?:groups\/[a-z0-9_-]+\.json)|(?:frames\/f-\d+x\d+-[a-f0-9]{64}\.png))$/,(req,res,m)=>{
   const denied=()=>{res.writeHead(404,{'Cache-Control':'no-store'});res.end('Not Found');};
-  if(m[1]!==index.version||!Object.hasOwn(whitelist.files,m[2])||req.url.split('?')[0].includes('%'))return denied();
-  const spec=whitelist.files[m[2]],target=path.resolve(versionRoot,m[2]);
-  if(!target.startsWith(versionRoot+path.sep))return denied();
+  const bundle = versions.get(m[1]);
+  if(!bundle||!Object.hasOwn(bundle.whitelist.files,m[2])||req.url.split('?')[0].includes('%'))return denied();
+  const spec=bundle.whitelist.files[m[2]],target=path.resolve(bundle.root,m[2]);
+  if(!target.startsWith(bundle.root+path.sep))return denied();
   try{
    const stat=fs.lstatSync(target);if(!stat.isFile()||stat.isSymbolicLink()||fs.realpathSync(target)!==target)return denied();
    const bytes=fs.readFileSync(target);if(bytes.length!==spec.fileBytes||crypto.createHash('sha256').update(bytes).digest('hex')!==spec.sha256)return denied();

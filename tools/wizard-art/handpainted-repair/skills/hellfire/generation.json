@@ -1,0 +1,86 @@
+{
+  "date": "2026-11-24",
+  "tool": "image_gen.imagegen",
+  "mode": "built-in",
+  "spell": "hellfire",
+  "records": [
+    {
+      "id": "sheet-1",
+      "file": "source/sheet-1.png",
+      "sourceOutput": "exec-a7f9439c-0683-4c28-9d2c-4c025970a8a6.png",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "sha256": "902ac15057a3e7a2e7668dc48bb51e3211d5e3b422e4b705b4c27b59ad1a8665",
+      "transparentBackground": true,
+      "referencedSheet": null,
+      "alphaPixels": {
+        "transparent": 909002,
+        "partial": 663504,
+        "opaque": 10,
+        "below8": 294228
+      },
+      "prompt": "Create a production 2D hand-painted VFX sprite CONTACT SHEET on real transparent alpha for a polished fantasy wizard duel, drawn as luminous pigment, fine enamel edges and nuanced translucent color. Square canvas at highest available resolution. Precisely 3 columns by 3 rows of independently drawn and visibly different key poses, uniformly spaced in a strict invisible grid. The exact centers of rows and columns are 1/6, 1/2, and 5/6 of the canvas dimensions. Open transparent 10% safety margins on all four sides of EVERY cell. Keep all artwork and stray tiny sparks strictly inside its own cell. Each cell contains one effect and nothing else. Do not draw the grid, text, labels, captions, marks, borders, frames, scenery, characters, wands, or any sheet backing. Production RGBA, zero alpha between sprites, no painted checkerboard or vignette. Crisp silhouette and restrained glow tuned to read on a dark purple arena. Respect consistent camera and anchor across frames; the sequence is redrawn shape evolution with readable material, depth and motion. Each row listed left to right.\n\n魔焰 infernal fire zone, elegantly sinister ground-hugging cursed fire in oxblood, garnet, bitter wine-red and muted coral along hot narrow painted edges. Never orange fireballs, never floating projectiles. At a consistent isometric 2.5D front view, the ground footprint along each cell horizontal midline is one moderately shallow ellipse, slightly elevated above screen bottom; flame tongues rise from its interior, above it. First row spells gathering around one ground center: 1 dim branched ember fissures exposing a thin black-red seam in an elliptical outline, 2 a wider cracked elliptic footprint and low flames just rising in the back, 3 a blooming hooked tongue to the left with low connected flames cradling bare interior and broken dark red embers. Second row builds fully formed continuous flame zones: 4 a ragged crown of five varying thin inward curling tongues, 5 asymmetrical high center and right swept tongues over low darkest front, 6 three carved tall garnet ribbons and medium left licks above low continuous ember bed. Third row persistent burn silhouettes: 7 tall backward curl offset left and low foreground cutting across the bed, 8 two layered off-center sweeping forks falling right with sudden flame lip along the forward edge, 9 a lower profile with front claw tongues and two delicate rear horns. Full silhouettes visibly vary, all remain one footprint anchored to same ground center. No coin-like edge, hard base disk or opaque background."
+    },
+    {
+      "id": "sheet-2",
+      "file": "source/sheet-2.png",
+      "sourceOutput": "exec-13dc6580-7dd3-48c1-9d07-899784788f19.png",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "sha256": "c4dcca4b9956ed84a126cb4dc17c970e83af4f735ec4e9c0cfc3faef2119ecc2",
+      "transparentBackground": true,
+      "referencedSheet": "source/sheet-1.png",
+      "alphaPixels": {
+        "transparent": 1190323,
+        "partial": 382188,
+        "opaque": 5,
+        "below8": 136447
+      },
+      "prompt": "Create a production 2D hand-painted VFX sprite CONTACT SHEET on real transparent alpha for a polished fantasy wizard duel. The provided image is a palette and paint-texture reference only. Create a brand new sheet with the shapes below. Make a square high-resolution canvas with exactly 3 columns by 3 rows, uniformly spaced in a strict invisible grid. The exact centers of rows and columns are 1/6, 1/2, and 5/6 of the canvas dimensions. Leave 10% truly blank transparent margin on all four sides of EVERY cell. Never allow even tiny sparks or vapor to cross its own cell. Each cell contains one independently painted effect in a distinct silhouette. No grid, lettering, symbols, captions, borders, characters, wands, props, floor scene, or sheet backing. Genuine empty alpha between effects, no checkerboard or matte. Crisp readable contours, vivid painted highlights, layered atmospheric edges, floating in transparency. Consistent camera and hotspot across each phase. Here are the nine cells in row-major order, three per row.\n\nHand-painted garnet and oxblood infernal magic with muted hot coral filaments. First row continues one cohesive ellipse zone, ground line at 72% from cell top, camera frontward with 2.5D plane depth. (1) rolling middle flame dives between two thin left-rising tongues along connected bed, (2) high rear pair curling inward over rough glowing foreground edge, (3) briefly flattened curling crest in front with two rightward forked flicks. Middle row contains the separate small momentary scorch on a target, drawn without a character, never a whole fire zone or explosion. Centered compact shapes at middle of cell: (4) thin upward pointed crimson ember filaments with a tiny hooked flame, (5) vivid compact two-frond fiery flare wrapping an open core like heated cloth, (6) scatter of a few upwards streaks and dwindling rose sparks, lower energy. Bottom row is the very end of the connected ground footprint at the same 72%-height anchor: (7) one wide low curling wave of connected fire hollowed on the right, (8) torn wavering red tongues falling back into a gently glowing cracked ellipse, (9) nearly quenched uneven faint black-red ember fissures with small sparks and gray wine smoke. Neither orange nor yellow dominates. No characters, circles, opaque bases or detached repeated fire patches."
+    },
+    {
+      "id": "sheet-3",
+      "file": "source/sheet-3.png",
+      "sourceOutput": "exec-7a1f8bd5-1cc5-4443-a8c7-78f9dce3443c.png",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "sha256": "a4c2eff0b85f10f5c499b0f97c4ccad84028a706c8e621ebf38191c7ed7c7ad0",
+      "transparentBackground": true,
+      "referencedSheet": "source/sheet-1.png",
+      "alphaPixels": {
+        "transparent": 2,
+        "partial": 1572514,
+        "opaque": 0,
+        "below8": 451589
+      },
+      "prompt": "Create a production 2D hand-painted VFX sprite CONTACT SHEET on real transparent alpha for a polished fantasy wizard duel. The provided image is a palette and paint-texture reference only. Create a brand new sheet with the shapes below. Make a square high-resolution canvas with exactly 3 columns by 3 rows, uniformly spaced in a strict invisible grid. The exact centers of rows and columns are 1/6, 1/2, and 5/6 of the canvas dimensions. Leave 10% truly blank transparent margin on all four sides of EVERY cell. Never allow even tiny sparks or vapor to cross its own cell. Each cell contains one independently painted effect in a distinct silhouette. No grid, lettering, symbols, captions, borders, characters, wands, props, floor scene, or sheet backing. Genuine empty alpha between effects, no checkerboard or matte. Crisp readable contours, vivid painted highlights, layered atmospheric edges, floating in transparency. Consistent camera and hotspot across each phase. Here are the nine cells in row-major order, three per row.\n\nGround fire zone fading from one footprint anchored to exactly the middle of a shallow ellipse centered horizontally at 70% cell height. Dark garnet, embers of hot wine pink and a trace of translucent gray mauve smoke. Extinguishing tempo with dramatically changing silhouettes. Top row (1) several thin red wisps die inward leaving one dark fissured crescent in front, (2) one low retreating curling flame on left of elliptical smoldering ash with faint paperlike glowing cracks, (3) two small dying tongues and fragmented coal seams at the same ground line. Middle row (4) mostly transparent with broken fine red fissures near ground and a fading shadowy smoke curl, (5) alternate last two short seam fragments, (6) alternate thin damp-smoke curl over small extremely faint embers. Bottom row (7) alternate shallow crimson ember bed, (8) alternate small residue of red ash filaments, (9) alternate open loop of sooty wisps with tiny dim coral flecks. Single recognizable terrain center per cell. Avoid opaque black blocks, smoke wall, neon, orange fireball, text or templated almost identical shapes.",
+      "note": "原版每格周围残留连续低透明度雾面，归档为生成过程证据。"
+    },
+    {
+      "id": "sheet-3-v2",
+      "file": "source/sheet-3-v2.png",
+      "sourceOutput": "exec-2b8eb7b7-f6cc-4726-96bd-5c1b16abdb35.png",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "sha256": "dede00afaf794ddc017eedce8fa203886fb6698c28c895adf0514518616a0667",
+      "transparentBackground": true,
+      "referencedSheet": null,
+      "alphaPixels": {
+        "transparent": 1377767,
+        "partial": 194270,
+        "opaque": 479,
+        "below8": 79550
+      },
+      "prompt": "A polished handcrafted 2D VFX sprite sheet, exactly three columns and three rows, on transparent alpha. Nine individual isolated hand-painted stickers; transparent background fully clear alpha 0 with very generous 18 percent invisible padding between the nine islands. No continuous smoke, film grain or haze anywhere. No filled base rectangle and absolutely no cast shadow, gray matte, vignette, exterior fog, checkerboard, paint flecks or paper texture in the gutters. The artist has carefully cut out every single sprite so there is only one isolated subject in each cell and NO PAINT far away from it. Square canvas, uniform grid center at 1/6, 1/2 and 5/6 horizontally and vertically. The individual effects depict very low fading red-garnet magical flame tails, hand-painted painterly contours, tiny bright coral heat cracks, purple-black ember base. Limited dark wine and ember pink with hints of near-black. In each cell, the same squat shallow isometric ellipse ground plane centered at 70 percent of cell height. Art is on and immediately above this elliptical footprint. Row one from left to right: 1 a low broken wide dying flame rim and tiny curling ribbons; 2 a low retreating end curl on its left above interrupted red ember cracks; 3 two tiny tongues split across one footprint with a charcoal red seam. Row two: 4 just a handful of bright fine cracks in the shallow ellipse and a very small translucent evaporating curl tightly hugging the ember line; 5 alternate two short seam fragments; 6 just one collapsed low glowing ember near center. Row three: 7 alternate broken thin strip of red ash; 8 alternate tiny burnt seam; 9 alternate two mauve detached wisps over fading thin line. All distinct, on the same ground line. High resolution game ready RGBA. No lettering, grids, labels, horizon, floor, scenery, solid smoke cloud, smoke field, continuous backdrop or page texture.",
+      "note": "重绘单一区域的耗散，增加真正透明的格间空白。"
+    }
+  ]
+}

@@ -308,7 +308,7 @@
     for (const item of game?.projectiles || []) add('spell', item.spell, 'flight');
     for (const item of game?.zones || []) add('spell', item.spell, item.spell === 'blast' ? 'flight' : 'status');
     for (const item of game?.guardians || []) add('guardian', item.guardianId, item.state);
-    for (const item of frame.fx || []) if (item.stage) add('spell', item.spell, item.stage);
+    for (const item of frame.fx || []) if (item.stage && !item.replacedBySpell) add('spell', item.spell, item.stage);
     return wanted;
   }
   function touchStages(wanted, visible = true) {

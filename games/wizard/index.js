@@ -48,6 +48,7 @@ module.exports = {
       '/games/wizard/bounded-transport.js',
       '/games/wizard/resource-index.js',
       '/games/wizard/stage-index.js',
+      '/games/wizard/handpainted-samples-index.js',
       '/games/wizard/streamed-assets.js',
       '/games/wizard/assets.js',
       '/games/wizard/snapshot-history.js',

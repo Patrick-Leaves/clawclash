@@ -3,6 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
+const { createHash } = require('node:crypto');
 const { startApp } = require('./helpers/app');
 
 test('正式巫师页面加载按需脚本并用实际清单准备资源', async t => {
@@ -36,6 +37,28 @@ test('正式巫师页面加载按需脚本并用实际清单准备资源', async
   }
   assert.equal(typeof sandbox.WizardResourceIndex, 'object');
   assert.equal(typeof sandbox.WizardStageIndex, 'object');
+
+  const newStages = { stun: 'flight', frost: 'status', hellfire: 'expire' };
+  for (const [spell, stage] of Object.entries(newStages)) {
+    const id = `handpainted-spell-${spell}`;
+    assert.ok(sandbox.WizardResourceIndex.groups[id], `${spell} 未接入普通页面的资源索引`);
+    const spec = sandbox.WizardStageIndex.groups[id]?.stages[stage];
+    assert.ok(spec, `${spell} 未接入普通页面的阶段清单`);
+    const response = await fetch(base + spec.url);
+    assert.equal(response.status, 200, spec.url);
+    const stageBytes = Buffer.from(await response.arrayBuffer());
+    assert.equal(createHash('sha256').update(stageBytes).digest('hex'), spec.sha256);
+    const manifest = sandbox.WizardResourceCodec.decode(JSON.parse(stageBytes));
+    assert.equal(manifest.audit.group, id);
+    assert.equal(manifest.audit.stage, stage);
+    assert.ok(manifest.sourceSize[0] >= 256 && manifest.sourceSize[1] >= 192);
+    const page = manifest.pages[0];
+    const image = await fetch(base + page.url);
+    assert.equal(image.status, 200, page.url);
+    const pixels = Buffer.from(await image.arrayBuffer());
+    assert.equal(createHash('sha256').update(pixels).digest('hex'), page.sha256);
+    assert.equal((await fetch(base + page.url.replace(/-[a-f0-9]{64}\.png$/, '-' + '0'.repeat(64) + '.png'))).status, 404);
+  }
 
   const selection = await sandbox.WizardAssets.prepare({ artStyle: 'pixel', motionManifest: sandbox.WizardMotion });
   t.after(() => selection.destroy?.());

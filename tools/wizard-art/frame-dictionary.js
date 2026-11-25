@@ -170,4 +170,4 @@ async function compileFrameDictionary(input, { readPage, writeFile, rootUrl = ''
   return { manifest, files, stats };
 }
 
-module.exports = { compileFrameDictionary };
+module.exports = { compileFrameDictionary, decodeRgba, encodeRgba };

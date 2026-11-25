@@ -1146,14 +1146,16 @@
     paintSpellShape(ctx, 'guardian', x, y, { size: 1.1, time, dir: side === 'right' ? -1 : 1, color: '#d8e2f0' });
   }
 
-  function drawSample(ctx, motion, x, y, angle = 0, scale = 1) {
+  function drawSample(ctx, motion, x, y, angle = 0, scale = 1, socket, flip = false) {
     const item = motion && imageFor(motion.url);
     if (!item) return false;
     const smooth = motion.sampling === 'smooth';
     ctx.save(); ctx.translate(smooth ? x : Math.round(x), smooth ? y : Math.round(y)); ctx.rotate(angle);
     ctx.imageSmoothingEnabled = smooth;
+    if (flip) ctx.scale(-1, 1);
     if (motion.mirror) ctx.scale(-1, 1);
     ctx.scale(scale, scale);
+    if (socket) ctx.translate(motion.mirror ? socket[0] : -socket[0], -socket[1]);
     ctx.drawImage(item.image, ...motion.rect, ...motion.draw);
     ctx.restore();
     return true;
@@ -1183,10 +1185,20 @@
       ctx.restore();
     }
   }
-  function drawFittedSample(ctx, motion, bounds) {
+  function fittedSource(motion) {
+    const { fitOrigin, fitCorner } = motion.sockets || {};
+    if (fitOrigin && fitCorner && fitCorner[0] > fitOrigin[0] && fitCorner[1] > fitOrigin[1]) {
+      const [rootX, rootY] = motion.rootAnchor;
+      const density = motion.pixelsPerUnit;
+      return [rootX + fitOrigin[0] * density, rootY + fitOrigin[1] * density,
+        (fitCorner[0] - fitOrigin[0]) * density, (fitCorner[1] - fitOrigin[1]) * density];
+    }
+    return motion.fitRect || [0, 0, ...motion.sourceSize];
+  }
+  function drawFittedSample(ctx, motion, bounds, fit = motion && fittedSource(motion)) {
     const item = motion && imageFor(motion.url);
     if (!item) return false;
-    const [fitX, fitY, fitWidth, fitHeight] = motion.fitRect || [0, 0, ...motion.sourceSize];
+    const [fitX, fitY, fitWidth, fitHeight] = fit;
     const [trimX, trimY, trimWidth, trimHeight] = motion.trim;
     const scaleX = bounds.width / fitWidth, scaleY = bounds.height / fitHeight;
     const left = bounds.left + (trimX - fitX) * scaleX;
@@ -1200,11 +1212,34 @@
     ctx.restore();
     return true;
   }
+  function drawAnchoredFit(ctx, motion, socket, x, y, width, height, fit = fittedSource(motion)) {
+    const [fitX, fitY, fitWidth, fitHeight] = fit;
+    const [rootX, rootY] = motion.rootAnchor;
+    const density = motion.pixelsPerUnit;
+    return drawFittedSample(ctx, motion, {
+      left: x - (rootX + socket[0] * density - fitX) * width / fitWidth,
+      top: y - (rootY + socket[1] * density - fitY) * height / fitHeight,
+      width, height,
+    }, fit);
+  }
+  function drawFireZone(ctx, motion, x, y, radiusX) {
+    const center = motion?.sockets?.groundCenter;
+    if (!center) return false;
+    const fit = fittedSource(motion);
+    const width = 2 * radiusX;
+    return drawAnchoredFit(ctx, motion, center, x, y, width, width * fit[3] / fit[2], fit);
+  }
   function drawBodySpell(ctx, e, time) {
     const bounds = e.bodyBounds;
     const width = bounds.right - bounds.left + 14, height = bounds.bottom - bounds.top + 12;
     const left = bounds.left - 7, top = bounds.top - 6;
-    if (e.motion?.artStyle === 'handpainted' && drawFittedSample(ctx, e.motion, { left, top, width, height })) return;
+    if (e.motion?.artStyle === 'handpainted') {
+      const center = e.spell === 'frost' && e.motion.sockets?.bodyCenter;
+      const painted = center
+        ? drawAnchoredFit(ctx, e.motion, center, left + width / 2, top + height / 2, width, height)
+        : drawFittedSample(ctx, e.motion, { left, top, width, height });
+      if (painted) return;
+    }
     const item = e.motion && imageFor(e.motion.url);
     if (item) {
       // The 48×56 inner art contains the complete shell/curtain, including its margins.
@@ -1227,6 +1262,17 @@
       box(ctx, x - 1, y - 1, 2, 2, '#ffffff');
       return;
     }
+    if (e.spell === 'hellfire') {
+      if (e.ground && e.radius > 0) {
+        const radiusX = Math.abs(scenePoint(e.radius, 0)[0] - scenePoint(0, 0)[0]);
+        if (drawFireZone(ctx, e.motion, x, y, radiusX)) return;
+      }
+      const burnContact = e.motion?.sockets?.burnContact;
+      if (e.contactKind === 'burn' && burnContact) {
+        const feet = scenePoint(e.at[0], e.at[1]);
+        if (drawSample(ctx, e.motion, feet[0], feet[1], 0, size, burnContact)) return;
+      }
+    }
     if (e.spell === 'blast' && e.ground && ['impact', 'end', 'expire'].includes(e.stage)) {
       const bounds = e.blastBodyBounds || e.bodyBounds;
       const bodyWidth = bounds ? bounds.right - bounds.left : 48;
@@ -1246,7 +1292,8 @@
       }
       return;
     }
-    if (e.bodyBounds && ['shield', 'dispel'].includes(e.spell) && e.attach !== 'wand') {
+    const frostCoat = e.spell === 'frost' && e.stateKey === 'slowT' && e.motion?.sockets?.bodyCenter;
+    if (e.bodyBounds && (frostCoat || ['shield', 'dispel'].includes(e.spell)) && e.attach !== 'wand') {
       drawBodySpell(ctx, e, time);
       return;
     }
@@ -1260,7 +1307,10 @@
         return;
       }
     }
-    if (drawSample(ctx, e.motion, x, y, e.angle || 0, size)) return;
+    let socket;
+    if (e.attach === 'wand') socket = e.motion?.sockets?.castContact;
+    if (e.contactKind && e.motion?.sockets?.fitOrigin) socket = e.motion.sockets.contact;
+    if (drawSample(ctx, e.motion, x, y, e.angle || 0, size, socket, e.flipContact)) return;
     // The same spell silhouette remains identifiable when an atlas group fails.
     const scale = e.stage === 'impact' ? .8 + progress * .8 : e.stage === 'end' || e.stage === 'expire' ? 1.1 + progress * .5 : phaseScale;
     paintSpellShape(ctx, e.spell, x, y, { size: scale, time: e.time || time, color: e.color, dir: e.side === 'right' ? -1 : 1, ang: e.angle || 0, stage: e.stage, progress });
@@ -1340,16 +1390,22 @@
             // Map the calibrated source span onto the existing flight endpoints.
             // Tight atlas packing must never be sampled like a legacy 64px cell.
             const motion = e.motion;
-            const [fitX, , fitWidth] = motion.fitRect || [0, 0, ...motion.sourceSize];
+            const { beamStart, beamEnd } = motion.sockets || {};
+            const calibrated = beamStart && beamEnd && beamEnd[0] > beamStart[0];
+            const density = motion.pixelsPerUnit;
+            const [rootX, rootY] = motion.rootAnchor;
+            const [fitX, , fitWidth] = calibrated
+              ? [rootX + beamStart[0] * density, 0, (beamEnd[0] - beamStart[0]) * density]
+              : fittedSource(motion);
             const [trimX, trimY, trimWidth, trimHeight] = motion.trim;
             const along = Math.hypot(x1 - x0, y1 - y0) / fitWidth;
-            const across = 1 / motion.pixelsPerUnit;
+            const across = 1 / density;
             const left = (trimX - fitX) * along;
             const width = trimWidth * along;
             ctx.imageSmoothingEnabled = motion.sampling === 'smooth';
             if (motion.mirror) { ctx.translate(left + width, 0); ctx.scale(-1, 1); }
             ctx.drawImage(texture.image, ...motion.rect, motion.mirror ? 0 : left,
-              (trimY - motion.rootAnchor[1]) * across, width, trimHeight * across);
+              (trimY - rootY) * across - (calibrated ? beamStart[1] : 0), width, trimHeight * across);
           } else {
             // Keep the pixel beam's central strip and original endpoint mapping.
             ctx.drawImage(texture.image, e.motion.rect[0] + 8, e.motion.rect[1] + 20, 48, 24,
@@ -1459,7 +1515,7 @@
       const velocity = p.screenVelocity || (activeProject === projectPoint && visual?.projectVector
         ? visual.projectVector([vx, vy]) : [next[0] - origin[0], next[1] - origin[1]]);
       const angle = Number.isFinite(p.flightAngle) ? p.flightAngle : Math.atan2(velocity[1], velocity[0]);
-      if (p.motion?.artStyle === 'handpainted' && drawSample(ctx, p.motion, x, y, angle)) continue;
+      if (p.motion?.artStyle === 'handpainted' && drawSample(ctx, p.motion, x, y, angle, 1, p.motion.sockets?.flightTip)) continue;
       if (p.spell !== 'fireball' && p.motion && drawSample(ctx, p.motion, x, y, angle, Math.max(.55, Math.min(1.3, size)))) continue;
       if (p.spell === 'fireball') {
         const progress = Number.isFinite(p.ageMs) ? (p.ageMs % 480) / 480 : fireballProgress(p);
@@ -1496,18 +1552,22 @@
       const [x, y] = z.screen || scenePoint(z.center[0], z.center[1]);
       const origin = scenePoint(0, 0), rim = scenePoint(z.radius, 0), depth = scenePoint(0, z.radius);
       const r = Math.max(1, Math.abs(rim[0] - origin[0])), ry = Math.max(1, Math.abs(depth[1] - origin[1]));
+      if (z.spell === 'hellfire' && drawFireZone(ctx, z.motion, x, y, r)) continue;
       ctx.strokeStyle = z.spell === 'hellfire' ? 'rgba(255,143,53,.65)' : 'rgba(255,106,65,.65)';
       ctx.fillStyle = z.spell === 'hellfire' ? 'rgba(159,50,45,.15)' : 'rgba(155,51,41,.1)';
       ctx.lineWidth = 1;
       ctx.beginPath(); ctx.ellipse(x, y, r, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       if (z.spell === 'hellfire') {
-        if (z.motion) {
+        const stagedPaint = activeSelection?.artStyle === 'handpainted' && activeSelection.spells?.hellfire?.stages;
+        if (stagedPaint && drawSample(ctx, z.motion, x, y - 10, 0, 1.1)) continue;
+        if (z.motion && !stagedPaint) {
+          let painted = false;
           for (let i = 0; i < 5; i++) {
             const angle = i * Math.PI * 2 / 5;
-            drawSample(ctx, z.motion, x + Math.cos(angle) * r * .48, y + Math.sin(angle) * ry * .48 - 10,
-              0, .65 + .1 * Math.sin(z.ageMs / 170 + i));
+            painted = drawSample(ctx, z.motion, x + Math.cos(angle) * r * .48, y + Math.sin(angle) * ry * .48 - 10,
+              0, .65 + .1 * Math.sin(z.ageMs / 170 + i)) || painted;
           }
-          continue;
+          if (painted) continue;
         }
         // 火海边缘的火星（方块）+ 三簇火舌（形状画笔）。
         for (let i = 0; i < 10; i++) {

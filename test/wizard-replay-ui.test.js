@@ -49,6 +49,7 @@ test('巫师脚本清单先载入按需组件再准备资源，导播早于渲�
     '/games/wizard/bounded-transport.js',
     '/games/wizard/resource-index.js',
     '/games/wizard/stage-index.js',
+    '/games/wizard/handpainted-samples-index.js',
     '/games/wizard/streamed-assets.js',
     '/games/wizard/assets.js',
     '/games/wizard/snapshot-history.js',
@@ -89,7 +90,7 @@ test('试玩与回放分别提供默认像素美术、样例范围说明与资�
     assert.match(panel, new RegExp(`id="${prefix}ArtStyle"[^>]*><option value="pixel" selected>像素版</option><option value="handpainted">手绘样例</option>`));
     assert.match(panel, new RegExp(`id="${prefix}ArtStatus"[^>]*aria-live="polite"`));
   }
-  assert.equal((panel.match(/01人物、鹿与炎弹\/护壁\/爆燃/g) || []).length, 2);
+  assert.equal((panel.match(/01人物、鹿、炎弹、护壁、爆燃、昏雷、霜冻、魔焰/g) || []).length, 2);
   assert.match(extractRule(read('public/style.css'), '.wz-canvas.wz-handpainted'), /image-rendering:\s*auto/);
 });
 

@@ -1,0 +1,42 @@
+{
+  "cast": [
+    {"sheet":1,"slot":1,"cell":[0,0,418,418],"root":[207,213],"sockets":{"castContact":[207,213]},"durationMs":90},
+    {"sheet":1,"slot":2,"cell":[418,0,418,418],"root":[121,211],"sockets":{"castContact":[121,211]},"durationMs":90},
+    {"sheet":1,"slot":3,"cell":[836,0,418,418],"root":[131,221],"sockets":{"castContact":[131,221]},"durationMs":93}
+  ],
+  "flight": [
+    {"sheet":1,"slot":4,"cell":[0,418,418,418],"root":[375,209],"sockets":{"flightTip":[375,209]},"durationMs":50},
+    {"sheet":1,"slot":5,"cell":[418,418,418,418],"root":[372,207],"sockets":{"flightTip":[372,207]},"durationMs":56},
+    {"sheet":1,"slot":6,"cell":[836,418,418,418],"root":[388,209],"sockets":{"flightTip":[388,209]},"durationMs":52},
+    {"sheet":1,"slot":7,"cell":[0,836,418,418],"root":[383,204],"sockets":{"flightTip":[383,204]},"durationMs":55},
+    {"sheet":1,"slot":8,"cell":[418,836,418,418],"root":[381,207],"sockets":{"flightTip":[381,207]},"durationMs":55},
+    {"sheet":1,"slot":9,"cell":[836,836,418,418],"root":[394,209],"sockets":{"flightTip":[394,209]},"durationMs":55}
+  ],
+  "impact": [
+    {"sheet":2,"slot":1,"cell":[0,0,418,418],"root":[240,242],"sockets":{"contact":[240,242]},"durationMs":64},
+    {"sheet":2,"slot":2,"cell":[418,0,418,418],"root":[83,249],"sockets":{"contact":[83,249]},"durationMs":68},
+    {"sheet":2,"slot":3,"cell":[836,0,418,418],"root":[55,239],"sockets":{"contact":[55,239]},"durationMs":72},
+    {"sheet":2,"slot":4,"cell":[0,418,418,418],"root":[214,208],"sockets":{"contact":[214,208]},"durationMs":94},
+    {"sheet":2,"slot":5,"cell":[418,418,418,418],"root":[207,210],"sockets":{"contact":[207,210]},"durationMs":110}
+  ],
+  "blocked": [
+    {"sheet":2,"slot":6,"cell":[836,418,418,418],"root":[210,203],"sockets":{"contact":[210,203]},"durationMs":66},
+    {"sheet":2,"slot":7,"cell":[0,836,418,418],"root":[167,199],"sockets":{"contact":[167,199]},"durationMs":79},
+    {"sheet":2,"slot":8,"cell":[418,836,418,418],"root":[210,204],"sockets":{"contact":[210,204]},"durationMs":98}
+  ],
+  "end": [
+    {"sheet":2,"slot":9,"cell":[836,836,418,418],"root":[196,207],"sockets":{},"durationMs":78},
+    {"sheet":3,"slot":1,"cell":[0,0,418,418],"root":[215,223],"sockets":{},"durationMs":100},
+    {"sheet":3,"slot":2,"cell":[418,0,418,418],"root":[207,210],"sockets":{},"durationMs":126}
+  ],
+  "status": [
+    {"sheet":3,"slot":3,"cell":[836,0,418,418],"root":[191,209],"sockets":{"bodyCenter":[191,209]},"fitRect":[76,46,236,326],"durationMs":107},
+    {"sheet":3,"slot":4,"cell":[0,418,418,418],"root":[220,207],"sockets":{"bodyCenter":[220,207]},"fitRect":[102,44,236,326],"durationMs":108},
+    {"sheet":3,"slot":5,"cell":[418,418,418,418],"root":[205,207],"sockets":{"bodyCenter":[205,207]},"fitRect":[87,44,236,326],"durationMs":106},
+    {"sheet":3,"slot":6,"cell":[836,418,418,418],"root":[191,207],"sockets":{"bodyCenter":[191,207]},"fitRect":[73,44,236,326],"durationMs":109}
+  ],
+  "expire": [
+    {"sheet":3,"slot":7,"cell":[0,836,418,418],"root":[215,207],"sockets":{"bodyCenter":[215,207]},"fitRect":[97,44,236,326],"durationMs":135},
+    {"sheet":3,"slot":8,"cell":[418,836,418,418],"root":[209,207],"sockets":{"bodyCenter":[209,207]},"fitRect":[91,44,236,326],"durationMs":185}
+  ]
+}

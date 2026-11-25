@@ -64,12 +64,13 @@ function groupMetadataBounds(id, packed, fileBytes) {
  const constructionBytes = retainedBytes + heapEstimate(packed) + decoderScratch + validationScratch + fileBytes * 2;
  return { retainedBytes, constructionBytes };
 }
-async function build({outputRoot,groups=approvedGroups()}={}){
+const readSpritePage = page => fs.readFile(path.join(PUBLIC,'sprites',path.basename(page.url.split('?')[0])));
+async function build({outputRoot,groups=approvedGroups(),readPage=readSpritePage,includeStaticImages=true}={}){
  if(!outputRoot)throw Error('Explicit outputRoot required');if(!Array.isArray(groups)||!groups.length||groups.some(g=>!g||!/^[a-z0-9_-]+$/.test(g.id))||new Set(groups.map(g=>g.id)).size!==groups.length)throw Error('Invalid/duplicate runtime group');const files=new Map(),compiled=[];
  for(const {id,manifest}of groups){
-  const result=await compileFrameDictionary(manifest,{rootUrl:'',readPage:page=>fs.readFile(path.join(PUBLIC,'sprites',path.basename(page.url.split('?')[0]))),writeFile:async(name,bytes)=>{if(files.has(name)&&!files.get(name).equals(bytes))throw Error('Collision');files.set(name,bytes);}});compiled.push({id,...result});
+  const result=await compileFrameDictionary(manifest,{rootUrl:'',readPage,writeFile:async(name,bytes)=>{if(files.has(name)&&!files.get(name).equals(bytes))throw Error('Collision');files.set(name,bytes);}});compiled.push({id,...result});
  }
- const version='runtime-v1-'+hash(json({codecSha256:hash(require('node:fs').readFileSync(path.join(PUBLIC,'resource-codec.js'),'utf8').replace(/\r\n/g,'\n')),builderSha256:hash(require('node:fs').readFileSync(__filename,'utf8').replace(/\r\n/g,'\n')),loaderSha256:hash(require('node:fs').readFileSync(path.join(PUBLIC,'streamed-assets.js'),'utf8').replace(/\r\n/g,'\n')),projection:codec.PROJECTION,inputBound:'3*fileBytes+65536',groups:compiled.map(g=>({id:g.id,manifest:g.manifest}))})),prefix='/games/wizard/resources/'+version;
+ const version='runtime-v1-'+hash(json({codecSha256:hash(require('node:fs').readFileSync(path.join(PUBLIC,'resource-codec.js'),'utf8').replace(/\r\n/g,'\n')),builderSha256:hash(require('node:fs').readFileSync(__filename,'utf8').replace(/\r\n/g,'\n')),loaderSha256:hash(require('node:fs').readFileSync(path.join(PUBLIC,'streamed-assets.js'),'utf8').replace(/\r\n/g,'\n')),projection:codec.PROJECTION,inputBound:'3*fileBytes+65536',includeStaticImages,groups:compiled.map(g=>({id:g.id,manifest:g.manifest}))})),prefix='/games/wizard/resources/'+version;
  const index={schemaVersion:2,storage:'frame-dictionary-v1',version,runtimeEncoding:codec.ENCODING,runtimeProjection:codec.PROJECTION,groups:{},staticImages:{}};const report={version,groups:[],logicalFrames:0,uniquePNGs:files.size,pngFileBytes:0,offlineRGBABytes:0,runtimeMetadataBytes:0,auditMetadataBytes:0};
  for(const group of compiled){
   for(const p of group.manifest.pages){p.url=prefix+'/'+p.url;p.fileBytes=p.compressedBytes;p.inputBound=p.fileBytes*3+65536;}
@@ -83,7 +84,7 @@ async function build({outputRoot,groups=approvedGroups()}={}){
  const staticNames=['hall-formal-back','hall-formal-arena','hall-formal-environment','hall-formal-front','hall-horizontal-back','hall-horizontal-front','hall-back','hall-front','spell-fireball-formal','impact-fireball-formal','spell-fireball-hd','impact-fireball-hd'];
  for(let i=1;i<=12;i++)staticNames.push('wizard-'+String(i).padStart(2,'0'));
  for(const id of ['deer','wolf','fox','owl','hare','otter'])staticNames.push('guardian-'+id);
- for(const name of staticNames){const bytes=await fs.readFile(path.join(PUBLIC,'sprites',name+'.png'));const width=bytes.readUInt32BE(16),height=bytes.readUInt32BE(20);index.staticImages['/games/wizard/sprites/'+name+'.png']={url:'/games/wizard/sprites/'+name+'.png',size:[width,height],sha256:hash(bytes),fileBytes:bytes.length,compressedBytes:bytes.length*3+65536,decodedBytes:width*height*4};}
+ if(includeStaticImages)for(const name of staticNames){const bytes=await fs.readFile(path.join(PUBLIC,'sprites',name+'.png'));const width=bytes.readUInt32BE(16),height=bytes.readUInt32BE(20);index.staticImages['/games/wizard/sprites/'+name+'.png']={url:'/games/wizard/sprites/'+name+'.png',size:[width,height],sha256:hash(bytes),fileBytes:bytes.length,compressedBytes:bytes.length*3+65536,decodedBytes:width*height*4};}
  // Groups carry their own manifest and URL-map estimate. Reserve the fixed selection
  // containers and a separate descriptor allowance for every selected group state.
  index.metadataBounds = { version: 1, indexBytes: 0, groupStateBytes: 2048 };
