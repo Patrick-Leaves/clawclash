@@ -131,7 +131,8 @@
    if(type==='wizard')for(const seat of ['a','b']){if(selection.actors[seat]?.preset!==Number(id))continue;const old=selection.actors[seat];selection.actors[seat]=manifest?{...old,kind:'motion',mode:'motion',manifest,sourceSize:manifest.sourceSize,rootAnchor:manifest.rootAnchor}:state.small?{...old,kind:'atlas',mode:'legacy',manifest:undefined,url:SPRITES+'wizard-'+String(id).padStart(2,'0')+'.png',sourceSize:[32,48],rootAnchor:[16,46],frameWidth:32,frameHeight:48,frames:4}:{...old,kind:'procedural',mode:'legacy',manifest:undefined,url:undefined,sourceSize:[32,48],rootAnchor:[16,46]};selection.motionManifest[seat]=manifest;}
    if (state.stages) {
     const target = type === 'spell' ? selection.spells : selection.guardians;
-    target[id] = {stages: state.stages, bodyBounds: stageIndex.groups[state.group]?.bodyBounds};
+    target[id] = {stages: state.stages, bodyBounds: stageIndex.groups[state.group]?.bodyBounds,
+      artStyle: state.group.startsWith('handpainted-') ? 'handpainted' : 'pixel'};
    } else {
     if(type==='spell'){if(manifest)selection.spells[id]={manifest};else delete selection.spells[id];}
     if(type==='guardian'){if(manifest)selection.guardians[id]={manifest};else selection.guardians[id]={procedural:!state.small};}

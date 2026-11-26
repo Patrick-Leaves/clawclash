@@ -1,0 +1,34 @@
+{
+  "date": "2026-11-25",
+  "tool": "image_gen.imagegen",
+  "mode": "built-in",
+  "spell": "dispel",
+  "records": [
+    {
+      "id": "sheet-1",
+      "file": "source/sheet-1.png",
+      "sourceOutput": "exec-9b97ad8b-9673-4a63-b0f9-f8e037762de8.png",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "sha256": "a55fb249ccb80d0a79f8ea192f22c6a6ef48c47662cc93e96b6d1ce3641b3afd",
+      "transparentBackground": true,
+      "referencedSheet": null,
+      "prompt": "Production animation frame sheet for an original 2D painted wizard duel game. Exactly 3 by 3 equally sized invisible cells in a SQUARE image, nine individually hand-painted action key poses (left to right, then top to bottom). Native transparent RGBA background, real alpha everywhere outside each isolated effect, including clear holes. Keep at least 9 percent empty margin on ALL four sides of EVERY cell. Absolutely no text, numbers, panels, grids, watermarks, background, floor, character, hand or weapon. Each cell contains only one complete pose, no pose crossing cell boundaries. Refined hand-painted fantasy game VFX with crisp silhouetted cores and edges, textured brush-painted wisps, small intentional particles and clear color separation; legible at game scale. No photorealism, neon vector gradients, pixel art, repeated same transformed pose, or anime UI. Paint actual changes in contour, motion and material from frame to frame.\n\nSelf-cleansing magic for a refined wizard duel, warm champagne gold and ivory with discreet amber and pale green-white flecks, no fire. First four cells = small pure golden gathering near cell center: (1) two thin fine upward threads of light cradling tiny warm spark, (2) one bowed C shaped gold ribbon opens upward, (3) two opposite thin painted luminous silk ribbons lift, (4) compressed slim column beginning to unfurl. Cells 5–9 = progressively different vertical cleansed silhouette around an INVISIBLE standing wizard; vertically centered full height approx 74% width 58%, transparent open center and edges, soft bottom curved sweep visible, no person or silhouette fill. (5) crescent starts at knee height from a near-ground foot arc, (6) ivory-gold clear curtain sweeps upward from ankles to upper torso, (7) taller vertical clean curtains split around open center reaching shoulders, (8) bright full sweep with curved foreground ribbon lifting, (9) luminous roof-edge lifts away and tiny dull gold flakes fall as curtain begins clearing. Use painterly ribbon shapes and open air instead of opaque columns, distinguish release from golden explosion. No crosses, sequins, text, glyphs, or holy iconography."
+    },
+    {
+      "id": "sheet-2",
+      "file": "source/sheet-2.png",
+      "sourceOutput": "exec-05320a27-c196-4471-a81d-7f42bad86431.png",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "sha256": "ae7b1121ce31b51e39b906b97f269c6b574d54fe86f99f5b0a0a62a8db8bf234",
+      "transparentBackground": true,
+      "referencedSheet": null,
+      "prompt": "Production animation frame sheet for an original 2D painted wizard duel game. Exactly 3 by 3 equally sized invisible cells in a SQUARE image, nine individually hand-painted action key poses (left to right, then top to bottom). Native transparent RGBA background, real alpha everywhere outside each isolated effect, including clear holes. Keep at least 9 percent empty margin on ALL four sides of EVERY cell. Absolutely no text, numbers, panels, grids, watermarks, background, floor, character, hand or weapon. Each cell contains only one complete pose, no pose crossing cell boundaries. Refined hand-painted fantasy game VFX with crisp silhouetted cores and edges, textured brush-painted wisps, small intentional particles and clear color separation; legible at game scale. No photorealism, neon vector gradients, pixel art, repeated same transformed pose, or anime UI. Paint actual changes in contour, motion and material from frame to frame.\n\nDispel, the golden windless SELF-CLEANSING vertical veil dissipating around an invisible standing wizard. Golden-white silk ribbons, pale old gold dust, understated ivory, blue-free, no fire or healing sign. In cells 1–5 draw full height wrap (centered body aperture about 74% height, leave clear empty wizard space at the center and near all borders) thinning out in independently formed silhouettes: (1) gold front veil pulls upward, (2) asymmetric left tall sheet folds away from its thinner right edge, (3) split fingers unwind from the crest, (4) broken fine individual ribbons release tiny dull flakes, (5) only thin upward fading traces with clear negative space. Cells 6–7 small interrupted gather at center, first a windless canted broken ribbon, then a falling brief dust arc. Cells 8–9 alternate transition veil shapes for actual cleanse: (8) full radiant single ovoid wrap with a clear hollow center and curled flap on its right, (9) two narrow falling remains, transparent between them. Keep effect atmospheric and legible at combat scale. No projectiles, gold coins, wand, human, floor, lettering, symbols, panel border or opaque glow outside effect."
+    }
+  ]
+}

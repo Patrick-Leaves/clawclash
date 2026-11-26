@@ -1,0 +1,34 @@
+{
+  "date": "2026-11-25",
+  "tool": "image_gen.imagegen",
+  "mode": "built-in",
+  "spell": "cleave",
+  "records": [
+    {
+      "id": "sheet-1",
+      "file": "source/sheet-1.png",
+      "sourceOutput": "exec-644ac19c-bf61-4e8a-8cc0-c31ed9887e04.png",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "sha256": "746fc74ff2da2cbc0254872507538bc81c3a920f0ba642d4f20f48adea45347d",
+      "transparentBackground": true,
+      "referencedSheet": null,
+      "prompt": "Production animation frame sheet for an original 2D painted wizard duel game. Exactly 3 by 3 equally sized invisible cells in a SQUARE image, nine individually hand-painted action key poses (left to right, then top to bottom). Native transparent RGBA background, real alpha everywhere outside each isolated effect, including clear holes. Keep at least 9 percent empty margin on ALL four sides of EVERY cell. Absolutely no text, numbers, panels, grids, watermarks, background, floor, character, hand or weapon. Each cell contains only one complete pose, no pose crossing cell boundaries. Refined hand-painted fantasy game VFX with crisp silhouetted cores and edges, textured brush-painted wisps, small intentional particles and clear color separation; legible at game scale. No photorealism, neon vector gradients, pixel art, repeated same transformed pose, or anime UI. Paint actual changes in contour, motion and material from frame to frame.\n\nThe same wind cut spell in mint jade, pale seafoam and ivory with subtly dark teal painted interiors. Cells 1–4 are at the center: (1) two fine opposite wind filaments cup a little void, (2) a C-shaped curl compresses toward a single point, (3) compact crescent is pulled horizontally taut, (4) bright razor crescent visibly tears open at the leading side. Cells 5–9 show a compact wind attack facing right, ALWAYS beginning at the left-middle point and widening to a curved cutting edge at the right. A horizontal horizontal-width ~60 degree sectored wedge with a crisp curved leading crescent, not a circular explosion: (5) short wedge pushing into air, (6) the fan spreads in two distinct ribbons, (7) widest fully extended jade wave with short trailing filaments, (8) the front crescent shears into two differently sized pieces, (9) upper and lower curls separate into wisps. These five cells must fill the width from about 12% to 88% but leave transparent margins all around. Keep the cone whole within each cell."
+    },
+    {
+      "id": "sheet-2",
+      "file": "source/sheet-2.png",
+      "sourceOutput": "exec-e4516d35-5d1d-4623-b4f6-85891c5900ef.png",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "sha256": "eeab7a84cf6d8e8613b654c5d3f7da3e91afae09273e2658fefb05ce18ca9735",
+      "transparentBackground": true,
+      "referencedSheet": null,
+      "prompt": "Production animation frame sheet for an original 2D painted wizard duel game. Exactly 3 by 3 equally sized invisible cells in a SQUARE image, nine individually hand-painted action key poses (left to right, then top to bottom). Native transparent RGBA background, real alpha everywhere outside each isolated effect, including clear holes. Keep at least 9 percent empty margin on ALL four sides of EVERY cell. Absolutely no text, numbers, panels, grids, watermarks, background, floor, character, hand or weapon. Each cell contains only one complete pose, no pose crossing cell boundaries. Refined hand-painted fantasy game VFX with crisp silhouetted cores and edges, textured brush-painted wisps, small intentional particles and clear color separation; legible at game scale. No photorealism, neon vector gradients, pixel art, repeated same transformed pose, or anime UI. Paint actual changes in contour, motion and material from frame to frame.\n\nPaint nine compact independent wind-contact effects of the matching green-jade razor wind spell. Jade pale mint, ivory on the strongest edges, dark seafoam shadow ribbons, small subtle dusty fragments. Center contact around cell center in cells 1–7. (1) a sharp small crossing of two curved slashes, (2) broad displaced mint-white pinch and sweep, (3) detached crescent and streak fragments around a void, (4) a few quiet curled wind wisps with no solid center, (5) a distinct flattened scythe stroke clearly curling against an INVISIBLE barrier with two forks and no actual shield artwork, (6) split upper and lower slender peaked arcs sliding away from that contact, (7) green fragments part from the blocked edge, (8) tiny broken loose S-shaped start-curl falters and deflates, (9) two thin short dispersing gust fragments. Varied silhouettes, compact space, transparent air between parts. No actual hero, wand, ground, cliff, glyph or shield."
+    }
+  ]
+}

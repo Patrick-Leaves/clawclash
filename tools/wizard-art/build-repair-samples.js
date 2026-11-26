@@ -11,14 +11,29 @@ const { validateMotionManifest } = require('../../games/wizard/public/visual');
 const project = path.resolve(__dirname, '../..');
 const publicRoot = path.join(project, 'games/wizard/public');
 const artRoot = path.join(__dirname, 'handpainted-repair/skills');
-const qaRoot = path.join(project, 'QA/巫师对决三咒手绘小样_2026-11-24');
-const revision = 'wizard-handpainted-repair-2026-11-24-v1';
 const phases = ['cast', 'flight', 'impact', 'blocked', 'end', 'status', 'expire'];
-const settings = {
-  stun: { poseCount: 24, density: 4, loops: ['status'] },
-  frost: { poseCount: 26, density: 4.5, loops: ['flight', 'status'] },
-  hellfire: { poseCount: 22, density: 4, loops: ['status'], aliases: { flight: 'status', blocked: 'end' } },
+const samplesBatch = {
+  qa: '巫师对决三咒手绘小样_2026-11-24',
+  revision: 'wizard-handpainted-repair-2026-11-24-v1',
+  indexName: 'handpainted-samples-index.js',
+  spells: {
+    stun: { poseCount: 24, density: 4, loops: ['status'] },
+    frost: { poseCount: 26, density: 4.5, loops: ['flight', 'status'] },
+    hellfire: { poseCount: 22, density: 4, loops: ['status'], aliases: { flight: 'status', blocked: 'end' } },
+  },
 };
+const expansionBatch = {
+  qa: '巫师对决第二组三咒手绘_2026-11-25',
+  revision: 'wizard-handpainted-expansion-2026-11-25-v1',
+  indexName: 'handpainted-expansion-index.js',
+  spells: {
+    cleave: { sheetCount: 2, density: 4, loops: [], aliases: { status: 'end', expire: 'end' } },
+    petrify: { sheetCount: 3, density: 4, loops: ['status'], statusIntroCount: 3 },
+    dispel: { sheetCount: 2, density: 4, loops: [],
+      aliases: { flight: 'impact', blocked: 'end', status: 'impact', expire: 'end' } },
+  },
+};
+const batchFor = spell => [samplesBatch, expansionBatch].find(batch => Object.hasOwn(batch.spells, spell));
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const json = value => Buffer.from(JSON.stringify(value) + '\n');
 
@@ -90,11 +105,12 @@ function verifySourceCell(rect, image, label) {
 }
 
 function buildSpell(spell, sourceRoot = path.join(artRoot, spell)) {
-  const config = settings[spell];
-  if (!config) throw Error(`未知小样：${spell}`);
+  const batch = batchFor(spell);
+  if (!batch) throw Error(`未知小样：${spell}`);
+  const config = batch.spells[spell];
   const layout = JSON.parse(fs.readFileSync(path.join(sourceRoot, 'layout.json'), 'utf8'));
   const generation = JSON.parse(fs.readFileSync(path.join(sourceRoot, 'generation.json'), 'utf8'));
-  const sheets = readSheets(spell, sourceRoot, layout.sourceFiles);
+  const sheets = readSheets(spell, sourceRoot, layout.sourceFiles, config.sheetCount);
   const sourceRecords = new Map(sheets.map(({ page }) => {
     const record = generation.records?.find(item => item.sha256 === page.sha256);
     if (!record?.id || typeof record.prompt !== 'string' || !record.prompt || !record.transparentBackground) {
@@ -103,12 +119,15 @@ function buildSpell(spell, sourceRoot = path.join(artRoot, spell)) {
     return [page.id, record.id];
   }));
   const sourceSize = [1024, 1024], rootAnchor = [512, 512];
-  const manifest = { schemaVersion: 1, assetRevision: `${revision}/${spell}`, spell, artStyle: 'handpainted',
+  const manifest = { schemaVersion: 1, assetRevision: `${batch.revision}/${spell}`, spell, artStyle: 'handpainted',
     sourceKind: 'handpainted-repair', sourceSize, rootAnchor, sampling: 'smooth', pixelsPerUnit: config.density,
     pages: sheets.map(sheet => sheet.page), frames: {}, clips: {} };
-  const poses = {}, digests = new Set(), crops = new Map();
+  const poses = {}, digests = new Set(), cells = new Set(), crops = new Map();
   for (const phase of phases) {
-    if (config.aliases?.[phase]) continue;
+    if (config.aliases?.[phase]) {
+      if (Object.hasOwn(layout, phase)) throw Error(`兼容入口不能同时声明独立原画：${spell}/${phase}`);
+      continue;
+    }
     const stage = layout[phase];
     if (!Array.isArray(stage) || !stage.length) throw Error(`缺少逻辑阶段：${spell}/${phase}`);
     manifest.clips[phase] = { loop: config.loops.includes(phase), frames: stage.map((pose, index) => {
@@ -116,6 +135,11 @@ function buildSpell(spell, sourceRoot = path.join(artRoot, spell)) {
       const sheet = sheets[pose.sheet - 1];
       if (!sheet) throw Error(`未知源图：${label}`);
       verifySourceCell(pose.cell, sheet.image, label);
+      const cellId = `${pose.sheet}/${pose.slot}`;
+      if (!Number.isInteger(pose.slot) || pose.slot < 1 || pose.slot > 9 || cells.has(cellId)) {
+        throw Error(`源格重复或编号有误：${label} ${cellId}`);
+      }
+      cells.add(cellId);
       const [x, y, cellWidth, cellHeight] = pose.cell;
       const dimensions = [cellWidth, cellHeight];
       if (!pointOk(pose.root, dimensions) || !Object.values(pose.sockets || {}).every(point => pointOk(point, dimensions))) {
@@ -164,12 +188,17 @@ function buildSpell(spell, sourceRoot = path.join(artRoot, spell)) {
       loopRange: [formation.length, formation.length + steady.length - 1] };
     manifest.clips.expire = { loop: false, frames: [...manifest.clips.end.frames, ...manifest.clips.expire.frames] };
   }
+  if (config.statusIntroCount) {
+    const status = manifest.clips.status;
+    if (status.frames.length < config.statusIntroCount + 2) throw Error(`持续阶段缺少成熟姿态：${spell}`);
+    status.loopRange = [config.statusIntroCount, status.frames.length - 1];
+  }
   for (const [alias, target] of Object.entries(config.aliases || {})) {
     manifest.clips[alias] = manifest.clips[target];
   }
   // Preserve phase order for stage packs and reports even when compatibility aliases share poses.
   manifest.clips = Object.fromEntries(phases.map(phase => [phase, manifest.clips[phase]]));
-  if (crops.size !== config.poseCount) throw Error(`独立姿态数不符：${spell} ${crops.size}/${config.poseCount}`);
+  if (config.poseCount && crops.size !== config.poseCount) throw Error(`独立姿态数不符：${spell} ${crops.size}/${config.poseCount}`);
   validateMotionManifest(manifest);
   return { manifest, sheets, crops, calibration: { revision: manifest.assetRevision, sourceSize, rootAnchor,
     pixelsPerUnit: config.density, poseCount: crops.size, aliases: config.aliases ?? {}, sheets: manifest.pages,
@@ -229,15 +258,17 @@ function indexScript(index, stages) {
 })(typeof globalThis !== 'undefined' ? globalThis : this, ${JSON.stringify({ resources: index, stages })});\n`);
 }
 
-async function buildSamples() {
-  const samples = Object.keys(settings).map(spell => buildSpell(spell));
+async function buildBatch({ spells, qa, revision, indexName }) {
+  const qaRoot = path.join(project, 'QA', qa);
+  const samples = Object.keys(spells).map(spell => buildSpell(spell));
   const pages = new Map(samples.flatMap(sample => sample.sheets.map(sheet => [sheet.page.url, sheet.bytes])));
   const groups = samples.map(({ manifest }) => ({ id: `handpainted-spell-${manifest.spell}`, manifest }));
   const resources = path.join(publicRoot, 'resources');
   const { index, report } = await runtime.build({ outputRoot: resources, groups, includeStaticImages: false,
     readPage: page => pages.get(page.url) });
   const { sidecar, pack, stageCount, largestStageBytes } = compileStages(index, path.join(resources, index.version));
-  if (report.logicalFrames !== report.uniquePNGs || report.uniquePNGs !== 72 || stageCount !== 21) {
+  const poseCount = samples.reduce((sum, sample) => sum + sample.crops.size, 0);
+  if (report.logicalFrames !== poseCount || report.uniquePNGs !== poseCount || stageCount !== phases.length * samples.length) {
     throw Error('三咒字典的独立原画或逻辑入口数量不符');
   }
   const publish = (file, bytes) => writeNew(file, bytes, { allowExclusiveCopy: true });
@@ -251,26 +282,31 @@ async function buildSamples() {
     stagePack: sidecar.pack, stagePackBytes: pack.length, indexMetadataBytes: index.metadataBounds.indexBytes,
     stageIndexMetadataBytes: sidecar.metadataBounds.indexBytes };
   publish(path.join(qaRoot, 'art', 'build-report.json'), json(result));
-  publish(path.join(publicRoot, 'handpainted-samples-index.js'), indexScript(index, sidecar));
+  publish(path.join(publicRoot, indexName), indexScript(index, sidecar));
   return result;
 }
 
 if (require.main === module) {
-  const [option, spell, count = 3] = process.argv.slice(2);
-  if (option === '--inspect' && settings[spell]) {
+  const [option, spell, count] = process.argv.slice(2);
+  const batch = batchFor(spell);
+  if (option === '--inspect' && batch) {
     const sourceRoot = path.join(artRoot, spell), layoutFile = path.join(sourceRoot, 'layout.json');
     const files = fs.existsSync(layoutFile) ? JSON.parse(fs.readFileSync(layoutFile, 'utf8')).sourceFiles : undefined;
-    const inspection = readSheets(spell, sourceRoot, files, Number(count)).map(({ page, image }) => ({ page,
+    const sheetCount = count === undefined ? batch.spells[spell].sheetCount : Number(count);
+    if (sheetCount !== undefined && (!Number.isInteger(sheetCount) || sheetCount < 1 || sheetCount > 3)) {
+      throw Error('源图检查张数须为 1–3');
+    }
+    const inspection = readSheets(spell, sourceRoot, files, sheetCount).map(({ page, image }) => ({ page,
       cells: gridCells(...page.size).map((cell, i) => ({ slot: i + 1, cell, ...alphaBounds(image, cell, 12) })) }));
     console.log(JSON.stringify(inspection, null, 2));
-  } else if (option === undefined) {
-    buildSamples().then(result => console.log(JSON.stringify({ version: result.version, frames: result.uniquePNGs,
+  } else if (option === undefined || option === '--expansion') {
+    buildBatch(option === '--expansion' ? expansionBatch : samplesBatch).then(result => console.log(JSON.stringify({ version: result.version, frames: result.uniquePNGs,
       stageCount: result.stageCount, stagePackBytes: result.stagePackBytes }))).catch(error => {
       console.error(error);
       process.exitCode = 1;
     });
   } else {
-    throw Error('用法：node tools/wizard-art/build-repair-samples.js [--inspect stun|frost|hellfire]');
+    throw Error('用法：node tools/wizard-art/build-repair-samples.js [--expansion | --inspect 咒语 [张数]]');
   }
 }
 

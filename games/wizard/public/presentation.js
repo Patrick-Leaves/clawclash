@@ -821,7 +821,10 @@
             && (item.entityId ?? null) === (event.entityId ?? null));
           const segment = event.segment;
           const to = hit ? visibleContact(hit) : segment?.[1] || event.aim || from;
-          if (spec.type !== 'cone' && !(groundedHellfire && event.spell === 'hellfire') && !flight?.fromEventId) {
+          const selectedSpell = assetSelection?.spells?.[event.spell];
+          const paintedDispel = event.spell === 'dispel'
+            && (selectedSpell?.artStyle ?? selectedSpell?.manifest?.artStyle) === 'handpainted';
+          if (spec.type !== 'cone' && !paintedDispel && !(groundedHellfire && event.spell === 'hellfire') && !flight?.fromEventId) {
             addEffect({ type: 'spell-phase', spell: event.spell, stage: 'cast', at: grid(from), from: grid(from), attach: 'wand', side }, 360);
           }
           if (event.spell === 'fireball') addEffect({ type: 'fireball-cast', at: grid(from), from: grid(from), side, replacedBySpell: true }, 180);
@@ -851,7 +854,11 @@
               originScreen, centerScreen: polygon[9], attachment: 'wand-plane',
               from: grid(from), to: grid(aim), ang: Math.atan2(vector[1], vector[0]), side });
           } else if (spec.type === 'self' || spec.type === 'summon') {
-            addEffect({ type: 'self', spell: event.spell, stage: 'cast', radius: finite(spec.radius), at: grid(from), ground: event.spell === 'dispel', side });
+            if (paintedDispel) {
+              addEffect({ type: 'self', spell: event.spell, stage: 'impact', at: actors[caster].pos, attachment: 'body', side });
+            } else {
+              addEffect({ type: 'self', spell: event.spell, stage: 'cast', radius: finite(spec.radius), at: grid(from), ground: event.spell === 'dispel', side });
+            }
           }
         }
         if (groundedHellfire && event.type === 'entitySpawn' && event.entityKind === 'zone' && event.spell === 'hellfire') {

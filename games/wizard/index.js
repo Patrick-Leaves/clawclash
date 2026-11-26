@@ -49,6 +49,7 @@ module.exports = {
       '/games/wizard/resource-index.js',
       '/games/wizard/stage-index.js',
       '/games/wizard/handpainted-samples-index.js',
+      '/games/wizard/handpainted-expansion-index.js',
       '/games/wizard/streamed-assets.js',
       '/games/wizard/assets.js',
       '/games/wizard/snapshot-history.js',

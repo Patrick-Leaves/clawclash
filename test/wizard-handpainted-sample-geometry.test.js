@@ -13,7 +13,7 @@ function capture(spell, stages, scenario = makeShowcaseScenario(spell)) {
   const records = captureReplay(scenario.replay);
   const track = Presentation.createTrack(records.initial, { spellbook: Engine.publicBook(Spellbook.book(scenario.replay.version)) });
   records.steps.forEach(step => track.append(step));
-  const selection = { artStyle: 'handpainted', actors: {}, spells: { [spell]: { stages: new Map() } },
+  const selection = { artStyle: 'handpainted', actors: {}, spells: { [spell]: { artStyle: 'handpainted', stages: new Map() } },
     images: new Map(), assetMode: { fireball: 'legacy' } };
   for (const [stage, sockets] of Object.entries(stages)) {
     const page = { id: stage, url: `/calibration/${stage}.png` };
@@ -32,10 +32,11 @@ function capture(spell, stages, scenario = makeShowcaseScenario(spell)) {
   h.ctx.translate = (x, y) => transforms.push(['translate', x, y]);
   h.ctx.rotate = angle => transforms.push(['rotate', angle]);
   h.ctx.scale = (x, y) => transforms.push(['scale', x, y]);
+  h.ctx.transform = (...matrix) => transforms.push(['transform', ...matrix]);
   h.ctx.drawImage = (image, ...rects) => {
     if (image.url?.startsWith('/calibration/')) draws.push({ url: image.url, rects, transforms: transforms.slice() });
   };
-  return { track, events: track.events(), sample(position, director) {
+  return { track, events: track.events(), selection, sample(position, director) {
     const frame = track.sample(position, selection, director);
     h.sandbox.WizardRender.drawScene(h.ctx, { view: frame.view, fx: frame.fx, assetSelection: selection, time: position.mediaMs, flash: frame.flash });
     const selectedDraws = draws.splice(0);
@@ -47,6 +48,85 @@ const at = ms => ({ sceneMs: ms, mediaMs: ms });
 function near(actual, expected) {
   assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} differs from ${expected}`);
 }
+
+test('裂风依据规则释放事件覆盖同一扇形，左右朝向均从杖尖伸到真实范围', () => {
+  for (const leftSeat of ['a', 'b']) {
+    const scenario = makeShowcaseScenario('cleave', { leftSeat });
+    const { events, sample } = capture('cleave', {
+      flight: { fanOrigin: [48, 120], fanTip: [224, 120] },
+      impact: { contact: [120, 120] },
+    }, scenario);
+    const release = events.find(event => event.type === 'release' && event.spell === 'cleave');
+    assert.ok(release);
+    assert.equal(sample(at(release.sceneMs - 1)).paint('flight').length, 0);
+    const { frame, paint } = sample(at(release.sceneMs));
+    const fan = frame.fx.find(effect => effect.spell === 'cleave' && effect.type === 'cone');
+    assert.equal(fan.eventId, release.eventId);
+    const draws = paint('flight');
+    assert.equal(draws.length, 1);
+    const [, xx, xy, yx, yy, x, y] = draws[0].transforms.find(op => op[0] === 'transform') || [];
+    const span = fan.motion.sockets.fanTip[0] - fan.motion.sockets.fanOrigin[0];
+    const firstRim = fan.polygon[1], lastRim = fan.polygon.at(-1);
+    near(x, fan.originScreen[0]); near(y, fan.originScreen[1]);
+    near(x + xx * span, fan.centerScreen[0]); near(y + xy * span, fan.centerScreen[1]);
+    near(yx * span, firstRim[0] - lastRim[0]); near(yy * span, firstRim[1] - lastRim[1]);
+    assert.equal(frame.view.game.projectiles.some(item => item.spell === 'cleave'), false);
+  }
+});
+
+test('石缚的贴身石层和碎落分别绑定真实生效与清除事件', () => {
+  const body = { bodyCenter: [128, 120], fitOrigin: [32, 40], fitCorner: [224, 200] };
+  const { events, sample } = capture('petrify', { status: body, expire: body });
+  const hit = events.find(event => event.type === 'hit' && event.spell === 'petrify');
+  const clear = events.find(event => event.type === 'statusChanged' && event.statusDelta?.petrify?.after === 0);
+  assert.ok(hit && clear);
+  assert.equal(sample(at(hit.sceneMs - 1)).paint('status').length, 0);
+  assert.equal(sample(at(clear.sceneMs - 1)).paint('status').length, 1);
+  for (const [event, stage] of [[hit, 'status'], [clear, 'expire']]) {
+    const { frame, paint } = sample(at(event.sceneMs));
+    const bounds = frame.actors[event.targetSeat].bodyBounds;
+    const [{ rects, transforms }] = paint(stage);
+    assert.equal(transforms.length, 1);
+    near(transforms[0][1] + rects[6] / 2, (bounds.left + bounds.right) / 2);
+    near(transforms[0][2] + rects[7] / 2, (bounds.top + bounds.bottom) / 2);
+    assert.ok(rects[7] >= bounds.bottom - bounds.top);
+    if (stage === 'expire') assert.equal(paint('status').length, 0);
+  }
+});
+
+test('止咒令用真实释放绘一张贴身光幕，噤声随真实状态清除事件消失', () => {
+  const body = { bodyCenter: [128, 120], fitOrigin: [32, 40], fitCorner: [224, 200] };
+  const { events, sample } = capture('dispel', { cast: { castContact: [100, 120] }, impact: body });
+  const release = events.find(event => event.type === 'release' && event.spell === 'dispel');
+  const clear = events.find(event => event.type === 'statusChanged' && event.spell === 'dispel');
+  assert.equal(clear.castId, release.castId);
+  assert.ok(clear.statusDelta.silence.before > 0 && clear.statusDelta.silence.after === 0);
+  const before = sample(at(release.sceneMs - 1));
+  assert.equal(before.paint('impact').length, 0);
+  assert.ok(before.frame.actors[release.actorSeat].status.silence > 0);
+  const { frame, paint } = sample(at(release.sceneMs));
+  assert.equal(frame.actors[release.actorSeat].status.silence, 0);
+  const effects = frame.fx.filter(effect => effect.spell === 'dispel');
+  assert.equal(effects.length, 1);
+  assert.equal(effects[0].eventId, release.eventId);
+  assert.equal(effects[0].targetSeat, release.actorSeat);
+  assert.equal(effects[0].type, 'self');
+  const [{ rects, transforms }] = paint('impact');
+  const bounds = frame.actors[release.actorSeat].bodyBounds;
+  near(transforms[0][1] + rects[6] / 2, (bounds.left + bounds.right) / 2);
+  near(transforms[0][2] + rects[7] / 2, (bounds.top + bounds.bottom) / 2);
+  assert.equal(frame.view.game.projectiles.some(item => item.spell === 'dispel'), false);
+});
+
+test('没有阶段索引时仍用完整组清单里的止咒令贴身光幕', () => {
+  const body = { bodyCenter: [128, 120], fitOrigin: [32, 40], fitCorner: [224, 200] };
+  const { events, sample, selection } = capture('dispel', { impact: body });
+  selection.spells.dispel = { manifest: selection.spells.dispel.stages.get('impact') };
+  const release = events.find(event => event.type === 'release' && event.spell === 'dispel');
+  const { frame, paint } = sample(at(release.sceneMs));
+  assert.equal(paint('impact').length, 1);
+  assert.deepEqual(frame.fx.filter(effect => effect.spell === 'dispel').map(effect => effect.stage), ['impact']);
+});
 
 test('一片魔焰按实际蔓延事件换中心，持续、跳伤与熄灭画在各自落点', () => {
   const { events, sample } = capture('hellfire', {

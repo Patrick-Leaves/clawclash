@@ -1229,12 +1229,36 @@
     const width = 2 * radiusX;
     return drawAnchoredFit(ctx, motion, center, x, y, width, width * fit[3] / fit[2], fit);
   }
+  function drawPaintedCone(ctx, motion, origin, center, rim) {
+    if (motion?.artStyle !== 'handpainted' || motion.mirror) return false;
+    const { fanOrigin, fanTip } = motion.sockets || {};
+    if (!fanOrigin || !fanTip || fanTip[0] <= fanOrigin[0]) return false;
+    const item = imageFor(motion.url);
+    if (!item) return false;
+    const span = fanTip[0] - fanOrigin[0];
+    const [x, y] = origin;
+    const [first, last] = [rim[0], rim.at(-1)];
+    const [left, top, width, height] = motion.draw;
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(x, y);
+    for (const point of rim) ctx.lineTo(...point);
+    ctx.closePath(); ctx.clip();
+    // The rim endpoints are sixty degrees apart, so their chord is as
+    // long as the radius before the arena projection skews the fan.
+    ctx.transform((center[0] - x) / span, (center[1] - y) / span,
+      (first[0] - last[0]) / span, (first[1] - last[1]) / span, x, y);
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(item.image, ...motion.rect, left - fanOrigin[0], top - fanOrigin[1], width, height);
+    ctx.restore();
+    return true;
+  }
   function drawBodySpell(ctx, e, time) {
     const bounds = e.bodyBounds;
     const width = bounds.right - bounds.left + 14, height = bounds.bottom - bounds.top + 12;
     const left = bounds.left - 7, top = bounds.top - 6;
     if (e.motion?.artStyle === 'handpainted') {
-      const center = e.spell === 'frost' && e.motion.sockets?.bodyCenter;
+      const center = (['frost', 'petrify'].includes(e.spell) || e.spell === 'dispel' && e.stage === 'impact')
+        && e.motion.sockets?.bodyCenter;
       const painted = center
         ? drawAnchoredFit(ctx, e.motion, center, left + width / 2, top + height / 2, width, height)
         : drawFittedSample(ctx, e.motion, { left, top, width, height });
@@ -1293,7 +1317,8 @@
       return;
     }
     const frostCoat = e.spell === 'frost' && e.stateKey === 'slowT' && e.motion?.sockets?.bodyCenter;
-    if (e.bodyBounds && (frostCoat || ['shield', 'dispel'].includes(e.spell)) && e.attach !== 'wand') {
+    const stoneCoat = e.spell === 'petrify' && e.stateKey === 'petrify' && e.motion?.sockets?.bodyCenter;
+    if (e.bodyBounds && (frostCoat || stoneCoat || ['shield', 'dispel'].includes(e.spell)) && e.attach !== 'wand') {
       drawBodySpell(ctx, e, time);
       return;
     }
@@ -1433,6 +1458,7 @@
           const origin = e.originScreen || e.fromScreen || e.polygon[0];
           const rim = e.polygon.slice(1);
           const center = e.centerScreen || rim[Math.floor(rim.length / 2)];
+          if (drawPaintedCone(ctx, e.motion, origin, center, rim)) continue;
           const travel = .18 + Math.min(1, k * 1.5) * .82;
           const x = lerp(origin[0], center[0], travel), y = lerp(origin[1], center[1], travel);
           const angle = Math.atan2(center[1] - origin[1], center[0] - origin[0]);

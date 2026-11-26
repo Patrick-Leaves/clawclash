@@ -17,6 +17,11 @@ const { makeSampleReplay } = require('./performance-workload.cjs');
 const archiveDir = path.join(__dirname, 'raw', 'performance');
 const publicDir = path.resolve(__dirname, '../../games/wizard/public');
 const expectedScripts = require('../../games/wizard').client.scripts;
+const originalThreeSpellCommits = new Set([
+  'ebb8735ce5fce507b346d1b70563f1b224cb8fb5',
+  'f372f3c0aa98dcd1a82d885f6d5fe04b124fb935',
+]);
+const originalThreeSpellScripts = expectedScripts.filter(url => url !== '/games/wizard/handpainted-expansion-index.js');
 const phases = { stun: 'flight', frost: 'flight', hellfire: 'status' };
 const viewport = { width: 1280, height: 1000 };
 const canvasLimit = 3840 * 2160 * 4;
@@ -45,10 +50,11 @@ function artifact(read, summarize) {
   } catch (error) { return { passed: false, error: error.message }; }
 }
 
-function ordinary(native) {
+function ordinary(native, commit) {
+  const scripts = originalThreeSpellCommits.has(commit) ? originalThreeSpellScripts : expectedScripts;
   return native?.visibility === 'visible' && native.oldGlobals === false &&
-    same(native.scripts, expectedScripts) && same(native.limits, LIMITS) &&
-    sha(native.htmlSha256) && expectedScripts.every(url => sha(native.sha256?.[url]));
+    same(native.scripts, scripts) && same(native.limits, LIMITS) &&
+    sha(native.htmlSha256) && scripts.every(url => sha(native.sha256?.[url]));
 }
 
 function noErrors(row) {
@@ -163,7 +169,7 @@ function summarizeLong(report, mode) {
   const live = mode === 'live';
   const row = report.cases?.[0];
   const checks = {};
-  check(checks, 'ordinaryHandpaintedDesktop', ordinary(row?.native) && same(row.viewport, viewport) &&
+  check(checks, 'ordinaryHandpaintedDesktop', ordinary(row?.native, report.native?.commit) && same(row.viewport, viewport) &&
     row.deviceScaleFactor === 1 && row.id === (live ? 'live-handpainted-desktop' : 'handpainted-desktop') &&
     report.cases.length === 1 && row.native.version === report.resourceVersion &&
     report.native?.mode === 'ordinary-entry' && report.native.htmlOverride === false &&
@@ -228,7 +234,7 @@ function summarizeRepeated(run, live) {
   const row = run.rows?.[0];
   const checks = {};
   const games = row?.games ?? [];
-  check(checks, 'sameHandpaintedPage', run.rows?.length === 1 && row.style === 'handpainted' && ordinary(row.native) &&
+  check(checks, 'sameHandpaintedPage', run.rows?.length === 1 && row.style === 'handpainted' && ordinary(row.native, run.commit) &&
     same(run.browserContext, { viewport, deviceScaleFactor: 1 }) && same(row.native.sha256, live.scripts) &&
     run.commit === live.commit && run.chrome === live.chrome && row.native.version === live.resourceVersion &&
     run.sampleResourceVersion === live.sampleResourceVersion && same(row.navigations, ['local/g/wizard',

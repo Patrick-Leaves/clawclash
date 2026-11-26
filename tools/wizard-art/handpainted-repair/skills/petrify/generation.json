@@ -1,0 +1,47 @@
+{
+  "date": "2026-11-25",
+  "tool": "image_gen.imagegen",
+  "mode": "built-in",
+  "spell": "petrify",
+  "records": [
+    {
+      "id": "sheet-1",
+      "file": "source/sheet-1.png",
+      "sourceOutput": "exec-e07e32e3-a847-40f7-b6eb-a1909ca2618c.png",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "sha256": "f927cdee273f7e9b732b9898e358609e86b5b0c3cdcd7b60cc05c2ab457030d9",
+      "transparentBackground": true,
+      "referencedSheet": null,
+      "prompt": "Production animation frame sheet for an original 2D painted wizard duel game. Exactly 3 by 3 equally sized invisible cells in a SQUARE image, nine individually hand-painted action key poses (left to right, then top to bottom). Native transparent RGBA background, real alpha everywhere outside each isolated effect, including clear holes. Keep at least 9 percent empty margin on ALL four sides of EVERY cell. Absolutely no text, numbers, panels, grids, watermarks, background, floor, character, hand or weapon. Each cell contains only one complete pose, no pose crossing cell boundaries. Refined hand-painted fantasy game VFX with crisp silhouetted cores and edges, textured brush-painted wisps, small intentional particles and clear color separation; legible at game scale. No photorealism, neon vector gradients, pixel art, repeated same transformed pose, or anime UI. Paint actual changes in contour, motion and material from frame to frame.\n\nAsh gray, old slate and warm pearl limestone petrification magic with faint gold-gray dust, very subtle warm amber glints and dark seam contrast. Natural sedimentary rock grain and angular fragments, visually distinct from frost or ice. First four cells isolated compact gathering at center: (1) a tiny upward pull of two stone chips in soft dust, (2) four uneven stony shards orbit a dark hollow, (3) staggered chips compress into a narrow band, (4) the tight group snaps into a pale stony tear. Cells 5–8 are full-width HORIZONTAL BEAMS from left-middle to right-middle (15% to 85% of cell width), at approximately center height only; a straight path with a narrow dusty pale channel threaded with angular floating pebbles and small jagged mineral bands. Four genuinely different traveling shapes: short chunky stone protrusions, then lengthening plateau-like ribbon, then a thicker broken-layer pulse midway, then separate small chips and a thin dust ray. Use no blue ice, sparkly crystals or lightning. Cell 9 central near-contact pulse with small stones radiating from a single point."
+    },
+    {
+      "id": "sheet-2",
+      "file": "source/sheet-2.png",
+      "sourceOutput": "exec-1a38cb88-1fa8-440f-b4d9-bb799774af72.png",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "sha256": "be7acd847511d0405d6b6fa11f8e3f49893b691b4244f9fea78d60c37337a2e2",
+      "transparentBackground": true,
+      "referencedSheet": null,
+      "prompt": "Production animation frame sheet for an original 2D painted wizard duel game. Exactly 3 by 3 equally sized invisible cells in a SQUARE image, nine individually hand-painted action key poses (left to right, then top to bottom). Native transparent RGBA background, real alpha everywhere outside each isolated effect, including clear holes. Keep at least 9 percent empty margin on ALL four sides of EVERY cell. Absolutely no text, numbers, panels, grids, watermarks, background, floor, character, hand or weapon. Each cell contains only one complete pose, no pose crossing cell boundaries. Refined hand-painted fantasy game VFX with crisp silhouetted cores and edges, textured brush-painted wisps, small intentional particles and clear color separation; legible at game scale. No photorealism, neon vector gradients, pixel art, repeated same transformed pose, or anime UI. Paint actual changes in contour, motion and material from frame to frame.\n\nLimestone/slate petrification spell key poses, hand-painted layered gray sandstone, chipped soot-gray seams, pale beige dust and restrained warm highlights. (1) compact impact pop with flecks pushed to the sides, center (2) impact aftermath, broken diagonal stones and settling dust, (3) a blocked stony beam folds around an invisible obstacle with a crisp narrow left-to-right scattering arc (no shield artwork), (4) two angled rocky chips peel from the obstacle, (5) dusty thin blocked mark dissolves. (6) to (9) DIFFERENT STAGES OF STONE ENCLOSING A WIZARD: use a tall U-shaped foreground shell with a genuinely transparent clear center and open top. No character, no solid interior behind transparent void! Chart-width about 55%, height 74%, centered, feet align at ~86% cell height. In pose 6 only low plates at the foot rise, pose 7 fragments grip near ankles/knees, pose 8 visibly connected uneven columns and low waist splinters, pose 9 mature encasement two layered charcoal-gray plates rise toward shoulders from awkward overlapping lower plates. Distinguish readable layers and convey real rising geometry; no circular magic seal, blue ice or crystalline spikes."
+    },
+    {
+      "id": "sheet-3",
+      "file": "source/sheet-3.png",
+      "sourceOutput": "exec-d3e8c860-bbb4-4ed8-82f8-2db786e1f361.png",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "sha256": "58cb17ea33153826f060d4615350e4d01aab3a2f6f95ef6ec52cc9175a59c359",
+      "transparentBackground": true,
+      "referencedSheet": null,
+      "prompt": "Production animation frame sheet for an original 2D painted wizard duel game. Exactly 3 by 3 equally sized invisible cells in a SQUARE image, nine individually hand-painted action key poses (left to right, then top to bottom). Native transparent RGBA background, real alpha everywhere outside each isolated effect, including clear holes. Keep at least 9 percent empty margin on ALL four sides of EVERY cell. Absolutely no text, numbers, panels, grids, watermarks, background, floor, character, hand or weapon. Each cell contains only one complete pose, no pose crossing cell boundaries. Refined hand-painted fantasy game VFX with crisp silhouetted cores and edges, textured brush-painted wisps, small intentional particles and clear color separation; legible at game scale. No photorealism, neon vector gradients, pixel art, repeated same transformed pose, or anime UI. Paint actual changes in contour, motion and material from frame to frame.\n\nLimestone/slate petrification encasement breaking around an invisible wizard, 9 individually drawn transparent effects. Maintain a tall narrow body cavity U-shaped aperture with real alpha (no character), common ground contact near 86% cell height. Restrained wet gray, beige limestone grain, delicate brown-gray dust. (1) fully formed angular tall encasement, shoulders capped only on narrow sides, narrow transparent opening through middle, (2) encasement starts peeling with a visible long jagged seam between plates, (3) leftward outer stone slabs crack free and tilt, (4) both sides give way as large detached plates fall down and outward with dust, (5) low chips tumble and distinct rubble collapses, (6) nearly gone tiny slabs with translucent dust near ground. Cell 7 isolated compact fizzled pale fragment cluster at cell center, spell interrupted mid-gather; cell 8 two tiny receding slate dust trails, cell center; cell 9 usable extra persistent crisp stone clasp around knees, U-shaped, transparent center and empty top, shown at common foot position. The gray-grey effect must look like porous mineral rock, no crystal or frost."
+    }
+  ]
+}

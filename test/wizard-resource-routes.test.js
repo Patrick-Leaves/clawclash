@@ -1,5 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {createHash}=require('node:crypto');
 const {startApp}=require('./helpers/app');
 test('registered wizard version/group/PNG work via actual HTTP with no-store and strict path whitelist',async t=>{
  const p=path.join(__dirname,'../games/wizard/public/resource-index.js');assert.ok(fs.existsSync(p),'resource index must exist');const index=require(p),s=await startApp(t);
@@ -14,4 +15,57 @@ test('raw HTTP rejects encoded paths/backslashes/traversal and unregistered othe
  const index=require('../games/wizard/public/resource-index'),s=await startApp(t),prefix='/games/wizard/resources/'+index.version;
  for(const path of [prefix+'/groups/%2e%2e/index.json',prefix+'/groups/%252e%252e/index.json',prefix+'/groups%2fpixel-wizard-1.json',prefix+'/groups%5cpixel-wizard-1.json',prefix+'/groups/../index.json',prefix+'/index.json',prefix+'/build-report.json',prefix+'/frames/f-1x1-'+ '0'.repeat(64)+'.png',prefix+'/groups/pixel-wizard-1.json/extra'])assert.equal(await rawGet(s.base,path),404,path);
  assert.equal((await fetch(s.base+Object.values(index.groups)[0].url,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).status,404);
+});
+
+test('second handpainted batch has only its three spells and serves the exact registered stages and images', async t => {
+  const { resources, stages } = require('../games/wizard/public/handpainted-expansion-index');
+  const originals = require('../games/wizard/public/handpainted-samples-index').resources;
+  const { decode } = require('../games/wizard/public/resource-codec');
+  const { decodeRgba } = require('../tools/wizard-art/frame-dictionary');
+  const { buildSpell } = require('../tools/wizard-art/build-repair-samples');
+  const publicRoot = path.join(__dirname, '../games/wizard/public');
+  assert.notEqual(resources.version, originals.version);
+  assert.deepEqual(Object.keys(resources.groups).sort(), ['cleave', 'dispel', 'petrify']
+    .map(spell => 'handpainted-spell-' + spell));
+  assert.deepEqual(Object.keys(stages.groups).sort(), Object.keys(resources.groups).sort());
+  assert.deepEqual(resources.staticImages, {});
+  const app = await startApp(t);
+  async function fetchRegistered(spec, contentType) {
+    const response = await fetch(app.base + spec.url);
+    assert.equal(response.status, 200, spec.url);
+    assert.match(response.headers.get('content-type'), contentType);
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+    const bytes = Buffer.from(await response.arrayBuffer());
+    assert.equal(bytes.length, spec.fileBytes);
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), spec.sha256);
+    return bytes;
+  }
+  for (const [group, spec] of Object.entries(resources.groups)) {
+    const full = decode(JSON.parse(await fetchRegistered(spec, /application\/json/)));
+    assert.equal(full.artStyle, 'handpainted');
+    const spell = group.slice('handpainted-spell-'.length);
+    const { crops, calibration } = buildSpell(spell);
+    assert.deepEqual(calibration, require('../tools/wizard-art/handpainted-repair/skills/' + spell + '/calibration.json'));
+    const pages = new Map(full.pages.map(page => [page.id, page]));
+    assert.equal(Object.keys(full.frames).length, crops.size);
+    for (const [id, crop] of crops) {
+      const frame = full.frames[id];
+      const page = pages.get(frame.page);
+      const location = path.join(publicRoot, page.url.slice('/games/wizard/'.length));
+      const image = decodeRgba(fs.readFileSync(location));
+      assert.deepEqual(frame.rect, [0, 0, crop.width, crop.height], id);
+      assert.ok(image.rgba.equals(crop.pixels), id + ' differs from the native artwork');
+    }
+    for (const [phase, stage] of Object.entries(stages.groups[group].stages)) {
+      const single = decode(JSON.parse(await fetchRegistered(stage, /application\/json/)));
+      assert.equal(single.audit.stage, phase);
+      assert.deepEqual(single.clips[phase], full.clips[phase]);
+    }
+    await fetchRegistered(full.pages[0], /image\/png/);
+  }
+  const prefix = '/games/wizard/resources/' + resources.version;
+  assert.equal((await fetch(app.base + prefix + '/groups/handpainted-spell-stun.json')).status, 404);
+  assert.equal((await fetch(app.base + prefix + '/audit/handpainted-spell-cleave.json')).status, 404);
+  assert.equal((await fetch(app.base + '/games/wizard/resources/' + stages.pack)).status, 404);
+  await fetchRegistered(originals.groups['handpainted-spell-stun'], /application\/json/);
 });
