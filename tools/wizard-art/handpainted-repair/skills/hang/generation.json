@@ -1,0 +1,48 @@
+{
+  "date": "2026-11-26",
+  "tool": "image_gen.imagegen",
+  "mode": "built-in",
+  "spell": "hang",
+  "records": [
+    {
+      "id": "sheet-1",
+      "file": "source/sheet-1.png",
+      "sourceOutput": "exec-a6476093-e2d2-45b0-a484-bb9f04143420.png",
+      "sourceSize": [
+        1261,
+        1247
+      ],
+      "sha256": "94fd24fa0d660631733f6119fe8f3b71656a2c5fef12981fb63185161f4d65ef",
+      "transparentBackground": true,
+      "referencedSheet": null,
+      "prompt": "Production native transparent RGBA hand-painted action animation sprite sheet for an original 2D three-quarter side-view wizard duel. Exactly nine isolated poses, 3 by 3 square grid, ordered left to right and top to bottom. Nine equal invisible cells, clear transparent margin all four sides of every cell, no unified composition, grids, text, labels, tiles, checker, borders, characters, hands, props, floor or backdrop. Keep all poses fully inside their own cell. Individually painted shapes and silhouettes with visible brushwork, crisp silhouettes and layered colors readable when small, subtle translucent edges, true alpha including lace holes and gutters. No repeated rotated or translated pose, no recolored generic projectile or geometric vector icons. Spell identity warm gold and saffron wire magic, hooked crescent and shape of a tensile cord. No curtain, no large star, no big concentric halo. Fine antique gold edges and cinnamon bronze shaded fibers. (1) compact hook composed of two curving ocher brush filaments; (2) a coiling amber tether lifts into a half knot with empty center; (3) corrugated short yellow hook grows from a taut core. Six separate beam thread poses pointing right, always long horizontal alignment to the hook tip, kept fully inside cell from 15% to 85%, with 12% margin: (4) long golden thread toward a wide open rising hook at right; (5) small tight wave rides the taut cord and its right hook curls upward; (6) brighter straight golden filament surrounded by gossamer rope twist, hook dips then rises; (7) golden cord forms linked loops near right endpoint, sharp hook with ocher shade; (8) hooked endpoint turns down, two narrow trailing gold fibers flail outward; (9) bright long tether with small loop then hook closest to the center line, isolated fine sparks above. Unique complex painted contours, true transparency."
+    },
+    {
+      "id": "sheet-2",
+      "file": "source/sheet-2.png",
+      "sourceOutput": "exec-11c32bbe-eb5f-4ced-9895-e0e654c54ae6.png",
+      "sourceSize": [
+        1263,
+        1246
+      ],
+      "sha256": "2cdb4fc05da1f9ef547c8f251162a95b420bf5200f7c5a4376d82251c054d5d9",
+      "transparentBackground": true,
+      "referencedSheet": null,
+      "prompt": "Native transparent RGBA hand-painted VFX action sprite sheet for an original 2D fixed-camera fantasy wizard duel. Exactly 3×3 equal invisible cells, exactly one distinct isolated painted pose per cell. Order left to right and top to bottom. All nine effects have generous fully transparent gutters and true alpha in empty holes, absolutely no backdrop, tile, letters, labels, numbers, cell lines, characters, props, floor or colored rectangles. Full poses kept in their own cell with 12 percent margins. Shapes must look distinct in animation because the brush-drawn geometry changes every cell. Refined layered painterly material and firm readable silhouettes at real game sprite size, light colors on cohesive darker interiors. The levitation-by-ankle charm is narrow antique saffron-gold tether and curved hook, metallic warm highlights, ocher edges. Draw effect only with no feet or objects. (1) contact: a curling golden hook seizes around an empty anchor at lower center. (2) contact: hook closes at that empty point and a slim rope yanks sharply upward; asymmetrical. (3) contact resolves with bright pulled-tension thin yellow fibers at the bottom of a largely vertical line. (4) blocked: hook bounces back in a curved orange arc with a frayed end. (5) blocked: two sharply separated yellow threads droop into light sparks. (6) status: narrow upright saffron cord with gold hook at BOTTOM centered, rope taut going up, empty left and right except fine warm edge particles. (7) status: a slimmer convulsed cord, stable lower hook placement and gently curved upper thread lit in yellow, mostly vertical. (8) release: half-open hook unthreads, yellow wire edges lean away with dark amber bristles. (9) final fade: snapped golden fragments lift apart and tiny particles drift upwards. Keep every shape fully within its cell and use readable layered brush texture. No large self-cast curtain."
+    },
+    {
+      "id": "sheet-3",
+      "file": "source/sheet-3.png",
+      "sourceOutput": "exec-f390b9ef-1067-48c7-9907-e9284d645f57.png",
+      "sourceSize": [
+        1312,
+        1199
+      ],
+      "sha256": "d58b4a041963e6ffd14eb6594399917c17ff5b157fd34be531253c35fdb9da7f",
+      "transparentBackground": true,
+      "referencedSheet": null,
+      "prompt": "Production clear-alpha isolated painted game sprites. Exactly nine separate cutouts in an invisible equal 3-by-3 grid, one distinct complete asset per cell and 15% clear margins at all cell edges. Everything outside the painted cutouts must be exactly 0 alpha TRANSPARENT RGBA including open internal spaces. No paper, glow cloud, fog or backdrop, no shadow, mist or colored rectangle, no grid, letters, captions, floor, character or body part. Compositing over a dark violet floor. Use only brush-painted discrete opaque strokes with fine semi-transparent antialias on cutout contours. Change the actual hand-painted pose shape between cells. Paint a warm golden bronze stout hook held by a finely painted tensile gold line, actual little calligraphic strokes, no physical props or person. Slots 1–3 cut off while charging: unfinished half loop coils in on itself, a thin amber line visibly snaps into two curled pieces, then three fine gold filaments loosen. Slots 4–6 during lifting: narrow VERTICAL gold line with lower hook at bottom x50% y75%, cord going straight up, active line progressively taut, slightly wider variant with one thread loose, then a slimmer uneven coil. Slots 7–9 lift ends: lower gold hook opens and partly untwists, then cord separates clearly into two unequal brush strokes, finally only three fine angular golden marks remain. No ambient glow, dust or aura. Intense tiny pale yellow edge highlights actually painted on amber cord shapes. Around and inside loops are empty transparent pixels."
+    }
+  ],
+  "omittedCells": []
+}

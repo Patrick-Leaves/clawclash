@@ -1,0 +1,1406 @@
+{
+  "poses": {
+    "1/1": {
+      "cell": [
+        0,
+        0,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        54,
+        84,
+        303,
+        249
+      ],
+      "alpha": {
+        "transparent": 78543,
+        "translucent": 96155,
+        "opaque": 26,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        237,
+        320
+      ],
+      "contact": [
+        345,
+        165
+      ],
+      "pawNear": [
+        307,
+        319
+      ],
+      "pawFar": [
+        167,
+        309
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          620,
+          357
+        ],
+        "pawNear": [
+          582,
+          511
+        ],
+        "pawFar": [
+          442,
+          501
+        ]
+      },
+      "trim": [
+        329,
+        276,
+        303,
+        249
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/fox/sheet-1.png",
+      "sha256": "2c021763ff6575324d4c6d260d55afca13e27352d140391cc467b0561fe1af49"
+    },
+    "1/2": {
+      "cell": [
+        418,
+        0,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        478,
+        179,
+        289,
+        164
+      ],
+      "alpha": {
+        "transparent": 79703,
+        "translucent": 94996,
+        "opaque": 25,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        222,
+        330
+      ],
+      "contact": [
+        337,
+        260
+      ],
+      "pawNear": [
+        316,
+        303
+      ],
+      "pawFar": [
+        176,
+        305
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          627,
+          442
+        ],
+        "pawNear": [
+          606,
+          485
+        ],
+        "pawFar": [
+          466,
+          487
+        ]
+      },
+      "trim": [
+        350,
+        361,
+        289,
+        164
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/fox/sheet-1.png",
+      "sha256": "2c021763ff6575324d4c6d260d55afca13e27352d140391cc467b0561fe1af49"
+    },
+    "1/3": {
+      "cell": [
+        836,
+        0,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        864,
+        149,
+        320,
+        181
+      ],
+      "alpha": {
+        "transparent": 93038,
+        "translucent": 81660,
+        "opaque": 26,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        230,
+        319
+      ],
+      "contact": [
+        338,
+        204
+      ],
+      "pawNear": [
+        327,
+        309
+      ],
+      "pawFar": [
+        122,
+        310
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          620,
+          397
+        ],
+        "pawNear": [
+          609,
+          502
+        ],
+        "pawFar": [
+          404,
+          503
+        ]
+      },
+      "trim": [
+        310,
+        342,
+        320,
+        181
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/fox/sheet-1.png",
+      "sha256": "2c021763ff6575324d4c6d260d55afca13e27352d140391cc467b0561fe1af49"
+    },
+    "1/4": {
+      "cell": [
+        0,
+        418,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        59,
+        532,
+        284,
+        198
+      ],
+      "alpha": {
+        "transparent": 56734,
+        "translucent": 117984,
+        "opaque": 6,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        233,
+        308
+      ],
+      "contact": [
+        321,
+        206
+      ],
+      "pawNear": [
+        283,
+        304
+      ],
+      "pawFar": [
+        188,
+        293
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          600,
+          410
+        ],
+        "pawNear": [
+          562,
+          508
+        ],
+        "pawFar": [
+          467,
+          497
+        ]
+      },
+      "trim": [
+        338,
+        318,
+        284,
+        198
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/fox/sheet-1.png",
+      "sha256": "2c021763ff6575324d4c6d260d55afca13e27352d140391cc467b0561fe1af49"
+    },
+    "1/5": {
+      "cell": [
+        418,
+        418,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        434,
+        532,
+        374,
+        173
+      ],
+      "alpha": {
+        "transparent": 59944,
+        "translucent": 114770,
+        "opaque": 10,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        225,
+        311
+      ],
+      "contact": [
+        366,
+        188
+      ],
+      "pawNear": [
+        352,
+        226
+      ],
+      "pawFar": [
+        100,
+        270
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          653,
+          389
+        ],
+        "pawNear": [
+          639,
+          427
+        ],
+        "pawFar": [
+          387,
+          471
+        ]
+      },
+      "trim": [
+        303,
+        315,
+        374,
+        173
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/fox/sheet-1.png",
+      "sha256": "2c021763ff6575324d4c6d260d55afca13e27352d140391cc467b0561fe1af49"
+    },
+    "1/6": {
+      "cell": [
+        836,
+        418,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        882,
+        533,
+        330,
+        170
+      ],
+      "alpha": {
+        "transparent": 71691,
+        "translucent": 103021,
+        "opaque": 12,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        233,
+        309
+      ],
+      "contact": [
+        367,
+        171
+      ],
+      "pawNear": [
+        316,
+        226
+      ],
+      "pawFar": [
+        231,
+        255
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          646,
+          374
+        ],
+        "pawNear": [
+          595,
+          429
+        ],
+        "pawFar": [
+          510,
+          458
+        ]
+      },
+      "trim": [
+        325,
+        318,
+        330,
+        170
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/fox/sheet-1.png",
+      "sha256": "2c021763ff6575324d4c6d260d55afca13e27352d140391cc467b0561fe1af49"
+    },
+    "1/7": {
+      "cell": [
+        0,
+        836,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        57,
+        926,
+        294,
+        208
+      ],
+      "alpha": {
+        "transparent": 67102,
+        "translucent": 107595,
+        "opaque": 27,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        223,
+        288
+      ],
+      "contact": [
+        337,
+        151
+      ],
+      "pawNear": [
+        305,
+        285
+      ],
+      "pawFar": [
+        150,
+        279
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          626,
+          375
+        ],
+        "pawNear": [
+          594,
+          509
+        ],
+        "pawFar": [
+          439,
+          503
+        ]
+      },
+      "trim": [
+        346,
+        314,
+        294,
+        208
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/fox/sheet-1.png",
+      "sha256": "2c021763ff6575324d4c6d260d55afca13e27352d140391cc467b0561fe1af49"
+    },
+    "1/8": {
+      "cell": [
+        418,
+        836,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        463,
+        1008,
+        324,
+        130
+      ],
+      "alpha": {
+        "transparent": 81113,
+        "translucent": 93605,
+        "opaque": 6,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        217,
+        290
+      ],
+      "contact": [
+        355,
+        253
+      ],
+      "pawNear": [
+        323,
+        281
+      ],
+      "pawFar": [
+        171,
+        274
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          650,
+          475
+        ],
+        "pawNear": [
+          618,
+          503
+        ],
+        "pawFar": [
+          466,
+          496
+        ]
+      },
+      "trim": [
+        340,
+        394,
+        324,
+        130
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/fox/sheet-1.png",
+      "sha256": "2c021763ff6575324d4c6d260d55afca13e27352d140391cc467b0561fe1af49"
+    },
+    "1/9": {
+      "cell": [
+        836,
+        836,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        899,
+        974,
+        276,
+        171
+      ],
+      "alpha": {
+        "transparent": 77324,
+        "translucent": 97386,
+        "opaque": 14,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        209,
+        295
+      ],
+      "contact": [
+        300,
+        264
+      ],
+      "pawNear": [
+        287,
+        286
+      ],
+      "pawFar": [
+        171,
+        281
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          603,
+          481
+        ],
+        "pawNear": [
+          590,
+          503
+        ],
+        "pawFar": [
+          474,
+          498
+        ]
+      },
+      "trim": [
+        366,
+        355,
+        276,
+        171
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/fox/sheet-1.png",
+      "sha256": "2c021763ff6575324d4c6d260d55afca13e27352d140391cc467b0561fe1af49"
+    },
+    "2/1": {
+      "cell": [
+        0,
+        0,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        37,
+        164,
+        331,
+        187
+      ],
+      "alpha": {
+        "transparent": 133666,
+        "translucent": 41029,
+        "opaque": 29,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        221,
+        337
+      ],
+      "contact": [
+        352,
+        258
+      ],
+      "pawNear": [
+        315,
+        337
+      ],
+      "pawFar": [
+        146,
+        327
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          643,
+          433
+        ],
+        "pawNear": [
+          606,
+          512
+        ],
+        "pawFar": [
+          437,
+          502
+        ]
+      },
+      "trim": [
+        328,
+        339,
+        331,
+        187
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/fox/sheet-2.png",
+      "sha256": "f4851c6fd721e8cbf707dc5bc3acbac9e84908dc290c0a9eb94d2f37858f4184"
+    },
+    "2/2": {
+      "cell": [
+        418,
+        0,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        463,
+        130,
+        312,
+        223
+      ],
+      "alpha": {
+        "transparent": 121155,
+        "translucent": 53474,
+        "opaque": 95,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        226,
+        338
+      ],
+      "contact": [
+        342,
+        190
+      ],
+      "pawNear": [
+        310,
+        327
+      ],
+      "pawFar": [
+        141,
+        323
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          628,
+          364
+        ],
+        "pawNear": [
+          596,
+          501
+        ],
+        "pawFar": [
+          427,
+          497
+        ]
+      },
+      "trim": [
+        331,
+        304,
+        312,
+        223
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/fox/sheet-2.png",
+      "sha256": "f4851c6fd721e8cbf707dc5bc3acbac9e84908dc290c0a9eb94d2f37858f4184"
+    },
+    "2/3": {
+      "cell": [
+        836,
+        0,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        860,
+        117,
+        347,
+        231
+      ],
+      "alpha": {
+        "transparent": 128910,
+        "translucent": 45661,
+        "opaque": 153,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        252,
+        338
+      ],
+      "contact": [
+        348,
+        183
+      ],
+      "pawNear": [
+        347,
+        331
+      ],
+      "pawFar": [
+        121,
+        329
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          608,
+          357
+        ],
+        "pawNear": [
+          607,
+          505
+        ],
+        "pawFar": [
+          381,
+          503
+        ]
+      },
+      "trim": [
+        284,
+        291,
+        347,
+        231
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/fox/sheet-2.png",
+      "sha256": "f4851c6fd721e8cbf707dc5bc3acbac9e84908dc290c0a9eb94d2f37858f4184"
+    },
+    "2/4": {
+      "cell": [
+        0,
+        418,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        20,
+        487,
+        378,
+        251
+      ],
+      "alpha": {
+        "transparent": 110939,
+        "translucent": 63678,
+        "opaque": 107,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        219,
+        306
+      ],
+      "contact": [
+        361,
+        235
+      ],
+      "pawNear": [
+        357,
+        298
+      ],
+      "pawFar": [
+        75,
+        300
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          654,
+          441
+        ],
+        "pawNear": [
+          650,
+          504
+        ],
+        "pawFar": [
+          368,
+          506
+        ]
+      },
+      "trim": [
+        313,
+        275,
+        378,
+        251
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/fox/sheet-2.png",
+      "sha256": "f4851c6fd721e8cbf707dc5bc3acbac9e84908dc290c0a9eb94d2f37858f4184"
+    },
+    "2/5": {
+      "cell": [
+        418,
+        418,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        439,
+        493,
+        355,
+        242
+      ],
+      "alpha": {
+        "transparent": 110878,
+        "translucent": 63682,
+        "opaque": 164,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        236,
+        306
+      ],
+      "contact": [
+        364,
+        130
+      ],
+      "pawNear": [
+        351,
+        301
+      ],
+      "pawFar": [
+        111,
+        288
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          640,
+          336
+        ],
+        "pawNear": [
+          627,
+          507
+        ],
+        "pawFar": [
+          387,
+          494
+        ]
+      },
+      "trim": [
+        297,
+        281,
+        355,
+        242
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/fox/sheet-2.png",
+      "sha256": "f4851c6fd721e8cbf707dc5bc3acbac9e84908dc290c0a9eb94d2f37858f4184"
+    },
+    "2/6": {
+      "cell": [
+        836,
+        418,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        852,
+        513,
+        360,
+        215
+      ],
+      "alpha": {
+        "transparent": 124374,
+        "translucent": 50224,
+        "opaque": 126,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        233,
+        294
+      ],
+      "contact": [
+        357,
+        166
+      ],
+      "pawNear": [
+        335,
+        286
+      ],
+      "pawFar": [
+        187,
+        284
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          636,
+          384
+        ],
+        "pawNear": [
+          614,
+          504
+        ],
+        "pawFar": [
+          466,
+          502
+        ]
+      },
+      "trim": [
+        295,
+        313,
+        360,
+        215
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/fox/sheet-2.png",
+      "sha256": "f4851c6fd721e8cbf707dc5bc3acbac9e84908dc290c0a9eb94d2f37858f4184"
+    },
+    "2/7": {
+      "cell": [
+        0,
+        836,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        33,
+        946,
+        340,
+        198
+      ],
+      "alpha": {
+        "transparent": 123278,
+        "translucent": 51363,
+        "opaque": 83,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        211,
+        289
+      ],
+      "contact": [
+        347,
+        188
+      ],
+      "pawNear": [
+        322,
+        281
+      ],
+      "pawFar": [
+        146,
+        277
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          648,
+          411
+        ],
+        "pawNear": [
+          623,
+          504
+        ],
+        "pawFar": [
+          447,
+          500
+        ]
+      },
+      "trim": [
+        334,
+        333,
+        340,
+        198
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/fox/sheet-2.png",
+      "sha256": "f4851c6fd721e8cbf707dc5bc3acbac9e84908dc290c0a9eb94d2f37858f4184"
+    },
+    "2/8": {
+      "cell": [
+        418,
+        836,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        455,
+        999,
+        336,
+        144
+      ],
+      "alpha": {
+        "transparent": 134213,
+        "translucent": 40438,
+        "opaque": 73,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        205,
+        291
+      ],
+      "contact": [
+        363,
+        271
+      ],
+      "pawNear": [
+        332,
+        281
+      ],
+      "pawFar": [
+        149,
+        276
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          670,
+          492
+        ],
+        "pawNear": [
+          639,
+          502
+        ],
+        "pawFar": [
+          456,
+          497
+        ]
+      },
+      "trim": [
+        344,
+        384,
+        336,
+        144
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/fox/sheet-2.png",
+      "sha256": "f4851c6fd721e8cbf707dc5bc3acbac9e84908dc290c0a9eb94d2f37858f4184"
+    },
+    "2/9": {
+      "cell": [
+        836,
+        836,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        865,
+        979,
+        310,
+        154
+      ],
+      "alpha": {
+        "transparent": 133790,
+        "translucent": 40891,
+        "opaque": 43,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        208,
+        292
+      ],
+      "contact": [
+        329,
+        239
+      ],
+      "pawNear": [
+        285,
+        277
+      ],
+      "pawFar": [
+        143,
+        273
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          633,
+          459
+        ],
+        "pawNear": [
+          589,
+          497
+        ],
+        "pawFar": [
+          447,
+          493
+        ]
+      },
+      "trim": [
+        333,
+        363,
+        310,
+        154
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/fox/sheet-2.png",
+      "sha256": "f4851c6fd721e8cbf707dc5bc3acbac9e84908dc290c0a9eb94d2f37858f4184"
+    }
+  },
+  "phases": {
+    "form": {
+      "loop": false,
+      "frames": [
+        {
+          "id": "2/1",
+          "durationMs": 60
+        },
+        {
+          "id": "2/1",
+          "durationMs": 60
+        },
+        {
+          "id": "1/1",
+          "durationMs": 60
+        },
+        {
+          "id": "1/1",
+          "durationMs": 60
+        },
+        {
+          "id": "2/2",
+          "durationMs": 60
+        },
+        {
+          "id": "2/3",
+          "durationMs": 60
+        }
+      ]
+    },
+    "guard": {
+      "loop": true,
+      "frames": [
+        {
+          "id": "1/2",
+          "durationMs": 90
+        },
+        {
+          "id": "1/2",
+          "durationMs": 90
+        },
+        {
+          "id": "2/2",
+          "durationMs": 90
+        },
+        {
+          "id": "2/3",
+          "durationMs": 90
+        },
+        {
+          "id": "2/3",
+          "durationMs": 90
+        },
+        {
+          "id": "2/2",
+          "durationMs": 90
+        }
+      ]
+    },
+    "intercept": {
+      "loop": false,
+      "frames": [
+        {
+          "id": "1/3",
+          "durationMs": 21.666666666666668
+        },
+        {
+          "id": "1/3",
+          "durationMs": 21.666666666666668
+        },
+        {
+          "id": "2/4",
+          "durationMs": 21.666666666666668
+        },
+        {
+          "id": "2/4",
+          "durationMs": 21.666666666666668
+        },
+        {
+          "id": "1/4",
+          "durationMs": 21.666666666666668
+        },
+        {
+          "id": "2/5",
+          "durationMs": 21.666666666666668
+        }
+      ]
+    },
+    "charge": {
+      "loop": true,
+      "frames": [
+        {
+          "id": "1/4",
+          "durationMs": 44
+        },
+        {
+          "id": "1/5",
+          "durationMs": 44
+        },
+        {
+          "id": "1/5",
+          "durationMs": 44
+        },
+        {
+          "id": "1/6",
+          "durationMs": 44
+        },
+        {
+          "id": "1/6",
+          "durationMs": 44
+        },
+        {
+          "id": "2/5",
+          "durationMs": 44
+        }
+      ]
+    },
+    "hit": {
+      "loop": false,
+      "frames": [
+        {
+          "id": "1/7",
+          "durationMs": 28.333333333333332
+        },
+        {
+          "id": "1/7",
+          "durationMs": 28.333333333333332
+        },
+        {
+          "id": "2/6",
+          "durationMs": 28.333333333333332
+        },
+        {
+          "id": "2/6",
+          "durationMs": 28.333333333333332
+        },
+        {
+          "id": "2/7",
+          "durationMs": 28.333333333333332
+        },
+        {
+          "id": "2/7",
+          "durationMs": 28.333333333333332
+        }
+      ]
+    },
+    "exhaust": {
+      "loop": false,
+      "frames": [
+        {
+          "id": "2/7",
+          "durationMs": 41.666666666666664
+        },
+        {
+          "id": "2/7",
+          "durationMs": 41.666666666666664
+        },
+        {
+          "id": "1/8",
+          "durationMs": 41.666666666666664
+        },
+        {
+          "id": "1/8",
+          "durationMs": 41.666666666666664
+        },
+        {
+          "id": "2/8",
+          "durationMs": 41.666666666666664
+        },
+        {
+          "id": "2/8",
+          "durationMs": 41.666666666666664
+        }
+      ]
+    },
+    "end": {
+      "loop": false,
+      "frames": [
+        {
+          "id": "2/8",
+          "durationMs": 60
+        },
+        {
+          "id": "2/8",
+          "durationMs": 60
+        },
+        {
+          "id": "1/9",
+          "durationMs": 60
+        },
+        {
+          "id": "1/9",
+          "durationMs": 60
+        },
+        {
+          "id": "2/9",
+          "durationMs": 60
+        },
+        {
+          "id": "2/9",
+          "durationMs": 60
+        }
+      ]
+    }
+  },
+  "rootAnchor": [
+    512,
+    512
+  ],
+  "sourceSize": [
+    1024,
+    1024
+  ],
+  "density": 4.65
+}

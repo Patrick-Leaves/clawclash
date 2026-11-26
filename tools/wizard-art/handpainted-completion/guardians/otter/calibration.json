@@ -1,0 +1,1406 @@
+{
+  "poses": {
+    "1/1": {
+      "cell": [
+        0,
+        0,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        48,
+        107,
+        309,
+        215
+      ],
+      "alpha": {
+        "transparent": 143518,
+        "translucent": 31153,
+        "opaque": 53,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        237,
+        312
+      ],
+      "contact": [
+        327,
+        128
+      ],
+      "pawNear": [
+        294,
+        308
+      ],
+      "pawFar": [
+        200,
+        306
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          602,
+          328
+        ],
+        "pawNear": [
+          569,
+          508
+        ],
+        "pawFar": [
+          475,
+          506
+        ]
+      },
+      "trim": [
+        323,
+        307,
+        309,
+        215
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/otter/sheet-1.png",
+      "sha256": "cd0c62d63f16a51ac12e92d89764da1b22bb16aa893db5b823c4bd43794b64d1"
+    },
+    "1/2": {
+      "cell": [
+        418,
+        0,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        468,
+        146,
+        319,
+        177
+      ],
+      "alpha": {
+        "transparent": 135910,
+        "translucent": 38737,
+        "opaque": 77,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        220,
+        313
+      ],
+      "contact": [
+        351,
+        206
+      ],
+      "pawNear": [
+        330,
+        301
+      ],
+      "pawFar": [
+        139,
+        306
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          643,
+          405
+        ],
+        "pawNear": [
+          622,
+          500
+        ],
+        "pawFar": [
+          431,
+          505
+        ]
+      },
+      "trim": [
+        342,
+        345,
+        319,
+        177
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/otter/sheet-1.png",
+      "sha256": "cd0c62d63f16a51ac12e92d89764da1b22bb16aa893db5b823c4bd43794b64d1"
+    },
+    "1/3": {
+      "cell": [
+        836,
+        0,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        920,
+        143,
+        283,
+        184
+      ],
+      "alpha": {
+        "transparent": 130044,
+        "translucent": 44646,
+        "opaque": 34,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        242,
+        315
+      ],
+      "contact": [
+        325,
+        251
+      ],
+      "pawNear": [
+        340,
+        309
+      ],
+      "pawFar": [
+        161,
+        308
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          595,
+          448
+        ],
+        "pawNear": [
+          610,
+          506
+        ],
+        "pawFar": [
+          431,
+          505
+        ]
+      },
+      "trim": [
+        354,
+        340,
+        283,
+        184
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/otter/sheet-1.png",
+      "sha256": "cd0c62d63f16a51ac12e92d89764da1b22bb16aa893db5b823c4bd43794b64d1"
+    },
+    "1/4": {
+      "cell": [
+        0,
+        418,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        52,
+        551,
+        313,
+        164
+      ],
+      "alpha": {
+        "transparent": 135051,
+        "translucent": 39623,
+        "opaque": 50,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        217,
+        288
+      ],
+      "contact": [
+        346,
+        164
+      ],
+      "pawNear": [
+        290,
+        284
+      ],
+      "pawFar": [
+        122,
+        282
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          641,
+          388
+        ],
+        "pawNear": [
+          585,
+          508
+        ],
+        "pawFar": [
+          417,
+          506
+        ]
+      },
+      "trim": [
+        347,
+        357,
+        313,
+        164
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/otter/sheet-1.png",
+      "sha256": "cd0c62d63f16a51ac12e92d89764da1b22bb16aa893db5b823c4bd43794b64d1"
+    },
+    "1/5": {
+      "cell": [
+        418,
+        418,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        439,
+        560,
+        364,
+        124
+      ],
+      "alpha": {
+        "transparent": 133644,
+        "translucent": 41059,
+        "opaque": 21,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        222,
+        305
+      ],
+      "contact": [
+        365,
+        198
+      ],
+      "pawNear": [
+        355,
+        230
+      ],
+      "pawFar": [
+        111,
+        238
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          655,
+          405
+        ],
+        "pawNear": [
+          645,
+          437
+        ],
+        "pawFar": [
+          401,
+          445
+        ]
+      },
+      "trim": [
+        311,
+        349,
+        364,
+        124
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/otter/sheet-1.png",
+      "sha256": "cd0c62d63f16a51ac12e92d89764da1b22bb16aa893db5b823c4bd43794b64d1"
+    },
+    "1/6": {
+      "cell": [
+        836,
+        418,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        886,
+        555,
+        325,
+        156
+      ],
+      "alpha": {
+        "transparent": 131067,
+        "translucent": 43631,
+        "opaque": 26,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        230,
+        287
+      ],
+      "contact": [
+        355,
+        196
+      ],
+      "pawNear": [
+        288,
+        255
+      ],
+      "pawFar": [
+        220,
+        276
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          637,
+          421
+        ],
+        "pawNear": [
+          570,
+          480
+        ],
+        "pawFar": [
+          502,
+          501
+        ]
+      },
+      "trim": [
+        332,
+        362,
+        325,
+        156
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/otter/sheet-1.png",
+      "sha256": "cd0c62d63f16a51ac12e92d89764da1b22bb16aa893db5b823c4bd43794b64d1"
+    },
+    "1/7": {
+      "cell": [
+        0,
+        836,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        75,
+        926,
+        250,
+        216
+      ],
+      "alpha": {
+        "transparent": 134012,
+        "translucent": 40679,
+        "opaque": 33,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        225,
+        293
+      ],
+      "contact": [
+        267,
+        106
+      ],
+      "pawNear": [
+        294,
+        215
+      ],
+      "pawFar": [
+        208,
+        292
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          554,
+          325
+        ],
+        "pawNear": [
+          581,
+          434
+        ],
+        "pawFar": [
+          495,
+          511
+        ]
+      },
+      "trim": [
+        362,
+        309,
+        250,
+        216
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/otter/sheet-1.png",
+      "sha256": "cd0c62d63f16a51ac12e92d89764da1b22bb16aa893db5b823c4bd43794b64d1"
+    },
+    "1/8": {
+      "cell": [
+        418,
+        836,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        452,
+        1006,
+        341,
+        117
+      ],
+      "alpha": {
+        "transparent": 143708,
+        "translucent": 30969,
+        "opaque": 47,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        228,
+        275
+      ],
+      "contact": [
+        360,
+        238
+      ],
+      "pawNear": [
+        328,
+        268
+      ],
+      "pawFar": [
+        179,
+        270
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          644,
+          475
+        ],
+        "pawNear": [
+          612,
+          505
+        ],
+        "pawFar": [
+          463,
+          507
+        ]
+      },
+      "trim": [
+        318,
+        407,
+        341,
+        117
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/otter/sheet-1.png",
+      "sha256": "cd0c62d63f16a51ac12e92d89764da1b22bb16aa893db5b823c4bd43794b64d1"
+    },
+    "1/9": {
+      "cell": [
+        836,
+        836,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        909,
+        977,
+        290,
+        144
+      ],
+      "alpha": {
+        "transparent": 136204,
+        "translucent": 38507,
+        "opaque": 13,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        227,
+        273
+      ],
+      "contact": [
+        348,
+        244
+      ],
+      "pawNear": [
+        313,
+        267
+      ],
+      "pawFar": [
+        187,
+        269
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          633,
+          483
+        ],
+        "pawNear": [
+          598,
+          506
+        ],
+        "pawFar": [
+          472,
+          508
+        ]
+      },
+      "trim": [
+        358,
+        380,
+        290,
+        144
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/otter/sheet-1.png",
+      "sha256": "cd0c62d63f16a51ac12e92d89764da1b22bb16aa893db5b823c4bd43794b64d1"
+    },
+    "2/1": {
+      "cell": [
+        0,
+        0,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        46,
+        105,
+        315,
+        225
+      ],
+      "alpha": {
+        "transparent": 97023,
+        "translucent": 77677,
+        "opaque": 24,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        240,
+        319
+      ],
+      "contact": [
+        332,
+        127
+      ],
+      "pawNear": [
+        270,
+        314
+      ],
+      "pawFar": [
+        216,
+        312
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          604,
+          320
+        ],
+        "pawNear": [
+          542,
+          507
+        ],
+        "pawFar": [
+          488,
+          505
+        ]
+      },
+      "trim": [
+        318,
+        298,
+        315,
+        225
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/otter/sheet-2.png",
+      "sha256": "8f3d44cc149b31d32d9e70c3f7f876a5f39ee4a9acb5dc5695600345360f5860"
+    },
+    "2/2": {
+      "cell": [
+        418,
+        0,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        453,
+        105,
+        333,
+        227
+      ],
+      "alpha": {
+        "transparent": 101715,
+        "translucent": 72968,
+        "opaque": 41,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        224,
+        321
+      ],
+      "contact": [
+        346,
+        127
+      ],
+      "pawNear": [
+        302,
+        313
+      ],
+      "pawFar": [
+        159,
+        314
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          634,
+          318
+        ],
+        "pawNear": [
+          590,
+          504
+        ],
+        "pawFar": [
+          447,
+          505
+        ]
+      },
+      "trim": [
+        323,
+        296,
+        333,
+        227
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/otter/sheet-2.png",
+      "sha256": "8f3d44cc149b31d32d9e70c3f7f876a5f39ee4a9acb5dc5695600345360f5860"
+    },
+    "2/3": {
+      "cell": [
+        836,
+        0,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        873,
+        157,
+        334,
+        173
+      ],
+      "alpha": {
+        "transparent": 115981,
+        "translucent": 58681,
+        "opaque": 62,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        219,
+        320
+      ],
+      "contact": [
+        350,
+        208
+      ],
+      "pawNear": [
+        324,
+        310
+      ],
+      "pawFar": [
+        152,
+        315
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          643,
+          400
+        ],
+        "pawNear": [
+          617,
+          502
+        ],
+        "pawFar": [
+          445,
+          507
+        ]
+      },
+      "trim": [
+        330,
+        349,
+        334,
+        173
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/otter/sheet-2.png",
+      "sha256": "8f3d44cc149b31d32d9e70c3f7f876a5f39ee4a9acb5dc5695600345360f5860"
+    },
+    "2/4": {
+      "cell": [
+        0,
+        418,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        28,
+        553,
+        371,
+        133
+      ],
+      "alpha": {
+        "transparent": 115839,
+        "translucent": 58857,
+        "opaque": 28,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        220,
+        257
+      ],
+      "contact": [
+        377,
+        184
+      ],
+      "pawNear": [
+        366,
+        251
+      ],
+      "pawFar": [
+        162,
+        247
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          669,
+          439
+        ],
+        "pawNear": [
+          658,
+          506
+        ],
+        "pawFar": [
+          454,
+          502
+        ]
+      },
+      "trim": [
+        320,
+        390,
+        371,
+        133
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/otter/sheet-2.png",
+      "sha256": "8f3d44cc149b31d32d9e70c3f7f876a5f39ee4a9acb5dc5695600345360f5860"
+    },
+    "2/5": {
+      "cell": [
+        418,
+        418,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        447,
+        523,
+        362,
+        163
+      ],
+      "alpha": {
+        "transparent": 92065,
+        "translucent": 82652,
+        "opaque": 7,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        227,
+        269
+      ],
+      "contact": [
+        361,
+        169
+      ],
+      "pawNear": [
+        369,
+        230
+      ],
+      "pawFar": [
+        111,
+        254
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          646,
+          412
+        ],
+        "pawNear": [
+          654,
+          473
+        ],
+        "pawFar": [
+          396,
+          497
+        ]
+      },
+      "trim": [
+        314,
+        348,
+        362,
+        163
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/otter/sheet-2.png",
+      "sha256": "8f3d44cc149b31d32d9e70c3f7f876a5f39ee4a9acb5dc5695600345360f5860"
+    },
+    "2/6": {
+      "cell": [
+        836,
+        418,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        894,
+        465,
+        252,
+        266
+      ],
+      "alpha": {
+        "transparent": 112595,
+        "translucent": 62082,
+        "opaque": 47,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        234,
+        303
+      ],
+      "contact": [
+        267,
+        78
+      ],
+      "pawNear": [
+        279,
+        175
+      ],
+      "pawFar": [
+        215,
+        298
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          545,
+          287
+        ],
+        "pawNear": [
+          557,
+          384
+        ],
+        "pawFar": [
+          493,
+          507
+        ]
+      },
+      "trim": [
+        336,
+        256,
+        252,
+        266
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/otter/sheet-2.png",
+      "sha256": "8f3d44cc149b31d32d9e70c3f7f876a5f39ee4a9acb5dc5695600345360f5860"
+    },
+    "2/7": {
+      "cell": [
+        0,
+        836,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        46,
+        926,
+        327,
+        156
+      ],
+      "alpha": {
+        "transparent": 108689,
+        "translucent": 66027,
+        "opaque": 8,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        220,
+        232
+      ],
+      "contact": [
+        349,
+        190
+      ],
+      "pawNear": [
+        322,
+        230
+      ],
+      "pawFar": [
+        176,
+        225
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          641,
+          470
+        ],
+        "pawNear": [
+          614,
+          510
+        ],
+        "pawFar": [
+          468,
+          505
+        ]
+      },
+      "trim": [
+        338,
+        370,
+        327,
+        156
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/otter/sheet-2.png",
+      "sha256": "8f3d44cc149b31d32d9e70c3f7f876a5f39ee4a9acb5dc5695600345360f5860"
+    },
+    "2/8": {
+      "cell": [
+        418,
+        836,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        418,
+        956,
+        379,
+        114
+      ],
+      "alpha": {
+        "transparent": 105474,
+        "translucent": 69247,
+        "opaque": 3,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        230,
+        218
+      ],
+      "contact": [
+        354,
+        208
+      ],
+      "pawNear": [
+        325,
+        213
+      ],
+      "pawFar": [
+        192,
+        212
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          636,
+          502
+        ],
+        "pawNear": [
+          607,
+          507
+        ],
+        "pawFar": [
+          474,
+          506
+        ]
+      },
+      "trim": [
+        282,
+        414,
+        379,
+        114
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/otter/sheet-2.png",
+      "sha256": "8f3d44cc149b31d32d9e70c3f7f876a5f39ee4a9acb5dc5695600345360f5860"
+    },
+    "2/9": {
+      "cell": [
+        836,
+        836,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        878,
+        940,
+        329,
+        134
+      ],
+      "alpha": {
+        "transparent": 100901,
+        "translucent": 73816,
+        "opaque": 7,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        226,
+        227
+      ],
+      "contact": [
+        353,
+        197
+      ],
+      "pawNear": [
+        318,
+        213
+      ],
+      "pawFar": [
+        158,
+        214
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          639,
+          482
+        ],
+        "pawNear": [
+          604,
+          498
+        ],
+        "pawFar": [
+          444,
+          499
+        ]
+      },
+      "trim": [
+        328,
+        389,
+        329,
+        134
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/otter/sheet-2.png",
+      "sha256": "8f3d44cc149b31d32d9e70c3f7f876a5f39ee4a9acb5dc5695600345360f5860"
+    }
+  },
+  "phases": {
+    "form": {
+      "loop": false,
+      "frames": [
+        {
+          "id": "2/1",
+          "durationMs": 60
+        },
+        {
+          "id": "2/1",
+          "durationMs": 60
+        },
+        {
+          "id": "1/1",
+          "durationMs": 60
+        },
+        {
+          "id": "1/1",
+          "durationMs": 60
+        },
+        {
+          "id": "2/2",
+          "durationMs": 60
+        },
+        {
+          "id": "2/3",
+          "durationMs": 60
+        }
+      ]
+    },
+    "guard": {
+      "loop": true,
+      "frames": [
+        {
+          "id": "1/2",
+          "durationMs": 90
+        },
+        {
+          "id": "1/2",
+          "durationMs": 90
+        },
+        {
+          "id": "2/2",
+          "durationMs": 90
+        },
+        {
+          "id": "2/3",
+          "durationMs": 90
+        },
+        {
+          "id": "2/3",
+          "durationMs": 90
+        },
+        {
+          "id": "2/2",
+          "durationMs": 90
+        }
+      ]
+    },
+    "intercept": {
+      "loop": false,
+      "frames": [
+        {
+          "id": "1/3",
+          "durationMs": 21.666666666666668
+        },
+        {
+          "id": "1/3",
+          "durationMs": 21.666666666666668
+        },
+        {
+          "id": "2/4",
+          "durationMs": 21.666666666666668
+        },
+        {
+          "id": "2/4",
+          "durationMs": 21.666666666666668
+        },
+        {
+          "id": "1/4",
+          "durationMs": 21.666666666666668
+        },
+        {
+          "id": "2/5",
+          "durationMs": 21.666666666666668
+        }
+      ]
+    },
+    "charge": {
+      "loop": true,
+      "frames": [
+        {
+          "id": "1/4",
+          "durationMs": 44
+        },
+        {
+          "id": "1/5",
+          "durationMs": 44
+        },
+        {
+          "id": "1/5",
+          "durationMs": 44
+        },
+        {
+          "id": "1/6",
+          "durationMs": 44
+        },
+        {
+          "id": "1/6",
+          "durationMs": 44
+        },
+        {
+          "id": "2/5",
+          "durationMs": 44
+        }
+      ]
+    },
+    "hit": {
+      "loop": false,
+      "frames": [
+        {
+          "id": "1/7",
+          "durationMs": 28.333333333333332
+        },
+        {
+          "id": "1/7",
+          "durationMs": 28.333333333333332
+        },
+        {
+          "id": "2/6",
+          "durationMs": 28.333333333333332
+        },
+        {
+          "id": "2/6",
+          "durationMs": 28.333333333333332
+        },
+        {
+          "id": "2/7",
+          "durationMs": 28.333333333333332
+        },
+        {
+          "id": "2/7",
+          "durationMs": 28.333333333333332
+        }
+      ]
+    },
+    "exhaust": {
+      "loop": false,
+      "frames": [
+        {
+          "id": "2/7",
+          "durationMs": 41.666666666666664
+        },
+        {
+          "id": "2/7",
+          "durationMs": 41.666666666666664
+        },
+        {
+          "id": "1/8",
+          "durationMs": 41.666666666666664
+        },
+        {
+          "id": "1/8",
+          "durationMs": 41.666666666666664
+        },
+        {
+          "id": "2/8",
+          "durationMs": 41.666666666666664
+        },
+        {
+          "id": "2/8",
+          "durationMs": 41.666666666666664
+        }
+      ]
+    },
+    "end": {
+      "loop": false,
+      "frames": [
+        {
+          "id": "2/8",
+          "durationMs": 60
+        },
+        {
+          "id": "2/8",
+          "durationMs": 60
+        },
+        {
+          "id": "1/9",
+          "durationMs": 60
+        },
+        {
+          "id": "1/9",
+          "durationMs": 60
+        },
+        {
+          "id": "2/9",
+          "durationMs": 60
+        },
+        {
+          "id": "2/9",
+          "durationMs": 60
+        }
+      ]
+    }
+  },
+  "rootAnchor": [
+    512,
+    512
+  ],
+  "sourceSize": [
+    1024,
+    1024
+  ],
+  "density": 5.35
+}

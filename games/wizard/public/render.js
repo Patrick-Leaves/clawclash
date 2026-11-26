@@ -1397,7 +1397,7 @@
         const to = Array.isArray(e.to) ? e.to : from;
         const [x0, y0] = e.fromScreen || scenePoint(from[0], from[1]);
         const [x1, y1] = e.toScreen || e.contactScreen || scenePoint(to[0], to[1]);
-        if (e.spell === 'shadowblade') {
+        if (e.spell === 'shadowblade' && !e.motion?.sockets?.beamStart) {
           // Beam hit timing stays at the engine release boundary. Only the knife group
           // travels cosmetically along that already-resolved segment.
           const travel = Math.min(1, .12 + k * 2.8);

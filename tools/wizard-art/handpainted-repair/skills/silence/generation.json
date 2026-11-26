@@ -1,0 +1,48 @@
+{
+  "date": "2026-11-26",
+  "tool": "image_gen.imagegen",
+  "mode": "built-in",
+  "spell": "silence",
+  "records": [
+    {
+      "id": "sheet-1",
+      "file": "source/sheet-1.png",
+      "sourceOutput": "exec-5073ad54-3137-498b-b011-e59588fbfa21.png",
+      "sourceSize": [
+        1269,
+        1240
+      ],
+      "sha256": "b1ef311669f70fdb051066459e50e9cabbc5e88a79096605447fc0565951dbb8",
+      "transparentBackground": true,
+      "referencedSheet": null,
+      "prompt": "Production native transparent RGBA hand-painted action animation sprite sheet for an original 2D three-quarter side-view wizard duel. Exactly nine isolated poses, 3 by 3 square grid, ordered left to right and top to bottom. Nine equal invisible cells, clear transparent margin all four sides of every cell, no unified composition, grids, text, labels, tiles, checker, borders, characters, hands, props, floor or backdrop. Keep all poses fully inside their own cell. Individually painted shapes and silhouettes with visible brushwork, crisp silhouettes and layered colors readable when small, subtle translucent edges, true alpha including lace holes and gutters. No repeated rotated or translated pose, no recolored generic projectile or geometric vector icons. Spell identity deep ink-navy thin silken magical ribbons with cool blue tips, subtle muted silver-blue edge for dark background legibility. Not electric, not fire, never a thick blob. (1) small thin navy ink spindle; (2) two delicate navy strands fold into a loose bent knot, opening visible; (3) jet of fine midnight blue silk gathers at a wand point at left; (4) ultra thin straight long dark navy thread with cool silver-blue outline and a hairline spiral crossing; (5) straight taut navy beam with two thin wavy edge threads, stretched between middle-left and middle-right; (6) a nervous doubled long blue-black horizontal thread with blue glimmers at two crossings; (7) molten silk line splits toward thin double hints at its right endpoint; (8) horizontal navy line separates into one rigid thread and one dropped curve; (9) gently split run of navy threads with just two bright points, taut all the way through the middle. Slots 4–9 always centered horizontal from 12 to 88% cell with generous empty space above and below, visible in dark background by blue edge."
+    },
+    {
+      "id": "sheet-2",
+      "file": "source/sheet-2.png",
+      "sourceOutput": "exec-9e227213-0266-42b3-8fc1-be0dc585952b.png",
+      "sourceSize": [
+        1312,
+        1199
+      ],
+      "sha256": "f5804f7cc5a506f81f445a3e721f88b6828916b7f5217e84cc08ee11a9b61d7b",
+      "transparentBackground": true,
+      "referencedSheet": null,
+      "prompt": "Native transparent RGBA hand-painted VFX action sprite sheet for an original 2D fixed-camera fantasy wizard duel. Exactly 3×3 equal invisible cells, exactly one distinct isolated painted pose per cell. Order left to right and top to bottom. All nine effects have generous fully transparent gutters and true alpha in empty holes, absolutely no backdrop, tile, letters, labels, numbers, cell lines, characters, props, floor or colored rectangles. Full poses kept in their own cell with 12 percent margins. Shapes must look distinct in animation because the brush-drawn geometry changes every cell. Refined layered painterly material and firm readable silhouettes at real game sprite size, light colors on cohesive darker interiors. The silencing spell consists of midnight-blue silken fine ribbons with cobalt highlights and pale cold rim, previously shot as one thin line. No actual mouth or other body part. (1) arrival: a fine cobalt thread turns inward at a tiny invisible mouth-height anchor, kinking into an asymmetrical triangle. (2) arrival: a navy blue ribbon twists in two interlocking narrow loops and visibly draws taut to horizontal. (3) arrival: thin silk rapidly wraps into a compact tight blue-black horizontal sealing knot with visible transparent holes, long tips on each side. (4) blocked: two blue threads projected inward then fold back from an invisible plane to right. (5) blocked: crescent of thread cut into four hanging curl fragments. (6) persistent seal: small dark horizontal navy satin knot, two dim blue tails pull taut on either side. (7) loop of persistent seal: same knot pulled flatter with one uneven end and separate small highlight. (8) cessation: dark threads unlace into three downward loose ribbons and a hollow knot half-open. (9) end fully opens with slim indigo lines curling apart and few tiny ends. All effects isolated, readable near a mouth-height attachment at 12–25 pixels; don't illustrate face."
+    },
+    {
+      "id": "sheet-3",
+      "file": "source/sheet-3.png",
+      "sourceOutput": "exec-57ffda41-8907-4ca9-9773-54070f71d9e3.png",
+      "sourceSize": [
+        1263,
+        1246
+      ],
+      "sha256": "f4f1378fcf601f4ba13b3f92c3d294bf81e83e052ca724276b28055da2181a0d",
+      "transparentBackground": true,
+      "referencedSheet": null,
+      "prompt": "In this production 2D fantasy duel isolated animation asset, make exactly 9 individually hand-painted VFX poses, 3 by 3 square sprite sheet with invisible equal cells (left to right then down), true transparent RGBA background and no text, letters, cell guides, shadow halos, checker pattern, frames, weapons, hand, character, or environment. 15 percent transparent gutters in every cell, no crossing boundaries. Brush-painted texture, refined readable cutouts with several layers of color, distinctive contour changes rather than moving or recoloring the same art. One effect per cell with true empty transparent spaces within. Ink navy sealing ribbons with visible cobalt outline and small pale blue painted edges. Absolutely no mouth/face. Slots 1–3 interrupted cast near wand: a tight unfinished silken knot buckles inward; two fine navy torn threads bend apart; just two short curved blue ribbons breaking open and fading. Slots 4–6 persistent seal: small horizontal asymmetric tight ink ribbon knot with two strands stretching outward; horizontal loop holds leftmost twist as right tail curls; compact double knot pulls taut in narrow direction with brighter blue rim. Slots 7–9 expiration from mouth-height: two dark tips unwind in opposite directions, then silk loop opens and drops on one side, then broken navy threads float apart. Spatial anchor of knot always in center. Clear holes within knot. Draw isolated readable small crisp knots."
+    }
+  ],
+  "omittedCells": []
+}

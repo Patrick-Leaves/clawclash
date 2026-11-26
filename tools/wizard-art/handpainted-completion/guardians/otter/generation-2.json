@@ -1,0 +1,9 @@
+{
+  "source": "内置图片生成",
+  "date": "2026-11-26",
+  "file": "sheet-2.png",
+  "transparentBackground": true,
+  "sha256": "8f3d44cc149b31d32d9e70c3f7f876a5f39ee4a9acb5dc5695600345360f5860",
+  "referenceSha256": "cd0c62d63f16a51ac12e92d89764da1b22bb16aa893db5b823c4bd43794b64d1",
+  "prompt": "Use the attached forest-river otter sheet as the exact animal design reference. Make a brand new production sprite sheet of the same dark pewter-brown animal with rounded ears, cream throat, translucent blue droplet highlights and long tail. EXACT square 3 by 3 layout, nine independent complete right-facing paintings in equally sized invisible cells, 20% empty alpha border around every subject. Row 1: tail still materializing and one front paw appearing; alert shoulders up with raised nose; poised guard on all four feet. Row 2: dive forward braced ready to intercept; follow through with curving tail; recoil on back paws and rear up with short forepaws open. Row 3: lowered faltering chest, chin down; fully exhausted lying flat, long tail visible; animal fades from tail forward into a few short waterlike droplets. Hand-painted detailed gouache fur with subtle reflected turquoise light, realistic anatomy, no floor, no shadow, no background, no labels, no text, no marks outside cells, no grid, no fake gray checkerboard. Actual transparent RGBA. All tails and paws inside their cell."
+}

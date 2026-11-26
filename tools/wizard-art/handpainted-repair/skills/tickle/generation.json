@@ -1,0 +1,61 @@
+{
+  "date": "2026-11-26",
+  "tool": "image_gen.imagegen",
+  "mode": "built-in",
+  "spell": "tickle",
+  "records": [
+    {
+      "id": "sheet-1",
+      "file": "source/sheet-1.png",
+      "sourceOutput": "exec-2586b904-d67f-442a-bb81-76f2f069c292.png",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "sha256": "3adc3efb74686f18e8550c33c4e4e0f01f8d782756111fb965c2cdef701096e9",
+      "transparentBackground": true,
+      "referencedSheet": null,
+      "prompt": "Production native transparent RGBA hand-painted action animation sprite sheet for an original 2D three-quarter side-view wizard duel. Exactly nine isolated poses, 3 by 3 square grid, ordered left to right and top to bottom. Nine equal invisible cells, clear transparent margin all four sides of every cell, no unified composition, grids, text, labels, tiles, checker, borders, characters, hands, props, floor or backdrop. Keep all poses fully inside their own cell. Individually painted shapes and silhouettes with visible brushwork, crisp silhouettes and layered colors readable when small, subtle translucent edges, true alpha including lace holes and gutters. No repeated rotated or translated pose, no recolored generic projectile or geometric vector icons. Spell identity pink goose down with cherry blush tips, soft peach and ivory vane, painted ringed comic laughter wisps in coral. No text, symbols, actual mouth or actual bird. (1) one curved little primary feather coalesces out of four coral dashes; (2) two feather silhouettes fold together, brush wisps start a pink coil; (3) a bow of three compressed blush feathers with tiny unraveling tail. (4) flight to right, three connected distinct feather forms, small in back, broad leading quill pointing right; (5) flight with three pale pink feathers in a more upright scalloped arrangement, new wisps curling behind; (6) narrower flight with a leading elongated pinion, two bent secondary wisps; (7) feather stream opens into an asymmetric peach fluffy fan with four laughter dashes; (8) down cluster tilts into a pair of spiraling pink wisps, forked leading curl; (9) individual parts briefly overlap, one feather tip pulls the rest of the pink sparkle chain forward. Feather contours genuinely vary between consecutive poses."
+    },
+    {
+      "id": "sheet-2",
+      "file": "source/sheet-2.png",
+      "sourceOutput": "exec-d7cec604-41ca-48ff-9f55-90dbe1d3e693.png",
+      "sourceSize": [
+        1272,
+        1237
+      ],
+      "sha256": "f3bf43c3ad1250b6f63858e84bfcdb5e576b50231e34b2bfa008dca535d8a33b",
+      "transparentBackground": true,
+      "referencedSheet": null,
+      "prompt": "Native transparent RGBA hand-painted VFX action sprite sheet for an original 2D fixed-camera fantasy wizard duel. Exactly 3×3 equal invisible cells, exactly one distinct isolated painted pose per cell. Order left to right and top to bottom. All nine effects have generous fully transparent gutters and true alpha in empty holes, absolutely no backdrop, tile, letters, labels, numbers, cell lines, characters, props, floor or colored rectangles. Full poses kept in their own cell with 12 percent margins. Shapes must look distinct in animation because the brush-drawn geometry changes every cell. Refined layered painterly material and firm readable silhouettes at real game sprite size, light colors on cohesive darker interiors. The tickling charm is bright peach-pink and dusty rose feather down, curling smaller laughter wisps, subtle warm white accents. All on clear alpha. No human bodies, no typography, no faces. (1) Three individual pale pink flexible feather strokes bend around an unseen horizontal impact point, peach loop on the right. (2) contact opens like a fluttering folding fan, bright soft highlights and short scalloped laughter coils; no explosion. (3) longer horizontal plume gently curls upward, leaving two wisps at the center. (4) deflected feathers wrap back past an invisible wall from right to left, no shield pictured. (5) two thin pale feathers skirt one another into a drooping loop after being rejected. (6) tiny active status crest above forehead, two small pink rounded curls and feather bent down, nothing below it. (7) active crest perturbed; one little pink feather flips while three salmon laughter squiggles open on either side. (8) fading remnant of two drifting ivory-pink feathers and three small dots. (9) single feather breaks into tiny down filaments, low density and directional movement. Every image is one isolated effect only."
+    },
+    {
+      "id": "sheet-3",
+      "file": "source/sheet-3.png",
+      "sourceOutput": "exec-0d0b9e8b-6d90-44c6-ba84-fc4b975f2d07.png",
+      "sourceSize": [
+        1269,
+        1240
+      ],
+      "sha256": "665cdd3f0e60c03ce066f2111701852a0f3921a067f52dc302d914df2b4c1050",
+      "transparentBackground": true,
+      "referencedSheet": null,
+      "prompt": "Production clear-alpha isolated painted game sprites. Exactly nine separate cutouts in an invisible equal 3-by-3 grid, one distinct complete asset per cell and 15% clear margins at all cell edges. Everything outside the painted cutouts must be exactly 0 alpha TRANSPARENT RGBA including open internal spaces. No paper, glow cloud, fog or backdrop, no shadow, mist or colored rectangle, no grid, letters, captions, floor, character or body part. Compositing over a dark violet floor. Use only brush-painted discrete opaque strokes with fine semi-transparent antialias on cutout contours. Change the actual hand-painted pose shape between cells. Paint lively but crisp rose pink feathers, blush and peach pink paired small curl strokes with darker crimson accents, no white dust, clear air. Slots 1–3 ending: three feathers unbunch in a loose arc, two pale curved distinct pink feathers float apart, then a single crimson-tipped feather bends thin. Slots 4–6 ongoing tickle daze crest: broad dusty rose feather and two little solid pink curl shapes, alternating bent curls with clear asymmetric negative space, then two split pale pink quill shapes with short curled squiggles. Slots 7–9 natural finish: pale pink feather curled into a hook with one swing dash, single blush feather visibly breaks into two textured pieces, then only two tiny isolated pink down flecks remain. No light or particles except actual sharply bounded brush-painted feather forms and discrete rose dashes."
+    }
+  ],
+  "omittedCells": [
+    {
+      "stage": "flight",
+      "sheet": 1,
+      "slot": 8,
+      "reason": "tickle/1/8 原画边缘或有效绘画异常 {\"edge\":24,\"visible\":91164,\"effective\":37075,\"opaque\":28014,\"cell\":[418,836,418,418]}"
+    },
+    {
+      "stage": "flight",
+      "sheet": 1,
+      "slot": 9,
+      "reason": "tickle/1/9 原画边缘或有效绘画异常 {\"edge\":22,\"visible\":77345,\"effective\":29581,\"opaque\":23938,\"cell\":[836,836,418,418]}"
+    }
+  ]
+}

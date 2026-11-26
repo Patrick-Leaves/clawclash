@@ -1,0 +1,48 @@
+{
+  "date": "2026-11-26",
+  "tool": "image_gen.imagegen",
+  "mode": "built-in",
+  "spell": "shadowblade",
+  "records": [
+    {
+      "id": "sheet-1",
+      "file": "source/sheet-1.png",
+      "sourceOutput": "exec-bab22e7c-b127-48e1-bbcd-5c21bc3c68dc.png",
+      "sourceSize": [
+        1290,
+        1219
+      ],
+      "sha256": "b78875558a8093e46a1cc7dec4c8ec77520b692dc49eea05050886ffb4b16d07",
+      "transparentBackground": true,
+      "referencedSheet": null,
+      "prompt": "Production native transparent RGBA hand-painted action animation sprite sheet for an original 2D three-quarter side-view wizard duel. Exactly nine isolated poses, 3 by 3 square grid, ordered left to right and top to bottom. Nine equal invisible cells, clear transparent margin all four sides of every cell, no unified composition, grids, text, labels, tiles, checker, borders, characters, hands, props, floor or backdrop. Keep all poses fully inside their own cell. Individually painted shapes and silhouettes with visible brushwork, crisp silhouettes and layered colors readable when small, subtle translucent edges, true alpha including lace holes and gutters. No repeated rotated or translated pose, no recolored generic projectile or geometric vector icons. Spell identity low-saturation translucent steel-gray and pale smoke blades, desaturated reddish-violet only as faint accents, crisp hard cutting edge, semi-transparent on all flanks. Bloodless magical fantasy effect, no red wound, no gore, no bodies, faded charcoal/grey visible on dark via silver edge. (1) a pair of broken narrow curved graphite marks gathers, deliberately not a sword; (2) delicate silvery wisps trace two separated diagonal cutting contours; (3) smoky brushed needle has one hidden steel-gray shine; (4) darting right, two diagonal spaced slash contours stand at different angles but don't intersect; (5) one longer fading curve with a crisp short bright edge leading right and one smoky pale crossing hairline; (6) transparent gray blade splits into two narrow sharp crescents; (7) sweeps angle down-right, several thin convex silhouettes at different lengths; (8) ghostlike slashes weave together but do not yet cross fully; (9) long upper and lower narrow slicing hollows pointing right, nearly transparent midtone but crisp silver edge. Paint independent contours in every cell."
+    },
+    {
+      "id": "sheet-2",
+      "file": "source/sheet-2.png",
+      "sourceOutput": "exec-337a3607-de5f-4e32-b43d-2b9937a5956d.png",
+      "sourceSize": [
+        1269,
+        1240
+      ],
+      "sha256": "3b7870e29116dd512fce32136327bb3ae62fd06cea280bd50bd315461bd83aa5",
+      "transparentBackground": true,
+      "referencedSheet": null,
+      "prompt": "Create a production clear-alpha VFX sprite sheet. Exactly nine isolated hand painted metallic charcoal calligraphic slash effects, arranged as an invisible 3x3 grid, one compact effect per equal square cell only. The background and every part outside each sharp cutout is absolutely clear fully TRANSPARENT RGBA with alpha exactly 0. No paper, glow, clouds, fog, wash, dust backdrop, checker, labels, grids, text or people. This goes over a dark purple game floor. Keep 15% clear alpha margin on all four edges of every cell. Opaque pencil-thin graphite/metallic brush strokes with silver rim are painted only in a few thin discrete contours, important see-through clear holes in every effect and intentional negative space, no atmospheric art. Individual changing shapes. (1) two angular graphite-gray razor crescents form a graceful X, sharply pointed; (2) two wide crossing crescents break edge at the intersection and start peeling away; (3) X splits into two short pale broken slash contours with sharp paint texture and airy spacing; (4) two gray thin slashes dissipate at an invisible plane on right and curl off to left; (5) three counter-directional tiny silver tapered shreds rebound; (6) simple low-saturation single short diagonal tapered gray slash, small holding shape; (7) two smaller separated curved pale lines, small holding shape, no tint in the gap; (8) long curved graphite crossing splits in the middle and pulls parts apart; (9) final two tiny silver angled dashes with cold tip and one separate little fleck. Not swords, no blood or red. The artwork is spare and there are absolutely no extra translucent blobs, flares or backdrops."
+    },
+    {
+      "id": "sheet-3",
+      "file": "source/sheet-3.png",
+      "sourceOutput": "exec-e2635406-bf0c-4e73-9f89-bb684c4ef8ca.png",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "sha256": "f89158e74229b09ada87b50019d3f7d0e33b61b39258c9a572793116d5d2309b",
+      "transparentBackground": true,
+      "referencedSheet": null,
+      "prompt": "In this production 2D fantasy duel isolated animation asset, make exactly 9 individually hand-painted VFX poses, 3 by 3 square sprite sheet with invisible equal cells (left to right then down), true transparent RGBA background and no text, letters, cell guides, shadow halos, checker pattern, frames, weapons, hand, character, or environment. 15 percent transparent gutters in every cell, no crossing boundaries. Brush-painted texture, refined readable cutouts with several layers of color, distinctive contour changes rather than moving or recoloring the same art. One effect per cell with true empty transparent spaces within. Low saturation, near invisible fantasy cut-shadows as silver brushed crescents and smoky transparent charcoal slashes, no red, no blood, no wounds. Slots 1–3 interrupted cast: two narrow graphite cuts break apart at invisible point, one crescent wrinkles into transparent wisps, then only two pencil-fine short marks left. Slots 4–6 lasting mark: small single slant drawn from a graphite thin curve and narrow highlight; shorter paired slashes stagger with empty center; long translucent cut marked by dry pale edge along one side. Slots 7–9 cut fades: thin arcs lift apart from their crossing point; one pale smoky arc sweeps away leaving gossamer trails; last two dim violet-gray strands fade. True clear alpha around all. Distinct naturally changing thin shapes, no objects."
+    }
+  ],
+  "omittedCells": []
+}

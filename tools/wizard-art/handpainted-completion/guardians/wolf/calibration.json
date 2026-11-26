@@ -1,0 +1,1406 @@
+{
+  "poses": {
+    "1/1": {
+      "cell": [
+        0,
+        0,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        68,
+        103,
+        266,
+        226
+      ],
+      "alpha": {
+        "transparent": 104539,
+        "translucent": 70163,
+        "opaque": 22,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        207,
+        315
+      ],
+      "contact": [
+        320,
+        154
+      ],
+      "pawNear": [
+        277,
+        315
+      ],
+      "pawFar": [
+        138,
+        309
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          625,
+          351
+        ],
+        "pawNear": [
+          582,
+          512
+        ],
+        "pawFar": [
+          443,
+          506
+        ]
+      },
+      "trim": [
+        373,
+        300,
+        266,
+        226
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/wolf/sheet-1.png",
+      "sha256": "07130c08cb9b1f2ba25caf8553e8aea402190b1b27a911b0f797f47204dfa4e8"
+    },
+    "1/2": {
+      "cell": [
+        418,
+        0,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        463,
+        143,
+        283,
+        187
+      ],
+      "alpha": {
+        "transparent": 112378,
+        "translucent": 62330,
+        "opaque": 16,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        206,
+        315
+      ],
+      "contact": [
+        315,
+        207
+      ],
+      "pawNear": [
+        281,
+        314
+      ],
+      "pawFar": [
+        124,
+        306
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          621,
+          404
+        ],
+        "pawNear": [
+          587,
+          511
+        ],
+        "pawFar": [
+          430,
+          503
+        ]
+      },
+      "trim": [
+        351,
+        340,
+        283,
+        187
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/wolf/sheet-1.png",
+      "sha256": "07130c08cb9b1f2ba25caf8553e8aea402190b1b27a911b0f797f47204dfa4e8"
+    },
+    "1/3": {
+      "cell": [
+        836,
+        0,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        864,
+        164,
+        347,
+        162
+      ],
+      "alpha": {
+        "transparent": 112307,
+        "translucent": 62387,
+        "opaque": 30,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        216,
+        315
+      ],
+      "contact": [
+        347,
+        244
+      ],
+      "pawNear": [
+        352,
+        311
+      ],
+      "pawFar": [
+        77,
+        302
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          643,
+          441
+        ],
+        "pawNear": [
+          648,
+          508
+        ],
+        "pawFar": [
+          373,
+          499
+        ]
+      },
+      "trim": [
+        324,
+        361,
+        347,
+        162
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/wolf/sheet-1.png",
+      "sha256": "07130c08cb9b1f2ba25caf8553e8aea402190b1b27a911b0f797f47204dfa4e8"
+    },
+    "1/4": {
+      "cell": [
+        0,
+        418,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        49,
+        546,
+        306,
+        193
+      ],
+      "alpha": {
+        "transparent": 95801,
+        "translucent": 78918,
+        "opaque": 5,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        211,
+        322
+      ],
+      "contact": [
+        328,
+        204
+      ],
+      "pawNear": [
+        254,
+        277
+      ],
+      "pawFar": [
+        194,
+        279
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          629,
+          394
+        ],
+        "pawNear": [
+          555,
+          467
+        ],
+        "pawFar": [
+          495,
+          469
+        ]
+      },
+      "trim": [
+        350,
+        318,
+        306,
+        193
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/wolf/sheet-1.png",
+      "sha256": "07130c08cb9b1f2ba25caf8553e8aea402190b1b27a911b0f797f47204dfa4e8"
+    },
+    "1/5": {
+      "cell": [
+        418,
+        418,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        432,
+        539,
+        366,
+        177
+      ],
+      "alpha": {
+        "transparent": 93382,
+        "translucent": 81322,
+        "opaque": 20,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        208,
+        317
+      ],
+      "contact": [
+        352,
+        182
+      ],
+      "pawNear": [
+        355,
+        271
+      ],
+      "pawFar": [
+        82,
+        271
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          656,
+          377
+        ],
+        "pawNear": [
+          659,
+          466
+        ],
+        "pawFar": [
+          386,
+          466
+        ]
+      },
+      "trim": [
+        318,
+        316,
+        366,
+        177
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/wolf/sheet-1.png",
+      "sha256": "07130c08cb9b1f2ba25caf8553e8aea402190b1b27a911b0f797f47204dfa4e8"
+    },
+    "1/6": {
+      "cell": [
+        836,
+        418,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        901,
+        505,
+        270,
+        244
+      ],
+      "alpha": {
+        "transparent": 89824,
+        "translucent": 84876,
+        "opaque": 24,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        218,
+        313
+      ],
+      "contact": [
+        285,
+        126
+      ],
+      "pawNear": [
+        304,
+        261
+      ],
+      "pawFar": [
+        177,
+        303
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          579,
+          325
+        ],
+        "pawNear": [
+          598,
+          460
+        ],
+        "pawFar": [
+          471,
+          502
+        ]
+      },
+      "trim": [
+        359,
+        286,
+        270,
+        244
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/wolf/sheet-1.png",
+      "sha256": "07130c08cb9b1f2ba25caf8553e8aea402190b1b27a911b0f797f47204dfa4e8"
+    },
+    "1/7": {
+      "cell": [
+        0,
+        836,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        68,
+        946,
+        271,
+        182
+      ],
+      "alpha": {
+        "transparent": 97636,
+        "translucent": 77057,
+        "opaque": 31,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        213,
+        283
+      ],
+      "contact": [
+        302,
+        232
+      ],
+      "pawNear": [
+        289,
+        275
+      ],
+      "pawFar": [
+        117,
+        270
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          601,
+          461
+        ],
+        "pawNear": [
+          588,
+          504
+        ],
+        "pawFar": [
+          416,
+          499
+        ]
+      },
+      "trim": [
+        367,
+        339,
+        271,
+        182
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/wolf/sheet-1.png",
+      "sha256": "07130c08cb9b1f2ba25caf8553e8aea402190b1b27a911b0f797f47204dfa4e8"
+    },
+    "1/8": {
+      "cell": [
+        418,
+        836,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        483,
+        967,
+        272,
+        163
+      ],
+      "alpha": {
+        "transparent": 104314,
+        "translucent": 70382,
+        "opaque": 28,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        204,
+        282
+      ],
+      "contact": [
+        301,
+        252
+      ],
+      "pawNear": [
+        282,
+        276
+      ],
+      "pawFar": [
+        144,
+        275
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          609,
+          482
+        ],
+        "pawNear": [
+          590,
+          506
+        ],
+        "pawFar": [
+          452,
+          505
+        ]
+      },
+      "trim": [
+        373,
+        361,
+        272,
+        163
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/wolf/sheet-1.png",
+      "sha256": "07130c08cb9b1f2ba25caf8553e8aea402190b1b27a911b0f797f47204dfa4e8"
+    },
+    "1/9": {
+      "cell": [
+        836,
+        836,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        895,
+        944,
+        286,
+        183
+      ],
+      "alpha": {
+        "transparent": 103574,
+        "translucent": 71143,
+        "opaque": 7,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        216,
+        282
+      ],
+      "contact": [
+        332,
+        224
+      ],
+      "pawNear": [
+        302,
+        277
+      ],
+      "pawFar": [
+        144,
+        272
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          628,
+          454
+        ],
+        "pawNear": [
+          598,
+          507
+        ],
+        "pawFar": [
+          440,
+          502
+        ]
+      },
+      "trim": [
+        355,
+        338,
+        286,
+        183
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/wolf/sheet-1.png",
+      "sha256": "07130c08cb9b1f2ba25caf8553e8aea402190b1b27a911b0f797f47204dfa4e8"
+    },
+    "2/1": {
+      "cell": [
+        0,
+        0,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        46,
+        167,
+        319,
+        159
+      ],
+      "alpha": {
+        "transparent": 134238,
+        "translucent": 40485,
+        "opaque": 1,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        201,
+        316
+      ],
+      "contact": [
+        352,
+        255
+      ],
+      "pawNear": [
+        328,
+        310
+      ],
+      "pawFar": [
+        125,
+        295
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          663,
+          451
+        ],
+        "pawNear": [
+          639,
+          506
+        ],
+        "pawFar": [
+          436,
+          491
+        ]
+      },
+      "trim": [
+        357,
+        363,
+        319,
+        159
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/wolf/sheet-2.png",
+      "sha256": "3a83930cfff2c550a6c6e7f8e2e1ab2c2e24522cef38506179fa8f454c1c5ba4"
+    },
+    "2/2": {
+      "cell": [
+        418,
+        0,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        456,
+        110,
+        321,
+        214
+      ],
+      "alpha": {
+        "transparent": 122368,
+        "translucent": 52340,
+        "opaque": 16,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        228,
+        313
+      ],
+      "contact": [
+        343,
+        151
+      ],
+      "pawNear": [
+        331,
+        310
+      ],
+      "pawFar": [
+        104,
+        308
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          627,
+          350
+        ],
+        "pawNear": [
+          615,
+          509
+        ],
+        "pawFar": [
+          388,
+          507
+        ]
+      },
+      "trim": [
+        322,
+        309,
+        321,
+        214
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/wolf/sheet-2.png",
+      "sha256": "3a83930cfff2c550a6c6e7f8e2e1ab2c2e24522cef38506179fa8f454c1c5ba4"
+    },
+    "2/3": {
+      "cell": [
+        836,
+        0,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        872,
+        109,
+        332,
+        219
+      ],
+      "alpha": {
+        "transparent": 127157,
+        "translucent": 47555,
+        "opaque": 12,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        211,
+        315
+      ],
+      "contact": [
+        349,
+        163
+      ],
+      "pawNear": [
+        342,
+        310
+      ],
+      "pawFar": [
+        105,
+        308
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          650,
+          360
+        ],
+        "pawNear": [
+          643,
+          507
+        ],
+        "pawFar": [
+          406,
+          505
+        ]
+      },
+      "trim": [
+        337,
+        306,
+        332,
+        219
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/wolf/sheet-2.png",
+      "sha256": "3a83930cfff2c550a6c6e7f8e2e1ab2c2e24522cef38506179fa8f454c1c5ba4"
+    },
+    "2/4": {
+      "cell": [
+        0,
+        418,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        34,
+        540,
+        345,
+        190
+      ],
+      "alpha": {
+        "transparent": 125588,
+        "translucent": 49088,
+        "opaque": 48,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        217,
+        300
+      ],
+      "contact": [
+        334,
+        226
+      ],
+      "pawNear": [
+        345,
+        288
+      ],
+      "pawFar": [
+        84,
+        289
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          629,
+          438
+        ],
+        "pawNear": [
+          640,
+          500
+        ],
+        "pawFar": [
+          379,
+          501
+        ]
+      },
+      "trim": [
+        329,
+        334,
+        345,
+        190
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/wolf/sheet-2.png",
+      "sha256": "3a83930cfff2c550a6c6e7f8e2e1ab2c2e24522cef38506179fa8f454c1c5ba4"
+    },
+    "2/5": {
+      "cell": [
+        418,
+        418,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        459,
+        496,
+        313,
+        233
+      ],
+      "alpha": {
+        "transparent": 119125,
+        "translucent": 55582,
+        "opaque": 17,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        243,
+        299
+      ],
+      "contact": [
+        330,
+        158
+      ],
+      "pawNear": [
+        309,
+        285
+      ],
+      "pawFar": [
+        155,
+        283
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          599,
+          371
+        ],
+        "pawNear": [
+          578,
+          498
+        ],
+        "pawFar": [
+          424,
+          496
+        ]
+      },
+      "trim": [
+        310,
+        291,
+        313,
+        233
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/wolf/sheet-2.png",
+      "sha256": "3a83930cfff2c550a6c6e7f8e2e1ab2c2e24522cef38506179fa8f454c1c5ba4"
+    },
+    "2/6": {
+      "cell": [
+        836,
+        418,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        889,
+        492,
+        308,
+        242
+      ],
+      "alpha": {
+        "transparent": 122967,
+        "translucent": 51733,
+        "opaque": 24,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        218,
+        300
+      ],
+      "contact": [
+        298,
+        105
+      ],
+      "pawNear": [
+        323,
+        185
+      ],
+      "pawFar": [
+        234,
+        295
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          592,
+          317
+        ],
+        "pawNear": [
+          617,
+          397
+        ],
+        "pawFar": [
+          528,
+          507
+        ]
+      },
+      "trim": [
+        347,
+        286,
+        308,
+        242
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/wolf/sheet-2.png",
+      "sha256": "3a83930cfff2c550a6c6e7f8e2e1ab2c2e24522cef38506179fa8f454c1c5ba4"
+    },
+    "2/7": {
+      "cell": [
+        0,
+        836,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        56,
+        933,
+        290,
+        190
+      ],
+      "alpha": {
+        "transparent": 127842,
+        "translucent": 46864,
+        "opaque": 18,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        209,
+        273
+      ],
+      "contact": [
+        325,
+        214
+      ],
+      "pawNear": [
+        315,
+        267
+      ],
+      "pawFar": [
+        126,
+        272
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          628,
+          453
+        ],
+        "pawNear": [
+          618,
+          506
+        ],
+        "pawFar": [
+          429,
+          511
+        ]
+      },
+      "trim": [
+        359,
+        336,
+        290,
+        190
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/wolf/sheet-2.png",
+      "sha256": "3a83930cfff2c550a6c6e7f8e2e1ab2c2e24522cef38506179fa8f454c1c5ba4"
+    },
+    "2/8": {
+      "cell": [
+        418,
+        836,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        462,
+        974,
+        328,
+        144
+      ],
+      "alpha": {
+        "transparent": 136159,
+        "translucent": 38562,
+        "opaque": 3,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        225,
+        272
+      ],
+      "contact": [
+        355,
+        252
+      ],
+      "pawNear": [
+        321,
+        265
+      ],
+      "pawFar": [
+        113,
+        266
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          642,
+          492
+        ],
+        "pawNear": [
+          608,
+          505
+        ],
+        "pawFar": [
+          400,
+          506
+        ]
+      },
+      "trim": [
+        331,
+        378,
+        328,
+        144
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/wolf/sheet-2.png",
+      "sha256": "3a83930cfff2c550a6c6e7f8e2e1ab2c2e24522cef38506179fa8f454c1c5ba4"
+    },
+    "2/9": {
+      "cell": [
+        836,
+        836,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        889,
+        943,
+        300,
+        176
+      ],
+      "alpha": {
+        "transparent": 137472,
+        "translucent": 37249,
+        "opaque": 3,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        214,
+        272
+      ],
+      "contact": [
+        346,
+        191
+      ],
+      "pawNear": [
+        297,
+        266
+      ],
+      "pawFar": [
+        128,
+        260
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          644,
+          431
+        ],
+        "pawNear": [
+          595,
+          506
+        ],
+        "pawFar": [
+          426,
+          500
+        ]
+      },
+      "trim": [
+        351,
+        347,
+        300,
+        176
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/wolf/sheet-2.png",
+      "sha256": "3a83930cfff2c550a6c6e7f8e2e1ab2c2e24522cef38506179fa8f454c1c5ba4"
+    }
+  },
+  "phases": {
+    "form": {
+      "loop": false,
+      "frames": [
+        {
+          "id": "2/1",
+          "durationMs": 60
+        },
+        {
+          "id": "2/1",
+          "durationMs": 60
+        },
+        {
+          "id": "1/1",
+          "durationMs": 60
+        },
+        {
+          "id": "1/1",
+          "durationMs": 60
+        },
+        {
+          "id": "2/2",
+          "durationMs": 60
+        },
+        {
+          "id": "2/3",
+          "durationMs": 60
+        }
+      ]
+    },
+    "guard": {
+      "loop": true,
+      "frames": [
+        {
+          "id": "1/2",
+          "durationMs": 90
+        },
+        {
+          "id": "1/2",
+          "durationMs": 90
+        },
+        {
+          "id": "2/2",
+          "durationMs": 90
+        },
+        {
+          "id": "2/3",
+          "durationMs": 90
+        },
+        {
+          "id": "2/3",
+          "durationMs": 90
+        },
+        {
+          "id": "2/2",
+          "durationMs": 90
+        }
+      ]
+    },
+    "intercept": {
+      "loop": false,
+      "frames": [
+        {
+          "id": "1/3",
+          "durationMs": 21.666666666666668
+        },
+        {
+          "id": "1/3",
+          "durationMs": 21.666666666666668
+        },
+        {
+          "id": "2/4",
+          "durationMs": 21.666666666666668
+        },
+        {
+          "id": "2/4",
+          "durationMs": 21.666666666666668
+        },
+        {
+          "id": "1/4",
+          "durationMs": 21.666666666666668
+        },
+        {
+          "id": "2/5",
+          "durationMs": 21.666666666666668
+        }
+      ]
+    },
+    "charge": {
+      "loop": true,
+      "frames": [
+        {
+          "id": "1/4",
+          "durationMs": 44
+        },
+        {
+          "id": "1/5",
+          "durationMs": 44
+        },
+        {
+          "id": "1/5",
+          "durationMs": 44
+        },
+        {
+          "id": "1/6",
+          "durationMs": 44
+        },
+        {
+          "id": "1/6",
+          "durationMs": 44
+        },
+        {
+          "id": "2/5",
+          "durationMs": 44
+        }
+      ]
+    },
+    "hit": {
+      "loop": false,
+      "frames": [
+        {
+          "id": "1/7",
+          "durationMs": 28.333333333333332
+        },
+        {
+          "id": "1/7",
+          "durationMs": 28.333333333333332
+        },
+        {
+          "id": "2/6",
+          "durationMs": 28.333333333333332
+        },
+        {
+          "id": "2/6",
+          "durationMs": 28.333333333333332
+        },
+        {
+          "id": "2/7",
+          "durationMs": 28.333333333333332
+        },
+        {
+          "id": "2/7",
+          "durationMs": 28.333333333333332
+        }
+      ]
+    },
+    "exhaust": {
+      "loop": false,
+      "frames": [
+        {
+          "id": "2/7",
+          "durationMs": 41.666666666666664
+        },
+        {
+          "id": "2/7",
+          "durationMs": 41.666666666666664
+        },
+        {
+          "id": "1/8",
+          "durationMs": 41.666666666666664
+        },
+        {
+          "id": "1/8",
+          "durationMs": 41.666666666666664
+        },
+        {
+          "id": "2/8",
+          "durationMs": 41.666666666666664
+        },
+        {
+          "id": "2/8",
+          "durationMs": 41.666666666666664
+        }
+      ]
+    },
+    "end": {
+      "loop": false,
+      "frames": [
+        {
+          "id": "2/8",
+          "durationMs": 60
+        },
+        {
+          "id": "2/8",
+          "durationMs": 60
+        },
+        {
+          "id": "1/9",
+          "durationMs": 60
+        },
+        {
+          "id": "1/9",
+          "durationMs": 60
+        },
+        {
+          "id": "2/9",
+          "durationMs": 60
+        },
+        {
+          "id": "2/9",
+          "durationMs": 60
+        }
+      ]
+    }
+  },
+  "rootAnchor": [
+    512,
+    512
+  ],
+  "sourceSize": [
+    1024,
+    1024
+  ],
+  "density": 4.45
+}

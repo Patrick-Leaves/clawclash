@@ -1,0 +1,80 @@
+{
+  "revision": "wizard-handpainted-guardian-completion-2026-11-26-v1/deer",
+  "sourceSize": [
+    192,
+    128
+  ],
+  "rootAnchor": [
+    96,
+    112
+  ],
+  "sourcePages": [
+    {
+      "id": "p0",
+      "size": [
+        1024,
+        432
+      ],
+      "url": "/games/wizard/sprites/handpainted-guardian-deer-motion-v1-p0.png?v=wizard-handpainted-motion-2026-11-14-v1-2e9ab18fbc6b",
+      "sha256": "2e9ab18fbc6b0b8b31e9f0e401c637bdfd75c4dde03037dffa71d6c2ac282886"
+    }
+  ],
+  "hit": {
+    "loop": false,
+    "frames": [
+      {
+        "id": "intercept/4",
+        "durationMs": 28.333333333333332
+      },
+      {
+        "id": "intercept/5",
+        "durationMs": 28.333333333333332
+      },
+      {
+        "id": "intercept/6",
+        "durationMs": 28.333333333333332
+      },
+      {
+        "id": "intercept/7",
+        "durationMs": 28.333333333333332
+      },
+      {
+        "id": "guard/0",
+        "durationMs": 28.333333333333332
+      },
+      {
+        "id": "guard/1",
+        "durationMs": 28.333333333333332
+      }
+    ]
+  },
+  "exhaust": {
+    "loop": false,
+    "frames": [
+      {
+        "id": "intercept/6",
+        "durationMs": 41.666666666666664
+      },
+      {
+        "id": "intercept/7",
+        "durationMs": 41.666666666666664
+      },
+      {
+        "id": "end/4",
+        "durationMs": 41.666666666666664
+      },
+      {
+        "id": "end/5",
+        "durationMs": 41.666666666666664
+      },
+      {
+        "id": "end/6",
+        "durationMs": 41.666666666666664
+      },
+      {
+        "id": "end/7",
+        "durationMs": 41.666666666666664
+      }
+    ]
+  }
+}

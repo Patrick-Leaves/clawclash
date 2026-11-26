@@ -1,0 +1,48 @@
+{
+  "date": "2026-11-26",
+  "tool": "image_gen.imagegen",
+  "mode": "built-in",
+  "spell": "impede",
+  "records": [
+    {
+      "id": "sheet-1",
+      "file": "source/sheet-1.png",
+      "sourceOutput": "exec-26de109c-f395-4cf4-a829-26bcac7fdd14.png",
+      "sourceSize": [
+        1278,
+        1230
+      ],
+      "sha256": "34a3e0bc0e4b4ec9bfebaecefc647c0dd15c17c9bac0438718aafc2c25240d11",
+      "transparentBackground": true,
+      "referencedSheet": null,
+      "prompt": "Production native transparent RGBA hand-painted action animation sprite sheet for an original 2D three-quarter side-view wizard duel. Exactly nine isolated poses, 3 by 3 square grid, ordered left to right and top to bottom. Nine equal invisible cells, clear transparent margin all four sides of every cell, no unified composition, grids, text, labels, tiles, checker, borders, characters, hands, props, floor or backdrop. Keep all poses fully inside their own cell. Individually painted shapes and silhouettes with visible brushwork, crisp silhouettes and layered colors readable when small, subtle translucent edges, true alpha including lace holes and gutters. No repeated rotated or translated pose, no recolored generic projectile or geometric vector icons. Spell identity majestic textured amethyst pressure waves with weathered deep violet and lilac rounded edge, transparent dark holes. No full disc, gas, flame or lightning. All launches face right. (1) tiny irregular inward violet coil made of open rings; (2) two nearly joined purple half rings compress, wisps drawn into their common axis; (3) small amethyst elliptical pressure rings stacked tightly so visible through their centers; (4) ordered train of three narrow concentric rings moves right, a bright small leading ring and broad fading rim; (5) two brighter oval rings open while a ragged wavering ring remains behind; (6) a broad purple ring buckles into a scalloped uneven oval under pressure, two faint trailing rings; (7) uneven wave divides across two different planes, trail has chipped amethyst segments; (8) pulsating parallel waveforms stretch behind a central empty oval portal, finer lilac edges; (9) leading rim splits into three uneven slanted crescent fragments with a complete smaller bright wave behind. Make each shape high contrast and clear at small size, leaving fully empty centers and transparent cell gutters."
+    },
+    {
+      "id": "sheet-2",
+      "file": "source/sheet-2.png",
+      "sourceOutput": "exec-40754b80-eaad-48eb-854f-40c49950166a.png",
+      "sourceSize": [
+        1312,
+        1199
+      ],
+      "sha256": "e1d4eb6d3fc66a69bf645bb8b43f32e5322576d83eb21bbc779bf83eb7378cbc",
+      "transparentBackground": true,
+      "referencedSheet": null,
+      "prompt": "Native transparent RGBA hand-painted VFX action sprite sheet for an original 2D fixed-camera fantasy wizard duel. Exactly 3×3 equal invisible cells, exactly one distinct isolated painted pose per cell. Order left to right and top to bottom. All nine effects have generous fully transparent gutters and true alpha in empty holes, absolutely no backdrop, tile, letters, labels, numbers, cell lines, characters, props, floor or colored rectangles. Full poses kept in their own cell with 12 percent margins. Shapes must look distinct in animation because the brush-drawn geometry changes every cell. Refined layered painterly material and firm readable silhouettes at real game sprite size, light colors on cohesive darker interiors. The slowing charm is violet/amethyst rings with translucent open centers and weathered purple brush edges, never flames. (1) contact compression: wide central amethyst oval collapses at the middle-left side, sharp lines push right and small fragments go right; (2) contact knockback: a wide flat bloom of three powerful near-parallel pressure rings moving right, with small purple angular flecks pointing back; (3) contact after-wave: thinned edges funnel outward toward right while the center remains clear. (4) barrier catch at right: returning purple crescents with crushed crest and left-moving particles. (5) deflected remnants curl back into three angular lilac hooks. (6) slowing status at feet: a horizontal pressed ellipse with a central clear hole, high paint detail, quiet bottom ridge. (7) slowing wide ground ring with one side visibly cracked and two echo ellipses not centered exactly, calm violet lower edge and designed for root at center. (8) expiration: violet ellipse falls apart into three low separate luminous curving arcs. (9) only four small crescent streaks remain, stretched away on the right. All ellipses contain clear empty alpha in the middle."
+    },
+    {
+      "id": "sheet-3",
+      "file": "source/sheet-3.png",
+      "sourceOutput": "exec-990d0d3f-ddb8-458e-ab70-c11b5d45591e.png",
+      "sourceSize": [
+        1263,
+        1245
+      ],
+      "sha256": "129788216512d7c238e9ef9deba1ed1c1c428f9e555bedc55314e98e768b2188",
+      "transparentBackground": true,
+      "referencedSheet": null,
+      "prompt": "In this production 2D fantasy duel isolated animation asset, make exactly 9 individually hand-painted VFX poses, 3 by 3 square sprite sheet with invisible equal cells (left to right then down), true transparent RGBA background and no text, letters, cell guides, shadow halos, checker pattern, frames, weapons, hand, character, or environment. 15 percent transparent gutters in every cell, no crossing boundaries. Brush-painted texture, refined readable cutouts with several layers of color, distinctive contour changes rather than moving or recoloring the same art. One effect per cell with true empty transparent spaces within. Violet amethyst pressure ripple charm as ovals and open rings, no electricity or fire. Slots 1–3 projectile ending: three purple ripples collapse inward toward transparent point; compressed concentric oval blows into two curved slabs, empty center; bent amethyst ridges fold apart into flecks. Slots 4–6 persistent slow at foot level: flattened open violet loop passes along ground with asymmetric edge; two parallel pressed ellipses with bright shimmering lower side; weathered purple ring as two interlaced broken arcs, all horizontally laid flat. Slots 7–9 status ending at foot level: broad ellipse opens widely into two opposite waves, bright purple upper edge; individual lilac crescents lose sync and separate; three tiny low purple waves slowly fade. Every effect stays inside cell, paint contrast for dark stage."
+    }
+  ],
+  "omittedCells": []
+}

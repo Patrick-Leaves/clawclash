@@ -1,0 +1,48 @@
+{
+  "date": "2026-11-26",
+  "tool": "image_gen.imagegen",
+  "mode": "built-in",
+  "spell": "shatter",
+  "records": [
+    {
+      "id": "sheet-1",
+      "file": "source/sheet-1.png",
+      "sourceOutput": "exec-15419c32-0125-4bd8-b7b3-17933686ca8e.png",
+      "sourceSize": [
+        1536,
+        1024
+      ],
+      "sha256": "4822966e4e6059f546864ca0199b6fa8e268699f1746138b756530eaac284306",
+      "transparentBackground": true,
+      "referencedSheet": null,
+      "prompt": "Create a production clear-alpha isolated VFX sprite sheet. Exactly nine isolated glass effects, arranged as an invisible 3x3 grid, one compact effect per equal square cell, color is only on the actual isolated sharply cut crystal shapes. Entire outside of assets, between and inside the broken glass shards is fully TRANSPARENT RGBA with alpha exactly 0. No WHITE PAPER, no glow cloud, no shadows, no white brush wash, absolutely no light backdrop or environment, no floor, checker, labels, grids, borders, text or people. This will be composited as game animation over a dark violet floor. Keep 15% clear margins on on all four sides of every cell. Transparent pixels directly meet the tightly painted edges. Crisp non-vector hand-painted layered cobalt and teal blue faceted mineral-glass shards with chalk-white edges painted only onto colored glass, no luminous aura or snow. Cells 1–3 charge the glass spell (separate wedge slivers forming a compact center, several separated thick angular shards converging on visible center, tighter faceted blue core with two curved angular pieces). Cells 4–9 show six genuinely different flight poses of the compact cobalt glass sphere spell, each poised right, colored globe and several deep blue geometric shards orbiting freely in EMPTY air. Every cell has different position and angle of glass shards around body of sphere, which is faceted and opaque in darker cobalt blues. No radial glow or white space inside shards, only their thin pale lit edges. Use strong saturated blue and azure individual planes and palette. Clear underlying negative space between each separate shard and the central sphere."
+    },
+    {
+      "id": "sheet-2",
+      "file": "source/sheet-2.png",
+      "sourceOutput": "exec-4991fddc-5466-4ad3-a693-41f51eaf9fb5.png",
+      "sourceSize": [
+        1267,
+        1241
+      ],
+      "sha256": "51ea2cb475bb947267b7731db890ff94821530ac548ff53603b70cc671a2c851",
+      "transparentBackground": true,
+      "referencedSheet": null,
+      "prompt": "Native transparent RGBA hand-painted VFX action sprite sheet for an original 2D fixed-camera fantasy wizard duel. Exactly 3×3 equal invisible cells, exactly one distinct isolated painted pose per cell. Order left to right and top to bottom. All nine effects have generous fully transparent gutters and true alpha in empty holes, absolutely no backdrop, tile, letters, labels, numbers, cell lines, characters, props, floor or colored rectangles. Full poses kept in their own cell with 12 percent margins. Shapes must look distinct in animation because the brush-drawn geometry changes every cell. Refined layered painterly material and firm readable silhouettes at real game sprite size, light colors on cohesive darker interiors. The shattering charm is blue-white fractured porcelain glass with chunky faceted splinters, no ice spikes from ground, no snowflake and no continuous flame. Contact deeply directional, every pose a visibly different shape. (1) small dense white crystalline core cracks into two uneven halves and five shards; (2) expanding cold white center with flat blue triangular fragments of several purposeful sizes; (3) now the core collapses and shards move away radially toward right and lower side; (4) blocked: flat compressed blue impact spray spreads a fan to the left, chips pulled backward; (5) blocked: three long angular fragments and two short points break away from the invisible vertical impact plane; (6) contact aftermath: varied isometric shards disperse leaving fully empty center; (7) range end: cold glowing core dims and falls apart into angled plates without a flash; (8) range end motion: faint blue emptiness at center, four irregular smaller fragments slant down-right; (9) just three angular icy-white and navy porcelain chips fading, small trails. Moderately restrained dry brushed pale blue texture, not a generic circular fireball."
+    },
+    {
+      "id": "sheet-3",
+      "file": "source/sheet-3.png",
+      "sourceOutput": "exec-9d0b2811-7275-45fc-a718-501d8c3e6bd1.png",
+      "sourceSize": [
+        1261,
+        1247
+      ],
+      "sha256": "6fff6a817697c96c1b4516e45cdb13a834efc09de728447b07de86f5a060beea",
+      "transparentBackground": true,
+      "referencedSheet": null,
+      "prompt": "In this production 2D fantasy duel isolated animation asset, make exactly 9 individually hand-painted VFX poses, 3 by 3 square sprite sheet with invisible equal cells (left to right then down), true transparent RGBA background and no text, letters, cell guides, shadow halos, checker pattern, frames, weapons, hand, character, or environment. 15 percent transparent gutters in every cell, no crossing boundaries. Brush-painted texture, refined readable cutouts with several layers of color, distinctive contour changes rather than moving or recoloring the same art. One effect per cell with true empty transparent spaces within. Icy porcelain blue-white faceted spheres and thick shards of magical glass, no continuous icicles. All nine frames illustrate varied kinetic impacts and collapse. Slots 1–3 contact: compact core splits sharply and one shard foreshortens, bright center; triangular blue-white shards burst in a directional offset left-to-right fan, some larger ones still lit; later slate-blue crystalline plates tumble away with empty center. Slots 4–6 blocked: bright narrow front faces an invisible wall on right and broad shards rebound left, rebound bursts into two cold blue sprays, then broken uneven side profiles with cold shadow. Slots 7–9 end without hit: sphere loses its white core and three polygons peel away, then inward contraction leaves disconnected flat pieces, then five small broken pale-blue geometries drop to lower side. Every slot a different distribution and contour, restrained pale brush textures. No ring or smoke."
+    }
+  ],
+  "omittedCells": []
+}

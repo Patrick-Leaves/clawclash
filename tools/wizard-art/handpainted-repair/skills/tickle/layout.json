@@ -1,0 +1,476 @@
+{
+  "cast": [
+    {
+      "sheet": 1,
+      "slot": 1,
+      "cell": [
+        0,
+        0,
+        418,
+        418
+      ],
+      "root": [
+        187,
+        245
+      ],
+      "sockets": {
+        "castContact": [
+          187,
+          245
+        ]
+      },
+      "durationMs": 80
+    },
+    {
+      "sheet": 1,
+      "slot": 2,
+      "cell": [
+        418,
+        0,
+        418,
+        418
+      ],
+      "root": [
+        148,
+        258
+      ],
+      "sockets": {
+        "castContact": [
+          148,
+          258
+        ]
+      },
+      "durationMs": 80
+    },
+    {
+      "sheet": 1,
+      "slot": 3,
+      "cell": [
+        836,
+        0,
+        418,
+        418
+      ],
+      "root": [
+        126,
+        238
+      ],
+      "sockets": {
+        "castContact": [
+          126,
+          238
+        ]
+      },
+      "durationMs": 80
+    }
+  ],
+  "flight": [
+    {
+      "sheet": 1,
+      "slot": 4,
+      "cell": [
+        0,
+        418,
+        418,
+        418
+      ],
+      "root": [
+        370,
+        203
+      ],
+      "sockets": {
+        "flightTip": [
+          370,
+          203
+        ]
+      },
+      "durationMs": 58
+    },
+    {
+      "sheet": 1,
+      "slot": 5,
+      "cell": [
+        418,
+        418,
+        418,
+        418
+      ],
+      "root": [
+        345,
+        200
+      ],
+      "sockets": {
+        "flightTip": [
+          345,
+          200
+        ]
+      },
+      "durationMs": 58
+    },
+    {
+      "sheet": 1,
+      "slot": 6,
+      "cell": [
+        836,
+        418,
+        418,
+        418
+      ],
+      "root": [
+        357,
+        212
+      ],
+      "sockets": {
+        "flightTip": [
+          357,
+          212
+        ]
+      },
+      "durationMs": 58
+    },
+    {
+      "sheet": 1,
+      "slot": 7,
+      "cell": [
+        0,
+        836,
+        418,
+        418
+      ],
+      "root": [
+        356,
+        206
+      ],
+      "sockets": {
+        "flightTip": [
+          356,
+          206
+        ]
+      },
+      "durationMs": 58
+    }
+  ],
+  "impact": [
+    {
+      "sheet": 2,
+      "slot": 1,
+      "cell": [
+        0,
+        0,
+        424,
+        412
+      ],
+      "root": [
+        180,
+        236
+      ],
+      "sockets": {
+        "contact": [
+          180,
+          236
+        ]
+      },
+      "durationMs": 78
+    },
+    {
+      "sheet": 2,
+      "slot": 2,
+      "cell": [
+        424,
+        0,
+        389,
+        412
+      ],
+      "root": [
+        157,
+        244
+      ],
+      "sockets": {
+        "contact": [
+          157,
+          244
+        ]
+      },
+      "durationMs": 78
+    },
+    {
+      "sheet": 2,
+      "slot": 3,
+      "cell": [
+        813,
+        0,
+        459,
+        412
+      ],
+      "root": [
+        265,
+        264
+      ],
+      "sockets": {
+        "contact": [
+          265,
+          264
+        ]
+      },
+      "durationMs": 78
+    }
+  ],
+  "blocked": [
+    {
+      "sheet": 2,
+      "slot": 4,
+      "cell": [
+        0,
+        412,
+        424,
+        413
+      ],
+      "root": [
+        226,
+        232
+      ],
+      "sockets": {
+        "contact": [
+          226,
+          232
+        ]
+      },
+      "durationMs": 78
+    },
+    {
+      "sheet": 2,
+      "slot": 5,
+      "cell": [
+        424,
+        412,
+        424,
+        413
+      ],
+      "root": [
+        204,
+        194
+      ],
+      "sockets": {
+        "contact": [
+          204,
+          194
+        ]
+      },
+      "durationMs": 78
+    }
+  ],
+  "end": [
+    {
+      "sheet": 3,
+      "slot": 1,
+      "cell": [
+        0,
+        0,
+        423,
+        413
+      ],
+      "root": [
+        181,
+        190
+      ],
+      "sockets": {},
+      "durationMs": 102
+    },
+    {
+      "sheet": 3,
+      "slot": 2,
+      "cell": [
+        423,
+        0,
+        423,
+        413
+      ],
+      "root": [
+        186,
+        218
+      ],
+      "sockets": {},
+      "durationMs": 102
+    },
+    {
+      "sheet": 3,
+      "slot": 3,
+      "cell": [
+        846,
+        0,
+        423,
+        413
+      ],
+      "root": [
+        303,
+        212
+      ],
+      "sockets": {},
+      "durationMs": 102
+    }
+  ],
+  "status": [
+    {
+      "sheet": 2,
+      "slot": 6,
+      "cell": [
+        848,
+        412,
+        424,
+        413
+      ],
+      "root": [
+        232,
+        211
+      ],
+      "sockets": {},
+      "durationMs": 72
+    },
+    {
+      "sheet": 3,
+      "slot": 4,
+      "cell": [
+        0,
+        413,
+        423,
+        414
+      ],
+      "root": [
+        196,
+        182
+      ],
+      "sockets": {},
+      "durationMs": 72
+    },
+    {
+      "sheet": 2,
+      "slot": 7,
+      "cell": [
+        0,
+        825,
+        424,
+        412
+      ],
+      "root": [
+        234,
+        190
+      ],
+      "sockets": {},
+      "durationMs": 72
+    },
+    {
+      "sheet": 3,
+      "slot": 5,
+      "cell": [
+        423,
+        413,
+        423,
+        414
+      ],
+      "root": [
+        177,
+        171
+      ],
+      "sockets": {},
+      "durationMs": 72
+    },
+    {
+      "sheet": 3,
+      "slot": 6,
+      "cell": [
+        846,
+        413,
+        423,
+        414
+      ],
+      "root": [
+        197,
+        180
+      ],
+      "sockets": {},
+      "durationMs": 72
+    }
+  ],
+  "expire": [
+    {
+      "sheet": 2,
+      "slot": 8,
+      "cell": [
+        424,
+        825,
+        424,
+        412
+      ],
+      "root": [
+        136,
+        172
+      ],
+      "sockets": {},
+      "durationMs": 73
+    },
+    {
+      "sheet": 3,
+      "slot": 7,
+      "cell": [
+        0,
+        827,
+        423,
+        413
+      ],
+      "root": [
+        148,
+        169
+      ],
+      "sockets": {},
+      "durationMs": 73
+    },
+    {
+      "sheet": 3,
+      "slot": 8,
+      "cell": [
+        423,
+        827,
+        423,
+        413
+      ],
+      "root": [
+        178,
+        175
+      ],
+      "sockets": {},
+      "durationMs": 73
+    },
+    {
+      "sheet": 2,
+      "slot": 9,
+      "cell": [
+        848,
+        825,
+        424,
+        412
+      ],
+      "root": [
+        128,
+        222
+      ],
+      "sockets": {},
+      "durationMs": 73
+    },
+    {
+      "sheet": 3,
+      "slot": 9,
+      "cell": [
+        846,
+        827,
+        423,
+        413
+      ],
+      "root": [
+        186,
+        211
+      ],
+      "sockets": {},
+      "durationMs": 73
+    }
+  ]
+}

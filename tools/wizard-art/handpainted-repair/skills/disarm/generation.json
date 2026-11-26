@@ -1,0 +1,48 @@
+{
+  "date": "2026-11-26",
+  "tool": "image_gen.imagegen",
+  "mode": "built-in",
+  "spell": "disarm",
+  "records": [
+    {
+      "id": "sheet-1",
+      "file": "source/sheet-1.png",
+      "sourceOutput": "exec-ef7e09a2-c24c-40d2-bc23-43c625ae8ef8.png",
+      "sourceSize": [
+        1263,
+        1246
+      ],
+      "sha256": "19c634242c38797a23554e9add47c9ea47f7040782ebeb83e8f6e29420ab7573",
+      "transparentBackground": true,
+      "referencedSheet": null,
+      "prompt": "Production native transparent RGBA 2D hand-painted VFX sprite sheet for an original three-quarter side-view fantasy wizard duel. Exactly nine SINGLE isolated poses in a 3 by 3 square grid, each strictly centered within its own invisible equal cell, at least 12% transparent gutters on all four sides of every cell. No unified composition. No colored or checkerboard backdrop, no grids, text, labels, borders, objects, hands or characters. Keep all frames whole and backgrounds true alpha including internal holes. Brush-painted layered brass-orange, scarlet and bright pale yellow magical fibers, controlled crisp silhouette and soft hand-painted edges. Distinctly orange-red disarming magic: a straight, tensile orange main line with toothed scarlet ripples that pull away from the target. Not fire, no smoke. All aimed to the right. Row 1 isolated tight wand-tip gathering poses: (1) two slim curling orange fibers approaching a dark void, (2) three orange-red coils pulling tight into a triangular node, (3) compact orange knot releases a tiny bright linear horizontal spark. Rows 2 and 3 are six independently painted, long thin horizontal disarming beam poses: (4) thin straight orange shaft with two small rising forked coils, (5) wide flat left-to-right rippling scarlet light column forming three strong bands, (6) orange column has brightest striated pale amber core with fine scarlet toothed edge, (7) three whiplash scarlet ribbons drawn backward into the rigid orange line, (8) thinning straight scarlet line separates into two taut tensile threads, (9) broken orange strands part toward opposite ends leaving a dotted ember filament in between. Long beams left end at 15% and right end at 85% of individual cell, both on horizontal center, with the painted line wholly inside the cell. Subtle ocher paint texture and directional contours readable as a game animation at small size. Absolutely no generic fireballs/no automatic repeated translations/no offset shadow."
+    },
+    {
+      "id": "sheet-2",
+      "file": "source/sheet-2.png",
+      "sourceOutput": "exec-4450ebf4-f8c4-4c83-9ab5-e3278b635f15.png",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "sha256": "06d56d5cbec50380b40f11a7fd0e60138a3e46fdf5fbc5a644bcfb7d1a06b70a",
+      "transparentBackground": true,
+      "referencedSheet": null,
+      "prompt": "Production native transparent RGBA hand-painted action animation sprite sheet for an original 2D three-quarter side-view wizard duel. Exactly nine isolated poses, 3 by 3 square grid, ordered left to right and top to bottom. Nine equal invisible cells, clear transparent margin all four sides of every cell, no unified composition, grids, text, labels, tiles, checker, borders, characters, hands, props, floor or backdrop. Keep all poses fully inside their own cell. Individually painted shapes and silhouettes with visible brushwork, crisp silhouettes and layered colors readable when small, subtle translucent edges, true alpha including lace holes and gutters. No repeated rotated or translated pose, no recolored generic projectile or geometric vector icons. Same disarming VFX identity for all cells: bright taut amber fibrils and vermilion threads pulling away from a target, textured magical lacquer. (1) hooking contact loop catches a phantom point, orange bent teardrop fringe; (2) strong right-to-left yank resulting in an angular hollow knot; (3) ocher arrowlike withdrawal as two long ribbons retract; (4) against invisible barrier the beam curls backward into two flat bright fans, no barrier drawn; (5) bounced energy turns into a short forked arc with a scarlet star center; (6) two tangled red lingering threads drawn into an unattached knot, transparent inside; (7) lingering knot contracts to a thin irregular chain, sparse amber edge, distinct geometry; (8) two fine bent red threads zip back from either side, amber fragments at center; (9) isolated arclets slowly fading. The first three slots and 4,5 center the point of collision; all have opaque handpainted core brushstrokes within the alpha."
+    },
+    {
+      "id": "sheet-3",
+      "file": "source/sheet-3.png",
+      "sourceOutput": "exec-f85e8e6b-1721-4452-a38e-e7648c58e74f.png",
+      "sourceSize": [
+        1262,
+        1246
+      ],
+      "sha256": "dfe11b488bf712f5429467cdb7bf71b0b7ba1625545629ae8b1c7db50c8dc84b",
+      "transparentBackground": true,
+      "referencedSheet": null,
+      "prompt": "In this production 2D fantasy duel isolated animation asset, make exactly 9 individually hand-painted VFX poses, 3 by 3 square sprite sheet with invisible equal cells (left to right then down), true transparent RGBA background and no text, letters, cell guides, shadow halos, checker pattern, frames, weapons, hand, character, or environment. 15 percent transparent gutters in every cell, no crossing boundaries. Brush-painted texture, refined readable cutouts with several layers of color, distinctive contour changes rather than moving or recoloring the same art. One effect per cell with true empty transparent spaces within. Same tensile orange, vermilion and pale amber disarming filament, not fire. Slots 1–3 dissipating interrupted cast by wand: visible tensile strand stalls as two tight scarlet springs; puckered amber curve stutters into fragments; then a pair of curved red dashes snap apart. Slots 4–6 still ongoing disarm on target: small scarlet stretched chain with two opposite hooks; yellow glint tightens three differently bent links; pulled apart in the middle and held by fine orange lines. Slots 7–9 after disarm ends: empty coil breaks open into brush-painted saffron ribbon; two copper short wires coil away; last glowing threads drift away. Use decisive directional outlines and artwork read at small scale. No fire/smoke."
+    }
+  ],
+  "omittedCells": []
+}

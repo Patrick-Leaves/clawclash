@@ -33,7 +33,23 @@ const expansionBatch = {
       aliases: { flight: 'impact', blocked: 'end', status: 'impact', expire: 'end' } },
   },
 };
-const batchFor = spell => [samplesBatch, expansionBatch].find(batch => Object.hasOwn(batch.spells, spell));
+const completionBatch = {
+  qa: '巫师对决全量手绘_2026-11-26',
+  artDirectory: 'art/spells',
+  revision: 'wizard-handpainted-spell-completion-2026-11-26-v1',
+  indexName: 'handpainted-completion-spells-index.js',
+  spells: {
+    disarm: { density: 4, loops: ['status'] },
+    tickle: { density: 4.5, loops: ['flight', 'status'] },
+    impede: { density: 4, loops: ['flight', 'status'] },
+    silence: { density: 5, loops: ['status'] },
+    dance: { density: 4.5, loops: ['flight', 'status'] },
+    shatter: { density: 4, loops: ['flight'], aliases: { status: 'end', expire: 'end' } },
+    shadowblade: { density: 4.5, loops: ['status'] },
+    hang: { density: 4.5, loops: ['status'] },
+  },
+};
+const batchFor = spell => [samplesBatch, expansionBatch, completionBatch].find(batch => Object.hasOwn(batch.spells, spell));
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const json = value => Buffer.from(JSON.stringify(value) + '\n');
 
@@ -232,9 +248,13 @@ function makeContactSheet(sample) {
   return encodeRgba(width, height, canvas);
 }
 
-function indexScript(index, stages) {
+function indexScript(index, stages, { replace = [] } = {}) {
   // Node uses the registered bundle to serve exact URLs. The browser folds
   // descriptors into the existing selectors before the ordinary loader runs.
+  const existing = 'Object.hasOwn(base.groups, id) || Object.hasOwn(stages.groups, id)';
+  const conflicts = replace.length
+    ? `(${JSON.stringify(replace)}.includes(id) ? (!Object.hasOwn(base.groups, id) || !Object.hasOwn(stages.groups, id)) : (${existing}))`
+    : existing;
   return Buffer.from(`(function (root, bundle) {
   if (typeof module === 'object' && module.exports) {
     module.exports = bundle;
@@ -247,7 +267,7 @@ function indexScript(index, stages) {
     throw Error('Incompatible handpainted spell sample index');
   }
   for (const id of Object.keys(bundle.resources.groups)) {
-    if (Object.hasOwn(base.groups, id) || Object.hasOwn(stages.groups, id) || !Object.hasOwn(bundle.stages.groups, id)) {
+    if (${conflicts} || !Object.hasOwn(bundle.stages.groups, id)) {
       throw Error('Conflicting handpainted spell sample group: ' + id);
     }
   }
@@ -258,7 +278,7 @@ function indexScript(index, stages) {
 })(typeof globalThis !== 'undefined' ? globalThis : this, ${JSON.stringify({ resources: index, stages })});\n`);
 }
 
-async function buildBatch({ spells, qa, revision, indexName }) {
+async function buildBatch({ spells, qa, revision, indexName, artDirectory = 'art' }) {
   const qaRoot = path.join(project, 'QA', qa);
   const samples = Object.keys(spells).map(spell => buildSpell(spell));
   const pages = new Map(samples.flatMap(sample => sample.sheets.map(sheet => [sheet.page.url, sheet.bytes])));
@@ -269,19 +289,19 @@ async function buildBatch({ spells, qa, revision, indexName }) {
   const { sidecar, pack, stageCount, largestStageBytes } = compileStages(index, path.join(resources, index.version));
   const poseCount = samples.reduce((sum, sample) => sum + sample.crops.size, 0);
   if (report.logicalFrames !== poseCount || report.uniquePNGs !== poseCount || stageCount !== phases.length * samples.length) {
-    throw Error('三咒字典的独立原画或逻辑入口数量不符');
+    throw Error('手绘字典的独立原画或逻辑入口数量不符');
   }
   const publish = (file, bytes) => writeNew(file, bytes, { allowExclusiveCopy: true });
   publish(path.join(resources, sidecar.pack), pack);
   for (const sample of samples) {
     const name = sample.manifest.spell;
-    publish(path.join(qaRoot, 'art', `${name}-contact-sheet.png`), makeContactSheet(sample));
+    publish(path.join(qaRoot, artDirectory, `${name}-contact-sheet.png`), makeContactSheet(sample));
     publish(path.join(artRoot, name, 'calibration.json'), json(sample.calibration));
   }
   const result = { revision, version: index.version, ...report, stageCount, largestStageBytes,
     stagePack: sidecar.pack, stagePackBytes: pack.length, indexMetadataBytes: index.metadataBounds.indexBytes,
     stageIndexMetadataBytes: sidecar.metadataBounds.indexBytes };
-  publish(path.join(qaRoot, 'art', 'build-report.json'), json(result));
+  publish(path.join(qaRoot, artDirectory, 'build-report.json'), json(result));
   publish(path.join(publicRoot, indexName), indexScript(index, sidecar));
   return result;
 }
@@ -299,15 +319,16 @@ if (require.main === module) {
     const inspection = readSheets(spell, sourceRoot, files, sheetCount).map(({ page, image }) => ({ page,
       cells: gridCells(...page.size).map((cell, i) => ({ slot: i + 1, cell, ...alphaBounds(image, cell, 12) })) }));
     console.log(JSON.stringify(inspection, null, 2));
-  } else if (option === undefined || option === '--expansion') {
-    buildBatch(option === '--expansion' ? expansionBatch : samplesBatch).then(result => console.log(JSON.stringify({ version: result.version, frames: result.uniquePNGs,
+  } else if (option === undefined || option === '--expansion' || option === '--completion') {
+    const selected = option === '--completion' ? completionBatch : option === '--expansion' ? expansionBatch : samplesBatch;
+    buildBatch(selected).then(result => console.log(JSON.stringify({ version: result.version, frames: result.uniquePNGs,
       stageCount: result.stageCount, stagePackBytes: result.stagePackBytes }))).catch(error => {
       console.error(error);
       process.exitCode = 1;
     });
   } else {
-    throw Error('用法：node tools/wizard-art/build-repair-samples.js [--expansion | --inspect 咒语 [张数]]');
+    throw Error('用法：node tools/wizard-art/build-repair-samples.js [--expansion | --completion | --inspect 咒语 [张数]]');
   }
 }
 
-module.exports = { buildSpell };
+module.exports = { buildSpell, indexScript };

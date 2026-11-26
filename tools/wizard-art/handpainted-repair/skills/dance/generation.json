@@ -1,0 +1,61 @@
+{
+  "date": "2026-11-26",
+  "tool": "image_gen.imagegen",
+  "mode": "built-in",
+  "spell": "dance",
+  "records": [
+    {
+      "id": "sheet-1",
+      "file": "source/sheet-1.png",
+      "sourceOutput": "exec-b2fe4024-97d3-43e9-b3d9-17e8a10024f7.png",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "sha256": "75a391f846bf2e3a1ec8a15e154392d35d8803d0eb7dd1ef490ef0774f7c23c0",
+      "transparentBackground": true,
+      "referencedSheet": null,
+      "prompt": "Production native transparent RGBA hand-painted action animation sprite sheet for an original 2D three-quarter side-view wizard duel. Exactly nine isolated poses, 3 by 3 square grid, ordered left to right and top to bottom. Nine equal invisible cells, clear transparent margin all four sides of every cell, no unified composition, grids, text, labels, tiles, checker, borders, characters, hands, props, floor or backdrop. Keep all poses fully inside their own cell. Individually painted shapes and silhouettes with visible brushwork, crisp silhouettes and layered colors readable when small, subtle translucent edges, true alpha including lace holes and gutters. No repeated rotated or translated pose, no recolored generic projectile or geometric vector icons. Spell identity hand-painted sugar-pink and mulberry musical notes, bent rhythmic ribbons, white-pink highlights. High contrast. No letters, symbols allowed only stylized recognizable musical notes as part of spell. (1) tiny pair of pink unequal eighth-note shapes begin curling around a magenta core; (2) compressed set of brush-painted musical dashes bends round a blush center; (3) thin tempo filaments pull into an abrupt tumbling pink note emblem; (4) flight to right, three rhythmic curved magenta ribbons under two distinct pink musical notes; (5) opposite rhythm of curling pale-pink ribbon with the high note leaping forward; (6) kinked vibrant tempo ribbon loops away from two pink notes that bunch together; (7) a low curled line passes behind vertical notes in a staggered cluster; (8) lilac-pink ribbons stripe backward from a leading bent cleflike shape, brushed matte; (9) leap of three rhythm marks in a curved arch with a ribbon trailing left. Various distinct poses under separate transparent cells."
+    },
+    {
+      "id": "sheet-2",
+      "file": "source/sheet-2.png",
+      "sourceOutput": "exec-fd995b24-cc7c-48f4-99a0-17de4544f224.png",
+      "sourceSize": [
+        1312,
+        1199
+      ],
+      "sha256": "5b9d8d2d5d34d918a7d67d683fcb98b0719d05d9287a6fb15c74156db3458a22",
+      "transparentBackground": true,
+      "referencedSheet": null,
+      "prompt": "Native transparent RGBA hand-painted VFX action sprite sheet for an original 2D fixed-camera fantasy wizard duel. Exactly 3×3 equal invisible cells, exactly one distinct isolated painted pose per cell. Order left to right and top to bottom. All nine effects have generous fully transparent gutters and true alpha in empty holes, absolutely no backdrop, tile, letters, labels, numbers, cell lines, characters, props, floor or colored rectangles. Full poses kept in their own cell with 12 percent margins. Shapes must look distinct in animation because the brush-drawn geometry changes every cell. Refined layered painterly material and firm readable silhouettes at real game sprite size, light colors on cohesive darker interiors. The dancing charm is vivid rose-magenta rhythmic lines and recognizable small engraved eighth notes; no letters, faces, musical staff, numbers or stage. (1) pink notes bounce from a C-shaped rhythm line at impact; three distinct levels of height. (2) two longer pink arcs cross without touching, flicked pale notes in the upper corners. (3) curled paired magenta tempo lines form a partial halo, unsteady note forms around empty center. (4) rejected at the right by unseen wall: rhythm line collapses back along the same incoming direction and notes spin out to the left. (5) deflected leftmost note splits from short scattered staccato marks. (6) persistent moving status: one oval outline of low pink tempo filaments, gaps and two tilted notes on opposing sides. (7) persistent phase: asymmetrical short high arch over left, low bent arc over right, a single jumping magenta note at each crest. (8) dancing ending: three rhythmic curves fall away, notes thin down to flecks. (9) a few muted rose note fragments disappear, paint silhouette shifts. Draw crisp non-vector pink brush strokes with plum midtones and tiny bright highlight for game scale."
+    },
+    {
+      "id": "sheet-3",
+      "file": "source/sheet-3.png",
+      "sourceOutput": "exec-98d1b0c4-85e4-4631-b9b5-6424303eb188.png",
+      "sourceSize": [
+        1278,
+        1230
+      ],
+      "sha256": "87bc064511116080a9e71f19759e778da56476b8cb06ccc948e9ca4b6963aed6",
+      "transparentBackground": true,
+      "referencedSheet": null,
+      "prompt": "In this production 2D fantasy duel isolated animation asset, make exactly 9 individually hand-painted VFX poses, 3 by 3 square sprite sheet with invisible equal cells (left to right then down), true transparent RGBA background and no text, letters, cell guides, shadow halos, checker pattern, frames, weapons, hand, character, or environment. 15 percent transparent gutters in every cell, no crossing boundaries. Brush-painted texture, refined readable cutouts with several layers of color, distinctive contour changes rather than moving or recoloring the same art. One effect per cell with true empty transparent spaces within. Mulberry rose and rich pink rhythmic notes and flexing tempo ribbons, engraved brush edges, only allowed symbols are stylized eighth notes in effect. Slots 1–3 flight ending: two marks disperse into a curling loose ribbon; the last long tempo ribbon retreats into two pale staccato dashes; then a short pink dash with thread trails. Slots 4–6 active dance on invisible target's sides: paired asymmetrical half-arcs with tiny notes, empty center; opposing arches stagger their height and small colored notes leap; two side ribbons swing in opposition and one note tilts, empty center. Slots 7–9 expiration: broken tempo ribbons slide apart, split into three hand-painted arclets, then a fading small blush note dissolves. No staff or letters, clear center and negative space on every cell."
+    }
+  ],
+  "omittedCells": [
+    {
+      "stage": "flight",
+      "sheet": 1,
+      "slot": 5,
+      "reason": "dance/1/5 原画边缘或有效绘画异常 {\"edge\":55,\"visible\":81260,\"effective\":32823,\"opaque\":28349,\"cell\":[418,418,418,418]}"
+    },
+    {
+      "stage": "flight",
+      "sheet": 1,
+      "slot": 6,
+      "reason": "dance/1/6 原画边缘或有效绘画异常 {\"edge\":56,\"visible\":69101,\"effective\":28225,\"opaque\":24885,\"cell\":[836,418,418,418]}"
+    }
+  ]
+}

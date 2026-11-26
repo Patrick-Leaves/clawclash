@@ -1,0 +1,1406 @@
+{
+  "poses": {
+    "1/1": {
+      "cell": [
+        0,
+        0,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        145,
+        79,
+        174,
+        302
+      ],
+      "alpha": {
+        "transparent": 129632,
+        "translucent": 45058,
+        "opaque": 34,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        228,
+        367
+      ],
+      "contact": [
+        303,
+        196
+      ],
+      "pawNear": [
+        284,
+        362
+      ],
+      "pawFar": [
+        223,
+        359
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          587,
+          341
+        ],
+        "pawNear": [
+          568,
+          507
+        ],
+        "pawFar": [
+          507,
+          504
+        ]
+      },
+      "trim": [
+        429,
+        224,
+        174,
+        302
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/hare/sheet-1.png",
+      "sha256": "127609a81a89638c859a4c1deae4ea057de5a329e6fc194911b4a73f31d19b2d"
+    },
+    "1/2": {
+      "cell": [
+        418,
+        0,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        489,
+        160,
+        257,
+        217
+      ],
+      "alpha": {
+        "transparent": 129478,
+        "translucent": 45210,
+        "opaque": 36,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        215,
+        366
+      ],
+      "contact": [
+        310,
+        281
+      ],
+      "pawNear": [
+        283,
+        360
+      ],
+      "pawFar": [
+        166,
+        355
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          607,
+          427
+        ],
+        "pawNear": [
+          580,
+          506
+        ],
+        "pawFar": [
+          463,
+          501
+        ]
+      },
+      "trim": [
+        368,
+        306,
+        257,
+        217
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/hare/sheet-1.png",
+      "sha256": "127609a81a89638c859a4c1deae4ea057de5a329e6fc194911b4a73f31d19b2d"
+    },
+    "1/3": {
+      "cell": [
+        836,
+        0,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        883,
+        150,
+        258,
+        235
+      ],
+      "alpha": {
+        "transparent": 128499,
+        "translucent": 46200,
+        "opaque": 25,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        217,
+        366
+      ],
+      "contact": [
+        282,
+        236
+      ],
+      "pawNear": [
+        233,
+        319
+      ],
+      "pawFar": [
+        73,
+        354
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          577,
+          382
+        ],
+        "pawNear": [
+          528,
+          465
+        ],
+        "pawFar": [
+          368,
+          500
+        ]
+      },
+      "trim": [
+        342,
+        296,
+        258,
+        235
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/hare/sheet-1.png",
+      "sha256": "127609a81a89638c859a4c1deae4ea057de5a329e6fc194911b4a73f31d19b2d"
+    },
+    "1/4": {
+      "cell": [
+        0,
+        418,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        116,
+        523,
+        237,
+        184
+      ],
+      "alpha": {
+        "transparent": 127982,
+        "translucent": 46701,
+        "opaque": 41,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        228,
+        351
+      ],
+      "contact": [
+        327,
+        208
+      ],
+      "pawNear": [
+        283,
+        262
+      ],
+      "pawFar": [
+        209,
+        279
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          611,
+          369
+        ],
+        "pawNear": [
+          567,
+          423
+        ],
+        "pawFar": [
+          493,
+          440
+        ]
+      },
+      "trim": [
+        400,
+        266,
+        237,
+        184
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/hare/sheet-1.png",
+      "sha256": "127609a81a89638c859a4c1deae4ea057de5a329e6fc194911b4a73f31d19b2d"
+    },
+    "1/5": {
+      "cell": [
+        418,
+        418,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        425,
+        521,
+        382,
+        221
+      ],
+      "alpha": {
+        "transparent": 115193,
+        "translucent": 59509,
+        "opaque": 22,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        220,
+        344
+      ],
+      "contact": [
+        365,
+        217
+      ],
+      "pawNear": [
+        368,
+        245
+      ],
+      "pawFar": [
+        40,
+        303
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          657,
+          385
+        ],
+        "pawNear": [
+          660,
+          413
+        ],
+        "pawFar": [
+          332,
+          471
+        ]
+      },
+      "trim": [
+        299,
+        271,
+        382,
+        221
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/hare/sheet-1.png",
+      "sha256": "127609a81a89638c859a4c1deae4ea057de5a329e6fc194911b4a73f31d19b2d"
+    },
+    "1/6": {
+      "cell": [
+        836,
+        418,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        880,
+        539,
+        277,
+        215
+      ],
+      "alpha": {
+        "transparent": 124179,
+        "translucent": 50498,
+        "opaque": 47,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        217,
+        325
+      ],
+      "contact": [
+        308,
+        252
+      ],
+      "pawNear": [
+        277,
+        322
+      ],
+      "pawFar": [
+        66,
+        318
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          603,
+          439
+        ],
+        "pawNear": [
+          572,
+          509
+        ],
+        "pawFar": [
+          361,
+          505
+        ]
+      },
+      "trim": [
+        339,
+        308,
+        277,
+        215
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/hare/sheet-1.png",
+      "sha256": "127609a81a89638c859a4c1deae4ea057de5a329e6fc194911b4a73f31d19b2d"
+    },
+    "1/7": {
+      "cell": [
+        0,
+        836,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        91,
+        867,
+        230,
+        307
+      ],
+      "alpha": {
+        "transparent": 126882,
+        "translucent": 47806,
+        "opaque": 36,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        236,
+        325
+      ],
+      "contact": [
+        279,
+        173
+      ],
+      "pawNear": [
+        280,
+        247
+      ],
+      "pawFar": [
+        243,
+        320
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          555,
+          360
+        ],
+        "pawNear": [
+          556,
+          434
+        ],
+        "pawFar": [
+          519,
+          507
+        ]
+      },
+      "trim": [
+        367,
+        218,
+        230,
+        307
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/hare/sheet-1.png",
+      "sha256": "127609a81a89638c859a4c1deae4ea057de5a329e6fc194911b4a73f31d19b2d"
+    },
+    "1/8": {
+      "cell": [
+        418,
+        836,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        477,
+        1001,
+        268,
+        143
+      ],
+      "alpha": {
+        "transparent": 132233,
+        "translucent": 42477,
+        "opaque": 14,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        215,
+        295
+      ],
+      "contact": [
+        306,
+        260
+      ],
+      "pawNear": [
+        266,
+        293
+      ],
+      "pawFar": [
+        177,
+        289
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          603,
+          477
+        ],
+        "pawNear": [
+          563,
+          510
+        ],
+        "pawFar": [
+          474,
+          506
+        ]
+      },
+      "trim": [
+        356,
+        382,
+        268,
+        143
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/hare/sheet-1.png",
+      "sha256": "127609a81a89638c859a4c1deae4ea057de5a329e6fc194911b4a73f31d19b2d"
+    },
+    "1/9": {
+      "cell": [
+        836,
+        836,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        915,
+        929,
+        230,
+        214
+      ],
+      "alpha": {
+        "transparent": 119431,
+        "translucent": 55255,
+        "opaque": 38,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        215,
+        293
+      ],
+      "contact": [
+        216,
+        146
+      ],
+      "pawNear": [
+        225,
+        288
+      ],
+      "pawFar": [
+        178,
+        285
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          513,
+          365
+        ],
+        "pawNear": [
+          522,
+          507
+        ],
+        "pawFar": [
+          475,
+          504
+        ]
+      },
+      "trim": [
+        376,
+        312,
+        230,
+        214
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/hare/sheet-1.png",
+      "sha256": "127609a81a89638c859a4c1deae4ea057de5a329e6fc194911b4a73f31d19b2d"
+    },
+    "2/1": {
+      "cell": [
+        0,
+        0,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        82,
+        174,
+        277,
+        180
+      ],
+      "alpha": {
+        "transparent": 135979,
+        "translucent": 38743,
+        "opaque": 2,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        214,
+        342
+      ],
+      "contact": [
+        349,
+        278
+      ],
+      "pawNear": [
+        315,
+        336
+      ],
+      "pawFar": [
+        165,
+        329
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          647,
+          448
+        ],
+        "pawNear": [
+          613,
+          506
+        ],
+        "pawFar": [
+          463,
+          499
+        ]
+      },
+      "trim": [
+        380,
+        344,
+        277,
+        180
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/hare/sheet-2.png",
+      "sha256": "0241495d506440daa53528c87105248603d998049221ffe15b8d8e6d46fc900c"
+    },
+    "2/2": {
+      "cell": [
+        418,
+        0,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        475,
+        93,
+        273,
+        262
+      ],
+      "alpha": {
+        "transparent": 124618,
+        "translucent": 50088,
+        "opaque": 18,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        205,
+        345
+      ],
+      "contact": [
+        313,
+        195
+      ],
+      "pawNear": [
+        274,
+        335
+      ],
+      "pawFar": [
+        162,
+        336
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          620,
+          362
+        ],
+        "pawNear": [
+          581,
+          502
+        ],
+        "pawFar": [
+          469,
+          503
+        ]
+      },
+      "trim": [
+        364,
+        260,
+        273,
+        262
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/hare/sheet-2.png",
+      "sha256": "0241495d506440daa53528c87105248603d998049221ffe15b8d8e6d46fc900c"
+    },
+    "2/3": {
+      "cell": [
+        836,
+        0,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        883,
+        83,
+        270,
+        280
+      ],
+      "alpha": {
+        "transparent": 130401,
+        "translucent": 44289,
+        "opaque": 34,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        210,
+        350
+      ],
+      "contact": [
+        306,
+        196
+      ],
+      "pawNear": [
+        282,
+        339
+      ],
+      "pawFar": [
+        73,
+        344
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          608,
+          358
+        ],
+        "pawNear": [
+          584,
+          501
+        ],
+        "pawFar": [
+          375,
+          506
+        ]
+      },
+      "trim": [
+        349,
+        245,
+        270,
+        280
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/hare/sheet-2.png",
+      "sha256": "0241495d506440daa53528c87105248603d998049221ffe15b8d8e6d46fc900c"
+    },
+    "2/4": {
+      "cell": [
+        0,
+        418,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        59,
+        523,
+        329,
+        213
+      ],
+      "alpha": {
+        "transparent": 126129,
+        "translucent": 48569,
+        "opaque": 26,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        218,
+        309
+      ],
+      "contact": [
+        347,
+        210
+      ],
+      "pawNear": [
+        362,
+        299
+      ],
+      "pawFar": [
+        81,
+        301
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          641,
+          413
+        ],
+        "pawNear": [
+          656,
+          502
+        ],
+        "pawFar": [
+          375,
+          504
+        ]
+      },
+      "trim": [
+        353,
+        308,
+        329,
+        213
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/hare/sheet-2.png",
+      "sha256": "0241495d506440daa53528c87105248603d998049221ffe15b8d8e6d46fc900c"
+    },
+    "2/5": {
+      "cell": [
+        418,
+        418,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        458,
+        490,
+        334,
+        258
+      ],
+      "alpha": {
+        "transparent": 122070,
+        "translucent": 52625,
+        "opaque": 29,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        220,
+        313
+      ],
+      "contact": [
+        329,
+        146
+      ],
+      "pawNear": [
+        354,
+        276
+      ],
+      "pawFar": [
+        69,
+        308
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          621,
+          345
+        ],
+        "pawNear": [
+          646,
+          475
+        ],
+        "pawFar": [
+          361,
+          507
+        ]
+      },
+      "trim": [
+        332,
+        271,
+        334,
+        258
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/hare/sheet-2.png",
+      "sha256": "0241495d506440daa53528c87105248603d998049221ffe15b8d8e6d46fc900c"
+    },
+    "2/6": {
+      "cell": [
+        836,
+        418,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        895,
+        468,
+        261,
+        284
+      ],
+      "alpha": {
+        "transparent": 125982,
+        "translucent": 48672,
+        "opaque": 70,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        218,
+        322
+      ],
+      "contact": [
+        309,
+        155
+      ],
+      "pawNear": [
+        303,
+        252
+      ],
+      "pawFar": [
+        121,
+        314
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          603,
+          345
+        ],
+        "pawNear": [
+          597,
+          442
+        ],
+        "pawFar": [
+          415,
+          504
+        ]
+      },
+      "trim": [
+        353,
+        240,
+        261,
+        284
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/hare/sheet-2.png",
+      "sha256": "0241495d506440daa53528c87105248603d998049221ffe15b8d8e6d46fc900c"
+    },
+    "2/7": {
+      "cell": [
+        0,
+        836,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        85,
+        935,
+        244,
+        228
+      ],
+      "alpha": {
+        "transparent": 134448,
+        "translucent": 40243,
+        "opaque": 33,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        213,
+        314
+      ],
+      "contact": [
+        316,
+        184
+      ],
+      "pawNear": [
+        295,
+        306
+      ],
+      "pawFar": [
+        122,
+        312
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          615,
+          382
+        ],
+        "pawNear": [
+          594,
+          504
+        ],
+        "pawFar": [
+          421,
+          510
+        ]
+      },
+      "trim": [
+        384,
+        297,
+        244,
+        228
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/hare/sheet-2.png",
+      "sha256": "0241495d506440daa53528c87105248603d998049221ffe15b8d8e6d46fc900c"
+    },
+    "2/8": {
+      "cell": [
+        418,
+        836,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        459,
+        999,
+        309,
+        158
+      ],
+      "alpha": {
+        "transparent": 135215,
+        "translucent": 39479,
+        "opaque": 30,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        220,
+        309
+      ],
+      "contact": [
+        328,
+        276
+      ],
+      "pawNear": [
+        289,
+        300
+      ],
+      "pawFar": [
+        158,
+        299
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          620,
+          479
+        ],
+        "pawNear": [
+          581,
+          503
+        ],
+        "pawFar": [
+          450,
+          502
+        ]
+      },
+      "trim": [
+        333,
+        366,
+        309,
+        158
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/hare/sheet-2.png",
+      "sha256": "0241495d506440daa53528c87105248603d998049221ffe15b8d8e6d46fc900c"
+    },
+    "2/9": {
+      "cell": [
+        836,
+        836,
+        418,
+        418
+      ],
+      "sourceCrop": [
+        893,
+        943,
+        267,
+        204
+      ],
+      "alpha": {
+        "transparent": 141904,
+        "translucent": 32819,
+        "opaque": 1,
+        "solidAtBoundary": 0
+      },
+      "root": [
+        221,
+        307
+      ],
+      "contact": [
+        318,
+        186
+      ],
+      "pawNear": [
+        248,
+        280
+      ],
+      "pawFar": [
+        123,
+        287
+      ],
+      "sockets": {
+        "root": [
+          512,
+          512
+        ],
+        "contact": [
+          609,
+          391
+        ],
+        "pawNear": [
+          539,
+          485
+        ],
+        "pawFar": [
+          414,
+          492
+        ]
+      },
+      "trim": [
+        348,
+        312,
+        267,
+        204
+      ],
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "source": "tools/wizard-art/handpainted-completion/guardians/hare/sheet-2.png",
+      "sha256": "0241495d506440daa53528c87105248603d998049221ffe15b8d8e6d46fc900c"
+    }
+  },
+  "phases": {
+    "form": {
+      "loop": false,
+      "frames": [
+        {
+          "id": "2/1",
+          "durationMs": 60
+        },
+        {
+          "id": "2/1",
+          "durationMs": 60
+        },
+        {
+          "id": "1/1",
+          "durationMs": 60
+        },
+        {
+          "id": "1/1",
+          "durationMs": 60
+        },
+        {
+          "id": "2/2",
+          "durationMs": 60
+        },
+        {
+          "id": "2/3",
+          "durationMs": 60
+        }
+      ]
+    },
+    "guard": {
+      "loop": true,
+      "frames": [
+        {
+          "id": "1/2",
+          "durationMs": 90
+        },
+        {
+          "id": "1/2",
+          "durationMs": 90
+        },
+        {
+          "id": "2/2",
+          "durationMs": 90
+        },
+        {
+          "id": "2/3",
+          "durationMs": 90
+        },
+        {
+          "id": "2/3",
+          "durationMs": 90
+        },
+        {
+          "id": "2/2",
+          "durationMs": 90
+        }
+      ]
+    },
+    "intercept": {
+      "loop": false,
+      "frames": [
+        {
+          "id": "1/3",
+          "durationMs": 21.666666666666668
+        },
+        {
+          "id": "1/3",
+          "durationMs": 21.666666666666668
+        },
+        {
+          "id": "2/4",
+          "durationMs": 21.666666666666668
+        },
+        {
+          "id": "2/4",
+          "durationMs": 21.666666666666668
+        },
+        {
+          "id": "1/4",
+          "durationMs": 21.666666666666668
+        },
+        {
+          "id": "2/5",
+          "durationMs": 21.666666666666668
+        }
+      ]
+    },
+    "charge": {
+      "loop": true,
+      "frames": [
+        {
+          "id": "1/4",
+          "durationMs": 44
+        },
+        {
+          "id": "1/5",
+          "durationMs": 44
+        },
+        {
+          "id": "1/5",
+          "durationMs": 44
+        },
+        {
+          "id": "1/6",
+          "durationMs": 44
+        },
+        {
+          "id": "1/6",
+          "durationMs": 44
+        },
+        {
+          "id": "2/5",
+          "durationMs": 44
+        }
+      ]
+    },
+    "hit": {
+      "loop": false,
+      "frames": [
+        {
+          "id": "1/7",
+          "durationMs": 28.333333333333332
+        },
+        {
+          "id": "1/7",
+          "durationMs": 28.333333333333332
+        },
+        {
+          "id": "2/6",
+          "durationMs": 28.333333333333332
+        },
+        {
+          "id": "2/6",
+          "durationMs": 28.333333333333332
+        },
+        {
+          "id": "2/7",
+          "durationMs": 28.333333333333332
+        },
+        {
+          "id": "2/7",
+          "durationMs": 28.333333333333332
+        }
+      ]
+    },
+    "exhaust": {
+      "loop": false,
+      "frames": [
+        {
+          "id": "2/7",
+          "durationMs": 41.666666666666664
+        },
+        {
+          "id": "2/7",
+          "durationMs": 41.666666666666664
+        },
+        {
+          "id": "1/8",
+          "durationMs": 41.666666666666664
+        },
+        {
+          "id": "1/8",
+          "durationMs": 41.666666666666664
+        },
+        {
+          "id": "2/8",
+          "durationMs": 41.666666666666664
+        },
+        {
+          "id": "2/8",
+          "durationMs": 41.666666666666664
+        }
+      ]
+    },
+    "end": {
+      "loop": false,
+      "frames": [
+        {
+          "id": "2/8",
+          "durationMs": 60
+        },
+        {
+          "id": "2/8",
+          "durationMs": 60
+        },
+        {
+          "id": "1/9",
+          "durationMs": 60
+        },
+        {
+          "id": "1/9",
+          "durationMs": 60
+        },
+        {
+          "id": "2/9",
+          "durationMs": 60
+        },
+        {
+          "id": "2/9",
+          "durationMs": 60
+        }
+      ]
+    }
+  },
+  "rootAnchor": [
+    512,
+    512
+  ],
+  "sourceSize": [
+    1024,
+    1024
+  ],
+  "density": 5.55
+}

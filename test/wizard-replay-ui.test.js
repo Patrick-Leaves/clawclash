@@ -51,6 +51,8 @@ test('巫师脚本清单先载入按需组件再准备资源，导播早于渲�
     '/games/wizard/stage-index.js',
     '/games/wizard/handpainted-samples-index.js',
     '/games/wizard/handpainted-expansion-index.js',
+    '/games/wizard/handpainted-completion-spells-index.js',
+    '/games/wizard/handpainted-completion-guardians-index.js',
     '/games/wizard/streamed-assets.js',
     '/games/wizard/assets.js',
     '/games/wizard/snapshot-history.js',

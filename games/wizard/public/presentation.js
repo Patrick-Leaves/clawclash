@@ -70,6 +70,28 @@
     return [x * cos - y * sin + transform.offset[0], x * sin + y * cos + transform.offset[1]];
   }
 
+  function spellBodyAnchor(actor, spell) {
+    if (!actor) return undefined;
+    const sockets = actor.motion?.sockets;
+    const bounds = actor.bodyBounds;
+    const centerX = (bounds.left + bounds.right) / 2;
+    if (spell === 'silence') {
+      if (sockets?.mouth) return add(actor.screen, transformed(sockets.mouth, actor.visualTransform));
+      const facing = actor.action.facing === 'left' ? -1 : 1;
+      return [centerX + facing * (bounds.right - bounds.left) * .12, bounds.top + (bounds.bottom - bounds.top) * .23];
+    }
+    if (spell === 'disarm') {
+      if (sockets?.hand) return add(actor.screen, transformed(sockets.hand, actor.visualTransform));
+      return [centerX, bounds.top + (bounds.bottom - bounds.top) * .55];
+    }
+    if (spell === 'hang') {
+      if (sockets?.footNear) return add(actor.screen, transformed(sockets.footNear, actor.visualTransform));
+      return [centerX, actor.screen[1] + actor.visualTransform.offset[1]];
+    }
+    if (spell === 'tickle') return [centerX, bounds.top + 8];
+    return undefined;
+  }
+
   // Both trees are already owned by this track. Reuse only exactly equal
   // subtrees, without a long-lived dictionary or retaining serialization keys.
   // Never use this for events: append normalizes their fields afterwards.
@@ -105,6 +127,7 @@
     const groups = { a: new Map(), b: new Map() };
     const casts = new Map();
     const statusTransitions = { a: new Map(), b: new Map() };
+    const guardianBlocks = { a: [], b: [] };
     const projectilePaths = new WeakMap();
     const fallbackPaths = new Map();
     const defeatedAt = Object.fromEntries(SEATS.map(seat => [seat, initial.finalSnapshot.actors[seat].hp <= 0 ? 0 : null]));
@@ -187,6 +210,17 @@
           casts.set(event.castId, cast);
         }
         if (event.type === 'statusChanged' && event.targetSeat) {
+          const guardian = event.statusDelta?.guardian;
+          const blocked = allEvents.at(-1);
+          if (guardian && blocked?.type === 'blocked' && blocked.reason === 'guardian'
+              && blocked.sceneMs === event.sceneMs && blocked.targetSeat === event.targetSeat
+              && blocked.castId === event.castId && blocked.entityId === event.entityId) {
+            const before = guardian.before?.charges;
+            const after = guardian.after === null ? 0 : guardian.after?.charges;
+            if (Number.isInteger(before) && Number.isInteger(after) && after >= 0 && before - after === 1) {
+              guardianBlocks[event.targetSeat].push({ event: blocked, charges: after });
+            }
+          }
           for (const [key, delta] of Object.entries(event.statusDelta || {})) {
             if (!STATUS_SPELL[key]) continue;
             const before = delta.before, after = delta.after;
@@ -540,8 +574,8 @@
       const from = screenSocket(event.actorSeat, event.from || event.segment[0], assetSelection, caster.action, 'wand');
       const offset = subtract(candidate, from);
       const forward = offset[0] * direction[0] + offset[1] * direction[1];
-      if (event.spell === 'stun' && event.type === 'blocked' && event.reason === 'shield'
-        && assetSelection?.artStyle === 'handpainted' && assetSelection.spells?.stun?.stages) {
+      if (['stun', 'disarm'].includes(event.spell) && event.type === 'blocked' && event.reason === 'shield'
+        && assetSelection?.artStyle === 'handpainted' && assetSelection.spells?.[event.spell]?.stages) {
         // Map the rule's center contact to the painted shield face along the same incoming ray.
         const { left, right, top, bottom } = actor.bodyBounds;
         const rx = (right - left + 14) / 2;
@@ -709,11 +743,42 @@
         const actor = actors[seat];
         const history = transitionAt(seat, 'guardian', position.sceneMs);
         const screen = guardianAnchor(seat, actor, assetSelection);
+        const artwork = assetSelection?.guardians?.[guardianIdentity(seat, assetSelection)];
+        const extended = artwork?.stages ? artwork.artStyle === 'handpainted'
+          : !!manifestOf(artwork)?.clips?.exhaust;
+        if (extended && history) {
+          const block = guardianBlocks[seat].findLast(({ event }) => event.sceneMs <= position.sceneMs
+            && eventAnchor(event, timeline) <= position.mediaMs);
+          const blockTime = block?.event.sceneMs ?? -Infinity;
+          const sameGuardian = history.starts ? blockTime >= history.event.sceneMs : blockTime === history.event.sceneMs;
+          if (sameGuardian) {
+            const age = position.mediaMs - eventAnchor(block.event, timeline);
+            const stages = block.charges === 0
+              ? [['intercept', 130], ['hit', 170], ['exhaust', 250], ['end', 360]]
+              : [['intercept', 130], ['hit', 170]];
+            let start = 0;
+            const current = stages.find(([, duration]) => {
+              if (age < start + duration) return true;
+              start += duration;
+              return false;
+            });
+            if (current) {
+              const [state] = current;
+              const contact = contactScreen(block.event, assetSelection);
+              const approach = Math.max(0, 1 - Math.abs(age - 130) / 170) * .55;
+              push(seat, state, age - start, mix(screen, contact, approach), {
+                castId: history.castId, eventId: block.event.eventId, charges: block.charges, contactScreen: contact,
+              });
+              continue;
+            }
+            if (block.charges === 0) continue;
+          }
+        }
         if (actor.guardian) {
           const ageMs = Math.max(0, position.sceneMs - (history?.event.sceneMs || 0));
           const blocked = allEvents.findLast(event => event.sceneMs <= position.sceneMs && event.type === 'blocked' && event.reason === 'guardian' && event.targetSeat === seat);
           const blockAge = blocked ? position.mediaMs - eventAnchor(blocked, timeline) : Infinity;
-          const intercept = blockAge >= 0 && blockAge < 360;
+          const intercept = blockAge >= 0 && blockAge < (extended ? 300 : 360);
           push(seat, intercept ? 'intercept' : ageMs < 360 ? 'form' : 'guard', intercept ? blockAge : ageMs,
             screen, { castId: actor.guardian.castId || history?.castId, charges: actor.guardian.charges });
         } else if (history && !history.starts) {
@@ -782,6 +847,9 @@
               item.motion = Visual.sampleMotionFrame(manifest, effect.stage, age);
               if (Array.isArray(manifest.contact)) item.motion.contact = manifest.contact.slice();
               item.motion.stage = effect.stage;
+              if (item.motion.artStyle === 'handpainted' && (effect.stage === 'expire' || effect.contactKind === 'hit')) {
+                item.contactScreen = spellBodyAnchor(attachedActor, effect.spell) || item.contactScreen;
+              }
               if (effect.contactKind && item.motion.sockets.fitOrigin) {
                 const [incomingFrom, incomingTo] = event.segment || [event.from, event.aim];
                 if (incomingFrom && incomingTo) {
@@ -879,7 +947,10 @@
           if (event.type === 'blocked') addEffect({ type: 'text', at, text: '挡下' }, 1200);
           const groundExplosion = event.spell === 'blast' && allEvents.some(item => item.sceneMs === event.sceneMs
             && item.type === 'entityEnd' && item.entityKind === 'zone' && item.entityId === event.entityId && item.endReason === 'landed');
-          addEffect({ type: 'spell-phase', spell: event.spell, stage: event.type === 'blocked' ? 'blocked' : 'impact', at, side,
+          const paintedBleed = event.type === 'bleed' && assetSelection?.spells?.shadowblade?.stages
+            && assetSelection.spells.shadowblade.artStyle === 'handpainted';
+          const stage = event.type === 'blocked' ? 'blocked' : paintedBleed ? 'status' : 'impact';
+          addEffect({ type: 'spell-phase', spell: event.spell, stage, at, side,
             attachment: 'body', contactKind: event.type, defense: event.reason, suppressMainEffect: groundExplosion });
           if (event.type === 'blocked' && event.reason === 'shield') addEffect({ type: 'spell-phase', spell: 'shield', stage: 'blocked', at, side });
           addEffect({ type: 'burst', spell: event.spell, at, replacedBySpell: true, suppressMainEffect: groundExplosion });
@@ -939,9 +1010,10 @@
           const ageMs = start ? Math.max(0, timeline ? position.mediaMs - eventAnchor(start.event, timeline)
             : position.sceneMs - start.event.sceneMs) : position.sceneMs;
           const manifest = manifestOf(assetSelection?.spells?.[spell], 'status');
+          const bodyAnchor = manifest?.artStyle === 'handpainted' ? spellBodyAnchor(actor, spell) : undefined;
           fx.push({ type: 'spell-phase', spell, stage: 'status', stateKey: key, at: actor.pos,
             actorSeat: start?.event.actorSeat || seat, targetSeat: seat, bodyBounds: actor.bodyBounds, attachment: 'body',
-            contactScreen: ['slowT', 'shield'].includes(key) ? actor.screen : add(actor.screen, transformed([0, -26], actor.visualTransform)),
+            contactScreen: bodyAnchor || (['slowT', 'shield'].includes(key) ? actor.screen : add(actor.screen, transformed([0, -26], actor.visualTransform))),
             time: ageMs, life: Infinity, remaining: active, color: options.colors?.[spell] || '#cdeaff',
             castId: start?.castId, motion: manifest?.clips?.status ? Visual.sampleMotionFrame(manifest, 'status', ageMs) : null });
         }

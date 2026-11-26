@@ -1,0 +1,9 @@
+{
+  "source": "内置图片生成",
+  "date": "2026-11-26",
+  "file": "sheet-2.png",
+  "transparentBackground": true,
+  "sha256": "f4851c6fd721e8cbf707dc5bc3acbac9e84908dc290c0a9eb94d2f37858f4184",
+  "referenceSha256": "2c021763ff6575324d4c6d260d55afca13e27352d140391cc467b0561fe1af49",
+  "prompt": "Treat the supplied transparent 3 by 3 fox contact sheet as an exact color, species anatomy, camera, size and painting reference. Produce a new same-sized transparent 3 by 3 sheet of the SAME individual in these additional hand painted key poses, row-major: (1) half-solid materialization low with one front limb forming, (2) facing right curved ready posture with head higher than the ready pose in the reference, (3) guard alert with shoulders lifted and a shifted contact stance, (4) forward intercept braced against impact, (5) following through turning slightly, (6) recoiling away then one limb/paw recovering, (7) faltering visibly with head starting to lower, (8) exhausted pose down low with visible fatigue, (9) dissolving final pose with a partly revealed face and only a few tiny separate magical fragments. For the owl use wing extension variation and very clear heart-shaped mask in every corporeal crop. All 9 complete distinct poses occur in their invisible equally sized cells fully separated by wide totally transparent marginal bands. Maximum subject coverage 70 percent of each cell on both axes. No background, floor, text, numbering, bleeds, badges, grid, cell borders, fog, large mists or shadow. Actual RGBA alpha. Preserve rich detailed painterly fur/feathers and remain right-facing in a consistent orthographic game side-on view. Do not copy any exact referenced pose; anatomy and stance must change per cell."
+}
