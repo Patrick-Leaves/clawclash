@@ -14,6 +14,7 @@ const { attachLiveFixture } = require('./fixture.cjs');
 
 const styles = ['pixel', 'handpainted'];
 const only = process.argv.find(arg => arg.startsWith('--art='))?.slice(6);
+const secondSpells = process.argv.includes('--second-spell-samples');
 const MiB = 1024 ** 2;
 const intervalMs = 100;
 const browserContext = { viewport: { width: 1280, height: 1000 }, deviceScaleFactor: 1 };
@@ -93,7 +94,7 @@ async function playGame(page, row) {
   await page.evaluate(() => document.activeElement?.blur());
   await waitFor(page, () => Boolean(window.__resourceQa.first || window.__resourceQa.error), Boolean, 60_000);
   game.groups = await page.evaluate(() => window.__resourceQa.live._debug().residency.metadata.groups);
-  assert.ok(game.groups.some(key => key.startsWith('pixel-wizard-')));
+  assert.equal(game.groups.some(key => key.startsWith('pixel-wizard-')), !secondSpells);
   assert.equal(game.groups.some(key => key.startsWith('handpainted-wizard-')), row.style === 'handpainted');
   await waitFor(page, () => {
     const q = window.__resourceQa;

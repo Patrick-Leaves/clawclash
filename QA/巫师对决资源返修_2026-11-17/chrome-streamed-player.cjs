@@ -15,9 +15,11 @@ const revision = argument('revision');
 const native = process.argv.includes('--native');
 const liveLong = process.argv.includes('--live-long');
 const threeSpells = process.argv.includes('--three-spell-samples');
+const secondSpells = process.argv.includes('--second-spell-samples');
+const spellSamples = threeSpells || secondSpells;
 if (native) assert.ok(!revision && ['pool-mib', 'stage-kib', 'prefetch'].every(name => argument(name) === undefined));
 if (liveLong) assert.ok(native);
-if (threeSpells) assert.ok(native && (argument('only') || argument('art')) === 'handpainted');
+if (spellSamples) assert.ok(native && !(threeSpells && secondSpells) && (argument('only') || argument('art')) === 'handpainted');
 if (revision) assert.match(revision, /^[0-9a-f]{7,40}$/);
 const layouts = {
   desktop: { viewport: { width: 1280, height: 1000 }, deviceScaleFactor: 1 },
@@ -35,18 +37,24 @@ const modules = ['resource-codec', 'frame-residency', 'bounded-transport', 'reso
 if (native || process.argv.includes('--staged')) modules.splice(modules.indexOf('streamed-assets'), 0, 'stage-index');
 const sampleIndex = native ? require('../../games/wizard/public/handpainted-samples-index').resources : null;
 if (sampleIndex) modules.splice(modules.indexOf('streamed-assets'), 0, 'handpainted-samples-index');
+const expansionIndex = native ? require('../../games/wizard/public/handpainted-expansion-index').resources : null;
+if (expansionIndex) modules.splice(modules.indexOf('streamed-assets'), 0, 'handpainted-expansion-index');
 const sampleDrawSources = {};
-if (threeSpells) {
+function selectDrawSources(index, phases, previousBatch = false) {
   const codec = require('../../games/wizard/public/resource-codec');
-  for (const [spell, stage] of Object.entries({ stun: 'flight', frost: 'flight', hellfire: 'status' })) {
-    const groupFile = sampleIndex.groups['handpainted-spell-' + spell].url.split('/').at(-1);
+  for (const [spell, stage] of Object.entries(phases)) {
+    const groupFile = index.groups['handpainted-spell-' + spell].url.split('/').at(-1);
     const manifest = codec.decode(JSON.parse(fs.readFileSync(path.join(root, 'games/wizard/public/resources',
-      sampleIndex.version, 'groups', groupFile), 'utf8')));
+      index.version, 'groups', groupFile), 'utf8')));
     const pages = new Map(manifest.pages.map(page => [page.id, page.url]));
     for (const { id } of manifest.clips[stage].frames) {
-      if (id.startsWith(stage + '/')) sampleDrawSources[pages.get(manifest.frames[id].page)] = { spell, stage };
+      if (id.startsWith(stage + '/')) sampleDrawSources[pages.get(manifest.frames[id].page)] = { spell, stage, previousBatch };
     }
   }
+}
+if (spellSamples) {
+  selectDrawSources(sampleIndex, { stun: 'flight', frost: 'flight', hellfire: 'status' }, secondSpells);
+  if (secondSpells) selectDrawSources(expansionIndex, { cleave: 'flight', petrify: 'status', dispel: 'impact' });
 }
 const historyModule = native || process.argv.includes('--history') ? ['snapshot-history'] : [];
 const sourceNames = ['visual', ...modules, 'assets', ...historyModule, 'presentation', 'director', 'render', 'app'];
@@ -117,10 +125,11 @@ report.indices = {
 };
 report.unmeasured = ['browser compositor cache and independent GPU allocation/release, including driver copies; not measured by the page or the JS heap API'];
 report.experimentOverride = Object.keys(experimentOverride).length ? experimentOverride : null;
-if (threeSpells) {
-  report.sampleResourceVersion = sampleIndex.version;
+if (spellSamples) {
+  report.sampleResourceVersion = (secondSpells ? expansionIndex : sampleIndex).version;
   report.observation = { screenshots: false, manualGc: false };
 }
+if (secondSpells) report.overlapResourceVersion = sampleIndex.version;
 report.model = { extraImageCopyBytes:8*1024**2, extraCanvasCopyBytes:{compact:2560*1440*4, standard:3840*2160*4}, frameVariantsAndExtraCopy:[2*1024**2,2*1024**2],
   auxiliaryLimitBytes:6*1024**2, compactLimitBytes:64*1024**2, standardLimitBytes:96*1024**2 };
 
@@ -223,7 +232,7 @@ async function installFixtures(context, service) {
 }
 
 async function instrument(page) {
-  await page.evaluate(({ native, sampleDrawSources, liveSeed }) => {
+  await page.evaluate(({ native, sampleDrawSources, liveSeed, checkOverlap }) => {
     const monitor = window.__resourceQa = {
       player: null, frame: null, resources: null, created: 0, frames: 0, errors: [],
       liveStarts: 0, liveFrame: null,
@@ -234,13 +243,15 @@ async function instrument(page) {
       const trackedImages = new WeakMap();
       const queued = new Map();
       const recorded = new Set();
+      const complete = () => recorded.size === 3 && (!checkOverlap || !!monitor.sampleOverlap);
       const bounded = window.WizardBoundedTransport;
       window.WizardBoundedTransport = { ...bounded, createTransport(...args) {
         const transport = bounded.createTransport(...args);
         return { ...transport, async loadImage(spec, options) {
           const image = await transport.loadImage(spec, options);
           if (Object.hasOwn(sampleDrawSources, spec.url)) {
-            trackedImages.set(image, { ...sampleDrawSources[spec.url], url: spec.url });
+            const { spell, stage, previousBatch } = sampleDrawSources[spec.url];
+            trackedImages.set(image, { spell, stage, url: spec.url, previousBatch });
           }
           return image;
         } };
@@ -249,13 +260,11 @@ async function instrument(page) {
       CanvasRenderingContext2D.prototype.drawImage = function (image, ...coords) {
         const result = drawImage.call(this, image, ...coords);
         const identity = trackedImages.get(image);
-        if (identity && !recorded.has(identity.spell)) {
+        if (identity && (!recorded.has(identity.spell) || checkOverlap && !monitor.sampleOverlap)) {
           const isMeasuredCanvas = this.canvas.id === 'wzPlayCanvas' ? monitor.liveSample
             : this.canvas.id === 'wzReplayCanvas' ? monitor.sample : null;
           if (isMeasuredCanvas) {
             queued.set(identity.spell, identity);
-            recorded.add(identity.spell);
-            if (recorded.size === 3) CanvasRenderingContext2D.prototype.drawImage = drawImage;
           }
         }
         return result;
@@ -263,11 +272,26 @@ async function instrument(page) {
       monitor.sampleArtDraws = [];
       recordSampleDraws = frame => {
         if (!queued.size) return;
-        for (const identity of queued.values()) {
-          monitor.sampleArtDraws.push({ ...identity, sceneMs: frame.position.sceneMs, mediaMs: frame.position.mediaMs });
+        const position = { sceneMs: frame.position.sceneMs, mediaMs: frame.position.mediaMs };
+        let newEffect, oldEffect;
+        for (const { previousBatch, ...identity } of queued.values()) {
+          if (previousBatch) oldEffect ??= identity;
+          else {
+            newEffect ??= identity;
+            if (!recorded.has(identity.spell)) {
+              monitor.sampleArtDraws.push({ ...identity, ...position });
+              recorded.add(identity.spell);
+            }
+          }
+        }
+        if (checkOverlap && !monitor.sampleOverlap && newEffect && oldEffect) {
+          monitor.sampleOverlap = { ...position, newEffect, oldEffect };
         }
         queued.clear();
-        if (recorded.size === 3) recordSampleDraws = () => {};
+        if (complete()) {
+          CanvasRenderingContext2D.prototype.drawImage = drawImage;
+          recordSampleDraws = () => {};
+        }
       };
     }
     const mark = label => {
@@ -389,7 +413,7 @@ async function instrument(page) {
       });
       return monitor.player;
     } };
-  }, { native, sampleDrawSources, liveSeed: threeSpells ? liveSeed : null });
+  }, { native, sampleDrawSources, liveSeed: spellSamples ? liveSeed : null, checkOverlap: secondSpells });
 }
 
 async function measurePlayback(page) {
@@ -456,7 +480,7 @@ async function measureWholeMatch(page, cdp, idle) {
       fetches: Object.fromEntries(Object.entries(q.fetches).map(([kind, c]) => [kind, { total: c.total, unique: c.urls.size }])),
       speed: q.player.speed(), visibility: document.visibilityState,
       resultText: document.querySelector('#wzRpResult').textContent, errors: q.errors };
-  }, threeSpells);
+  }, spellSamples);
   assert.equal(samples.end.phase, 'ended');
   assert.equal(samples.endTick, 900);
   assert.equal(samples.end.sceneMs, 90_000);
@@ -633,16 +657,18 @@ async function verifyLive(page) {
   return { start, moved, released };
 }
 
-const liveSpells = threeSpells ? ['stun', 'frost', 'shield', 'petrify', 'hellfire', 'blast']
-  : ['fireball', 'frost', 'shield', 'petrify', 'guardian', 'blast'];
-const liveSeed = 417031;
-const liveOpponentSpells = ['fireball', 'frost', 'shield', 'dispel', 'blast', 'hellfire'];
-const liveActions = [[24, 1], [72, 2], [132, 6], [180, 4], [240, 5], [570, threeSpells ? 4 : 5]];
-for (let tick = 12; tick < 900; tick += 96) liveActions.push([tick, 3]);
-liveActions.sort((a, b) => a[0] - b[0]);
+const secondLive = secondSpells ? require('../巫师对决第二组三咒手绘_2026-11-25/performance-live.cjs') : null;
+const liveSpells = secondLive?.liveSpells ?? (threeSpells ? ['stun', 'frost', 'shield', 'petrify', 'hellfire', 'blast']
+  : ['fireball', 'frost', 'shield', 'petrify', 'guardian', 'blast']);
+const liveSeed = secondLive?.liveSeed ?? 417031;
+const liveOpponentSpells = secondLive?.liveOpponentSpells ?? ['fireball', 'frost', 'shield', 'dispel', 'blast', 'hellfire'];
+const legacyLiveActions = [[24, 1], [72, 2], [132, 6], [180, 4], [240, 5], [570, threeSpells ? 4 : 5]];
+for (let tick = 12; tick < 900; tick += 96) legacyLiveActions.push([tick, 3]);
+legacyLiveActions.sort((a, b) => a[0] - b[0]);
+const liveActions = secondLive?.liveActions ?? legacyLiveActions;
 
 async function setDenseOpponent(page) {
-  await page.evaluate(spells => {
+  await page.evaluate(({ spells, paintedOpponent }) => {
     const def = {
       id: 'qa-dense', name: '长局训练巫师', spells,
       make() {
@@ -665,7 +691,15 @@ async function setDenseOpponent(page) {
     };
     window.WizardTrainingBots.TRAINING.push(def);
     document.querySelector('#wzOppSel').add(new Option(def.name, def.id));
-  }, liveOpponentSpells);
+    if (paintedOpponent) {
+      const render = window.WizardRender;
+      window.WizardRender = { ...render, createLive(canvas, options, hooks) {
+        const appearances = { ...options.appearances, b: { kind: 'preset', preset: 1, guardian: 'deer' } };
+        window.__resourceQa.liveAppearances = appearances;
+        return render.createLive(canvas, { ...options, appearances }, hooks);
+      } };
+    }
+  }, { spells: liveOpponentSpells, paintedOpponent: secondSpells });
   await page.locator('#wzOppSel').selectOption('qa-dense');
 }
 
@@ -683,7 +717,7 @@ async function runLiveLong(browser, service, layoutName, style) {
   const row = { id: `live-${style}-${layoutName}`, ...layouts[layoutName], style,
     games: [], errors: [], consoleErrors: [], requestFailures: [],
     workload: { spells: liveSpells, opponentSpells: liveOpponentSpells, actions: liveActions } };
-  if (threeSpells) row.workload.seed = liveSeed;
+  if (spellSamples) row.workload.seed = liveSeed;
   report.cases.push(row);
   const context = await browser.newContext(layouts[layoutName]);
   try {
@@ -745,7 +779,15 @@ async function runLiveLong(browser, service, layoutName, style) {
     game.paintGapP95Ms = p95(game.gaps);
     game.actions = actions;
     row.games.push(game);
-    if (threeSpells) row.sampleArtDraws = await page.evaluate(() => window.__resourceQa.sampleArtDraws);
+    if (spellSamples) row.sampleArtDraws = await page.evaluate(() => window.__resourceQa.sampleArtDraws);
+    if (secondSpells) {
+      const { overlap, appearances } = await page.evaluate(() => {
+        const q = window.__resourceQa;
+        return { overlap: q.sampleOverlap, appearances: q.liveAppearances };
+      });
+      row.sampleOverlap = overlap;
+      row.workload.appearances = appearances;
+    }
     row.idleHeap = row.heap.initial.usedSize;
     const afterOpen = row.heap.timeline.findIndex(sample => sample[0] >= game.firstFrameEpoch);
     if (afterOpen >= 0) {
@@ -915,6 +957,7 @@ async function runCase(browser, service, viewport, deviceScaleFactor, id, style 
     leftSeat: replay.leftSeat, winner: replay.winner, reason: replay.reason, hp: replay.hp, spells: replay.spells, appearances: replay.appearances,
     eventCount: events.length, eventsSha256: digest(events), decisionsSha256: digest(replay.decisionLog), randomSha256: digest(replay.rngLog),
     logSha256: digest([replay.decisionLog, replay.rngLog]) };
+  if (secondSpells) row.fixture.coverage = fixture?.coverage;
   report.cases.push(row);
   const context = await browser.newContext({ viewport, deviceScaleFactor });
   try {
@@ -947,8 +990,9 @@ async function runCase(browser, service, viewport, deviceScaleFactor, id, style 
       row.afterLong = await state(page);
       console.log(JSON.stringify({ event: 'end-of-replay', id, result: row.longPlayback.result, wallMs: row.longPlayback.wallMs,
         jsPeakDeltaFromIdle: row.longPlayback.jsPeakDeltaFromIdle }));
-      if (threeSpells) row.sampleArtDraws = await page.evaluate(() => window.__resourceQa.sampleArtDraws);
+      if (spellSamples) row.sampleArtDraws = await page.evaluate(() => window.__resourceQa.sampleArtDraws);
       else await page.screenshot({ path: path.join(output, `${id}-final.png`) });
+      if (secondSpells) row.sampleOverlap = await page.evaluate(() => window.__resourceQa.sampleOverlap);
       await page.locator('[data-navkey="wzplay"]').click();
       await page.waitForFunction(() => {
         const pool = window.__resourceQa.pool.snapshot();
@@ -1086,7 +1130,9 @@ async function main() {
       return;
     }
     const { workload } = require('./chrome-legal-loadouts.cjs');
-    const matrix = threeSpells ? [
+    const matrix = secondSpells ? [
+      ['handpainted', require('../巫师对决第二组三咒手绘_2026-11-25/performance-workload.cjs').makeExpansionReplay()],
+    ] : threeSpells ? [
       ['handpainted', require('../巫师对决三咒手绘小样_2026-11-24/performance-workload.cjs').makeSampleReplay()],
     ] : process.argv.includes('--opening-order') ? [
       ['pixel', workload(index, 'pixel', false, true)], ['handpainted', workload(index, 'handpainted', false, true)],
@@ -1134,5 +1180,6 @@ async function main() {
 
 function setReplay(value) { replay = value; }
 
-module.exports = { install, instrument, state, openReplay, measure, runCase, report, setReplay, openPage, setDenseOpponent, snapshotLive, verifyRelease, liveActions, liveSpells, liveOpponentSpells };
+module.exports = { install, instrument, state, openReplay, measure, runCase, report, setReplay, openPage, setDenseOpponent, snapshotLive, verifyRelease,
+  liveActions, liveSpells, liveOpponentSpells, liveSeed };
 if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });

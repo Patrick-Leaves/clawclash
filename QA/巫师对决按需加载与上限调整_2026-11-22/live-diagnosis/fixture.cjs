@@ -1,14 +1,14 @@
 'use strict';
 
-const { liveActions } = require('../../巫师对决资源返修_2026-11-17/chrome-streamed-player.cjs');
+const { liveActions, liveSeed } = require('../../巫师对决资源返修_2026-11-17/chrome-streamed-player.cjs');
 
 async function attachLiveFixture(page, mode = 'off', movement = false) {
-  await page.evaluate(({ mode, actions, movement }) => {
+  await page.evaluate(({ mode, actions, movement, seed }) => {
     const schedule = actions.map(([tick, key]) => [tick, String(key), 'keydown']);
     if (movement) schedule.push([360, 'ArrowUp', 'keydown'], [363, 'ArrowUp', 'keyup'],
       [420, 'ArrowDown', 'keydown'], [423, 'ArrowDown', 'keyup']);
     schedule.sort((a, b) => a[0] - b[0]);
-    const fixture = window.__liveFixture = { mode, seed: 417031, seedCalls: 0, inputs: [], events: [], jobs: [], errors: [] };
+    const fixture = window.__liveFixture = { mode, seed, seedCalls: 0, inputs: [], events: [], jobs: [], errors: [] };
     const render = window.WizardRender;
     window.WizardRender = { ...render, createLive(canvas, opts, hooks) {
       let player, selection, actionIndex = 0;
@@ -76,7 +76,7 @@ async function attachLiveFixture(page, mode = 'off', movement = false) {
         job.finishedAt = performance.now();
       }
     } };
-  }, { mode, actions: liveActions, movement });
+  }, { mode, actions: liveActions, movement, seed: liveSeed });
 }
 
 module.exports = { attachLiveFixture };

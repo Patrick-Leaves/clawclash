@@ -22,7 +22,11 @@ const originalThreeSpellCommits = new Set([
   'f372f3c0aa98dcd1a82d885f6d5fe04b124fb935',
 ]);
 const originalThreeSpellScripts = expectedScripts.filter(url => url !== '/games/wizard/handpainted-expansion-index.js');
-const phases = { stun: 'flight', frost: 'flight', hellfire: 'status' };
+const firstGroup = {
+  baseDir: __dirname,
+  art: { index: sampleIndex, phases: { stun: 'flight', frost: 'flight', hellfire: 'status' } },
+  makeReplay: makeSampleReplay,
+};
 const viewport = { width: 1280, height: 1000 };
 const canvasLimit = 3840 * 2160 * 4;
 const graphicsAndTransfer = 2 * (LIMITS.imageBytes + canvasLimit + LIMITS.variantBytes) + LIMITS.responseBytes;
@@ -42,11 +46,11 @@ function evidenceFile(dir, name) {
   return path.join(dir, filenames[0]);
 }
 
-function artifact(read, summarize) {
+function artifact(read, summarize, baseDir) {
   try {
     const file = read();
     const raw = unpack(file);
-    return { file: path.relative(__dirname, file), ...summarize(raw) };
+    return { file: path.relative(baseDir, file), ...summarize(raw) };
   } catch (error) { return { passed: false, error: error.message }; }
 }
 
@@ -101,20 +105,45 @@ function resources(first, end, checks) {
   }));
 }
 
-function paintedDraws(row, version, checks) {
-  const evidence = Array.isArray(row.sampleArtDraws) ? row.sampleArtDraws : [];
-  check(checks, 'exactlyThreeSampleDraws', evidence.length === 3);
-  for (const [spell, stage] of Object.entries(phases)) {
-    const group = sampleIndex.groups['handpainted-spell-' + spell];
+function artworkUrls({ index, phases }) {
+  return new Map(Object.entries(phases).map(([spell, stage]) => {
+    const group = index.groups['handpainted-spell-' + spell];
     const manifest = decode(JSON.parse(fs.readFileSync(path.join(publicDir, group.url.slice('/games/wizard/'.length)))));
     const pages = new Map(manifest.pages.map(page => [page.id, page.url]));
     const urls = new Set(manifest.clips[stage].frames.filter(frame => frame.id.startsWith(stage + '/'))
       .map(frame => pages.get(manifest.frames[frame.id].page)));
-    const matches = evidence.filter(draw => draw.spell === spell && draw.stage === stage &&
-      urls.has(draw.url) && within(draw.sceneMs, 90_000) && within(draw.mediaMs, 91_200));
-    check(checks, 'painted-' + spell, version === sampleIndex.version && matches.length === 1);
+    return [spell, { stage, urls }];
+  }));
+}
+
+function paintedEffect(artwork, effect) {
+  const match = artwork.get(effect?.spell);
+  return !!match && effect.stage === match.stage && match.urls.has(effect.url);
+}
+
+function battlePosition(point) {
+  return within(point?.sceneMs, 90_000) && within(point?.mediaMs, 91_200);
+}
+
+function paintedDraws(row, report, checks, profile) {
+  const artwork = artworkUrls(profile.art);
+  const evidence = Array.isArray(row.sampleArtDraws) ? row.sampleArtDraws : [];
+  check(checks, 'exactlyThreeSampleDraws', evidence.length === artwork.size);
+  const versionMatches = report.sampleResourceVersion === profile.art.index.version;
+  for (const spell of artwork.keys()) {
+    const matches = evidence.filter(draw => draw?.spell === spell && paintedEffect(artwork, draw) && battlePosition(draw));
+    check(checks, 'painted-' + spell, versionMatches && matches.length === 1);
   }
-  return evidence;
+  const result = { drawEvidence: evidence };
+  if (profile.overlap) {
+    const overlap = row.sampleOverlap;
+    check(checks, 'oldAndNewPaintedInSameFrame',
+      versionMatches && report.overlapResourceVersion === profile.overlap.index.version &&
+      battlePosition(overlap) && paintedEffect(artwork, overlap.newEffect) &&
+      paintedEffect(artworkUrls(profile.overlap), overlap.oldEffect));
+    result.overlapEvidence = overlap ?? null;
+  }
+  return result;
 }
 
 function p95(values) {
@@ -165,7 +194,7 @@ function timing(mode, row, sample, checks) {
     openingPeakMiB: mib(row.openingHeap?.jsPeakDelta), peakMiB: mib(peakDelta), modeledTotalMiB: mib(total) };
 }
 
-function summarizeLong(report, mode) {
+function summarizeLong(report, mode, profile) {
   const live = mode === 'live';
   const row = report.cases?.[0];
   const checks = {};
@@ -186,8 +215,9 @@ function summarizeLong(report, mode) {
   if (!sample) return { ...answer, passed: false };
 
   const releases = live ? sample.releases : row.fixture?.releases;
-  check(checks, 'threeSpellsReleased', Object.keys(phases).every(spell => releases?.includes(spell)));
-  const drawEvidence = paintedDraws(row, report.sampleResourceVersion, checks);
+  check(checks, 'threeSpellsReleased', Object.keys(profile.art.phases).every(spell => releases?.includes(spell)));
+  const draws = paintedDraws(row, report, checks, profile);
+  if (profile.paintedLineup) check(checks, 'paintedLineup', profile.paintedLineup(row, mode));
   let plannedReplayMs;
   if (live) {
     check(checks, 'full900StepGame', row.games.length === 1 && sample.simulationTick === 900 &&
@@ -197,13 +227,14 @@ function summarizeLong(report, mode) {
     check(checks, 'scheduledKeyboardInput', same(sample.actions?.map(({ targetTick, key }) => [targetTick, key]),
       row.workload?.actions) && sample.actions?.every(action => action.beforeKeyTick === action.targetTick));
   } else {
-    const { replay } = makeSampleReplay();
+    const { replay, coverage } = profile.makeReplay();
     const { events } = captureReplay(replay);
     const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
     plannedReplayMs = createPlayback({ events, endTick: replay.ticks, speed: 1 }).endMediaMs();
     check(checks, 'replayFixtureMatches', row.fixture?.endHash === replay.endHash &&
       row.fixture?.eventCount === events.length && row.fixture?.eventsSha256 === digest(events) &&
       row.fixture?.logSha256 === digest([replay.decisionLog, replay.rngLog]));
+    if (coverage !== undefined) check(checks, 'replayFixtureCoverage', same(row.fixture?.coverage, coverage));
     check(checks, 'full900StepReplay', row.fixture?.ticks === 900 && sample.endTick === 900 &&
       sample.end?.phase === 'ended' && sample.end.sceneMs === 90_000 && sample.end.tailMs === 1200 &&
       sample.end.mediaMs === plannedReplayMs && sample.speed === 1 && sample.visibility === 'visible' && sample.startMediaMs === 0 &&
@@ -215,7 +246,7 @@ function summarizeLong(report, mode) {
   check(checks, 'releasedAfterExit', discharged(row.released || row.reopens?.[0]?.released, !live));
   const measured = timing(mode, row, sample, checks);
   const resourcePeaks = resources(row.first, row.afterLong, checks);
-  return { ...answer, passed: all(checks), releases, drawEvidence, ...measured, resourcePeaks,
+  return { ...answer, passed: all(checks), releases, ...draws, ...measured, resourcePeaks,
     ...(plannedReplayMs === undefined ? {} : { plannedReplayMs, speedIncludingReflection: plannedReplayMs / measured.wallMs }) };
 }
 
@@ -282,10 +313,10 @@ function repeatedFile(dir, explicit) {
   return path.join(repeated, files[0]);
 }
 
-function summarize(dir = archiveDir, repeatedRecord) {
-  const live = artifact(() => evidenceFile(dir, 'live-long'), raw => summarizeLong(raw, 'live'));
-  const replay = artifact(() => evidenceFile(dir, 'replay-long'), raw => summarizeLong(raw, 'replay'));
-  const repeated = artifact(() => repeatedFile(dir, repeatedRecord), raw => summarizeRepeated(raw, live));
+function summarize(dir = archiveDir, repeatedRecord, profile = firstGroup) {
+  const live = artifact(() => evidenceFile(dir, 'live-long'), raw => summarizeLong(raw, 'live', profile), profile.baseDir);
+  const replay = artifact(() => evidenceFile(dir, 'replay-long'), raw => summarizeLong(raw, 'replay', profile), profile.baseDir);
+  const repeated = artifact(() => repeatedFile(dir, repeatedRecord), raw => summarizeRepeated(raw, live), profile.baseDir);
   const sameRun = Boolean(live.scripts && live.commit && live.chrome && live.graphics && live.sampleResourceVersion &&
     same(live.scripts, replay.scripts) && same(live.graphics, replay.graphics) &&
     live.commit === replay.commit && live.chrome === replay.chrome && live.resourceVersion === replay.resourceVersion &&
