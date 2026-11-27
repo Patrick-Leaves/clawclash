@@ -1,0 +1,7 @@
+{
+  "file": "parts-v1.png",
+  "source": "tools/wizard-art/handpainted-completion/presets/02/locomotion-v1.png",
+  "generatedImage": "exec-fa490e37-e2ef-4996-94c5-82643f91fbd0.png",
+  "prompt": "Use case: original 2D video game character sprites. Crimson Ember Sorcerer exact identity from reference. Adult male, olive angle-shaped face, tapered black beard and dark cropped hair, garnet long coat and amber-bronze shoulder plates, black trousers and leather boots, use the same compact orange citrine ember-inset hand wand with a dark grip. Fixed right-facing 3/4 side view. Quality of the existing sprite sheet with painterly textile and metal in neutral lighting. Transparent RGBA PNG, alpha zero in background, even sheet, generous gutters and no clipped props or soles, no backdrop, no floor or cast shadow, no lettering, no guide lines, no noisy unconnected pixels. Paint an editable 4 columns by 3 rows precisely spaced transparent 12-part set for the character. Separate hand-painted pieces at reasonable consistent scale, not twelve full actors. Reading order: hair cap, head and face, bronze shoulder pauldron and collar, torso and belt; rear flap of coat, front long coat flap, near sleeve and bracer, grip hand; front booted leg, rear booted leg, compact ember wand in full, leather utility pouch. Use only the reference's identical materials and face. Keep components isolated with room around them.",
+  "sha256": "5998389727d41ac4e5ca8ab0cd2217c1455aaa18ec22f6f24f64a83fb56caa2b"
+}

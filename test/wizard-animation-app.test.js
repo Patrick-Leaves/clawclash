@@ -180,7 +180,7 @@ test('真实页面与播放器共用手绘选择并在回放切换时释放旧�
     const live = await h.start(); await live.ready;
     assert.equal(h.selections.at(-1).artStyle, 'handpainted');
     assert.equal(h.selections.at(-1).actors.a.manifest, h.sandbox.WizardHandPainted.presets[1]);
-    assert.match(h.node('wzPlayArtStatus').textContent, /当前手绘样例.*4组手绘/);
+    assert.match(h.node('wzPlayArtStatus').textContent, /当前手绘版.*4组手绘/);
     h.record.appearances.a.preset = 1;
     h.node('wzRpArtStyle').value = 'pixel';
     const first = await h.watch(); await first.ready;
@@ -192,7 +192,7 @@ test('真实页面与播放器共用手绘选择并在回放切换时释放旧�
     assert.equal(second.time(), 1234.5); assert.equal(second.playing(), false);
     assert.equal(second.speed(), 0.25); assert.equal(second.quality(), 'low');
     assert.equal(h.selections.at(-1).artStyle, 'handpainted');
-    assert.match(h.node('wzRpArtStatus').textContent, /手绘样例.*4组手绘/);
+    assert.match(h.node('wzRpArtStatus').textContent, /手绘版.*4组手绘/);
     assert.equal(h.node('wzReplayCanvas').classList.contains('wz-handpainted'), true);
     h.navigate('wzleaderboard');
     assert.ok(h.selections.every(selection => selection.images.size === 0));

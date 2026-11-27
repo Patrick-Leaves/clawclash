@@ -52,6 +52,7 @@ module.exports = {
       '/games/wizard/handpainted-expansion-index.js',
       '/games/wizard/handpainted-completion-spells-index.js',
       '/games/wizard/handpainted-completion-guardians-index.js',
+      '/games/wizard/handpainted-completion-presets-index.js',
       '/games/wizard/streamed-assets.js',
       '/games/wizard/assets.js',
       '/games/wizard/snapshot-history.js',

@@ -40,7 +40,8 @@ function mountResourceRoutes(route){
  const versions = new Map();
  const registered = [{resources: require('./public/resource-index'), stages: require('./public/stage-index')},
   require('./public/handpainted-samples-index'), require('./public/handpainted-expansion-index'),
-  require('./public/handpainted-completion-spells-index'), require('./public/handpainted-completion-guardians-index')];
+  require('./public/handpainted-completion-spells-index'), require('./public/handpainted-completion-guardians-index'),
+  require('./public/handpainted-completion-presets-index')];
  for (const {resources, stages} of registered) {
   const {version} = resources;
   if (!/^runtime-v1-[a-f0-9]{64}$/.test(version) || versions.has(version) || stages.version !== version ||

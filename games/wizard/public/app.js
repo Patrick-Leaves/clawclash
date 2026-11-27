@@ -35,7 +35,7 @@ function selectedArtStyle(id) {
 function runtimeQuality(value) { return value === 'low' ? 'low' : 'high'; }
 
 function artStyleName(style) {
-  return style === 'handpainted' ? '手绘样例' : '像素版';
+  return style === 'handpainted' ? '手绘版' : '像素版';
 }
 function artSummary(style, selection) {
   const name = artStyleName(style);

@@ -53,6 +53,7 @@ test('巫师脚本清单先载入按需组件再准备资源，导播早于渲�
     '/games/wizard/handpainted-expansion-index.js',
     '/games/wizard/handpainted-completion-spells-index.js',
     '/games/wizard/handpainted-completion-guardians-index.js',
+    '/games/wizard/handpainted-completion-presets-index.js',
     '/games/wizard/streamed-assets.js',
     '/games/wizard/assets.js',
     '/games/wizard/snapshot-history.js',
@@ -87,13 +88,13 @@ test('面板提供剧场、全屏、逐帧、智能变速、标记层与可折�
   assert.doesNotMatch(panel, /width="480"/, '旧 480×300 画布尺寸必须移除');
 });
 
-test('试玩与回放分别提供默认像素美术、样例范围说明与资源状态', () => {
+test('试玩与回放分别提供默认像素美术、手绘范围说明与资源状态', () => {
   const panel = read('games/wizard/public/panel.html');
   for (const prefix of ['wzPlay', 'wzRp']) {
-    assert.match(panel, new RegExp(`id="${prefix}ArtStyle"[^>]*><option value="pixel" selected>像素版</option><option value="handpainted">手绘样例</option>`));
+    assert.match(panel, new RegExp(`id="${prefix}ArtStyle"[^>]*><option value="pixel" selected>像素版</option><option value="handpainted">手绘版</option>`));
     assert.match(panel, new RegExp(`id="${prefix}ArtStatus"[^>]*aria-live="polite"`));
   }
-  assert.equal((panel.match(/01人物、鹿、炎弹、护壁、爆燃、昏雷、霜冻、魔焰、裂风、石缚、止咒令/g) || []).length, 2);
+  assert.equal((panel.match(/12 套预设、18 咒、6 种守护兽/g) || []).length, 2);
   assert.match(extractRule(read('public/style.css'), '.wz-canvas.wz-handpainted'), /image-rendering:\s*auto/);
 });
 

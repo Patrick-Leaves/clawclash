@@ -1,0 +1,3008 @@
+{
+  "version": "runtime-v1-b8008031b4ebc8d976184f67691075bbde2caf82ba8361d75f82380def003df6",
+  "groups": [
+    {
+      "id": "handpainted-wizard-2",
+      "logicalFrames": 292,
+      "uniqueFrames": 146,
+      "sourcePages": 4,
+      "sourceCompressedBytes": 3536381,
+      "sourceDecodedBytes": 15990784,
+      "logicalDecodedBytes": 28542400,
+      "compressedBytes": 5803209,
+      "decodedBytes": 14271200,
+      "maxCompressedBytes": 50530,
+      "maxDecodedBytes": 134160,
+      "runtimeMetadataBytes": 173933,
+      "auditMetadataBytes": 418220
+    },
+    {
+      "id": "handpainted-wizard-3",
+      "logicalFrames": 292,
+      "uniqueFrames": 146,
+      "sourcePages": 5,
+      "sourceCompressedBytes": 4202439,
+      "sourceDecodedBytes": 17336320,
+      "logicalDecodedBytes": 31207648,
+      "compressedBytes": 6833904,
+      "decodedBytes": 15603824,
+      "maxCompressedBytes": 63847,
+      "maxDecodedBytes": 138348,
+      "runtimeMetadataBytes": 172525,
+      "auditMetadataBytes": 413933
+    },
+    {
+      "id": "handpainted-wizard-4",
+      "logicalFrames": 292,
+      "uniqueFrames": 146,
+      "sourcePages": 5,
+      "sourceCompressedBytes": 5569040,
+      "sourceDecodedBytes": 19333120,
+      "logicalDecodedBytes": 33733608,
+      "compressedBytes": 8335121,
+      "decodedBytes": 16866804,
+      "maxCompressedBytes": 73913,
+      "maxDecodedBytes": 141168,
+      "runtimeMetadataBytes": 173045,
+      "auditMetadataBytes": 418101
+    },
+    {
+      "id": "handpainted-wizard-5",
+      "logicalFrames": 292,
+      "uniqueFrames": 146,
+      "sourcePages": 5,
+      "sourceCompressedBytes": 3875442,
+      "sourceDecodedBytes": 16918528,
+      "logicalDecodedBytes": 29913816,
+      "compressedBytes": 5895423,
+      "decodedBytes": 14956908,
+      "maxCompressedBytes": 51646,
+      "maxDecodedBytes": 124600,
+      "runtimeMetadataBytes": 174872,
+      "auditMetadataBytes": 419346
+    },
+    {
+      "id": "handpainted-wizard-6",
+      "logicalFrames": 292,
+      "uniqueFrames": 146,
+      "sourcePages": 5,
+      "sourceCompressedBytes": 3951014,
+      "sourceDecodedBytes": 16626688,
+      "logicalDecodedBytes": 29543320,
+      "compressedBytes": 6364168,
+      "decodedBytes": 14771660,
+      "maxCompressedBytes": 55406,
+      "maxDecodedBytes": 141600,
+      "runtimeMetadataBytes": 171875,
+      "auditMetadataBytes": 416673
+    },
+    {
+      "id": "handpainted-wizard-7",
+      "logicalFrames": 292,
+      "uniqueFrames": 146,
+      "sourcePages": 6,
+      "sourceCompressedBytes": 6637899,
+      "sourceDecodedBytes": 22355968,
+      "logicalDecodedBytes": 39688832,
+      "compressedBytes": 8725248,
+      "decodedBytes": 19844416,
+      "maxCompressedBytes": 75721,
+      "maxDecodedBytes": 185832,
+      "runtimeMetadataBytes": 172545,
+      "auditMetadataBytes": 417731
+    },
+    {
+      "id": "handpainted-wizard-8",
+      "logicalFrames": 292,
+      "uniqueFrames": 146,
+      "sourcePages": 5,
+      "sourceCompressedBytes": 4430074,
+      "sourceDecodedBytes": 18374656,
+      "logicalDecodedBytes": 33016384,
+      "compressedBytes": 7223261,
+      "decodedBytes": 16508192,
+      "maxCompressedBytes": 71629,
+      "maxDecodedBytes": 191700,
+      "runtimeMetadataBytes": 178873,
+      "auditMetadataBytes": 427577
+    },
+    {
+      "id": "handpainted-wizard-9",
+      "logicalFrames": 292,
+      "uniqueFrames": 146,
+      "sourcePages": 6,
+      "sourceCompressedBytes": 5276164,
+      "sourceDecodedBytes": 20004864,
+      "logicalDecodedBytes": 36261600,
+      "compressedBytes": 8332592,
+      "decodedBytes": 18130800,
+      "maxCompressedBytes": 69304,
+      "maxDecodedBytes": 148088,
+      "runtimeMetadataBytes": 173116,
+      "auditMetadataBytes": 420168
+    },
+    {
+      "id": "handpainted-wizard-10",
+      "logicalFrames": 292,
+      "uniqueFrames": 146,
+      "sourcePages": 5,
+      "sourceCompressedBytes": 4049994,
+      "sourceDecodedBytes": 16980992,
+      "logicalDecodedBytes": 29745424,
+      "compressedBytes": 6063955,
+      "decodedBytes": 14872712,
+      "maxCompressedBytes": 52460,
+      "maxDecodedBytes": 126000,
+      "runtimeMetadataBytes": 173126,
+      "auditMetadataBytes": 418938
+    },
+    {
+      "id": "handpainted-wizard-11",
+      "logicalFrames": 292,
+      "uniqueFrames": 146,
+      "sourcePages": 4,
+      "sourceCompressedBytes": 3480297,
+      "sourceDecodedBytes": 14942208,
+      "logicalDecodedBytes": 26340880,
+      "compressedBytes": 5418153,
+      "decodedBytes": 13170440,
+      "maxCompressedBytes": 45275,
+      "maxDecodedBytes": 114180,
+      "runtimeMetadataBytes": 179999,
+      "auditMetadataBytes": 428888
+    },
+    {
+      "id": "handpainted-wizard-12",
+      "logicalFrames": 292,
+      "uniqueFrames": 146,
+      "sourcePages": 4,
+      "sourceCompressedBytes": 2806057,
+      "sourceDecodedBytes": 13041664,
+      "logicalDecodedBytes": 22935016,
+      "compressedBytes": 4815411,
+      "decodedBytes": 11467508,
+      "maxCompressedBytes": 43514,
+      "maxDecodedBytes": 94952,
+      "runtimeMetadataBytes": 175358,
+      "auditMetadataBytes": 427587
+    }
+  ],
+  "logicalFrames": 3212,
+  "uniquePNGs": 1606,
+  "pngFileBytes": 73810445,
+  "offlineRGBABytes": 170464464,
+  "runtimeMetadataBytes": 1919267,
+  "auditMetadataBytes": 4627162,
+  "sourceAudit": [
+    {
+      "id": "handpainted-wizard-2",
+      "manifestSha256": "31a91fd3d9e85a307e6d5693a01e3b9a5d7f6e7a8cd95bf6569daf63db2313d5",
+      "pages": [
+        {
+          "id": "p0",
+          "size": [
+            1024,
+            992
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-2-v1-p0.png?v=wizard-handpainted-motion-2026-11-14-v1-2bc891b29e3e",
+          "sha256": "2bc891b29e3e17e494526f8b0dc77960f02bf8007697b3260da86870cbb026ca",
+          "digestKind": "rgba",
+          "pngSha256": "fe9ef50865b1ad86bf482420a0bcff44717c29a87b0894b8719fd6b5d54e38b5",
+          "rgbaSha256": "2bc891b29e3e17e494526f8b0dc77960f02bf8007697b3260da86870cbb026ca",
+          "compressedBytes": 774254,
+          "decodedBytes": 4063232
+        },
+        {
+          "id": "p1",
+          "size": [
+            1024,
+            992
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-2-v1-p1.png?v=wizard-handpainted-motion-2026-11-14-v1-4577ea2d98d2",
+          "sha256": "4577ea2d98d29925015fa5759c5b06cf50e8fba54cbf077708ddda4d07d1ee8d",
+          "digestKind": "rgba",
+          "pngSha256": "50147aed224dc47d64f5a192d49100c321019ef9545497a06ce18dd1c017662f",
+          "rgbaSha256": "4577ea2d98d29925015fa5759c5b06cf50e8fba54cbf077708ddda4d07d1ee8d",
+          "compressedBytes": 933431,
+          "decodedBytes": 4063232
+        },
+        {
+          "id": "p2",
+          "size": [
+            1024,
+            896
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-2-v1-p2.png?v=wizard-handpainted-motion-2026-11-14-v1-918a539b0c2b",
+          "sha256": "918a539b0c2b71abd33f5ff70a923859a852c1908bc1bfd981cfafeaca15b55d",
+          "digestKind": "rgba",
+          "pngSha256": "0a2e36c3cc5265f9621e9f44236c798668210798aa433635165c946d3773a2d7",
+          "rgbaSha256": "918a539b0c2b71abd33f5ff70a923859a852c1908bc1bfd981cfafeaca15b55d",
+          "compressedBytes": 820862,
+          "decodedBytes": 3670016
+        },
+        {
+          "id": "p3",
+          "size": [
+            1024,
+            1024
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-2-v1-p3.png?v=wizard-handpainted-motion-2026-11-14-v1-e02683b914f9",
+          "sha256": "e02683b914f902293aedc31f05e2ae5d26edb6ed81b3279df6c6e3280f7c0e2b",
+          "digestKind": "rgba",
+          "pngSha256": "4831c04a6eeb1b1dfcd6d6cbd56e3679658d5d958ee48abd1382f3a48fb7f767",
+          "rgbaSha256": "e02683b914f902293aedc31f05e2ae5d26edb6ed81b3279df6c6e3280f7c0e2b",
+          "compressedBytes": 1007834,
+          "decodedBytes": 4194304
+        }
+      ]
+    },
+    {
+      "id": "handpainted-wizard-3",
+      "manifestSha256": "ecda60a9f91181a5f24a0c4de0b5bae797067c11ede8ea7895f94154a67443d6",
+      "pages": [
+        {
+          "id": "p0",
+          "size": [
+            1024,
+            944
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-3-v1-p0.png?v=wizard-handpainted-motion-2026-11-14-v1-ae4c2d198b24",
+          "sha256": "ae4c2d198b24a6996719eda8503a8038f4c6cabfad10b222a34a2164e856e0fb",
+          "digestKind": "rgba",
+          "pngSha256": "a6a0a96e6d787758551d1de076ead66ebd19c2622335c248f11a8f2d4608c7dc",
+          "rgbaSha256": "ae4c2d198b24a6996719eda8503a8038f4c6cabfad10b222a34a2164e856e0fb",
+          "compressedBytes": 1054624,
+          "decodedBytes": 3866624
+        },
+        {
+          "id": "p1",
+          "size": [
+            1024,
+            912
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-3-v1-p1.png?v=wizard-handpainted-motion-2026-11-14-v1-4ad45b9f95b7",
+          "sha256": "4ad45b9f95b764c951b4376f88e0f0a423d7d7abcb6f1c57e240d70c0b4484aa",
+          "digestKind": "rgba",
+          "pngSha256": "b7ef026cdefbf349e26031bf8b34b98546c2912030ec5f2d5280282a0d2c25e2",
+          "rgbaSha256": "4ad45b9f95b764c951b4376f88e0f0a423d7d7abcb6f1c57e240d70c0b4484aa",
+          "compressedBytes": 953870,
+          "decodedBytes": 3735552
+        },
+        {
+          "id": "p2",
+          "size": [
+            1024,
+            880
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-3-v1-p2.png?v=wizard-handpainted-motion-2026-11-14-v1-54f374c577af",
+          "sha256": "54f374c577af499eaf63b7c33b5c24fcc86e9cd2161dd9e0ecf3e678c4116e8d",
+          "digestKind": "rgba",
+          "pngSha256": "95838419ae44ee9010c6df78f8ee4719c838b66465d04d1bfd695b2c8aee04ab",
+          "rgbaSha256": "54f374c577af499eaf63b7c33b5c24fcc86e9cd2161dd9e0ecf3e678c4116e8d",
+          "compressedBytes": 798558,
+          "decodedBytes": 3604480
+        },
+        {
+          "id": "p3",
+          "size": [
+            1024,
+            1024
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-3-v1-p3.png?v=wizard-handpainted-motion-2026-11-14-v1-615590ca18b8",
+          "sha256": "615590ca18b884812df67517a58ea47fb18944f56bc6bcc974cadd11babb3101",
+          "digestKind": "rgba",
+          "pngSha256": "12cadb26ce2b20abc25bbf4900fed0e4c47db9c2c0299d77578dd56728a3fc22",
+          "rgbaSha256": "615590ca18b884812df67517a58ea47fb18944f56bc6bcc974cadd11babb3101",
+          "compressedBytes": 1010368,
+          "decodedBytes": 4194304
+        },
+        {
+          "id": "p4",
+          "size": [
+            1008,
+            480
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-3-v1-p4.png?v=wizard-handpainted-motion-2026-11-14-v1-7270050025dc",
+          "sha256": "7270050025dc5eb0070dcdcc2a84723e8b1f1d5d893871701833f785979b9697",
+          "digestKind": "rgba",
+          "pngSha256": "b4cddaecb7ffbb46f459f61c8d67ceca614bf019d6304f3306924a8a9dbede87",
+          "rgbaSha256": "7270050025dc5eb0070dcdcc2a84723e8b1f1d5d893871701833f785979b9697",
+          "compressedBytes": 385019,
+          "decodedBytes": 1935360
+        }
+      ]
+    },
+    {
+      "id": "handpainted-wizard-4",
+      "manifestSha256": "d94966c3c6656d9212fcc343a3e1ab52b1b6d5bfadbbd5016b0c2070ab9af9ac",
+      "pages": [
+        {
+          "id": "p0",
+          "size": [
+            1024,
+            976
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-4-v1-p0.png?v=wizard-handpainted-motion-2026-11-14-v1-4b6609164c1a",
+          "sha256": "4b6609164c1a0414fca8a65130aa536792474a1cb6fdc5ac6c4175536f31df16",
+          "digestKind": "rgba",
+          "pngSha256": "617bb7f7bc42907ac632148ed6385bd8617522c803fe3166ca679a0057df887c",
+          "rgbaSha256": "4b6609164c1a0414fca8a65130aa536792474a1cb6fdc5ac6c4175536f31df16",
+          "compressedBytes": 1351474,
+          "decodedBytes": 3997696
+        },
+        {
+          "id": "p1",
+          "size": [
+            1024,
+            960
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-4-v1-p1.png?v=wizard-handpainted-motion-2026-11-14-v1-8add20c75eb6",
+          "sha256": "8add20c75eb67bed1ea9eab91227d323eeb1a19e92e94b9ce632af0c6486d90a",
+          "digestKind": "rgba",
+          "pngSha256": "9fef2d498acb99852200c06a943451a38055f1bcb7402e07a13b773ac1c60d47",
+          "rgbaSha256": "8add20c75eb67bed1ea9eab91227d323eeb1a19e92e94b9ce632af0c6486d90a",
+          "compressedBytes": 1087411,
+          "decodedBytes": 3932160
+        },
+        {
+          "id": "p2",
+          "size": [
+            1024,
+            1024
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-4-v1-p2.png?v=wizard-handpainted-motion-2026-11-14-v1-f88991f231d5",
+          "sha256": "f88991f231d587dad1dff4da25f70d8b7acfb9012b90a6e70540bec19f72acf8",
+          "digestKind": "rgba",
+          "pngSha256": "02a45cc2bbe8c1dc538372e47560c948e5afefec653b9b27517861db00a5850c",
+          "rgbaSha256": "f88991f231d587dad1dff4da25f70d8b7acfb9012b90a6e70540bec19f72acf8",
+          "compressedBytes": 1315312,
+          "decodedBytes": 4194304
+        },
+        {
+          "id": "p3",
+          "size": [
+            1024,
+            912
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-4-v1-p3.png?v=wizard-handpainted-motion-2026-11-14-v1-f5d680b6c397",
+          "sha256": "f5d680b6c39704e81b9a3087e33f3f5298ccdb9d249ef43cb779af7646cf5d83",
+          "digestKind": "rgba",
+          "pngSha256": "56180140b99a2f8619763c5c8d88755904e79243c8f5abe37be17c81e39e05e1",
+          "rgbaSha256": "f5d680b6c39704e81b9a3087e33f3f5298ccdb9d249ef43cb779af7646cf5d83",
+          "compressedBytes": 1075720,
+          "decodedBytes": 3735552
+        },
+        {
+          "id": "p4",
+          "size": [
+            1024,
+            848
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-4-v1-p4.png?v=wizard-handpainted-motion-2026-11-14-v1-4f8d18473e78",
+          "sha256": "4f8d18473e788df2b85bb96ac3ffb04af080671c0223bd534bd03b0a2fb527ed",
+          "digestKind": "rgba",
+          "pngSha256": "9dd191d445c388df84b17120be3dd15692e3204fd18c7cf0adb1235618302a21",
+          "rgbaSha256": "4f8d18473e788df2b85bb96ac3ffb04af080671c0223bd534bd03b0a2fb527ed",
+          "compressedBytes": 739123,
+          "decodedBytes": 3473408
+        }
+      ]
+    },
+    {
+      "id": "handpainted-wizard-5",
+      "manifestSha256": "ff3df652ea772086355b03d09a0acdd035f201948c1641f94f4b18476a1ac37c",
+      "pages": [
+        {
+          "id": "p0",
+          "size": [
+            1024,
+            928
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-5-v1-p0.png?v=wizard-handpainted-motion-2026-11-14-v1-412d496d44f2",
+          "sha256": "412d496d44f2f41879c8ffd78428c95ca519b77de2d4870fc7f445bb87222298",
+          "digestKind": "rgba",
+          "pngSha256": "1132c240797035af97e7075e621ac07c6d6c87d8fa93f937a717eb0ff0a1ffbe",
+          "rgbaSha256": "412d496d44f2f41879c8ffd78428c95ca519b77de2d4870fc7f445bb87222298",
+          "compressedBytes": 848365,
+          "decodedBytes": 3801088
+        },
+        {
+          "id": "p1",
+          "size": [
+            1024,
+            912
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-5-v1-p1.png?v=wizard-handpainted-motion-2026-11-14-v1-e55bca74abee",
+          "sha256": "e55bca74abeeaa330f53df581c97b1edb8002ceac65b711a55740aa09df2e67a",
+          "digestKind": "rgba",
+          "pngSha256": "e9fd80e8fce51083ba0dd5baa75a2f4c231d43846f64d85740dda90054335517",
+          "rgbaSha256": "e55bca74abeeaa330f53df581c97b1edb8002ceac65b711a55740aa09df2e67a",
+          "compressedBytes": 878577,
+          "decodedBytes": 3735552
+        },
+        {
+          "id": "p2",
+          "size": [
+            1024,
+            896
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-5-v1-p2.png?v=wizard-handpainted-motion-2026-11-14-v1-554892b5d74f",
+          "sha256": "554892b5d74fc9fe4c6f53d0f674868575be44faefaec9a922aeb26ec4dece53",
+          "digestKind": "rgba",
+          "pngSha256": "147e639e95c0cee7444206e676f52cb702ef6c4c9e5a66a13b5becc3d1ac282d",
+          "rgbaSha256": "554892b5d74fc9fe4c6f53d0f674868575be44faefaec9a922aeb26ec4dece53",
+          "compressedBytes": 912448,
+          "decodedBytes": 3670016
+        },
+        {
+          "id": "p3",
+          "size": [
+            1024,
+            976
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-5-v1-p3.png?v=wizard-handpainted-motion-2026-11-14-v1-ef3cc978f731",
+          "sha256": "ef3cc978f731baf92ca0f2afb55006222731fba302a1f7029c8c0cc92e8ca37e",
+          "digestKind": "rgba",
+          "pngSha256": "354fe9adab9d0bed27b6d0bba2fb6c5245bc6dac831965fa5f5435fd6e7e7dda",
+          "rgbaSha256": "ef3cc978f731baf92ca0f2afb55006222731fba302a1f7029c8c0cc92e8ca37e",
+          "compressedBytes": 956383,
+          "decodedBytes": 3997696
+        },
+        {
+          "id": "p4",
+          "size": [
+            992,
+            432
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-5-v1-p4.png?v=wizard-handpainted-motion-2026-11-14-v1-3c228ec908d2",
+          "sha256": "3c228ec908d2c003e56a20e57077d837f7754f6951f5c552a6ea3643f38deac8",
+          "digestKind": "rgba",
+          "pngSha256": "b0e82a39de6a78105760e4853e47c588437036adbf4dbeac8ca7c1765dc3e7aa",
+          "rgbaSha256": "3c228ec908d2c003e56a20e57077d837f7754f6951f5c552a6ea3643f38deac8",
+          "compressedBytes": 279669,
+          "decodedBytes": 1714176
+        }
+      ]
+    },
+    {
+      "id": "handpainted-wizard-6",
+      "manifestSha256": "badd5fead99fc430c1103a969e6ceb215ebc7fd504fbca7a562dd1db214493ac",
+      "pages": [
+        {
+          "id": "p0",
+          "size": [
+            1024,
+            1008
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-6-v1-p0.png?v=wizard-handpainted-motion-2026-11-14-v1-96d8c931d1dc",
+          "sha256": "96d8c931d1dc80841b84f30c3c75bd045c1e248ccaeac0c536ad2f20b31f9427",
+          "digestKind": "rgba",
+          "pngSha256": "5c63db5c9db39d1b10f962a586a7eabeea16919b0ab9d4a4d342d5f38797d52b",
+          "rgbaSha256": "96d8c931d1dc80841b84f30c3c75bd045c1e248ccaeac0c536ad2f20b31f9427",
+          "compressedBytes": 854255,
+          "decodedBytes": 4128768
+        },
+        {
+          "id": "p1",
+          "size": [
+            1024,
+            1008
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-6-v1-p1.png?v=wizard-handpainted-motion-2026-11-14-v1-3c9c69cd1867",
+          "sha256": "3c9c69cd1867d440d8e48572cd78d03f2989190670302c0b42d93abd093a65b7",
+          "digestKind": "rgba",
+          "pngSha256": "224c1b8ad9034e069870268d86d93c464a9091774c76e954bbc21fe87e161520",
+          "rgbaSha256": "3c9c69cd1867d440d8e48572cd78d03f2989190670302c0b42d93abd093a65b7",
+          "compressedBytes": 1029788,
+          "decodedBytes": 4128768
+        },
+        {
+          "id": "p2",
+          "size": [
+            1024,
+            896
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-6-v1-p2.png?v=wizard-handpainted-motion-2026-11-14-v1-567e004cafb6",
+          "sha256": "567e004cafb6816d952dae725f22c671a82382d9fd7c16ae91045e21923f3c88",
+          "digestKind": "rgba",
+          "pngSha256": "67fa7becd11777f23c7d09b8d9c8bb34eb0c91b2d8a43041e06116f7a24e297b",
+          "rgbaSha256": "567e004cafb6816d952dae725f22c671a82382d9fd7c16ae91045e21923f3c88",
+          "compressedBytes": 937535,
+          "decodedBytes": 3670016
+        },
+        {
+          "id": "p3",
+          "size": [
+            1008,
+            1008
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-6-v1-p3.png?v=wizard-handpainted-motion-2026-11-14-v1-2a23313159f1",
+          "sha256": "2a23313159f165fe6d99b27c50a970d8dd4388f21e7605b2f0121efef639d798",
+          "digestKind": "rgba",
+          "pngSha256": "19b695aebd2f2cd018264c4b489c590c7311ee75a4d120fcc27b6faff954f9a7",
+          "rgbaSha256": "2a23313159f165fe6d99b27c50a970d8dd4388f21e7605b2f0121efef639d798",
+          "compressedBytes": 946024,
+          "decodedBytes": 4064256
+        },
+        {
+          "id": "p4",
+          "size": [
+            992,
+            160
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-6-v1-p4.png?v=wizard-handpainted-motion-2026-11-14-v1-6d5970477133",
+          "sha256": "6d5970477133f42622c37b2bc05d4e8d45f52cde7f0bb64e7ad5b787a4af70d5",
+          "digestKind": "rgba",
+          "pngSha256": "c9c5134b4a68cb93432f3b9e353bedddcb5e7bdc5670756bd273be098bb218fb",
+          "rgbaSha256": "6d5970477133f42622c37b2bc05d4e8d45f52cde7f0bb64e7ad5b787a4af70d5",
+          "compressedBytes": 183412,
+          "decodedBytes": 634880
+        }
+      ]
+    },
+    {
+      "id": "handpainted-wizard-7",
+      "manifestSha256": "113e398e2196f1f0d3b1907dd9797916393aea90918d24a96565a20207d0b3e5",
+      "pages": [
+        {
+          "id": "p0",
+          "size": [
+            1024,
+            1024
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-7-v1-p0.png?v=wizard-handpainted-motion-2026-11-14-v1-cb77ac601a26",
+          "sha256": "cb77ac601a26b142d8196c417a25ac02bbb2f1e83bbab35e029eb310cd4806cc",
+          "digestKind": "rgba",
+          "pngSha256": "927db73bdcda8cb60d7f0bdbcc93359a96342dc1f6366e9de1c088505c002a45",
+          "rgbaSha256": "cb77ac601a26b142d8196c417a25ac02bbb2f1e83bbab35e029eb310cd4806cc",
+          "compressedBytes": 1182775,
+          "decodedBytes": 4194304
+        },
+        {
+          "id": "p1",
+          "size": [
+            1024,
+            912
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-7-v1-p1.png?v=wizard-handpainted-motion-2026-11-14-v1-ef2803a53e18",
+          "sha256": "ef2803a53e18b6305677a787569cf0fbf3db523e5590dde698cf68048165ca8e",
+          "digestKind": "rgba",
+          "pngSha256": "922795e093f593768e2fa40bbf0e2fbf57553ff1814e92da3fd0d6a723bf91aa",
+          "rgbaSha256": "ef2803a53e18b6305677a787569cf0fbf3db523e5590dde698cf68048165ca8e",
+          "compressedBytes": 1216268,
+          "decodedBytes": 3735552
+        },
+        {
+          "id": "p2",
+          "size": [
+            1024,
+            912
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-7-v1-p2.png?v=wizard-handpainted-motion-2026-11-14-v1-ef1c0ecb25fb",
+          "sha256": "ef1c0ecb25fb4c81fdec0ebb772ea2ac7c1f4e1cd641408008576346081ab320",
+          "digestKind": "rgba",
+          "pngSha256": "082b09eeabc951de44cba037e43e11a2785114aaa08534cbc7f8d7cc78992480",
+          "rgbaSha256": "ef1c0ecb25fb4c81fdec0ebb772ea2ac7c1f4e1cd641408008576346081ab320",
+          "compressedBytes": 1178927,
+          "decodedBytes": 3735552
+        },
+        {
+          "id": "p3",
+          "size": [
+            1008,
+            896
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-7-v1-p3.png?v=wizard-handpainted-motion-2026-11-14-v1-3d8dfcb38013",
+          "sha256": "3d8dfcb3801391dc31a503c9107069c2717fda2ffa9e8d6f83df3e1121e1a7a1",
+          "digestKind": "rgba",
+          "pngSha256": "486158838a873ddc17fe8e8cf90b4059a51cfdf350581011311892e5e9c842ee",
+          "rgbaSha256": "3d8dfcb3801391dc31a503c9107069c2717fda2ffa9e8d6f83df3e1121e1a7a1",
+          "compressedBytes": 1045962,
+          "decodedBytes": 3612672
+        },
+        {
+          "id": "p4",
+          "size": [
+            1024,
+            880
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-7-v1-p4.png?v=wizard-handpainted-motion-2026-11-14-v1-789e20315200",
+          "sha256": "789e20315200001bd633b3b1e47893ca8e46f39ef80160a2d43b5ebec799221b",
+          "digestKind": "rgba",
+          "pngSha256": "606c874f673cd8d2fa4885e6c653e8d50612d756c772e165dbfbc759ad55baf5",
+          "rgbaSha256": "789e20315200001bd633b3b1e47893ca8e46f39ef80160a2d43b5ebec799221b",
+          "compressedBytes": 1046335,
+          "decodedBytes": 3604480
+        },
+        {
+          "id": "p5",
+          "size": [
+            1024,
+            848
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-7-v1-p5.png?v=wizard-handpainted-motion-2026-11-14-v1-d60c43ef8206",
+          "sha256": "d60c43ef8206eab28850429e68fd420885c21c4ef9be37a2f9efa279f645f341",
+          "digestKind": "rgba",
+          "pngSha256": "f927375072f426c59ddac092449f8fea9c90f515c813fa3cf91dc6fe5cb12c39",
+          "rgbaSha256": "d60c43ef8206eab28850429e68fd420885c21c4ef9be37a2f9efa279f645f341",
+          "compressedBytes": 967632,
+          "decodedBytes": 3473408
+        }
+      ]
+    },
+    {
+      "id": "handpainted-wizard-8",
+      "manifestSha256": "659ce7e64ec737e4e91e1583b0e4c0b91f7cf941465532a99c4b896b1ba0c907",
+      "pages": [
+        {
+          "id": "p0",
+          "size": [
+            1024,
+            1024
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-8-v1-p0.png?v=wizard-handpainted-motion-2026-11-14-v1-b5d7c1eeebc5",
+          "sha256": "b5d7c1eeebc53741c75a7d8471c9ae45d8ba0b6c84bd745133d50893c6c0cc02",
+          "digestKind": "rgba",
+          "pngSha256": "d78c5ab1bed94993a6b521704f6b880efd6ac2b14546e47b2b6b82fd99496ae2",
+          "rgbaSha256": "b5d7c1eeebc53741c75a7d8471c9ae45d8ba0b6c84bd745133d50893c6c0cc02",
+          "compressedBytes": 937521,
+          "decodedBytes": 4194304
+        },
+        {
+          "id": "p1",
+          "size": [
+            1024,
+            1008
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-8-v1-p1.png?v=wizard-handpainted-motion-2026-11-14-v1-689d6aa0c872",
+          "sha256": "689d6aa0c87204f71b205e1ee269ed6c1e0e1a87005522c95e82be82bf830d39",
+          "digestKind": "rgba",
+          "pngSha256": "3b9ed6bda53abbb8eb2acff91763aa6bde62a34081a7bbbb183a03f324cc515c",
+          "rgbaSha256": "689d6aa0c87204f71b205e1ee269ed6c1e0e1a87005522c95e82be82bf830d39",
+          "compressedBytes": 963192,
+          "decodedBytes": 4128768
+        },
+        {
+          "id": "p2",
+          "size": [
+            1024,
+            928
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-8-v1-p2.png?v=wizard-handpainted-motion-2026-11-14-v1-0f8bfd377a6e",
+          "sha256": "0f8bfd377a6ed3d0c66b43c8ff5393f9981f7f9fbfd1c105e8c2a1bfe011b4de",
+          "digestKind": "rgba",
+          "pngSha256": "24d2fee701c09474a92d8cdb03d220fdd07c1f8fef3041b3c2e310d47644c924",
+          "rgbaSha256": "0f8bfd377a6ed3d0c66b43c8ff5393f9981f7f9fbfd1c105e8c2a1bfe011b4de",
+          "compressedBytes": 951145,
+          "decodedBytes": 3801088
+        },
+        {
+          "id": "p3",
+          "size": [
+            976,
+            896
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-8-v1-p3.png?v=wizard-handpainted-motion-2026-11-14-v1-e70ee881952a",
+          "sha256": "e70ee881952a37eaac571f93f836123e7c2616f777437d67dbd6bae0713af870",
+          "digestKind": "rgba",
+          "pngSha256": "460eefb602190f1c4207ba0fb0d5b7a07b295378729f6a3abb5bedadfd065b04",
+          "rgbaSha256": "e70ee881952a37eaac571f93f836123e7c2616f777437d67dbd6bae0713af870",
+          "compressedBytes": 803685,
+          "decodedBytes": 3497984
+        },
+        {
+          "id": "p4",
+          "size": [
+            1024,
+            672
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-8-v1-p4.png?v=wizard-handpainted-motion-2026-11-14-v1-82b9f79880cd",
+          "sha256": "82b9f79880cdb5ac71fdbf59cee96473aa8377abc3759ba431af2ac286d3eac1",
+          "digestKind": "rgba",
+          "pngSha256": "512379a2351d8fc0126a725c3ba64bbc5dac9098987654fede132c919da1ae59",
+          "rgbaSha256": "82b9f79880cdb5ac71fdbf59cee96473aa8377abc3759ba431af2ac286d3eac1",
+          "compressedBytes": 774531,
+          "decodedBytes": 2752512
+        }
+      ]
+    },
+    {
+      "id": "handpainted-wizard-9",
+      "manifestSha256": "d037617fd122cb099e1a4b6446d5ee22b19b8936b12c8c73560e6d1cffa25d01",
+      "pages": [
+        {
+          "id": "p0",
+          "size": [
+            1024,
+            1008
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-9-v1-p0.png?v=wizard-handpainted-motion-2026-11-14-v1-95214183dde5",
+          "sha256": "95214183dde57b15471b0cdc8f745ea6b621a7cc0142166ac40c0e7ced8e0f85",
+          "digestKind": "rgba",
+          "pngSha256": "dc8f48c8895389873ef3c52333d7ab586b4650b3b3637cd3ba26f801c79a1805",
+          "rgbaSha256": "95214183dde57b15471b0cdc8f745ea6b621a7cc0142166ac40c0e7ced8e0f85",
+          "compressedBytes": 1032387,
+          "decodedBytes": 4128768
+        },
+        {
+          "id": "p1",
+          "size": [
+            1024,
+            976
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-9-v1-p1.png?v=wizard-handpainted-motion-2026-11-14-v1-0dc20679fda0",
+          "sha256": "0dc20679fda06cd2278fe0cfc14b5150b5d437c90f0baa9ca485724e60fea61c",
+          "digestKind": "rgba",
+          "pngSha256": "e4086689b14f9ade96741d836cfe1497013bbd1d9a5dffa0a0480ee4dc8668e3",
+          "rgbaSha256": "0dc20679fda06cd2278fe0cfc14b5150b5d437c90f0baa9ca485724e60fea61c",
+          "compressedBytes": 917211,
+          "decodedBytes": 3997696
+        },
+        {
+          "id": "p2",
+          "size": [
+            1024,
+            944
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-9-v1-p2.png?v=wizard-handpainted-motion-2026-11-14-v1-04d7dfec7368",
+          "sha256": "04d7dfec73685c5c2b26093aaf75850b9890cb7f2504e657dec5c8b7f6c8d0e7",
+          "digestKind": "rgba",
+          "pngSha256": "ebb494d910a011cf38be6e48b3919a569e113639f30451e707d9eaa4b9832695",
+          "rgbaSha256": "04d7dfec73685c5c2b26093aaf75850b9890cb7f2504e657dec5c8b7f6c8d0e7",
+          "compressedBytes": 1158198,
+          "decodedBytes": 3866624
+        },
+        {
+          "id": "p3",
+          "size": [
+            1024,
+            928
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-9-v1-p3.png?v=wizard-handpainted-motion-2026-11-14-v1-8ef315ce5843",
+          "sha256": "8ef315ce5843a7b970fed1d54749222c40c56cd1c2dd4c6f254172b97c796cfa",
+          "digestKind": "rgba",
+          "pngSha256": "0ee4c0fea6b54e21e620d3106e6c7482c62bad8c851ccedf7cf24a2bdca61b41",
+          "rgbaSha256": "8ef315ce5843a7b970fed1d54749222c40c56cd1c2dd4c6f254172b97c796cfa",
+          "compressedBytes": 970218,
+          "decodedBytes": 3801088
+        },
+        {
+          "id": "p4",
+          "size": [
+            1024,
+            896
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-9-v1-p4.png?v=wizard-handpainted-motion-2026-11-14-v1-e5bcc7e4d513",
+          "sha256": "e5bcc7e4d5135eb8dcf19dff67c075db47b5908d1cbf8a31a0e2034066190016",
+          "digestKind": "rgba",
+          "pngSha256": "a25d04e3b089da31c1544c890df69aaab3ebef745f17fe88ff043fc43541b92b",
+          "rgbaSha256": "e5bcc7e4d5135eb8dcf19dff67c075db47b5908d1cbf8a31a0e2034066190016",
+          "compressedBytes": 979604,
+          "decodedBytes": 3670016
+        },
+        {
+          "id": "p5",
+          "size": [
+            768,
+            176
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-9-v1-p5.png?v=wizard-handpainted-motion-2026-11-14-v1-fd4c5885e343",
+          "sha256": "fd4c5885e3432b59287723f1752c4ea2ade5ef9ec0cf8a8f8da049cc20fd0805",
+          "digestKind": "rgba",
+          "pngSha256": "c26911b1cf4c35dc57cef7b5ed3508a43e8c7e4f0b5bb6f8cc3172938839bce5",
+          "rgbaSha256": "fd4c5885e3432b59287723f1752c4ea2ade5ef9ec0cf8a8f8da049cc20fd0805",
+          "compressedBytes": 218546,
+          "decodedBytes": 540672
+        }
+      ]
+    },
+    {
+      "id": "handpainted-wizard-10",
+      "manifestSha256": "e3ff86b537acb3b1cd41d9c71c17e9c8b144850303ba96ed817a2cb0c044723c",
+      "pages": [
+        {
+          "id": "p0",
+          "size": [
+            1024,
+            944
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-10-v1-p0.png?v=wizard-handpainted-motion-2026-11-14-v1-ad03881f133f",
+          "sha256": "ad03881f133fd6086f59f99ca6f928ccfc78b5a895cd63e38d310e1aa2d934f2",
+          "digestKind": "rgba",
+          "pngSha256": "c0c17d905a2696c3527a719a23dbdbc7c476c295c616a6778d744991740dc850",
+          "rgbaSha256": "ad03881f133fd6086f59f99ca6f928ccfc78b5a895cd63e38d310e1aa2d934f2",
+          "compressedBytes": 891792,
+          "decodedBytes": 3866624
+        },
+        {
+          "id": "p1",
+          "size": [
+            1024,
+            912
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-10-v1-p1.png?v=wizard-handpainted-motion-2026-11-14-v1-dc88a1c3f5b7",
+          "sha256": "dc88a1c3f5b75e46f6f0c6f1d86f8d7640fcbb77907965aa015c1e9010f0c0d3",
+          "digestKind": "rgba",
+          "pngSha256": "c068e4d49e710bd93dd91893816608bda1768fb04b8c74910573a5e3a9a5f296",
+          "rgbaSha256": "dc88a1c3f5b75e46f6f0c6f1d86f8d7640fcbb77907965aa015c1e9010f0c0d3",
+          "compressedBytes": 1101728,
+          "decodedBytes": 3735552
+        },
+        {
+          "id": "p2",
+          "size": [
+            1024,
+            1024
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-10-v1-p2.png?v=wizard-handpainted-motion-2026-11-14-v1-5048e0c2d594",
+          "sha256": "5048e0c2d594ccc72140c0ef6cebe035aa703e247d7a70b09b3c4efdbad0dc77",
+          "digestKind": "rgba",
+          "pngSha256": "1ed74eb67fbe8e35cc4a0f6e9a757f1d3231263cceb79861af4522e71120d4da",
+          "rgbaSha256": "5048e0c2d594ccc72140c0ef6cebe035aa703e247d7a70b09b3c4efdbad0dc77",
+          "compressedBytes": 958352,
+          "decodedBytes": 4194304
+        },
+        {
+          "id": "p3",
+          "size": [
+            1024,
+            976
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-10-v1-p3.png?v=wizard-handpainted-motion-2026-11-14-v1-55f3d7b23f1e",
+          "sha256": "55f3d7b23f1eaae4a7875d86e1786078420fe27571b9a80d161a20271dcce4f1",
+          "digestKind": "rgba",
+          "pngSha256": "c404655297632b534a07f971a4b41cb7efa736e5f3ce956cdb4c4086e1aad35a",
+          "rgbaSha256": "55f3d7b23f1eaae4a7875d86e1786078420fe27571b9a80d161a20271dcce4f1",
+          "compressedBytes": 901274,
+          "decodedBytes": 3997696
+        },
+        {
+          "id": "p4",
+          "size": [
+            976,
+            304
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-10-v1-p4.png?v=wizard-handpainted-motion-2026-11-14-v1-258d9f33ae71",
+          "sha256": "258d9f33ae717e3520febe3b93c7b3dcde3e4e62641e1b0db592917d8fb64ae5",
+          "digestKind": "rgba",
+          "pngSha256": "2c0401e620b439bf4596ab3be2efa1b3ea78c8db1ddeca4f2001abb8a714b0f9",
+          "rgbaSha256": "258d9f33ae717e3520febe3b93c7b3dcde3e4e62641e1b0db592917d8fb64ae5",
+          "compressedBytes": 196848,
+          "decodedBytes": 1186816
+        }
+      ]
+    },
+    {
+      "id": "handpainted-wizard-11",
+      "manifestSha256": "cc03c36a064abe9af370eea37001dabe6c3a0e6e7314e75ae28b8e61ba642164",
+      "pages": [
+        {
+          "id": "p0",
+          "size": [
+            1024,
+            1008
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-11-v1-p0.png?v=wizard-handpainted-motion-2026-11-14-v1-fcddb9972de3",
+          "sha256": "fcddb9972de36ede7b54ca5ab4c81eb6b3bbad872a72b85a35638a3e5a1c0a99",
+          "digestKind": "rgba",
+          "pngSha256": "afc77f170a2f58eb75ceaa4d9fb58723dcd20d9ef8615435c3d8746bd0c220e1",
+          "rgbaSha256": "fcddb9972de36ede7b54ca5ab4c81eb6b3bbad872a72b85a35638a3e5a1c0a99",
+          "compressedBytes": 774933,
+          "decodedBytes": 4128768
+        },
+        {
+          "id": "p1",
+          "size": [
+            1024,
+            1024
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-11-v1-p1.png?v=wizard-handpainted-motion-2026-11-14-v1-5e757265e72b",
+          "sha256": "5e757265e72b65c9caeaa51ecf61c83dfdceb23d1a638e8298d6f3308ef33cda",
+          "digestKind": "rgba",
+          "pngSha256": "a176566178cd773090a88a110fe68ead8e51424b32df83364e8fb32ffd5fa4e7",
+          "rgbaSha256": "5e757265e72b65c9caeaa51ecf61c83dfdceb23d1a638e8298d6f3308ef33cda",
+          "compressedBytes": 1018901,
+          "decodedBytes": 4194304
+        },
+        {
+          "id": "p2",
+          "size": [
+            1024,
+            1024
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-11-v1-p2.png?v=wizard-handpainted-motion-2026-11-14-v1-da83221f98d3",
+          "sha256": "da83221f98d3dd7c4451e9be4f7feb4dfb5b412b7b180e83a4c73e7125b89bd9",
+          "digestKind": "rgba",
+          "pngSha256": "53adb4ded93642d3a3c1d54f7db5b48bcdcde3e2159a50cc956eca82390b6416",
+          "rgbaSha256": "da83221f98d3dd7c4451e9be4f7feb4dfb5b412b7b180e83a4c73e7125b89bd9",
+          "compressedBytes": 1026168,
+          "decodedBytes": 4194304
+        },
+        {
+          "id": "p3",
+          "size": [
+            1024,
+            592
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-11-v1-p3.png?v=wizard-handpainted-motion-2026-11-14-v1-513c6430b60d",
+          "sha256": "513c6430b60d6b5e4d1dc07d3387edd37994cb51185e12a0a1bcbaab48fd401b",
+          "digestKind": "rgba",
+          "pngSha256": "0c90d7cd5132f3faa8870ac7c3c19130fc8f2f70aba84ed038f2c20639034047",
+          "rgbaSha256": "513c6430b60d6b5e4d1dc07d3387edd37994cb51185e12a0a1bcbaab48fd401b",
+          "compressedBytes": 660295,
+          "decodedBytes": 2424832
+        }
+      ]
+    },
+    {
+      "id": "handpainted-wizard-12",
+      "manifestSha256": "2158ab798fae51dab33a5eb05ae0d4a2127d86449924997206e2e91fb8183b66",
+      "pages": [
+        {
+          "id": "p0",
+          "size": [
+            1024,
+            992
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-12-v1-p0.png?v=wizard-handpainted-motion-2026-11-14-v1-1786215a01c0",
+          "sha256": "1786215a01c0f3a1bbb38015e3a6cc27caec341552d231dfd27b1c1ff113ad39",
+          "digestKind": "rgba",
+          "pngSha256": "a46d7a2f80eac65e0e9d61fbc64933a68ab0e611ad9eb98c3db3043a3237229c",
+          "rgbaSha256": "1786215a01c0f3a1bbb38015e3a6cc27caec341552d231dfd27b1c1ff113ad39",
+          "compressedBytes": 806007,
+          "decodedBytes": 4063232
+        },
+        {
+          "id": "p1",
+          "size": [
+            1024,
+            928
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-12-v1-p1.png?v=wizard-handpainted-motion-2026-11-14-v1-ab68c096dcf8",
+          "sha256": "ab68c096dcf8ee790e7062c86a5856fd6e279a7e878ac0dfa1240faa85a87b6b",
+          "digestKind": "rgba",
+          "pngSha256": "891a35338d892b48daff392ce4a4879f2cf128e2254340ea5db0db6db09d2d02",
+          "rgbaSha256": "ab68c096dcf8ee790e7062c86a5856fd6e279a7e878ac0dfa1240faa85a87b6b",
+          "compressedBytes": 789440,
+          "decodedBytes": 3801088
+        },
+        {
+          "id": "p2",
+          "size": [
+            1024,
+            1008
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-12-v1-p2.png?v=wizard-handpainted-motion-2026-11-14-v1-1c786fd41f94",
+          "sha256": "1c786fd41f9443229719aa1d974167d3aeed6906a049f76e92da022b6f31fe18",
+          "digestKind": "rgba",
+          "pngSha256": "65e98f4f73b20584c1a5dcf614bcddd2a18364f941fc6548914fbda22a9e43ec",
+          "rgbaSha256": "1c786fd41f9443229719aa1d974167d3aeed6906a049f76e92da022b6f31fe18",
+          "compressedBytes": 1014362,
+          "decodedBytes": 4128768
+        },
+        {
+          "id": "p3",
+          "size": [
+            1024,
+            256
+          ],
+          "url": "/games/wizard/sprites/handpainted-wizard-12-v1-p3.png?v=wizard-handpainted-motion-2026-11-14-v1-881ab75cb8d4",
+          "sha256": "881ab75cb8d4a4c9d08e657b322e562520362574f4e4fb761ca78612f2a53ac3",
+          "digestKind": "rgba",
+          "pngSha256": "112b3d84ef4a3ea89480d9c9e3e14590174a5655c78466ab84b5ccaf0fb49af7",
+          "rgbaSha256": "881ab75cb8d4a4c9d08e657b322e562520362574f4e4fb761ca78612f2a53ac3",
+          "compressedBytes": 196248,
+          "decodedBytes": 1048576
+        }
+      ]
+    }
+  ],
+  "selectionExamples": [],
+  "revision": "wizard-handpainted-presets-2026-11-26-v1",
+  "records": [
+    {
+      "id": 2,
+      "identity": {
+        "name": "赤焰术士",
+        "palette": "绛红与琥珀橙",
+        "material": "暗红粗织旅行长衣、铜肩甲、赭色皮靴",
+        "head": "短黑发与深色尖须",
+        "face": "暖褐肤色、方下颌",
+        "robe": "短肩披与分片长衣",
+        "wand": "琥珀火尖短杖",
+        "attachment": "层叠铜护肩和圆扣",
+        "motion": "肩重而步幅稳，前推施法、披肩随重击外甩"
+      },
+      "originals": [
+        {
+          "file": "locomotion-v1.png",
+          "sha256": "16ca500348f575ef9632c8b1c794c48ed3877e68eda11f4950a368ebf04b150e",
+          "size": [
+            1774,
+            887
+          ],
+          "alpha": {
+            "zero": 783661,
+            "faint": 333665,
+            "partial": 79709,
+            "nearlyOpaque": 375915,
+            "opaque": 588
+          },
+          "bytes": 1530567
+        },
+        {
+          "file": "reactions-v1.png",
+          "sha256": "377a3de48b96cecf16d2924c71547aff2aab706e93ca009d8769f0d4a97a613c",
+          "size": [
+            1448,
+            1086
+          ],
+          "alpha": {
+            "zero": 1017178,
+            "faint": 65540,
+            "partial": 80661,
+            "nearlyOpaque": 408190,
+            "opaque": 959
+          },
+          "bytes": 1428033
+        },
+        {
+          "file": "casting-start-v2.png",
+          "sha256": "f85ffcfb36dbc6a8ea1052555aa9c4b8159112e45045d5a0f67a04008c931285",
+          "size": [
+            1774,
+            887
+          ],
+          "alpha": {
+            "zero": 881948,
+            "faint": 108676,
+            "partial": 79627,
+            "nearlyOpaque": 502089,
+            "opaque": 1198
+          },
+          "bytes": 1608606
+        },
+        {
+          "file": "casting-finish-v2.png",
+          "sha256": "9f74a96e8c91875c77b8eb4a9df6249ce68822b9ef69e0440049abd92b69cb05",
+          "size": [
+            1774,
+            887
+          ],
+          "alpha": {
+            "zero": 218475,
+            "faint": 722400,
+            "partial": 102249,
+            "nearlyOpaque": 529461,
+            "opaque": 953
+          },
+          "bytes": 2246193
+        },
+        {
+          "file": "parts-v1.png",
+          "sha256": "5998389727d41ac4e5ca8ab0cd2217c1455aaa18ec22f6f24f64a83fb56caa2b",
+          "size": [
+            1448,
+            1086
+          ],
+          "alpha": {
+            "zero": 1054048,
+            "faint": 77047,
+            "partial": 47876,
+            "nearlyOpaque": 392604,
+            "opaque": 953
+          },
+          "bytes": 1198832
+        }
+      ],
+      "contactSheetOrder": [
+        "idle",
+        "idle.breathe",
+        "walk.0",
+        "walk.1",
+        "walk.5",
+        "hurt.light",
+        "hurt.recover",
+        "hurt.heavy",
+        "interrupt",
+        "guard",
+        "control.petrify",
+        "control.hang",
+        "control.dance",
+        "control.disarm",
+        "defeat.kneel",
+        "defeat.fall",
+        "defeat.down",
+        "walk.2",
+        "walk.3",
+        "walk.4",
+        "prepare.up",
+        "prepare.up-mid",
+        "prepare.flat",
+        "prepare.down-mid",
+        "prepare.down",
+        "hold.up",
+        "hold.up-mid",
+        "hold.flat",
+        "hold.down-mid",
+        "hold.down",
+        "release.up",
+        "release.up-mid",
+        "release.flat",
+        "release.down-mid",
+        "release.down",
+        "recover.up",
+        "recover.up-mid",
+        "recover.flat",
+        "recover.down-mid",
+        "recover.down"
+      ],
+      "contactSheet": "preset-02-contact-sheet-v2.png",
+      "calibration": "calibration-v2.json",
+      "clips": 274,
+      "poses": 40,
+      "frames": 292,
+      "uniqueFrames": 146,
+      "pages": 4,
+      "decodedBytes": 15990784,
+      "sourcePoses": [
+        "locomotion/idle",
+        "locomotion/idle.breathe",
+        "locomotion/walk.0",
+        "locomotion/walk.1",
+        "locomotion/walk.5",
+        "reactions/hurt.light",
+        "reactions/hurt.recover",
+        "reactions/hurt.heavy",
+        "reactions/interrupt",
+        "reactions/guard",
+        "reactions/defeat.kneel",
+        "reactions/defeat.fall",
+        "reactions/defeat.down",
+        "reactions/control.petrify",
+        "reactions/control.hang",
+        "reactions/control.dance",
+        "reactions/control.disarm",
+        "locomotion/walk.2",
+        "locomotion/walk.3",
+        "locomotion/walk.4",
+        "castingStart/hold.up",
+        "castingStart/prepare.up",
+        "castingFinish/release.up",
+        "castingFinish/recover.up",
+        "castingStart/hold.up-mid",
+        "castingStart/prepare.up-mid",
+        "castingFinish/release.up-mid",
+        "castingFinish/recover.up-mid",
+        "castingStart/hold.flat",
+        "castingStart/prepare.flat",
+        "castingFinish/release.flat",
+        "castingFinish/recover.flat",
+        "castingStart/hold.down-mid",
+        "castingStart/prepare.down-mid",
+        "castingFinish/release.down-mid",
+        "castingFinish/recover.down-mid",
+        "castingStart/hold.down",
+        "castingStart/prepare.down",
+        "castingFinish/release.down",
+        "castingFinish/recover.down"
+      ]
+    },
+    {
+      "id": 3,
+      "identity": {
+        "name": "林语德鲁伊",
+        "palette": "苔绿与树皮棕",
+        "material": "皮靴、绣花粗布、树叶层片",
+        "head": "橡叶兜帽与棕辫",
+        "face": "坚韧偏长、浅斑",
+        "robe": "层片斗篷与厚叠前袍",
+        "wand": "扭曲岑木杖与新叶",
+        "attachment": "腰侧橡果吊饰",
+        "motion": "稳步重心与层叶后随"
+      },
+      "originals": [
+        {
+          "file": "locomotion-v1.png",
+          "sha256": "8a6e5dcc0a0c717fef29ef7187386552eeb417862e779f7e3f445c81711c7872",
+          "size": [
+            1774,
+            887
+          ],
+          "alpha": {
+            "zero": 995129,
+            "faint": 90403,
+            "partial": 95618,
+            "nearlyOpaque": 391610,
+            "opaque": 778
+          },
+          "bytes": 1609152
+        },
+        {
+          "file": "reactions-v1.png",
+          "sha256": "d0768a1ac009198bac8b38c1a5f0011ee94629fbdbb4a9ac75821a7314eab0fa",
+          "size": [
+            1448,
+            1086
+          ],
+          "alpha": {
+            "zero": 478787,
+            "faint": 507069,
+            "partial": 150885,
+            "nearlyOpaque": 435085,
+            "opaque": 702
+          },
+          "bytes": 2204156
+        },
+        {
+          "file": "casting-v2.png",
+          "sha256": "53e111c911324198134e7b3715bd5ade671ab2a7a408b4e330cd3b5974941b5e",
+          "size": [
+            1402,
+            1122
+          ],
+          "alpha": {
+            "zero": 902840,
+            "faint": 111393,
+            "partial": 136086,
+            "nearlyOpaque": 421343,
+            "opaque": 1382
+          },
+          "bytes": 1945596
+        },
+        {
+          "file": "parts-v1.png",
+          "sha256": "1d7020b2766d893a1e45d534c9bc0c7779859df3fa0d5aa00bacddd9a96cdcbe",
+          "size": [
+            1448,
+            1086
+          ],
+          "alpha": {
+            "zero": 1031589,
+            "faint": 66843,
+            "partial": 66920,
+            "nearlyOpaque": 405772,
+            "opaque": 1404
+          },
+          "bytes": 1452008
+        }
+      ],
+      "contactSheetOrder": [
+        "idle",
+        "idle.breathe",
+        "walk.0",
+        "walk.1",
+        "walk.5",
+        "hurt.light",
+        "hurt.recover",
+        "hurt.heavy",
+        "interrupt",
+        "guard",
+        "control.petrify",
+        "control.hang",
+        "control.dance",
+        "control.disarm",
+        "defeat.kneel",
+        "defeat.fall",
+        "defeat.down",
+        "walk.2",
+        "walk.3",
+        "walk.4",
+        "prepare.up",
+        "prepare.up-mid",
+        "prepare.flat",
+        "prepare.down-mid",
+        "prepare.down",
+        "hold.up",
+        "hold.up-mid",
+        "hold.flat",
+        "hold.down-mid",
+        "hold.down",
+        "release.up",
+        "release.up-mid",
+        "release.flat",
+        "release.down-mid",
+        "release.down",
+        "recover.up",
+        "recover.up-mid",
+        "recover.flat",
+        "recover.down-mid",
+        "recover.down"
+      ],
+      "contactSheet": "preset-03-contact-sheet.png",
+      "calibration": "calibration.json",
+      "clips": 274,
+      "poses": 40,
+      "frames": 292,
+      "uniqueFrames": 146,
+      "pages": 5,
+      "decodedBytes": 17336320,
+      "sourcePoses": [
+        "locomotion/idle",
+        "locomotion/idle.breathe",
+        "locomotion/walk.0",
+        "locomotion/walk.1",
+        "locomotion/walk.5",
+        "reactions/hurt.light",
+        "reactions/hurt.recover",
+        "reactions/hurt.heavy",
+        "reactions/interrupt",
+        "reactions/guard",
+        "reactions/defeat.kneel",
+        "reactions/defeat.fall",
+        "reactions/defeat.down",
+        "reactions/control.petrify",
+        "reactions/control.hang",
+        "reactions/control.dance",
+        "reactions/control.disarm",
+        "locomotion/walk.2",
+        "locomotion/walk.3",
+        "locomotion/walk.4",
+        "casting/hold.up",
+        "casting/prepare.up",
+        "casting/release.up",
+        "casting/recover.up",
+        "casting/hold.up-mid",
+        "casting/prepare.up-mid",
+        "casting/release.up-mid",
+        "casting/recover.up-mid",
+        "casting/hold.flat",
+        "casting/prepare.flat",
+        "casting/release.flat",
+        "casting/recover.flat",
+        "casting/hold.down-mid",
+        "casting/prepare.down-mid",
+        "casting/release.down-mid",
+        "casting/recover.down-mid",
+        "casting/hold.down",
+        "casting/prepare.down",
+        "casting/release.down",
+        "casting/recover.down"
+      ]
+    },
+    {
+      "id": 4,
+      "identity": {
+        "name": "霜原先知",
+        "palette": "乳白和冰蓝",
+        "material": "毛皮领、绣纹羊毛、半透明冰晶",
+        "head": "白银长发和冰棱额饰",
+        "face": "暖棕与高颧骨",
+        "robe": "毛领长袍与三角刺绣衣边",
+        "wand": "窄玻璃手杖与冰晶尖",
+        "attachment": "水蓝晶片耳饰",
+        "motion": "衣袍轻摆，身形更高"
+      },
+      "originals": [
+        {
+          "file": "locomotion-v1.png",
+          "sha256": "ffc51cdd5431733bc5d767a096c5f04d3ef6546c175b89683af826bbdc81b770",
+          "size": [
+            1774,
+            887
+          ],
+          "alpha": {
+            "zero": 950106,
+            "faint": 104122,
+            "partial": 90290,
+            "nearlyOpaque": 428357,
+            "opaque": 663
+          },
+          "bytes": 1666287
+        },
+        {
+          "file": "casting-v1.png",
+          "sha256": "0ad2155da3fb58edb58af98477b2aefbf72031969ed723bf87caffca36bc740d",
+          "size": [
+            1402,
+            1122
+          ],
+          "alpha": {
+            "zero": 14549,
+            "faint": 568052,
+            "partial": 570913,
+            "nearlyOpaque": 419443,
+            "opaque": 87
+          },
+          "bytes": 3291843
+        },
+        {
+          "file": "reactions-v1.png",
+          "sha256": "87c082ba736e3c44cf5451170c97f5e342b24c74d681326bc3cbda24cc7c7e3b",
+          "size": [
+            1448,
+            1086
+          ],
+          "alpha": {
+            "zero": 349462,
+            "faint": 636551,
+            "partial": 142552,
+            "nearlyOpaque": 443638,
+            "opaque": 325
+          },
+          "bytes": 2121629
+        },
+        {
+          "file": "parts-v1.png",
+          "sha256": "4ed2a1d2417d350cec783ded7bea1feeb2dacfa38a0310c166cebc772bf2317b",
+          "size": [
+            1448,
+            1086
+          ],
+          "alpha": {
+            "zero": 188542,
+            "faint": 901408,
+            "partial": 122898,
+            "nearlyOpaque": 359440,
+            "opaque": 240
+          },
+          "bytes": 1925750
+        }
+      ],
+      "contactSheetOrder": [
+        "idle",
+        "idle.breathe",
+        "walk.0",
+        "walk.1",
+        "walk.5",
+        "hurt.light",
+        "hurt.recover",
+        "hurt.heavy",
+        "interrupt",
+        "guard",
+        "control.petrify",
+        "control.hang",
+        "control.dance",
+        "control.disarm",
+        "defeat.kneel",
+        "defeat.fall",
+        "defeat.down",
+        "walk.2",
+        "walk.3",
+        "walk.4",
+        "prepare.up",
+        "prepare.up-mid",
+        "prepare.flat",
+        "prepare.down-mid",
+        "prepare.down",
+        "hold.up",
+        "hold.up-mid",
+        "hold.flat",
+        "hold.down-mid",
+        "hold.down",
+        "release.up",
+        "release.up-mid",
+        "release.flat",
+        "release.down-mid",
+        "release.down",
+        "recover.up",
+        "recover.up-mid",
+        "recover.flat",
+        "recover.down-mid",
+        "recover.down"
+      ],
+      "contactSheet": "preset-04-contact-sheet.png",
+      "calibration": "calibration.json",
+      "clips": 274,
+      "poses": 40,
+      "frames": 292,
+      "uniqueFrames": 146,
+      "pages": 5,
+      "decodedBytes": 19333120,
+      "sourcePoses": [
+        "locomotion/idle",
+        "locomotion/idle.breathe",
+        "locomotion/walk.0",
+        "locomotion/walk.1",
+        "locomotion/walk.5",
+        "reactions/hurt.light",
+        "reactions/hurt.recover",
+        "reactions/hurt.heavy",
+        "reactions/interrupt",
+        "reactions/guard",
+        "reactions/defeat.kneel",
+        "reactions/defeat.fall",
+        "reactions/defeat.down",
+        "reactions/control.petrify",
+        "reactions/control.hang",
+        "reactions/control.dance",
+        "reactions/control.disarm",
+        "locomotion/walk.2",
+        "locomotion/walk.3",
+        "locomotion/walk.4",
+        "casting/hold.up",
+        "casting/prepare.up",
+        "casting/release.up",
+        "casting/recover.up",
+        "casting/hold.up-mid",
+        "casting/prepare.up-mid",
+        "casting/release.up-mid",
+        "casting/recover.up-mid",
+        "casting/hold.flat",
+        "casting/prepare.flat",
+        "casting/release.flat",
+        "casting/recover.flat",
+        "casting/hold.down-mid",
+        "casting/prepare.down-mid",
+        "casting/release.down-mid",
+        "casting/recover.down-mid",
+        "casting/hold.down",
+        "casting/prepare.down",
+        "casting/release.down",
+        "casting/recover.down"
+      ]
+    },
+    {
+      "id": 5,
+      "identity": {
+        "name": "夜影游侠",
+        "palette": "午夜紫与墨黑",
+        "material": "暗绒披风、紧身布袍和深皮革",
+        "head": "压低的紫黑兜帽与半脸面巾",
+        "face": "露窄眼、眉稍低",
+        "robe": "紧身分袍与长披风",
+        "wand": "紫晶尖黑杖",
+        "attachment": "银托紫晶衣扣",
+        "motion": "轻步前压、披风大幅拖后"
+      },
+      "originals": [
+        {
+          "file": "locomotion-v1.png",
+          "sha256": "886e3efcfe11487194a59cf10b0a9a13aa999bb93f737b7d92d10dffe49b0963",
+          "size": [
+            1774,
+            887
+          ],
+          "alpha": {
+            "zero": 772987,
+            "faint": 323301,
+            "partial": 107687,
+            "nearlyOpaque": 369348,
+            "opaque": 215
+          },
+          "bytes": 1665117
+        },
+        {
+          "file": "reactions-v1.png",
+          "sha256": "dba5ab271b9259713188bb768d20068959c23f2aa665f3e1343a1fe133382c13",
+          "size": [
+            1448,
+            1086
+          ],
+          "alpha": {
+            "zero": 1000566,
+            "faint": 81100,
+            "partial": 90604,
+            "nearlyOpaque": 398829,
+            "opaque": 1429
+          },
+          "bytes": 1618250
+        },
+        {
+          "file": "casting-start-v2.png",
+          "sha256": "62efe517c557a257533e5577a840c2f0f019d1adc8f6757f9fe1a5544e194737",
+          "size": [
+            1983,
+            793
+          ],
+          "alpha": {
+            "zero": 994074,
+            "faint": 51111,
+            "partial": 77507,
+            "nearlyOpaque": 448534,
+            "opaque": 1293
+          },
+          "bytes": 1577064
+        },
+        {
+          "file": "casting-finish-v2.png",
+          "sha256": "c949b4d34e142ce9c3b01292a3b64bbe813ef5b0a48c2f978bd5fb38d229c81b",
+          "size": [
+            1983,
+            793
+          ],
+          "alpha": {
+            "zero": 941468,
+            "faint": 72357,
+            "partial": 117477,
+            "nearlyOpaque": 440639,
+            "opaque": 578
+          },
+          "bytes": 1675719
+        },
+        {
+          "file": "parts-v1.png",
+          "sha256": "f5225345d18a6e188db7ff68a62447dd3478fc491f01937ff834ad4743ee9ce4",
+          "size": [
+            1448,
+            1086
+          ],
+          "alpha": {
+            "zero": 167957,
+            "faint": 917880,
+            "partial": 126064,
+            "nearlyOpaque": 360166,
+            "opaque": 461
+          },
+          "bytes": 2141136
+        }
+      ],
+      "contactSheetOrder": [
+        "idle",
+        "idle.breathe",
+        "walk.0",
+        "walk.1",
+        "walk.5",
+        "hurt.light",
+        "hurt.recover",
+        "hurt.heavy",
+        "interrupt",
+        "guard",
+        "control.petrify",
+        "control.hang",
+        "control.dance",
+        "control.disarm",
+        "defeat.kneel",
+        "defeat.fall",
+        "defeat.down",
+        "walk.2",
+        "walk.3",
+        "walk.4",
+        "prepare.up",
+        "prepare.up-mid",
+        "prepare.flat",
+        "prepare.down-mid",
+        "prepare.down",
+        "hold.up",
+        "hold.up-mid",
+        "hold.flat",
+        "hold.down-mid",
+        "hold.down",
+        "release.up",
+        "release.up-mid",
+        "release.flat",
+        "release.down-mid",
+        "release.down",
+        "recover.up",
+        "recover.up-mid",
+        "recover.flat",
+        "recover.down-mid",
+        "recover.down"
+      ],
+      "contactSheet": "preset-05-contact-sheet-v2.png",
+      "calibration": "calibration-v2.json",
+      "clips": 274,
+      "poses": 40,
+      "frames": 292,
+      "uniqueFrames": 146,
+      "pages": 5,
+      "decodedBytes": 16918528,
+      "sourcePoses": [
+        "locomotion/idle",
+        "locomotion/idle.breathe",
+        "locomotion/walk.0",
+        "locomotion/walk.1",
+        "locomotion/walk.5",
+        "reactions/hurt.light",
+        "reactions/hurt.recover",
+        "reactions/hurt.heavy",
+        "reactions/interrupt",
+        "reactions/guard",
+        "reactions/defeat.kneel",
+        "reactions/defeat.fall",
+        "reactions/defeat.down",
+        "reactions/control.petrify",
+        "reactions/control.hang",
+        "reactions/control.dance",
+        "reactions/control.disarm",
+        "locomotion/walk.2",
+        "locomotion/walk.3",
+        "locomotion/walk.4",
+        "castingStart/hold.up",
+        "castingStart/prepare.up",
+        "castingFinish/release.up",
+        "castingFinish/recover.up",
+        "castingStart/hold.up-mid",
+        "castingStart/prepare.up-mid",
+        "castingFinish/release.up-mid",
+        "castingFinish/recover.up-mid",
+        "castingStart/hold.flat",
+        "castingStart/prepare.flat",
+        "castingFinish/release.flat",
+        "castingFinish/recover.flat",
+        "castingStart/hold.down-mid",
+        "castingStart/prepare.down-mid",
+        "castingFinish/release.down-mid",
+        "castingFinish/recover.down-mid",
+        "castingStart/hold.down",
+        "castingStart/prepare.down",
+        "castingFinish/release.down",
+        "castingFinish/recover.down"
+      ]
+    },
+    {
+      "id": 6,
+      "identity": {
+        "name": "晨曦修士",
+        "palette": "米白、暖金、栗棕",
+        "material": "棉麻、金线、皮靴",
+        "head": "带织金边的米白圆顶帽",
+        "face": "暖肤色、清瘦窄颌",
+        "robe": "绣日纹的分片浅袍与披领",
+        "wand": "浅木杖和金日轮杖头",
+        "attachment": "太阳胸纹",
+        "motion": "轻步稳身，右手沿瞄准方向推出短杖"
+      },
+      "originals": [
+        {
+          "file": "locomotion-v1.png",
+          "sha256": "ef895f90e3f8e85da3071c1ac23a7824b5853c99fa8b10bf849a346ad0b76051",
+          "size": [
+            1774,
+            887
+          ],
+          "alpha": {
+            "zero": 1056495,
+            "faint": 119654,
+            "partial": 58212,
+            "nearlyOpaque": 338093,
+            "opaque": 1084
+          },
+          "bytes": 1290050
+        },
+        {
+          "file": "casting-v1.png",
+          "sha256": "aa31e6ba01c5678a8035e17c1e042edf6b5a3fdeb9ea29536a63eaa2a44aa97b",
+          "size": [
+            1402,
+            1122
+          ],
+          "alpha": {
+            "zero": 946457,
+            "faint": 142119,
+            "partial": 96190,
+            "nearlyOpaque": 386281,
+            "opaque": 1997
+          },
+          "bytes": 1721910
+        },
+        {
+          "file": "reactions-v1.png",
+          "sha256": "04c35e03e2e3818aaded0e12bcfe06e360725d50f6e3200d385a6b015d6f7f78",
+          "size": [
+            1448,
+            1086
+          ],
+          "alpha": {
+            "zero": 878704,
+            "faint": 280674,
+            "partial": 76814,
+            "nearlyOpaque": 335017,
+            "opaque": 1319
+          },
+          "bytes": 1496316
+        },
+        {
+          "file": "parts-v1.png",
+          "sha256": "33222e68391ba1d325ab87c2559df3dea5f840369d5743dbf229b70a77b43084",
+          "size": [
+            1448,
+            1086
+          ],
+          "alpha": {
+            "zero": 965126,
+            "faint": 134015,
+            "partial": 57374,
+            "nearlyOpaque": 415433,
+            "opaque": 580
+          },
+          "bytes": 1490277
+        }
+      ],
+      "contactSheetOrder": [
+        "idle",
+        "idle.breathe",
+        "walk.0",
+        "walk.1",
+        "walk.5",
+        "hurt.light",
+        "hurt.recover",
+        "hurt.heavy",
+        "interrupt",
+        "guard",
+        "control.petrify",
+        "control.hang",
+        "control.dance",
+        "control.disarm",
+        "defeat.kneel",
+        "defeat.fall",
+        "defeat.down",
+        "walk.2",
+        "walk.3",
+        "walk.4",
+        "prepare.up",
+        "prepare.up-mid",
+        "prepare.flat",
+        "prepare.down-mid",
+        "prepare.down",
+        "hold.up",
+        "hold.up-mid",
+        "hold.flat",
+        "hold.down-mid",
+        "hold.down",
+        "release.up",
+        "release.up-mid",
+        "release.flat",
+        "release.down-mid",
+        "release.down",
+        "recover.up",
+        "recover.up-mid",
+        "recover.flat",
+        "recover.down-mid",
+        "recover.down"
+      ],
+      "contactSheet": "preset-06-contact-sheet.png",
+      "calibration": "calibration.json",
+      "clips": 274,
+      "poses": 40,
+      "frames": 292,
+      "uniqueFrames": 146,
+      "pages": 5,
+      "decodedBytes": 16626688,
+      "sourcePoses": [
+        "locomotion/idle",
+        "locomotion/idle.breathe",
+        "locomotion/walk.0",
+        "locomotion/walk.1",
+        "locomotion/walk.5",
+        "reactions/hurt.light",
+        "reactions/hurt.recover",
+        "reactions/hurt.heavy",
+        "reactions/interrupt",
+        "reactions/guard",
+        "reactions/defeat.kneel",
+        "reactions/defeat.fall",
+        "reactions/defeat.down",
+        "reactions/control.petrify",
+        "reactions/control.hang",
+        "reactions/control.dance",
+        "reactions/control.disarm",
+        "locomotion/walk.2",
+        "locomotion/walk.3",
+        "locomotion/walk.4",
+        "casting/hold.up",
+        "casting/prepare.up",
+        "casting/release.up",
+        "casting/recover.up",
+        "casting/hold.up-mid",
+        "casting/prepare.up-mid",
+        "casting/release.up-mid",
+        "casting/recover.up-mid",
+        "casting/hold.flat",
+        "casting/prepare.flat",
+        "casting/release.flat",
+        "casting/recover.flat",
+        "casting/hold.down-mid",
+        "casting/prepare.down-mid",
+        "casting/release.down-mid",
+        "casting/recover.down-mid",
+        "casting/hold.down",
+        "casting/prepare.down",
+        "casting/release.down",
+        "casting/recover.down"
+      ]
+    },
+    {
+      "id": 7,
+      "identity": {
+        "name": "雷鸣老者",
+        "palette": "蓝灰、石板灰、闪黄色",
+        "material": "粗羊毛、皮革、古铜、灰木",
+        "head": "蓬松灰发、灰胡子，无帽",
+        "face": "浓眉、明显鼻梁和厚胡须",
+        "robe": "宽肩羊毛长外套，分开前后衣片",
+        "wand": "灰木杆和古铜双叉闪电杖头",
+        "attachment": "带黄闪电纹的皮革宽带",
+        "motion": "下盘沉稳，释放时肩部先推"
+      },
+      "originals": [
+        {
+          "file": "locomotion-v1.png",
+          "sha256": "cf251684a12ff5d5d62a6e6dde089024c5675a494f5491e9cf4957af73088a12",
+          "size": [
+            1774,
+            887
+          ],
+          "alpha": {
+            "zero": 929927,
+            "faint": 65339,
+            "partial": 99475,
+            "nearlyOpaque": 478376,
+            "opaque": 421
+          },
+          "bytes": 1632705
+        },
+        {
+          "file": "casting-v1.png",
+          "sha256": "2874eb66e1f1b83c3941218c207ca1bdabfbae827ab56633bb0665d3085dc4db",
+          "size": [
+            1774,
+            887
+          ],
+          "alpha": {
+            "zero": 960547,
+            "faint": 83043,
+            "partial": 109346,
+            "nearlyOpaque": 419100,
+            "opaque": 1502
+          },
+          "bytes": 1665928
+        },
+        {
+          "file": "reactions-v1.png",
+          "sha256": "260a571e8d272e42e9da7c8152283422680ddbae6e4da75f3c90bdcd94fdeab4",
+          "size": [
+            1448,
+            1086
+          ],
+          "alpha": {
+            "zero": 894275,
+            "faint": 98700,
+            "partial": 106141,
+            "nearlyOpaque": 472518,
+            "opaque": 894
+          },
+          "bytes": 1717409
+        },
+        {
+          "file": "parts-v1.png",
+          "sha256": "74dc04f4ad9eaf790894ba8c18ba383468d7b8cf7121425ded9112adb2c31e4e",
+          "size": [
+            1448,
+            1086
+          ],
+          "alpha": {
+            "zero": 849734,
+            "faint": 66909,
+            "partial": 92748,
+            "nearlyOpaque": 562373,
+            "opaque": 764
+          },
+          "bytes": 1736549
+        }
+      ],
+      "contactSheetOrder": [
+        "idle",
+        "idle.breathe",
+        "walk.0",
+        "walk.1",
+        "walk.5",
+        "hurt.light",
+        "hurt.recover",
+        "hurt.heavy",
+        "interrupt",
+        "guard",
+        "control.petrify",
+        "control.hang",
+        "control.dance",
+        "control.disarm",
+        "defeat.kneel",
+        "defeat.fall",
+        "defeat.down",
+        "walk.2",
+        "walk.3",
+        "walk.4",
+        "prepare.up",
+        "prepare.up-mid",
+        "prepare.flat",
+        "prepare.down-mid",
+        "prepare.down",
+        "hold.up",
+        "hold.up-mid",
+        "hold.flat",
+        "hold.down-mid",
+        "hold.down",
+        "release.up",
+        "release.up-mid",
+        "release.flat",
+        "release.down-mid",
+        "release.down",
+        "recover.up",
+        "recover.up-mid",
+        "recover.flat",
+        "recover.down-mid",
+        "recover.down"
+      ],
+      "contactSheet": "preset-07-contact-sheet.png",
+      "calibration": "calibration.json",
+      "clips": 274,
+      "poses": 40,
+      "frames": 292,
+      "uniqueFrames": 146,
+      "pages": 6,
+      "decodedBytes": 22355968,
+      "sourcePoses": [
+        "locomotion/idle",
+        "locomotion/idle.breathe",
+        "locomotion/walk.0",
+        "locomotion/walk.1",
+        "locomotion/walk.5",
+        "reactions/hurt.light",
+        "reactions/hurt.recover",
+        "reactions/hurt.heavy",
+        "reactions/interrupt",
+        "reactions/guard",
+        "reactions/defeat.kneel",
+        "reactions/defeat.fall",
+        "reactions/defeat.down",
+        "reactions/control.petrify",
+        "reactions/control.hang",
+        "reactions/control.dance",
+        "reactions/control.disarm",
+        "locomotion/walk.2",
+        "locomotion/walk.3",
+        "locomotion/walk.4",
+        "casting/hold.up",
+        "casting/prepare.up",
+        "casting/release.up",
+        "casting/recover.up",
+        "casting/hold.up-mid",
+        "casting/prepare.up-mid",
+        "casting/release.up-mid",
+        "casting/recover.up-mid",
+        "casting/hold.flat",
+        "casting/prepare.flat",
+        "casting/release.flat",
+        "casting/recover.flat",
+        "casting/hold.down-mid",
+        "casting/prepare.down-mid",
+        "casting/release.down-mid",
+        "casting/recover.down-mid",
+        "casting/hold.down",
+        "casting/prepare.down",
+        "casting/release.down",
+        "casting/recover.down"
+      ]
+    },
+    {
+      "id": 8,
+      "identity": {
+        "name": "沙海旅人",
+        "palette": "赭黄、靛蓝、深青",
+        "material": "晒旧粗布、蓝薄绸、黄铜与磨损皮革",
+        "head": "土黄色头巾和浅色侧布",
+        "face": "棱角脸、长鼻和深色眼睛",
+        "robe": "沙黄外袍盖在开衩青蓝长衣上，沉靛围巾随转身拖动",
+        "wand": "可见青石钮的黄铜单筒杖",
+        "attachment": "卷轴和皮水壶",
+        "motion": "弯膝卷动袍摆，前后脚有不同支撑时点"
+      },
+      "originals": [
+        {
+          "file": "locomotion-v2.png",
+          "sha256": "10677e0ef0b97112bf18ac42138d389430b5eb3e530d3018ef806e4c7c6b2254",
+          "size": [
+            1774,
+            887
+          ],
+          "alpha": {
+            "zero": 986245,
+            "faint": 88777,
+            "partial": 98234,
+            "nearlyOpaque": 399467,
+            "opaque": 815
+          },
+          "bytes": 1461326
+        },
+        {
+          "file": "reactions-v2.png",
+          "sha256": "89866410d75752908756e250216aa84fd61bdba7ff4fc7dbfdc9258fdbb038ed",
+          "size": [
+            1448,
+            1086
+          ],
+          "alpha": {
+            "zero": 1088643,
+            "faint": 98110,
+            "partial": 83154,
+            "nearlyOpaque": 301513,
+            "opaque": 1108
+          },
+          "bytes": 1344644
+        },
+        {
+          "file": "casting-start-v3.png",
+          "sha256": "da69a9d5047026bc9102ea86ba12f91a3c5c4281473c2ecbcd972199972c06f1",
+          "size": [
+            1983,
+            793
+          ],
+          "alpha": {
+            "zero": 722689,
+            "faint": 335260,
+            "partial": 124335,
+            "nearlyOpaque": 389616,
+            "opaque": 619
+          },
+          "bytes": 1800855
+        },
+        {
+          "file": "casting-finish-v4.png",
+          "sha256": "bd38489138d9e4ecb480b9ed132ac36d7d4e0689f93155a7993212cc93724ad7",
+          "size": [
+            1983,
+            793
+          ],
+          "alpha": {
+            "zero": 1065623,
+            "faint": 55205,
+            "partial": 102948,
+            "nearlyOpaque": 348042,
+            "opaque": 701
+          },
+          "bytes": 1375794
+        },
+        {
+          "file": "cast-release-up-v5.png",
+          "sha256": "30b67fabf1b4d80e89d721cb7effb38f912ee038d798c624de66bb84dc26c7c4",
+          "size": [
+            1536,
+            1024
+          ],
+          "alpha": {
+            "zero": 1317373,
+            "faint": 19400,
+            "partial": 21359,
+            "nearlyOpaque": 214732,
+            "opaque": 0
+          },
+          "bytes": 1459882
+        },
+        {
+          "file": "parts-v1.png",
+          "sha256": "8bd7761b59f6c27185bc1fb6e4acb2f34000f064c0171e3f2973aaca9ec6c72c",
+          "size": [
+            1448,
+            1086
+          ],
+          "alpha": {
+            "zero": 917625,
+            "faint": 110309,
+            "partial": 87086,
+            "nearlyOpaque": 456569,
+            "opaque": 939
+          },
+          "bytes": 1608646
+        }
+      ],
+      "contactSheetOrder": [
+        "idle",
+        "idle.breathe",
+        "walk.0",
+        "walk.1",
+        "walk.5",
+        "hurt.light",
+        "hurt.recover",
+        "hurt.heavy",
+        "interrupt",
+        "guard",
+        "control.petrify",
+        "control.hang",
+        "control.dance",
+        "control.disarm",
+        "defeat.kneel",
+        "defeat.fall",
+        "defeat.down",
+        "walk.2",
+        "walk.3",
+        "walk.4",
+        "prepare.up",
+        "prepare.up-mid",
+        "prepare.flat",
+        "prepare.down-mid",
+        "prepare.down",
+        "hold.up",
+        "hold.up-mid",
+        "hold.flat",
+        "hold.down-mid",
+        "hold.down",
+        "release.up",
+        "release.up-mid",
+        "release.flat",
+        "release.down-mid",
+        "release.down",
+        "recover.up",
+        "recover.up-mid",
+        "recover.flat",
+        "recover.down-mid",
+        "recover.down"
+      ],
+      "contactSheet": "preset-08-contact-sheet.png",
+      "calibration": "calibration.json",
+      "clips": 274,
+      "poses": 40,
+      "frames": 292,
+      "uniqueFrames": 146,
+      "pages": 5,
+      "decodedBytes": 18374656,
+      "sourcePoses": [
+        "locomotion/idle",
+        "locomotion/idle.breathe",
+        "locomotion/walk.0",
+        "locomotion/walk.1",
+        "locomotion/walk.5",
+        "reactions/hurt.light",
+        "reactions/hurt.recover",
+        "reactions/hurt.heavy",
+        "reactions/interrupt",
+        "reactions/guard",
+        "reactions/defeat.kneel",
+        "reactions/defeat.fall",
+        "reactions/defeat.down",
+        "reactions/control.petrify",
+        "reactions/control.hang",
+        "reactions/control.dance",
+        "reactions/control.disarm",
+        "locomotion/walk.2",
+        "locomotion/walk.3",
+        "locomotion/walk.4",
+        "castingStart/hold.up",
+        "castingStart/prepare.up",
+        "releaseUp/release.up",
+        "castingFinish/recover.up",
+        "castingStart/hold.up-mid",
+        "castingStart/prepare.up-mid",
+        "castingFinish/release.up-mid",
+        "castingFinish/recover.up-mid",
+        "castingStart/hold.flat",
+        "castingStart/prepare.flat",
+        "castingFinish/release.flat",
+        "castingFinish/recover.flat",
+        "castingStart/hold.down-mid",
+        "castingStart/prepare.down-mid",
+        "castingFinish/release.down-mid",
+        "castingFinish/recover.down-mid",
+        "castingStart/hold.down",
+        "castingStart/prepare.down",
+        "castingFinish/release.down",
+        "castingFinish/recover.down"
+      ]
+    },
+    {
+      "id": 9,
+      "identity": {
+        "name": "潮汐巫女",
+        "palette": "青绿、贝白与深海蓝",
+        "material": "细纱、刺绣、珍珠与贝尖",
+        "head": "深蓝长辫和白贝发饰",
+        "face": "古铜暖肤、流畅颊线",
+        "robe": "波浪纹宽袍摆、腿侧开衩",
+        "wand": "层叠白海螺尖短杖",
+        "attachment": "珍珠护腕、贝珠腰饰",
+        "motion": "长辫和波纹袍摆的延迟摆动"
+      },
+      "originals": [
+        {
+          "file": "locomotion-v1.png",
+          "sha256": "cc6d202a5267af919075dc0112e42b4b0cc896005961de0c21ec4b05dce8325a",
+          "size": [
+            1774,
+            887
+          ],
+          "alpha": {
+            "zero": 748660,
+            "faint": 271826,
+            "partial": 204109,
+            "nearlyOpaque": 348881,
+            "opaque": 62
+          },
+          "bytes": 1987606
+        },
+        {
+          "file": "casting-start-v2.png",
+          "sha256": "0ad6d112727002c5116a93aef01704e13f7e32e6457e29f31a0390a574abeb84",
+          "size": [
+            1983,
+            793
+          ],
+          "alpha": {
+            "zero": 662878,
+            "faint": 341601,
+            "partial": 190059,
+            "nearlyOpaque": 377863,
+            "opaque": 118
+          },
+          "bytes": 1970697
+        },
+        {
+          "file": "casting-finish-v2.png",
+          "sha256": "a9f61ce05b660fede50ef3a6982236eddf9665f38e129d06803eaae9d3f0f263",
+          "size": [
+            1983,
+            793
+          ],
+          "alpha": {
+            "zero": 520255,
+            "faint": 399351,
+            "partial": 237365,
+            "nearlyOpaque": 415495,
+            "opaque": 53
+          },
+          "bytes": 2303808
+        },
+        {
+          "file": "reactions-v1.png",
+          "sha256": "febdeac33d9561106ff17f25fcca04cd44c6312b2260ebf08e9e07c8f931dc52",
+          "size": [
+            1448,
+            1086
+          ],
+          "alpha": {
+            "zero": 890171,
+            "faint": 107895,
+            "partial": 172272,
+            "nearlyOpaque": 401486,
+            "opaque": 704
+          },
+          "bytes": 1941357
+        },
+        {
+          "file": "parts-v1.png",
+          "sha256": "0d17a739daf8ee6f23e5892289bd4bbb997d2adbf0e233775ea3c656ecc5f8d9",
+          "size": [
+            1448,
+            1086
+          ],
+          "alpha": {
+            "zero": 740784,
+            "faint": 253112,
+            "partial": 163000,
+            "nearlyOpaque": 415406,
+            "opaque": 226
+          },
+          "bytes": 1928860
+        }
+      ],
+      "contactSheetOrder": [
+        "idle",
+        "idle.breathe",
+        "walk.0",
+        "walk.1",
+        "walk.5",
+        "hurt.light",
+        "hurt.recover",
+        "hurt.heavy",
+        "interrupt",
+        "guard",
+        "control.petrify",
+        "control.hang",
+        "control.dance",
+        "control.disarm",
+        "defeat.kneel",
+        "defeat.fall",
+        "defeat.down",
+        "walk.2",
+        "walk.3",
+        "walk.4",
+        "prepare.up",
+        "prepare.up-mid",
+        "prepare.flat",
+        "prepare.down-mid",
+        "prepare.down",
+        "hold.up",
+        "hold.up-mid",
+        "hold.flat",
+        "hold.down-mid",
+        "hold.down",
+        "release.up",
+        "release.up-mid",
+        "release.flat",
+        "release.down-mid",
+        "release.down",
+        "recover.up",
+        "recover.up-mid",
+        "recover.flat",
+        "recover.down-mid",
+        "recover.down"
+      ],
+      "contactSheet": "preset-09-contact-sheet.png",
+      "calibration": "calibration.json",
+      "clips": 274,
+      "poses": 40,
+      "frames": 292,
+      "uniqueFrames": 146,
+      "pages": 6,
+      "decodedBytes": 20004864,
+      "sourcePoses": [
+        "locomotion/idle",
+        "locomotion/idle.breathe",
+        "locomotion/walk.0",
+        "locomotion/walk.1",
+        "locomotion/walk.5",
+        "reactions/hurt.light",
+        "reactions/hurt.recover",
+        "reactions/hurt.heavy",
+        "reactions/interrupt",
+        "reactions/guard",
+        "reactions/defeat.kneel",
+        "reactions/defeat.fall",
+        "reactions/defeat.down",
+        "reactions/control.petrify",
+        "reactions/control.hang",
+        "reactions/control.dance",
+        "reactions/control.disarm",
+        "locomotion/walk.2",
+        "locomotion/walk.3",
+        "locomotion/walk.4",
+        "castingStart/hold.up",
+        "castingStart/prepare.up",
+        "castingFinish/release.up",
+        "castingFinish/recover.up",
+        "castingStart/hold.up-mid",
+        "castingStart/prepare.up-mid",
+        "castingFinish/release.up-mid",
+        "castingFinish/recover.up-mid",
+        "castingStart/hold.flat",
+        "castingStart/prepare.flat",
+        "castingFinish/release.flat",
+        "castingFinish/recover.flat",
+        "castingStart/hold.down-mid",
+        "castingStart/prepare.down-mid",
+        "castingFinish/release.down-mid",
+        "castingFinish/recover.down-mid",
+        "castingStart/hold.down",
+        "castingStart/prepare.down",
+        "castingFinish/release.down",
+        "castingFinish/recover.down"
+      ]
+    },
+    {
+      "id": 10,
+      "identity": {
+        "name": "齿轮发明家",
+        "palette": "深绿、黄铜与青石",
+        "material": "深绿皮革、铆接铜片、粗布和皮靴",
+        "head": "铜护目镜，棕色卷发",
+        "face": "窄眼眉、长鼻、方颌",
+        "robe": "分片车间长衣",
+        "wand": "黄铜齿轮夹青色玻璃珠",
+        "attachment": "系于腰侧的工具袋与小工具",
+        "motion": "厚靴迈步，释放时用前臂与肩盖一起推进"
+      },
+      "originals": [
+        {
+          "file": "locomotion-v1.png",
+          "sha256": "354c0b2055a8696c946fa6d78bfd2a4bd6e3f979ac17309b4717ba6a93c3a164",
+          "size": [
+            1774,
+            887
+          ],
+          "alpha": {
+            "zero": 993187,
+            "faint": 61762,
+            "partial": 92337,
+            "nearlyOpaque": 425369,
+            "opaque": 883
+          },
+          "bytes": 1525234
+        },
+        {
+          "file": "casting-v1.png",
+          "sha256": "b558d6301c6d02be883c3a16c11771228bcb30edf6f517cf41c723361f0b4cd5",
+          "size": [
+            1536,
+            1024
+          ],
+          "alpha": {
+            "zero": 1097346,
+            "faint": 98655,
+            "partial": 99701,
+            "nearlyOpaque": 277162,
+            "opaque": 0
+          },
+          "bytes": 2115328
+        },
+        {
+          "file": "reactions-v1.png",
+          "sha256": "659b5192c26ce3293f83a777ff515bbbd0ffa0b1a991adaff393bd1d2acfbde1",
+          "size": [
+            1448,
+            1086
+          ],
+          "alpha": {
+            "zero": 750457,
+            "faint": 268144,
+            "partial": 132203,
+            "nearlyOpaque": 420822,
+            "opaque": 902
+          },
+          "bytes": 1865830
+        },
+        {
+          "file": "parts-v1.png",
+          "sha256": "b71f77daed9f094fc6333886d7d9e90935eecff293a3683b88e1143fedcb3cda",
+          "size": [
+            1448,
+            1086
+          ],
+          "alpha": {
+            "zero": 920593,
+            "faint": 68108,
+            "partial": 72953,
+            "nearlyOpaque": 509274,
+            "opaque": 1600
+          },
+          "bytes": 1592159
+        }
+      ],
+      "contactSheetOrder": [
+        "idle",
+        "idle.breathe",
+        "walk.0",
+        "walk.1",
+        "walk.5",
+        "hurt.light",
+        "hurt.recover",
+        "hurt.heavy",
+        "interrupt",
+        "guard",
+        "control.petrify",
+        "control.hang",
+        "control.dance",
+        "control.disarm",
+        "defeat.kneel",
+        "defeat.fall",
+        "defeat.down",
+        "walk.2",
+        "walk.3",
+        "walk.4",
+        "prepare.up",
+        "prepare.up-mid",
+        "prepare.flat",
+        "prepare.down-mid",
+        "prepare.down",
+        "hold.up",
+        "hold.up-mid",
+        "hold.flat",
+        "hold.down-mid",
+        "hold.down",
+        "release.up",
+        "release.up-mid",
+        "release.flat",
+        "release.down-mid",
+        "release.down",
+        "recover.up",
+        "recover.up-mid",
+        "recover.flat",
+        "recover.down-mid",
+        "recover.down"
+      ],
+      "contactSheet": "preset-10-contact-sheet.png",
+      "calibration": "calibration.json",
+      "clips": 274,
+      "poses": 40,
+      "frames": 292,
+      "uniqueFrames": 146,
+      "pages": 5,
+      "decodedBytes": 16980992,
+      "sourcePoses": [
+        "locomotion/idle",
+        "locomotion/idle.breathe",
+        "locomotion/walk.0",
+        "locomotion/walk.1",
+        "locomotion/walk.5",
+        "reactions/hurt.light",
+        "reactions/hurt.recover",
+        "reactions/hurt.heavy",
+        "reactions/interrupt",
+        "reactions/guard",
+        "reactions/defeat.kneel",
+        "reactions/defeat.fall",
+        "reactions/defeat.down",
+        "reactions/control.petrify",
+        "reactions/control.hang",
+        "reactions/control.dance",
+        "reactions/control.disarm",
+        "locomotion/walk.2",
+        "locomotion/walk.3",
+        "locomotion/walk.4",
+        "casting/hold.up",
+        "casting/prepare.up",
+        "casting/release.up",
+        "casting/recover.up",
+        "casting/hold.up-mid",
+        "casting/prepare.up-mid",
+        "casting/release.up-mid",
+        "casting/recover.up-mid",
+        "casting/hold.flat",
+        "casting/prepare.flat",
+        "casting/release.flat",
+        "casting/recover.flat",
+        "casting/hold.down-mid",
+        "casting/prepare.down-mid",
+        "casting/release.down-mid",
+        "casting/recover.down-mid",
+        "casting/hold.down",
+        "casting/prepare.down",
+        "casting/release.down",
+        "casting/recover.down"
+      ]
+    },
+    {
+      "id": 11,
+      "identity": {
+        "name": "月下猫巫",
+        "palette": "李紫、夜黑、银灰",
+        "material": "绣花天鹅绒、软皮、磨亮银饰",
+        "head": "尖猫耳、乌发和小月额冠",
+        "face": "琥珀眼和略尖猫鼻",
+        "robe": "带月形绣纹的窄身披衣",
+        "wand": "牙白尖头的深木曲杖",
+        "attachment": "蓬尾的淡色尖和银月别针",
+        "motion": "前脚快抬，长尾和披风辨别步态方向"
+      },
+      "originals": [
+        {
+          "file": "locomotion-v1.png",
+          "sha256": "1b4e0a690272a647e4e673e39cb77c050ce4be7907635ecf6097c8111572ee98",
+          "size": [
+            1774,
+            887
+          ],
+          "alpha": {
+            "zero": 968530,
+            "faint": 163626,
+            "partial": 92430,
+            "nearlyOpaque": 348625,
+            "opaque": 327
+          },
+          "bytes": 1470210
+        },
+        {
+          "file": "reactions-v1.png",
+          "sha256": "bb506619c1e4edee2d2ce64a7ee91c0bfb40e4529c6728e9255fcd495b9d9294",
+          "size": [
+            1448,
+            1086
+          ],
+          "alpha": {
+            "zero": 1093005,
+            "faint": 108468,
+            "partial": 87342,
+            "nearlyOpaque": 282797,
+            "opaque": 916
+          },
+          "bytes": 1316917
+        },
+        {
+          "file": "casting-start-v2.png",
+          "sha256": "85c6c65b1a6dd79e2af6f35bae431eee9777a3fa80cd4ed80e2e3d7723f01781",
+          "size": [
+            1983,
+            793
+          ],
+          "alpha": {
+            "zero": 1038409,
+            "faint": 67266,
+            "partial": 85998,
+            "nearlyOpaque": 379872,
+            "opaque": 974
+          },
+          "bytes": 1469579
+        },
+        {
+          "file": "casting-finish-v2.png",
+          "sha256": "4e07295b86adeafca0b0fd8554e53dbfeea95775bdda342b038ad90fe81ecca9",
+          "size": [
+            1774,
+            887
+          ],
+          "alpha": {
+            "zero": 948523,
+            "faint": 69043,
+            "partial": 88789,
+            "nearlyOpaque": 466179,
+            "opaque": 1004
+          },
+          "bytes": 1710146
+        },
+        {
+          "file": "parts-v1.png",
+          "sha256": "1c12e1afeeb98534f1f485ead292eb70c4286686f769d46e730185e9349baa60",
+          "size": [
+            1448,
+            1086
+          ],
+          "alpha": {
+            "zero": 979685,
+            "faint": 184275,
+            "partial": 56920,
+            "nearlyOpaque": 350795,
+            "opaque": 853
+          },
+          "bytes": 1334508
+        }
+      ],
+      "contactSheetOrder": [
+        "idle",
+        "idle.breathe",
+        "walk.0",
+        "walk.1",
+        "walk.5",
+        "hurt.light",
+        "hurt.recover",
+        "hurt.heavy",
+        "interrupt",
+        "guard",
+        "control.petrify",
+        "control.hang",
+        "control.dance",
+        "control.disarm",
+        "defeat.kneel",
+        "defeat.fall",
+        "defeat.down",
+        "walk.2",
+        "walk.3",
+        "walk.4",
+        "prepare.up",
+        "prepare.up-mid",
+        "prepare.flat",
+        "prepare.down-mid",
+        "prepare.down",
+        "hold.up",
+        "hold.up-mid",
+        "hold.flat",
+        "hold.down-mid",
+        "hold.down",
+        "release.up",
+        "release.up-mid",
+        "release.flat",
+        "release.down-mid",
+        "release.down",
+        "recover.up",
+        "recover.up-mid",
+        "recover.flat",
+        "recover.down-mid",
+        "recover.down"
+      ],
+      "contactSheet": "preset-11-contact-sheet.png",
+      "calibration": "calibration.json",
+      "clips": 274,
+      "poses": 40,
+      "frames": 292,
+      "uniqueFrames": 146,
+      "pages": 4,
+      "decodedBytes": 14942208,
+      "sourcePoses": [
+        "locomotion/idle",
+        "locomotion/idle.breathe",
+        "locomotion/walk.0",
+        "locomotion/walk.1",
+        "locomotion/walk.5",
+        "reactions/hurt.light",
+        "reactions/hurt.recover",
+        "reactions/hurt.heavy",
+        "reactions/interrupt",
+        "reactions/guard",
+        "reactions/defeat.kneel",
+        "reactions/defeat.fall",
+        "reactions/defeat.down",
+        "reactions/control.petrify",
+        "reactions/control.hang",
+        "reactions/control.dance",
+        "reactions/control.disarm",
+        "locomotion/walk.2",
+        "locomotion/walk.3",
+        "locomotion/walk.4",
+        "castingStart/hold.up",
+        "castingStart/prepare.up",
+        "castingFinish/release.up",
+        "castingFinish/recover.up",
+        "castingStart/hold.up-mid",
+        "castingStart/prepare.up-mid",
+        "castingFinish/release.up-mid",
+        "castingFinish/recover.up-mid",
+        "castingStart/hold.flat",
+        "castingStart/prepare.flat",
+        "castingFinish/release.flat",
+        "castingFinish/recover.flat",
+        "castingStart/hold.down-mid",
+        "castingStart/prepare.down-mid",
+        "castingFinish/release.down-mid",
+        "castingFinish/recover.down-mid",
+        "castingStart/hold.down",
+        "castingStart/prepare.down",
+        "castingFinish/release.down",
+        "castingFinish/recover.down"
+      ]
+    },
+    {
+      "id": 12,
+      "identity": {
+        "name": "南瓜灯小鬼",
+        "palette": "烛橙与烟紫黑",
+        "material": "木质南瓜壳、补丁粗布、黑皮革",
+        "head": "雕空橙色面具与旧尖帽",
+        "face": "发光橙色眼口和斜笑",
+        "robe": "破旧短披风与拼片短衣",
+        "wand": "弯枝短杖和南瓜籽尖",
+        "attachment": "铜圆扣与腰间籽囊",
+        "motion": "小身形和轻快的抬膝动作"
+      },
+      "originals": [
+        {
+          "file": "locomotion-v1.png",
+          "sha256": "d1380d427276923054c9488db4511a35d7671c8e17bbf900e15272857c07b8eb",
+          "size": [
+            1774,
+            887
+          ],
+          "alpha": {
+            "zero": 1019275,
+            "faint": 82541,
+            "partial": 121838,
+            "nearlyOpaque": 348942,
+            "opaque": 942
+          },
+          "bytes": 1532068
+        },
+        {
+          "file": "reactions-v1.png",
+          "sha256": "e91dbd73c7ea1837c485a9e209ce9c3cef1855c2696a0a8d60186dbdd391196f",
+          "size": [
+            1448,
+            1086
+          ],
+          "alpha": {
+            "zero": 659415,
+            "faint": 338148,
+            "partial": 180762,
+            "nearlyOpaque": 393484,
+            "opaque": 719
+          },
+          "bytes": 2057105
+        },
+        {
+          "file": "casting-start-v2.png",
+          "sha256": "abbc93af67d83f6aadf928282e58e2a1bc81fc0c92a0749c335f2610efc1ebfd",
+          "size": [
+            1983,
+            793
+          ],
+          "alpha": {
+            "zero": 1003823,
+            "faint": 71996,
+            "partial": 124845,
+            "nearlyOpaque": 371054,
+            "opaque": 801
+          },
+          "bytes": 1613993
+        },
+        {
+          "file": "casting-finish-v2.png",
+          "sha256": "f5f572cffc09442c841f389be3768fd73f9d20f12b57fbf925d5d059d018cb59",
+          "size": [
+            1983,
+            793
+          ],
+          "alpha": {
+            "zero": 941443,
+            "faint": 98756,
+            "partial": 153456,
+            "nearlyOpaque": 378468,
+            "opaque": 396
+          },
+          "bytes": 1707775
+        },
+        {
+          "file": "parts-v1.png",
+          "sha256": "294d10baec5d1fb6f9e2149161b8aa76696524111f9cd3bfdf54ad8d38ebae48",
+          "size": [
+            1448,
+            1086
+          ],
+          "alpha": {
+            "zero": 958017,
+            "faint": 217725,
+            "partial": 58796,
+            "nearlyOpaque": 336724,
+            "opaque": 1266
+          },
+          "bytes": 1330704
+        }
+      ],
+      "contactSheetOrder": [
+        "idle",
+        "idle.breathe",
+        "walk.0",
+        "walk.1",
+        "walk.5",
+        "hurt.light",
+        "hurt.recover",
+        "hurt.heavy",
+        "interrupt",
+        "guard",
+        "control.petrify",
+        "control.hang",
+        "control.dance",
+        "control.disarm",
+        "defeat.kneel",
+        "defeat.fall",
+        "defeat.down",
+        "walk.2",
+        "walk.3",
+        "walk.4",
+        "prepare.up",
+        "prepare.up-mid",
+        "prepare.flat",
+        "prepare.down-mid",
+        "prepare.down",
+        "hold.up",
+        "hold.up-mid",
+        "hold.flat",
+        "hold.down-mid",
+        "hold.down",
+        "release.up",
+        "release.up-mid",
+        "release.flat",
+        "release.down-mid",
+        "release.down",
+        "recover.up",
+        "recover.up-mid",
+        "recover.flat",
+        "recover.down-mid",
+        "recover.down"
+      ],
+      "contactSheet": "preset-12-contact-sheet-v2.png",
+      "calibration": "calibration-v2.json",
+      "clips": 274,
+      "poses": 40,
+      "frames": 292,
+      "uniqueFrames": 146,
+      "pages": 4,
+      "decodedBytes": 13041664,
+      "sourcePoses": [
+        "locomotion/idle",
+        "locomotion/idle.breathe",
+        "locomotion/walk.0",
+        "locomotion/walk.1",
+        "locomotion/walk.5",
+        "reactions/hurt.light",
+        "reactions/hurt.recover",
+        "reactions/hurt.heavy",
+        "reactions/interrupt",
+        "reactions/guard",
+        "reactions/defeat.kneel",
+        "reactions/defeat.fall",
+        "reactions/defeat.down",
+        "reactions/control.petrify",
+        "reactions/control.hang",
+        "reactions/control.dance",
+        "reactions/control.disarm",
+        "locomotion/walk.2",
+        "locomotion/walk.3",
+        "locomotion/walk.4",
+        "castingStart/hold.up",
+        "castingStart/prepare.up",
+        "castingFinish/release.up",
+        "castingFinish/recover.up",
+        "castingStart/hold.up-mid",
+        "castingStart/prepare.up-mid",
+        "castingFinish/release.up-mid",
+        "castingFinish/recover.up-mid",
+        "castingStart/hold.flat",
+        "castingStart/prepare.flat",
+        "castingFinish/release.flat",
+        "castingFinish/recover.flat",
+        "castingStart/hold.down-mid",
+        "castingStart/prepare.down-mid",
+        "castingFinish/release.down-mid",
+        "castingFinish/recover.down-mid",
+        "castingStart/hold.down",
+        "castingStart/prepare.down",
+        "castingFinish/release.down",
+        "castingFinish/recover.down"
+      ]
+    }
+  ]
+}

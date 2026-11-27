@@ -240,7 +240,7 @@ test('公开回放美术切换保持位置、暂停、速度和画质并屏蔽�
   assert.equal(second.timeValue, 1234.5); assert.equal(second.playing(), false);
   assert.equal(second.speed(), 0.25); assert.equal(second.quality(), 'low');
   second.hooks.onAssets({ artStyle: 'handpainted', handpainted: { loaded: ['wizard:1'], fallback: ['spell:blast'] } });
-  assert.match(h.node('wzRpArtStatus').textContent, /手绘样例.*1组手绘.*1组回退/);
+  assert.match(h.node('wzRpArtStatus').textContent, /手绘版.*1组手绘.*1组回退/);
   const current = h.node('wzRpArtStatus').textContent;
   first.hooks.onAssets({ artStyle: 'pixel' }); first.finishReady(); await Promise.resolve();
   assert.equal(h.node('wzRpArtStatus').textContent, current);
@@ -254,11 +254,11 @@ test('试玩选择下局美术并持续显示当前画面实际状态', async ()
   first.hooks.onAssets({ artStyle: 'pixel' });
   h.node('wzPlayArtStyle').value = 'handpainted'; h.node('wzPlayArtStyle').change();
   assert.equal(h.lives.length, 1);
-  assert.match(h.node('wzPlayArtStatus').textContent, /当前像素版.*下局使用手绘样例/);
+  assert.match(h.node('wzPlayArtStatus').textContent, /当前像素版.*下局使用手绘版/);
   const second = await h.openLive(); assert.equal(first.destroyed, true);
   assert.equal(second.options.artStyle, 'handpainted');
   second.hooks.onAssets({ artStyle: 'handpainted', handpainted: { loaded: [], fallback: ['wizard:1'] } });
-  assert.match(h.node('wzPlayArtStatus').textContent, /手绘样例.*0组手绘.*1组回退/);
+  assert.match(h.node('wzPlayArtStatus').textContent, /手绘版.*0组手绘.*1组回退/);
   const current = h.node('wzPlayArtStatus').textContent;
   first.hooks.onAssets({ artStyle: 'pixel' });
   assert.equal(h.node('wzPlayArtStatus').textContent, current);
@@ -289,10 +289,10 @@ test('连续切换中的旧回放就绪不能复活，试玩导航保持暂停�
 test('播放器准备失败后美术状态结束等待并保留所选风格', async () => {
   const h = pageHarness(); h.node('wzPlayArtStyle').value = 'handpainted';
   const live = await h.openLive(); live.hooks.onError();
-  assert.match(h.node('wzPlayArtStatus').textContent, /手绘样例.*准备失败/);
+  assert.match(h.node('wzPlayArtStatus').textContent, /手绘版.*准备失败/);
   h.node('wzRpArtStyle').value = 'handpainted';
   const replay = await h.openReplay(); replay.hooks.onError();
-  assert.match(h.node('wzRpArtStatus').textContent, /手绘样例.*准备失败/);
+  assert.match(h.node('wzRpArtStatus').textContent, /手绘版.*准备失败/);
 });
 
 test('按需回放切换共享资源池，首幅保留原进度和字幕，导航释放画面', async () => {
