@@ -15,8 +15,9 @@ function summarize(report) {
       const byName = new Map(byId.get(scene.id).points.map(point => [point.expected.name, point]));
       return scene.points.filter(expected => {
         const observed = byName.get(expected.name);
-        return !observed?.passed || JSON.stringify(observed.expected.stage) !== JSON.stringify(expected.stage) ||
-          Boolean(observed.expected.requiresEventId) !== Boolean(expected.requiresEventId);
+        const traits = ['type', 'material', 'stage', 'seat', 'stateKey', 'aimBand', 'facing', 'direction', 'pose', 'leg',
+          'requiresEventId', 'absentProjectile', 'charges'];
+        return !observed?.passed || traits.some(key => JSON.stringify(observed.expected[key]) !== JSON.stringify(expected[key]));
       })
         .map(point => scene.id + '/' + point.name);
     });
@@ -30,6 +31,8 @@ function summarize(report) {
   const live = report.live.map(row => ({
     profile: row.profile, spell: row.spell, canvasReleased: row.cleared,
     actorPainted: row.actor?.motion?.artStyle === 'handpainted' && !!row.actor?.draw,
+    actorCastPainted: row.point?.castingActor?.motion?.artStyle === 'handpainted' &&
+      !!row.point?.castingActor?.draw && !!row.point?.release,
     spellOrGuardianPainted: row.point?.effect?.motion?.artStyle === 'handpainted' && !!row.point?.effect?.draw,
   }));
   return { chrome: report.chrome, smoke: report.smoke, shortCasesOnly: report.shortCasesOnly,

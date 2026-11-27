@@ -18,6 +18,10 @@ const guardians = { deer: '鹿', wolf: '狼', fox: '狐', owl: '猫头鹰', hare
 const book = Spellbook.book(2);
 const approach = tick => tick < 6 ? [1, 0] : null;
 const padded = preset => String(preset).padStart(2, '0');
+const spellCounterparts = {
+  disarm: [2, 3], tickle: [4, 5], impede: [6, 7], silence: [8, 9],
+  dance: [10, 11], shatter: [12, 2], shadowblade: [3, 9], hang: [5, 11],
+};
 
 function deck(required) {
   return [1, 2, 3].flatMap(level => {
@@ -67,7 +71,8 @@ function required(events, predicate, name) {
 }
 
 function scene(id, group, material, name, watch, source, pointsFor, appearance) {
-  const replay = makeVisualReplay(source, { presetA: 1, presetB: 1, ...appearance });
+  const [presetA, presetB] = group === 'spell' ? spellCounterparts[material] : [1, 1];
+  const replay = makeVisualReplay(source, { presetA, presetB, ...appearance });
   assert.ok(replay.ticks < 200, id + ' 必须是短段');
   assert.equal(Engine.replayFrom(replay).endHash, replay.endHash, id);
   const { events } = captureReplay(replay);
@@ -248,7 +253,7 @@ function actorPoint(name, preset, stage, { event, at = 50, seat = 'a', aimBand, 
 
 function actorScenes() {
   const angles = [
-    ['up', [0.25, 2]], ['up-mid', [2, 2]], ['flat', [2, 0]], ['down-mid', [2, -2]], ['down', [0.25, -2]],
+    ['up', [0.25, 2]], ['up-mid', [2, 2]], ['flat', [4, -0.8]], ['down-mid', [2, -2]], ['down', [0.25, -2]],
   ];
   const skillshot = Object.fromEntries(angles.map(([, offset], index) =>
     [12 + index * 24, { spell: 'fireball', offset }]));
@@ -288,11 +293,14 @@ function actorScenes() {
         assert.deepEqual(chants.map(expectedAimBand), angles.map(([band]) => band));
         for (const [i, event] of chants.entries()) {
           const aimBand = angles[i][0];
-          points.push(actorPoint('aim-' + aimBand, preset, [1, 2, 3].includes(i) ? 'cast.move' : 'cast.prepare',
+          const moving = [1, 2, 3].includes(i);
+          points.push(actorPoint('aim-' + aimBand, preset, moving ? 'cast.move' : 'cast.prepare',
             { event, at: 190, aimBand, pose: 'prepare.' + aimBand }));
+          const release = required(events, row => row.type === 'release' && row.castId === event.castId, '外观五档施法/' + aimBand);
+          points.push(actorPoint('release-' + aimBand, preset, moving ? 'cast.move' : 'cast.release',
+            { event: release, at: 140, aimBand, pose: 'release.' + aimBand }));
         }
         const release = required(events, row => row.type === 'release' && row.castId === chants[0].castId, '外观施法');
-        points.push(actorPoint('release', preset, 'cast.release', { event: release, at: 55 }));
         points.push(actorPoint('recover', preset, 'cast.recover', { event: release, at: 220 }));
         points.push(actorPoint('hold', preset, ['cast.hold', 'cast.move'], { event: chants[0], at: 235, aimBand: 'up' }));
         const movingCast = required(events, row => row.type === 'chant' && row.spell === 'shatter', '移动施法六步态');

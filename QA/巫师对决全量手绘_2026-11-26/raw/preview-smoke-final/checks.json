@@ -1,0 +1,10 @@
+{
+  "passed": 46,
+  "failed": 0,
+  "errors": [],
+  "smoke": true,
+  "chrome": "158.0.8127.38",
+  "failures": [],
+  "replays": 10,
+  "screenshots": 0
+}

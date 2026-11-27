@@ -1,0 +1,99 @@
+{
+  "passed": 1345,
+  "failed": 22,
+  "errors": [],
+  "smoke": false,
+  "chrome": "158.0.8127.38",
+  "failures": [
+    {
+      "name": "live-red 试玩画布绘制所选手绘外观 2",
+      "passed": false
+    },
+    {
+      "name": "live-tide 试玩画布绘制所选手绘外观 9",
+      "passed": false
+    },
+    {
+      "name": "live-preset-03 试玩画布绘制所选手绘外观 3",
+      "passed": false
+    },
+    {
+      "name": "live-preset-04 试玩画布绘制所选手绘外观 4",
+      "passed": false
+    },
+    {
+      "name": "live-preset-05 试玩画布绘制所选手绘外观 5",
+      "passed": false
+    },
+    {
+      "name": "live-preset-06 试玩画布绘制所选手绘外观 6",
+      "passed": false
+    },
+    {
+      "name": "live-preset-07 试玩画布绘制所选手绘外观 7",
+      "passed": false
+    },
+    {
+      "name": "live-preset-08 试玩画布绘制所选手绘外观 8",
+      "passed": false
+    },
+    {
+      "name": "live-preset-10 试玩画布绘制所选手绘外观 10",
+      "passed": false
+    },
+    {
+      "name": "live-preset-11 试玩画布绘制所选手绘外观 11",
+      "passed": false
+    },
+    {
+      "name": "live-preset-12 试玩画布绘制所选手绘外观 12",
+      "passed": false
+    },
+    {
+      "name": "live-red 真实键盘输入释放 disarm 并绘制所选人物施法原画",
+      "passed": false
+    },
+    {
+      "name": "live-tide 真实键盘输入释放 fireball 并绘制所选人物施法原画",
+      "passed": false
+    },
+    {
+      "name": "live-preset-03 真实键盘输入释放 fireball 并绘制所选人物施法原画",
+      "passed": false
+    },
+    {
+      "name": "live-preset-04 真实键盘输入释放 fireball 并绘制所选人物施法原画",
+      "passed": false
+    },
+    {
+      "name": "live-preset-05 真实键盘输入释放 fireball 并绘制所选人物施法原画",
+      "passed": false
+    },
+    {
+      "name": "live-preset-06 真实键盘输入释放 fireball 并绘制所选人物施法原画",
+      "passed": false
+    },
+    {
+      "name": "live-preset-07 真实键盘输入释放 fireball 并绘制所选人物施法原画",
+      "passed": false
+    },
+    {
+      "name": "live-preset-08 真实键盘输入释放 fireball 并绘制所选人物施法原画",
+      "passed": false
+    },
+    {
+      "name": "live-preset-10 真实键盘输入释放 fireball 并绘制所选人物施法原画",
+      "passed": false
+    },
+    {
+      "name": "live-preset-11 真实键盘输入释放 fireball 并绘制所选人物施法原画",
+      "passed": false
+    },
+    {
+      "name": "live-preset-12 真实键盘输入释放 fireball 并绘制所选人物施法原画",
+      "passed": false
+    }
+  ],
+  "replays": 94,
+  "screenshots": 247
+}

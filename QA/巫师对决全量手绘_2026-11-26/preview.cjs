@@ -26,6 +26,8 @@ const db = require('../../db');
 const { store } = require('../../games/wizard/server');
 const insertSpells = db.db.prepare(`INSERT INTO wizard_spells
   (player_id, spells, guardian, rules_version, drawn_at, source) VALUES (?, ?, ?, 2, ?, 'local-preview')`);
+const insertAppearance = db.db.prepare(`INSERT INTO wizard_appearance
+  (player_id, kind, preset, sprite, updated_at) VALUES (?, 'preset', ?, NULL, ?)`);
 const insertMatch = db.db.prepare(`
   INSERT INTO wizard_matches(match_url_id, challenger_player_id, challenged_player_id,
     ch_code_version, cd_code_version, ch_code_hash, cd_code_hash, rules_version, winner, reason,
@@ -35,6 +37,7 @@ const insertMatch = db.db.prepare(`
 function wizard(id, name, { spells, preset = 1, guardian = 'deer' } = {}) {
   const account = db.createAccount(name, id + '@example.invalid', 'local-preview-disabled');
   const player = store.create(account.id, name, 'preset:' + preset);
+  insertAppearance.run(player.id, preset, db.now());
   if (spells) insertSpells.run(player.id, JSON.stringify(spells), guardian, db.now());
   return { account, player };
 }

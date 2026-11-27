@@ -129,10 +129,16 @@ async function installMonitor(page) {
             const request = qa.liveRequest;
             const release = Object.values(qa.events).find(event =>
               event.spell === request.spell && event.type === 'release' && event.actorSeat === 'a');
+            const castingActor = samples.find(row => row.type === 'actor' && row.seat === 'a' &&
+              row.material === request.preset && row.stage === 'cast.release' &&
+              row.motion?.id.startsWith('release.') && row.motion.artStyle === 'handpainted' && row.draw);
+            if (release && castingActor) request.castingActor ??= castingActor;
             const effect = samples.find(row => row.seat === 'a' && (request.spell === 'guardian'
               ? row.type === 'guardian' && row.material === request.guardian && row.stage === 'form'
               : row.type === 'spell' && row.material === request.spell && row.stage === 'flight'));
-            if (release && (request.smoke || effect?.motion?.artStyle === 'handpainted' && effect.draw)) {
+            const reached = request.actorCastOnly ? castingActor
+              : request.smoke || effect?.motion?.artStyle === 'handpainted' && effect.draw;
+            if (release && reached) {
               Object.assign(request, { release, effect, frame: qa.frame });
               instance.pause();
             }
@@ -249,14 +255,30 @@ async function verifyLanding(page) {
     const inGame = page.frameLocator('#game');
     await inGame.locator('#wztab-wzplay.active #wzStartBtn').waitFor({ timeout: 10000 });
     const gameFrame = page.frames().find(frame => frame.url().includes('qaLive=' + profile.id));
-    const name = await gameFrame.evaluate(async () => {
+    const identity = await gameFrame.evaluate(async () => {
       const response = await fetch('/api/me');
       const info = await response.json();
-      return info.players?.wizard?.name;
+      const player = info.players?.wizard;
+      if (!player) return null;
+      const appearance = await fetch('/api/games/wizard/players/' + player.id + '/appearance');
+      return { name: player.name, preset: (await appearance.json()).preset };
     });
     check(profile.id + ' 从导览进入手绘键盘试玩', await inGame.locator('#wzPlayArtStyle').inputValue() === 'handpainted' &&
-      name === profile.wizard, { name, expected: profile.wizard });
+      identity?.name === profile.wizard && identity?.preset === profile.preset,
+    { identity, expected: { name: profile.wizard, preset: profile.preset } });
   }
+}
+
+async function verifyCompleteMount(page) {
+  const found = await page.evaluate(() => {
+    const frame = document.querySelector('#game');
+    const game = frame?.contentWindow;
+    return { groups: Object.keys(game?.WizardResourceIndex?.groups || {}),
+      stageGroups: Object.keys(game?.WizardStageIndex?.groups || {}) };
+  });
+  const ids = Array.from({ length: 11 }, (_, index) => 'handpainted-wizard-' + (index + 2));
+  for (const id of ids) check(id + ' 已在普通页面挂载手绘资源组',
+    found.groups.includes(id), { id, stageIndex: found.stageGroups.includes(id) });
 }
 
 async function openReplay(page, scene) {
@@ -272,9 +294,14 @@ async function openReplay(page, scene) {
   await committed(page);
   await page.locator('[data-wz-speed="1"]').click();
   const header = await page.evaluate(() => ({ path: location.pathname, endHash: window.__fullArtQA.input.endHash,
-    art: document.querySelector('#wzRpArtStyle').value, firstPaint: window.__fullArtQA.firstPaint }));
+    art: document.querySelector('#wzRpArtStyle').value, firstPaint: window.__fullArtQA.firstPaint,
+    appearances: window.__fullArtQA.input.appearances }));
+  const appearancesMatch = ['a', 'b'].every(seat => ['kind', 'preset', 'guardian'].every(key =>
+    header.appearances?.[seat]?.[key] === scene.replay.appearances[seat][key]));
   check(scene.id + ' 普通页面的真实公开记录与首幅', header.path === '/g/wizard' &&
-    header.endHash === scene.replay.endHash && header.art === 'handpainted' && header.firstPaint <= 3000, header);
+    header.endHash === scene.replay.endHash && header.art === 'handpainted' && header.firstPaint <= 3000 &&
+    appearancesMatch, header);
+  return header.appearances;
 }
 
 function offsets(point) {
@@ -287,7 +314,7 @@ async function replayCase(page, scene) {
   const record = { id: scene.id, material: scene.material, group: scene.group, endHash: scene.replay.endHash,
     ticks: scene.replay.ticks, ruleEvents: scene.events, points: [] };
   report.replays.push(record);
-  await openReplay(page, scene);
+  record.appearances = await openReplay(page, scene);
   const times = new Map();
   for (const point of smoke ? [] : scene.points) {
     const raw = point.event;
@@ -313,6 +340,7 @@ async function replayCase(page, scene) {
     record.points.push({ expected: point, passed, snapshots });
     check(scene.id + '/' + point.name + ' 实际画布绘制高质量手绘姿态', passed);
     if (passed && (record.points.filter(row => row.passed).length === 1 ||
+      point.name.startsWith('release-') ||
       ['release', 'hit', 'bleed', 'natural-end', 'dispel', 'cleanse', 'clear-end', 'blocked', 'reflection', 'reflected-hit',
         'wolf-intercept', 'wolf-hit', 'clash-win', 'fall',
         'down', 'charge', 'exhaust'].includes(point.name))) {
@@ -340,7 +368,7 @@ async function verifyImageDigests() {
   }
 }
 
-async function liveCase(page, profile, spell) {
+async function liveCase(page, profile, spell, actorCastOnly = false) {
   await page.goto('about:blank');
   await page.goto(base + '/g/wizard?qaLive=' + profile.id + '#play', { waitUntil: 'domcontentloaded' });
   await installMonitor(page);
@@ -366,7 +394,9 @@ async function liveCase(page, profile, spell) {
     row.type === 'actor' && row.seat === 'a' && row.material === preset), profile.preset);
   if (!smoke && (!group || group === 'actor') && !report.live.some(row => row.profile === profile.id)) {
     const painted = actor && isPainted(actor);
-    check(profile.id + ' 试玩画布绘制所选手绘外观 ' + profile.preset, painted);
+    const appearance = await page.evaluate(() => window.__fullArtQA.input?.appearances?.a);
+    check(profile.id + ' 试玩画布绘制所选手绘外观 ' + profile.preset, painted && appearance?.preset === profile.preset,
+      { appearance, drawn: actor?.motion?.id, asset: actor?.draw?.url });
     if (painted) {
       report.images[actor.draw.url] = actor.draw.sha256;
       await screenshot(page, '#wzPlayCanvas', profile.id + '-appearance.png');
@@ -379,7 +409,7 @@ async function liveCase(page, profile, spell) {
     await page.evaluate(request => {
       window.__fullArtQA.liveRequest = request;
       document.querySelector('#wzPlayCanvas').focus();
-    }, { spell, guardian: profile.guardian, smoke });
+    }, { spell, guardian: profile.guardian, preset: profile.preset, smoke, actorCastOnly });
     for (let tries = 0; tries < 24; tries++) {
       await page.keyboard.press(key);
       await page.waitForTimeout(150);
@@ -392,12 +422,14 @@ async function liveCase(page, profile, spell) {
         event.actorSeat === 'a' && event.spell === request.spell),
       observedTick: qa.frame?.tick, resourceFaults: qa.faults, fallback: qa.selection?.handpainted?.fallback };
     });
-    const painted = point.effect && isPainted(point.effect);
+    const artwork = actorCastOnly ? point.castingActor : point.effect;
+    const painted = artwork && isPainted(artwork);
     const label = spell === 'guardian' ? spell + '/' + profile.guardian : spell;
-    check(profile.id + ' 真实键盘输入释放 ' + label + (smoke ? '' : ' 并绘制手绘'), point.release && (smoke || painted));
+    check(profile.id + ' 真实键盘输入释放 ' + label + (actorCastOnly ? ' 并绘制所选人物施法原画'
+      : smoke ? '' : ' 并绘制手绘'), point.release && (smoke || painted));
     if (painted && !smoke) {
-      report.images[point.effect.draw.url] = point.effect.draw.sha256;
-      await screenshot(page, '#wzPlayCanvas', profile.id + '-' + spell + '.png');
+      report.images[artwork.draw.url] = artwork.draw.sha256;
+      await screenshot(page, '#wzPlayCanvas', actorCastOnly ? profile.id + '-casting.png' : profile.id + '-' + spell + '.png');
     }
   }
   await page.locator('[data-navkey="wzleaderboard"]').click();
@@ -419,6 +451,12 @@ async function run() {
     if (message.type() === 'error') report.errors.push({ type: 'console', message: message.text(), url: message.location().url });
   });
   await verifyLanding(page);
+  if (!smoke && !ids && (!group || group === 'actor')) {
+    await verifyCompleteMount(page);
+    if (report.checks.some(row => row.name.endsWith('已在普通页面挂载手绘资源组') && !row.passed)) {
+      throw Error('本轮 11 套人物手绘尚未完整挂载，停止外观验收');
+    }
+  }
   for (const scene of liveOnly ? [] : smoke && !ids ? scenes.slice(0, 1) : scenes) {
     console.log('回放', scene.id);
     try { await replayCase(page, scene); } catch (error) {
@@ -445,8 +483,11 @@ async function run() {
       seen.add(profile.guardian);
     }
   }
-  if (!smoke && !ids && group === 'actor') {
-    for (const profile of liveProfiles) await liveCase(page, profile, null);
+  if (!smoke && !ids && (!group || group === 'actor')) {
+    for (const profile of liveProfiles) {
+      const spell = profile.spells.includes('fireball') ? 'fireball' : 'disarm';
+      await liveCase(page, profile, spell, true);
+    }
   }
   if (!smoke) await verifyImageDigests();
   check('页面与控制台无错误', report.errors.length === 0);
