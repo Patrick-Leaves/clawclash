@@ -1,0 +1,7 @@
+{
+  "file": "casting-v1.png",
+  "source": "tools/wizard-art/handpainted-completion/presets/09/locomotion-v1.png",
+  "generatedImage": "exec-63bbc6f2-e411-44dd-b49a-85bb68ab56a0.png",
+  "prompt": "Use case: transparent 2D fantasy battle sprites for Tide Witch, same white seashell hair ornament, deep navy braids, light teal wave embroidered layered robe, white wrist accessory and sea shell-pointed wand. Match the reference appearance and painterly cloth and metals precisely. Fully right facing in three quarter profile. Draw 20 independent full-body key poses in an even 5-column by 4-row sprite sheet. Row 1 preparation, elbow drawn in; row 2 held aim, planted; row 3 release with lunge and outstretched arm; row 4 recover back into guard. Each row uses aiming to the right at +40°, +20°, horizontal, −20°, −40° in columns 1–5. Wand direction must agree with aim band and postures should move the arm and legs. Keep full torso, feet and wand in each cell. The surrounding image is deliberately empty, true RGBA with alpha zero and broad invisible gutters. No scene, floor, gray-paper field, layout grid, labels, letters or obscuring effects. Fixed view, same suit, wand and proportions in all cells. Isolated full poses, visibly distinct anatomy, pose and folds.",
+  "sha256": "467c4a46cd9fa8b4754271ff857c1561eb1d88d415a18a34e24899cf55a4d34c"
+}

@@ -1,0 +1,9 @@
+{
+  "file": "cast-release-up-v5.png",
+  "source": "内置图片生成",
+  "generatedImage": "exec-c4092d92-bc72-46cb-9a0d-47d6a02d09fa.png",
+  "transparentBackground": true,
+  "prompt": "Create ONE full-body transparent game sprite of this exact sandsea traveler, with a FIRM WIDE stance and the right arm extended steeply UP and RIGHT as he promptly releases a high aim spell. The complete bronze wand, wand tip, wrist, indigo scarf, head wrap and both boots must be drawn with plentiful clear transparent margins on ALL sides, especially above tip. Third-quarter RIGHT-facing same game perspective. Wand diagonal about +62 degrees from horizontal. Braced front knee and strong push through shoulders. Empty true RGBA transparent PNG background, no light or spell effects, no floor, no shadows, no text. Make the silhouette fit only 60 percent of the central height and 62 percent of canvas width. Delicate finished painterly detail and visible raised wand tip. Keep face and original exact costume.",
+  "reference": "tools/wizard-art/handpainted-completion/presets/08/locomotion-v2.png",
+  "sha256": "30b67fabf1b4d80e89d721cb7effb38f912ee038d798c624de66bb84dc26c7c4"
+}

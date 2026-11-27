@@ -1,0 +1,7 @@
+{
+  "file": "parts-v1.png",
+  "source": "tools/wizard-art/handpainted-completion/presets/03/locomotion-v1.png",
+  "generatedImage": "exec-9a4565a0-f132-401c-9c38-94a9c884c9f1.png",
+  "prompt": "Use case: transparent 2D fantasy battle sprites for Woodvoice Druid, same oak-leaf hood, brown braid, green and bark-brown coat with oak acorn charm, wood branch wand with a leaf sprout point. Match the reference appearance and painterly cloth and metals precisely. Fully right facing in three quarter profile. Draw 12 discrete isolated original identity pieces in an even 4-column by 3-row sheet without full bodies. Row 1 headpiece and hair, head and face, collar shoulders, torso and belt. Row 2 rear robe panel, front robe panel, sleeve and cuff, hand clasping ready. Row 3 near boot and lower leg, far boot and lower leg, the entire wand with tip, a signature accessory. Keep elements separated and uncut. The surrounding image is deliberately empty, true RGBA with alpha zero and broad invisible gutters. No scene, floor, gray-paper field, layout grid, labels, letters or obscuring effects. Fixed view, same suit, wand and proportions in all cells. Isolated full poses, visibly distinct anatomy, pose and folds.",
+  "sha256": "1d7020b2766d893a1e45d534c9bc0c7779859df3fa0d5aa00bacddd9a96cdcbe"
+}

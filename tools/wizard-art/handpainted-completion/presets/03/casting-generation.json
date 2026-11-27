@@ -1,0 +1,7 @@
+{
+  "file": "casting-v1.png",
+  "source": "tools/wizard-art/handpainted-completion/presets/03/locomotion-v1.png",
+  "generatedImage": "exec-86dcab68-4e7c-44ea-8fea-a3f82dfe96bb.png",
+  "prompt": "Use case: game sprite production. Woodvoice Druid. The exact sturdy freckled woman with a woven oakleaf hood, tightly braided brown hair, reed-green embroidered barkcloth coat, visible leather leggings, bark-brown boots, acorn charm, and crooked ashwood wand with a sprout at the tip. Strict landscape 5 columns × 4 rows, twenty full body drawings. Within each row, 5 aim elevations toward the right in order +40°, +20°, 0°, –20°, –40°. Row 1 preparation with elbow drawn closer; row 2 consciously holding still at each aim angle; row 3 release with extended elbow, body lunged forward; row 4 recovery with wand and chest retreat, using each specific aim angle. Full limbs and wand in each tile, preserve consistency. Use the input as exact identity and hand-painted material reference for a single original 2D fantasy character in this sprite set. Preserve scale, proportions, color, details, light, costume and recognizable wand. Fixed right-facing 3/4 side view. High fidelity paint, soft edges, grounded fantasy proportions. Every sprite kept fully inside its cell with generous whitespace, separated by broad transparent gutters. True transparent RGBA PNG alpha; no labels, background, floor, outlines or added spell strokes. Distinct anatomy and fabric per pose.",
+  "sha256": "f390e25855ec3cae991455c4fba0e7211eb0e8fe66e05e4fa2c201c739610776"
+}

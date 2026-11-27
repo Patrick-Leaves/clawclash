@@ -1,0 +1,7 @@
+{
+  "file": "parts-v1.png",
+  "source": "tools/wizard-art/handpainted-completion/presets/12/locomotion-v1.png",
+  "generatedImage": "exec-66f129fc-dc2c-42dc-bf75-d4117199a544.png",
+  "prompt": "Use case: game sprite production. Jack-o'-Lantern Imp. Same small proportionate magical figure, carved glowing orange pumpkin lantern mask, black-purple tattered cape, dark patchwork tunic, visible boots, bright copper clasp, and crooked wand tipped with warm orange pumpkin seed. Strict 4 columns × 3 rows, twelve separately placed editable parts, no full-body characters. Read order row 1 distinctive hair or headpiece; face or mask; shoulder material plus collar; torso with belt. Row 2 back cloak fabric; front robe; arm with sleeve/cuff; standalone fingers and hand that could hold a wand. Row 3 near boot and leg; far boot and leg; complete signature wand with tip; exclusive character accessory. All parts thoroughly separated and uncut. Use the input as exact identity and hand-painted material reference for a single original 2D fantasy character in this sprite set. Preserve scale, proportions, color, details, light, costume and recognizable wand. Fixed right-facing 3/4 side view. High fidelity paint, soft edges, grounded fantasy proportions. Every sprite kept fully inside its cell with generous whitespace, separated by broad transparent gutters. True transparent RGBA PNG alpha; no labels, background, floor, outlines or added spell strokes. Distinct anatomy and fabric per pose.",
+  "sha256": "294d10baec5d1fb6f9e2149161b8aa76696524111f9cd3bfdf54ad8d38ebae48"
+}

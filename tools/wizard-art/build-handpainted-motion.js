@@ -589,4 +589,4 @@ if (require.main === module) {
 
 function buildHandPaintedBatch(options) { return require('./handpainted-full-catalog').buildHandPaintedBatch(options); }
 
-module.exports = { buildHandPaintedBatch, build, buildWizardPreview, buildWizard, normalizePose, mirrorFrame, packFrames, wizardPoseSequence, loadSources, alphaBounds, transformFrame, measureCombination };
+module.exports = { buildHandPaintedBatch, build, buildWizardPreview, buildWizard, normalizePose, mirrorFrame, packFrames, wizardPoseSequence, loadSources, alphaBounds, transformFrame, measureCombination, composeMovingCast };

@@ -1,0 +1,7 @@
+{
+  "file": "parts-v1.png",
+  "source": "tools/wizard-art/handpainted-completion/presets/09/locomotion-v1.png",
+  "generatedImage": "exec-966074cd-7823-4ba5-b1a7-872e1daf51e5.png",
+  "prompt": "Use case: transparent 2D fantasy battle sprites for Tide Witch, same white seashell hair ornament, deep navy braids, light teal wave embroidered layered robe, white wrist accessory and sea shell-pointed wand. Match the reference appearance and painterly cloth and metals precisely. Fully right facing in three quarter profile. Draw 12 discrete isolated original identity pieces in an even 4-column by 3-row sheet without full bodies. Row 1 headpiece and hair, head and face, collar shoulders, torso and belt. Row 2 rear robe panel, front robe panel, sleeve and cuff, hand clasping ready. Row 3 near boot and lower leg, far boot and lower leg, the entire wand with tip, a signature accessory. Keep elements separated and uncut. The surrounding image is deliberately empty, true RGBA with alpha zero and broad invisible gutters. No scene, floor, gray-paper field, layout grid, labels, letters or obscuring effects. Fixed view, same suit, wand and proportions in all cells. Isolated full poses, visibly distinct anatomy, pose and folds.",
+  "sha256": "0d17a739daf8ee6f23e5892289bd4bbb997d2adbf0e233775ea3c656ecc5f8d9"
+}

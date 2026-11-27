@@ -1,0 +1,9 @@
+{
+  "file": "parts-v1.png",
+  "source": "内置图片生成",
+  "generatedImage": "exec-2dddacb0-6cd1-4d64-ac8a-33dab3bcd10a.png",
+  "transparentBackground": true,
+  "prompt": "Individually hand-paint a production 2D animation asset for an original polished fantasy duel. Preserve exactly the identity in the supplied reference. Moonlit cat witch: wiry short feline humanoid adult woman with midnight-violet cat ears, one long dark tail with pale tip, subtly feline nose and amber eyes, shoulder-length charcoal hair, crescent diadem, layered plum coat with black embroidered velvet, silver moon pin, ivory-tipped short crooked wand, fingerless gloves and dark boots. Layout precisely 4 columns by 3 rows. 12 independent individually designed parts with no full body. Order is identity head and accessories, torso vest/front coat, trailing mantle, waist sash and belt, hand with complete wand, empty open hand, near sleeve shoulder to elbow, far sleeve shoulder to elbow, near leg and boot, far leg and boot, main pocket accessory, second identity accessory. Strict grid isolation is the main technical requirement: maximum width and height each 68% of its equal cell dimension including arms, ears, scarf, tail and wand. Keep every subject truly centered with spacious empty 16% alpha gutters on all four sides; all transparent RGBA, zero alpha beyond edge antialiasing, no visible grid, no floor, outlines around a cell, scenery, gradient, glow, dust, particles, writing, labels or text. Aim for richly resolved hand-painted oil/gouache brushwork inside the silhouette and precise smooth alpha, good at game size, no pixel art.",
+  "reference": "tools/wizard-art/handpainted-completion/presets/11/locomotion-v1.png",
+  "sha256": "1c12e1afeeb98534f1f485ead292eb70c4286686f769d46e730185e9349baa60"
+}

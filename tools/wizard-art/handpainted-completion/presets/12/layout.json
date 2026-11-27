@@ -1,0 +1,1728 @@
+{
+  "schemaVersion": 1,
+  "sourceSize": [
+    512,
+    320
+  ],
+  "rootAnchor": [
+    256,
+    280
+  ],
+  "movingCast": {
+    "splitY": 240,
+    "featherPixels": 10
+  },
+  "identity": {
+    "name": "南瓜灯小鬼",
+    "palette": "烛橙与烟紫黑",
+    "material": "木质南瓜壳、补丁粗布、黑皮革",
+    "head": "雕空橙色面具与旧尖帽",
+    "face": "发光橙色眼口和斜笑",
+    "robe": "破旧短披风与拼片短衣",
+    "wand": "弯枝短杖和南瓜籽尖",
+    "attachment": "铜圆扣与腰间籽囊",
+    "motion": "小身形和轻快的抬膝动作"
+  },
+  "sheets": {
+    "locomotion": {
+      "file": "locomotion-v1.png",
+      "columns": 4,
+      "rows": 2,
+      "referenceHeight": 409,
+      "visibleHeight": 146,
+      "poses": [
+        {
+          "id": "idle",
+          "rect": [
+            0,
+            0,
+            444,
+            444
+          ],
+          "root": [
+            212,
+            421
+          ],
+          "sockets": {
+            "footNear": [
+              169,
+              421
+            ],
+            "footFar": [
+              255,
+              415
+            ],
+            "hand": [
+              301,
+              200
+            ],
+            "wandTip": [
+              345,
+              105
+            ],
+            "hitCenter": [
+              216,
+              213
+            ],
+            "robeHem": [
+              221,
+              347
+            ]
+          }
+        },
+        {
+          "id": "idle.breathe",
+          "rect": [
+            444,
+            0,
+            443,
+            444
+          ],
+          "root": [
+            208,
+            421
+          ],
+          "sockets": {
+            "footNear": [
+              169,
+              421
+            ],
+            "footFar": [
+              247,
+              414
+            ],
+            "hand": [
+              298,
+              200
+            ],
+            "wandTip": [
+              344,
+              105
+            ],
+            "hitCenter": [
+              216,
+              212
+            ],
+            "robeHem": [
+              218,
+              346
+            ]
+          }
+        },
+        {
+          "id": "walk.0",
+          "rect": [
+            887,
+            0,
+            444,
+            444
+          ],
+          "root": [
+            235,
+            420
+          ],
+          "sockets": {
+            "footNear": [
+              161,
+              420
+            ],
+            "footFar": [
+              308,
+              396
+            ],
+            "hand": [
+              301,
+              203
+            ],
+            "wandTip": [
+              348,
+              115
+            ],
+            "hitCenter": [
+              220,
+              216
+            ],
+            "robeHem": [
+              219,
+              345
+            ]
+          }
+        },
+        {
+          "id": "walk.1",
+          "rect": [
+            1331,
+            0,
+            443,
+            444
+          ],
+          "root": [
+            209,
+            419
+          ],
+          "sockets": {
+            "footNear": [
+              153,
+              410
+            ],
+            "footFar": [
+              265,
+              419
+            ],
+            "hand": [
+              306,
+              211
+            ],
+            "wandTip": [
+              350,
+              121
+            ],
+            "hitCenter": [
+              223,
+              218
+            ],
+            "robeHem": [
+              219,
+              341
+            ]
+          }
+        },
+        {
+          "id": "walk.2",
+          "rect": [
+            0,
+            444,
+            444,
+            443
+          ],
+          "root": [
+            193,
+            423
+          ],
+          "sockets": {
+            "footNear": [
+              220,
+              423
+            ],
+            "footFar": [
+              165,
+              380
+            ],
+            "hand": [
+              300,
+              214
+            ],
+            "wandTip": [
+              350,
+              127
+            ],
+            "hitCenter": [
+              221,
+              219
+            ],
+            "robeHem": [
+              212,
+              348
+            ]
+          }
+        },
+        {
+          "id": "walk.3",
+          "rect": [
+            444,
+            444,
+            443,
+            443
+          ],
+          "root": [
+            231,
+            424
+          ],
+          "sockets": {
+            "footNear": [
+              158,
+              424
+            ],
+            "footFar": [
+              304,
+              393
+            ],
+            "hand": [
+              302,
+              216
+            ],
+            "wandTip": [
+              348,
+              127
+            ],
+            "hitCenter": [
+              220,
+              222
+            ],
+            "robeHem": [
+              215,
+              350
+            ]
+          }
+        },
+        {
+          "id": "walk.4",
+          "rect": [
+            887,
+            444,
+            444,
+            443
+          ],
+          "root": [
+            197,
+            425
+          ],
+          "sockets": {
+            "footNear": [
+              240,
+              425
+            ],
+            "footFar": [
+              153,
+              399
+            ],
+            "hand": [
+              304,
+              218
+            ],
+            "wandTip": [
+              350,
+              127
+            ],
+            "hitCenter": [
+              221,
+              225
+            ],
+            "robeHem": [
+              213,
+              352
+            ]
+          }
+        },
+        {
+          "id": "walk.5",
+          "rect": [
+            1331,
+            444,
+            443,
+            443
+          ],
+          "root": [
+            206,
+            424
+          ],
+          "sockets": {
+            "footNear": [
+              188,
+              424
+            ],
+            "footFar": [
+              224,
+              390
+            ],
+            "hand": [
+              303,
+              220
+            ],
+            "wandTip": [
+              350,
+              136
+            ],
+            "hitCenter": [
+              226,
+              223
+            ],
+            "robeHem": [
+              218,
+              350
+            ]
+          }
+        }
+      ]
+    },
+    "reactions": {
+      "file": "reactions-v1.png",
+      "columns": 4,
+      "rows": 3,
+      "referenceHeight": 323,
+      "visibleHeight": 146,
+      "poses": [
+        {
+          "id": "hurt.light",
+          "rect": [
+            0,
+            0,
+            322,
+            362
+          ],
+          "root": [
+            203,
+            350
+          ],
+          "sockets": {
+            "footNear": [
+              161,
+              350
+            ],
+            "footFar": [
+              244,
+              339
+            ],
+            "hand": [
+              238,
+              171
+            ],
+            "wandTip": [
+              269,
+              102
+            ],
+            "hitCenter": [
+              184,
+              157
+            ],
+            "robeHem": [
+              174,
+              314
+            ]
+          }
+        },
+        {
+          "id": "hurt.heavy",
+          "rect": [
+            322,
+            0,
+            402,
+            362
+          ],
+          "root": [
+            320,
+            310
+          ],
+          "sockets": {
+            "footNear": [
+              296,
+              310
+            ],
+            "footFar": [
+              343,
+              229
+            ],
+            "hand": [
+              260,
+              123
+            ],
+            "wandTip": [
+              280,
+              45
+            ],
+            "hitCenter": [
+              185,
+              135
+            ],
+            "robeHem": [
+              187,
+              281
+            ]
+          }
+        },
+        {
+          "id": "hurt.recover",
+          "rect": [
+            724,
+            0,
+            362,
+            362
+          ],
+          "root": [
+            190,
+            349
+          ],
+          "sockets": {
+            "footNear": [
+              120,
+              349
+            ],
+            "footFar": [
+              260,
+              345
+            ],
+            "hand": [
+              252,
+              201
+            ],
+            "wandTip": [
+              298,
+              140
+            ],
+            "hitCenter": [
+              195,
+              173
+            ],
+            "robeHem": [
+              165,
+              307
+            ]
+          }
+        },
+        {
+          "id": "interrupt",
+          "rect": [
+            1086,
+            0,
+            362,
+            362
+          ],
+          "root": [
+            175,
+            350
+          ],
+          "sockets": {
+            "footNear": [
+              133,
+              350
+            ],
+            "footFar": [
+              216,
+              348
+            ],
+            "hand": [
+              259,
+              209
+            ],
+            "wandTip": [
+              310,
+              150
+            ],
+            "hitCenter": [
+              206,
+              182
+            ],
+            "robeHem": [
+              178,
+              307
+            ]
+          }
+        },
+        {
+          "id": "guard",
+          "rect": [
+            0,
+            362,
+            362,
+            362
+          ],
+          "root": [
+            173,
+            340
+          ],
+          "sockets": {
+            "footNear": [
+              84,
+              340
+            ],
+            "footFar": [
+              262,
+              339
+            ],
+            "hand": [
+              260,
+              207
+            ],
+            "wandTip": [
+              309,
+              135
+            ],
+            "hitCenter": [
+              191,
+              168
+            ],
+            "robeHem": [
+              180,
+              291
+            ]
+          }
+        },
+        {
+          "id": "control.petrify",
+          "rect": [
+            362,
+            362,
+            362,
+            362
+          ],
+          "root": [
+            173,
+            345
+          ],
+          "sockets": {
+            "footNear": [
+              146,
+              345
+            ],
+            "footFar": [
+              200,
+              344
+            ],
+            "hand": [
+              237,
+              157
+            ],
+            "wandTip": [
+              268,
+              94
+            ],
+            "hitCenter": [
+              172,
+              139
+            ],
+            "robeHem": [
+              161,
+              292
+            ]
+          }
+        },
+        {
+          "id": "control.hang",
+          "rect": [
+            724,
+            362,
+            362,
+            362
+          ],
+          "root": [
+            166,
+            338
+          ],
+          "sockets": {
+            "footNear": [
+              143,
+              338
+            ],
+            "footFar": [
+              188,
+              338
+            ],
+            "hand": [
+              224,
+              181
+            ],
+            "wandTip": [
+              261,
+              143
+            ],
+            "hitCenter": [
+              180,
+              134
+            ],
+            "robeHem": [
+              165,
+              289
+            ]
+          }
+        },
+        {
+          "id": "control.dance",
+          "rect": [
+            1086,
+            362,
+            362,
+            362
+          ],
+          "root": [
+            232,
+            345
+          ],
+          "sockets": {
+            "footNear": [
+              170,
+              345
+            ],
+            "footFar": [
+              293,
+              198
+            ],
+            "hand": [
+              224,
+              140
+            ],
+            "wandTip": [
+              242,
+              61
+            ],
+            "hitCenter": [
+              190,
+              146
+            ],
+            "robeHem": [
+              165,
+              290
+            ]
+          }
+        },
+        {
+          "id": "control.disarm",
+          "rect": [
+            0,
+            724,
+            345,
+            362
+          ],
+          "root": [
+            138,
+            331
+          ],
+          "sockets": {
+            "footNear": [
+              93,
+              322
+            ],
+            "footFar": [
+              182,
+              331
+            ],
+            "hand": [
+              240,
+              139
+            ],
+            "wandTip": [
+              310,
+              193
+            ],
+            "hitCenter": [
+              175,
+              155
+            ],
+            "robeHem": [
+              134,
+              289
+            ]
+          }
+        },
+        {
+          "id": "defeat.kneel",
+          "rect": [
+            345,
+            724,
+            340,
+            362
+          ],
+          "root": [
+            215,
+            324
+          ],
+          "sockets": {
+            "footNear": [
+              190,
+              323
+            ],
+            "footFar": [
+              239,
+              324
+            ],
+            "hand": [
+              263,
+              210
+            ],
+            "wandTip": [
+              296,
+              147
+            ],
+            "hitCenter": [
+              185,
+              194
+            ],
+            "robeHem": [
+              173,
+              298
+            ]
+          }
+        },
+        {
+          "id": "defeat.fall",
+          "rect": [
+            685,
+            724,
+            371,
+            362
+          ],
+          "root": [
+            322,
+            320
+          ],
+          "sockets": {
+            "footNear": [
+              313,
+              320
+            ],
+            "footFar": [
+              330,
+              227
+            ],
+            "hand": [
+              245,
+              148
+            ],
+            "wandTip": [
+              245,
+              67
+            ],
+            "hitCenter": [
+              185,
+              184
+            ],
+            "robeHem": [
+              200,
+              278
+            ]
+          }
+        },
+        {
+          "id": "defeat.down",
+          "rect": [
+            1056,
+            724,
+            392,
+            362
+          ],
+          "root": [
+            194,
+            308
+          ],
+          "sockets": {
+            "footNear": [
+              44,
+              306
+            ],
+            "footFar": [
+              113,
+              294
+            ],
+            "hand": [
+              204,
+              286
+            ],
+            "wandTip": [
+              343,
+              291
+            ],
+            "hitCenter": [
+              251,
+              241
+            ],
+            "robeHem": [
+              181,
+              280
+            ]
+          }
+        }
+      ]
+    },
+    "castingStart": {
+      "file": "casting-start-v2.png",
+      "columns": 5,
+      "rows": 2,
+      "referenceHeight": 359,
+      "visibleHeight": 152,
+      "poses": [
+        {
+          "id": "prepare.up",
+          "rect": [
+            0,
+            0,
+            397,
+            346
+          ],
+          "root": [
+            199,
+            336
+          ],
+          "sockets": {
+            "wandTip": [
+              349,
+              37
+            ],
+            "hand": [
+              310,
+              124
+            ],
+            "hitCenter": [
+              224,
+              190
+            ],
+            "footNear": [
+              129,
+              336
+            ],
+            "footFar": [
+              264,
+              331
+            ],
+            "robeHem": [
+              196,
+              312
+            ],
+            "mouth": [
+              266,
+              141
+            ]
+          }
+        },
+        {
+          "id": "prepare.up-mid",
+          "rect": [
+            397,
+            0,
+            396,
+            397
+          ],
+          "root": [
+            186,
+            334
+          ],
+          "sockets": {
+            "wandTip": [
+              353,
+              137
+            ],
+            "hand": [
+              285,
+              191
+            ],
+            "hitCenter": [
+              210,
+              207
+            ],
+            "footNear": [
+              113,
+              332
+            ],
+            "footFar": [
+              246,
+              329
+            ],
+            "robeHem": [
+              181,
+              310
+            ],
+            "mouth": [
+              264,
+              169
+            ]
+          }
+        },
+        {
+          "id": "prepare.flat",
+          "rect": [
+            793,
+            0,
+            397,
+            397
+          ],
+          "root": [
+            166,
+            334
+          ],
+          "sockets": {
+            "wandTip": [
+              354,
+              175
+            ],
+            "hand": [
+              266,
+              207
+            ],
+            "hitCenter": [
+              202,
+              213
+            ],
+            "footNear": [
+              91,
+              334
+            ],
+            "footFar": [
+              231,
+              330
+            ],
+            "robeHem": [
+              166,
+              312
+            ],
+            "mouth": [
+              246,
+              181
+            ]
+          }
+        },
+        {
+          "id": "prepare.down-mid",
+          "rect": [
+            1190,
+            0,
+            396,
+            397
+          ],
+          "root": [
+            146,
+            336
+          ],
+          "sockets": {
+            "wandTip": [
+              336,
+              265
+            ],
+            "hand": [
+              257,
+              236
+            ],
+            "hitCenter": [
+              173,
+              228
+            ],
+            "footNear": [
+              74,
+              336
+            ],
+            "footFar": [
+              220,
+              332
+            ],
+            "robeHem": [
+              152,
+              315
+            ],
+            "mouth": [
+              234,
+              205
+            ]
+          }
+        },
+        {
+          "id": "prepare.down",
+          "rect": [
+            1586,
+            0,
+            397,
+            397
+          ],
+          "root": [
+            134,
+            335
+          ],
+          "sockets": {
+            "wandTip": [
+              300,
+              314
+            ],
+            "hand": [
+              246,
+              252
+            ],
+            "hitCenter": [
+              169,
+              234
+            ],
+            "footNear": [
+              61,
+              334
+            ],
+            "footFar": [
+              215,
+              332
+            ],
+            "robeHem": [
+              137,
+              319
+            ],
+            "mouth": [
+              229,
+              212
+            ]
+          }
+        },
+        {
+          "id": "hold.up",
+          "rect": [
+            0,
+            345,
+            397,
+            448
+          ],
+          "root": [
+            203,
+            425
+          ],
+          "sockets": {
+            "wandTip": [
+              319,
+              29
+            ],
+            "hand": [
+              280,
+              115
+            ],
+            "hitCenter": [
+              219,
+              207
+            ],
+            "footNear": [
+              153,
+              422
+            ],
+            "footFar": [
+              252,
+              420
+            ],
+            "robeHem": [
+              204,
+              362
+            ],
+            "mouth": [
+              238,
+              137
+            ]
+          }
+        },
+        {
+          "id": "hold.up-mid",
+          "rect": [
+            397,
+            397,
+            396,
+            396
+          ],
+          "root": [
+            183,
+            373
+          ],
+          "sockets": {
+            "wandTip": [
+              340,
+              73
+            ],
+            "hand": [
+              280,
+              123
+            ],
+            "hitCenter": [
+              200,
+              180
+            ],
+            "footNear": [
+              141,
+              372
+            ],
+            "footFar": [
+              238,
+              367
+            ],
+            "robeHem": [
+              178,
+              317
+            ],
+            "mouth": [
+              239,
+              111
+            ]
+          }
+        },
+        {
+          "id": "hold.flat",
+          "rect": [
+            793,
+            397,
+            397,
+            396
+          ],
+          "root": [
+            162,
+            373
+          ],
+          "sockets": {
+            "wandTip": [
+              359,
+              138
+            ],
+            "hand": [
+              269,
+              155
+            ],
+            "hitCenter": [
+              174,
+              187
+            ],
+            "footNear": [
+              132,
+              372
+            ],
+            "footFar": [
+              219,
+              368
+            ],
+            "robeHem": [
+              174,
+              319
+            ],
+            "mouth": [
+              225,
+              119
+            ]
+          }
+        },
+        {
+          "id": "hold.down-mid",
+          "rect": [
+            1190,
+            397,
+            396,
+            396
+          ],
+          "root": [
+            160,
+            374
+          ],
+          "sockets": {
+            "wandTip": [
+              337,
+              231
+            ],
+            "hand": [
+              254,
+              192
+            ],
+            "hitCenter": [
+              169,
+              196
+            ],
+            "footNear": [
+              117,
+              372
+            ],
+            "footFar": [
+              209,
+              369
+            ],
+            "robeHem": [
+              157,
+              322
+            ],
+            "mouth": [
+              214,
+              136
+            ]
+          }
+        },
+        {
+          "id": "hold.down",
+          "rect": [
+            1586,
+            397,
+            397,
+            396
+          ],
+          "root": [
+            149,
+            373
+          ],
+          "sockets": {
+            "wandTip": [
+              289,
+              301
+            ],
+            "hand": [
+              237,
+              229
+            ],
+            "hitCenter": [
+              162,
+              210
+            ],
+            "footNear": [
+              104,
+              372
+            ],
+            "footFar": [
+              188,
+              369
+            ],
+            "robeHem": [
+              143,
+              323
+            ],
+            "mouth": [
+              207,
+              152
+            ]
+          }
+        }
+      ]
+    },
+    "castingFinish": {
+      "file": "casting-finish-v2.png",
+      "columns": 5,
+      "rows": 2,
+      "referenceHeight": 358,
+      "visibleHeight": 152,
+      "poses": [
+        {
+          "id": "release.up",
+          "rect": [
+            0,
+            0,
+            397,
+            397
+          ],
+          "root": [
+            185,
+            378
+          ],
+          "sockets": {
+            "wandTip": [
+              337,
+              36
+            ],
+            "hand": [
+              291,
+              120
+            ],
+            "hitCenter": [
+              189,
+              191
+            ],
+            "footNear": [
+              109,
+              375
+            ],
+            "footFar": [
+              266,
+              366
+            ],
+            "robeHem": [
+              186,
+              339
+            ],
+            "mouth": [
+              235,
+              144
+            ]
+          }
+        },
+        {
+          "id": "release.up-mid",
+          "rect": [
+            397,
+            0,
+            396,
+            397
+          ],
+          "root": [
+            154,
+            376
+          ],
+          "sockets": {
+            "wandTip": [
+              368,
+              111
+            ],
+            "hand": [
+              284,
+              156
+            ],
+            "hitCenter": [
+              178,
+              200
+            ],
+            "footNear": [
+              89,
+              374
+            ],
+            "footFar": [
+              229,
+              365
+            ],
+            "robeHem": [
+              152,
+              338
+            ],
+            "mouth": [
+              236,
+              157
+            ]
+          }
+        },
+        {
+          "id": "release.flat",
+          "rect": [
+            793,
+            0,
+            397,
+            397
+          ],
+          "root": [
+            157,
+            375
+          ],
+          "sockets": {
+            "wandTip": [
+              375,
+              157
+            ],
+            "hand": [
+              280,
+              174
+            ],
+            "hitCenter": [
+              175,
+              206
+            ],
+            "footNear": [
+              92,
+              372
+            ],
+            "footFar": [
+              240,
+              352
+            ],
+            "robeHem": [
+              160,
+              337
+            ],
+            "mouth": [
+              228,
+              160
+            ]
+          }
+        },
+        {
+          "id": "release.down-mid",
+          "rect": [
+            1190,
+            0,
+            396,
+            397
+          ],
+          "root": [
+            145,
+            373
+          ],
+          "sockets": {
+            "wandTip": [
+              360,
+              268
+            ],
+            "hand": [
+              280,
+              220
+            ],
+            "hitCenter": [
+              179,
+              217
+            ],
+            "footNear": [
+              93,
+              371
+            ],
+            "footFar": [
+              221,
+              350
+            ],
+            "robeHem": [
+              154,
+              339
+            ],
+            "mouth": [
+              225,
+              171
+            ]
+          }
+        },
+        {
+          "id": "release.down",
+          "rect": [
+            1586,
+            0,
+            397,
+            397
+          ],
+          "root": [
+            148,
+            372
+          ],
+          "sockets": {
+            "wandTip": [
+              315,
+              339
+            ],
+            "hand": [
+              246,
+              260
+            ],
+            "hitCenter": [
+              175,
+              232
+            ],
+            "footNear": [
+              84,
+              371
+            ],
+            "footFar": [
+              210,
+              348
+            ],
+            "robeHem": [
+              149,
+              338
+            ],
+            "mouth": [
+              218,
+              199
+            ]
+          }
+        },
+        {
+          "id": "recover.up",
+          "rect": [
+            0,
+            397,
+            397,
+            396
+          ],
+          "root": [
+            198,
+            380
+          ],
+          "sockets": {
+            "wandTip": [
+              325,
+              30
+            ],
+            "hand": [
+              275,
+              138
+            ],
+            "hitCenter": [
+              190,
+              186
+            ],
+            "footNear": [
+              160,
+              378
+            ],
+            "footFar": [
+              244,
+              371
+            ],
+            "robeHem": [
+              198,
+              335
+            ],
+            "mouth": [
+              229,
+              128
+            ]
+          }
+        },
+        {
+          "id": "recover.up-mid",
+          "rect": [
+            397,
+            397,
+            396,
+            396
+          ],
+          "root": [
+            167,
+            380
+          ],
+          "sockets": {
+            "wandTip": [
+              324,
+              115
+            ],
+            "hand": [
+              249,
+              168
+            ],
+            "hitCenter": [
+              173,
+              204
+            ],
+            "footNear": [
+              119,
+              378
+            ],
+            "footFar": [
+              221,
+              370
+            ],
+            "robeHem": [
+              172,
+              332
+            ],
+            "mouth": [
+              216,
+              142
+            ]
+          }
+        },
+        {
+          "id": "recover.flat",
+          "rect": [
+            793,
+            397,
+            397,
+            396
+          ],
+          "root": [
+            157,
+            380
+          ],
+          "sockets": {
+            "wandTip": [
+              347,
+              174
+            ],
+            "hand": [
+              257,
+              181
+            ],
+            "hitCenter": [
+              162,
+              205
+            ],
+            "footNear": [
+              100,
+              378
+            ],
+            "footFar": [
+              214,
+              372
+            ],
+            "robeHem": [
+              156,
+              332
+            ],
+            "mouth": [
+              210,
+              145
+            ]
+          }
+        },
+        {
+          "id": "recover.down-mid",
+          "rect": [
+            1190,
+            397,
+            396,
+            396
+          ],
+          "root": [
+            148,
+            380
+          ],
+          "sockets": {
+            "wandTip": [
+              327,
+              267
+            ],
+            "hand": [
+              242,
+              223
+            ],
+            "hitCenter": [
+              169,
+              211
+            ],
+            "footNear": [
+              91,
+              377
+            ],
+            "footFar": [
+              209,
+              372
+            ],
+            "robeHem": [
+              149,
+              333
+            ],
+            "mouth": [
+              209,
+              157
+            ]
+          }
+        },
+        {
+          "id": "recover.down",
+          "rect": [
+            1586,
+            397,
+            397,
+            396
+          ],
+          "root": [
+            134,
+            380
+          ],
+          "sockets": {
+            "wandTip": [
+              281,
+              339
+            ],
+            "hand": [
+              223,
+              258
+            ],
+            "hitCenter": [
+              142,
+              216
+            ],
+            "footNear": [
+              103,
+              378
+            ],
+            "footFar": [
+              189,
+              371
+            ],
+            "robeHem": [
+              137,
+              340
+            ],
+            "mouth": [
+              195,
+              164
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "parts": {
+    "file": "parts-v1.png",
+    "columns": 4,
+    "rows": 3,
+    "sourceSize": [
+      1448,
+      1086
+    ],
+    "order": [
+      "hat",
+      "pumpkin-mask",
+      "copper-clasp-shoulder",
+      "patched-belt-torso",
+      "rear-cape",
+      "front-tunic",
+      "cuff",
+      "wand-hand",
+      "near-boot",
+      "far-boot",
+      "seed-wand",
+      "lantern-accessory"
+    ]
+  },
+  "proofRevision": 2
+}

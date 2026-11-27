@@ -1,0 +1,107 @@
+[
+  {
+    "file": "locomotion-v1.png",
+    "source": "内置图片生成",
+    "generatedImage": "exec-5a34fd57-49b8-4ddc-a83b-8e5a5e7f969f.png",
+    "transparentBackground": true,
+    "prompt": "Transparent production asset for this original 2D fantasy wizard game. Use the input only as reference for finalized refined oil and gouache digital brushwork, 3/4 right-facing gameplay perspective, level of details and lighting. Draw this variant instead with identity kept consistently across all cells: Sandsea traveler: olive medium-brown lean adult Bedouin-inspired fantasy scholar, wrapped tawny ochre headscarf with cream side-wrap, dark indigo silk scarf loose to the back, drifting sand-dyed outer mantle over teal tunic, split travel boots, thin desert brass spyglass wand with a turquoise knob, rolled map at hip and worn leather canteen. Distinct angular olive face and tired dark eyes. No realistic cultural insignias. Layout exactly 4 columns by 2 rows, landscape 2:1 aspect. Independently draw eight held neutral wand and full-body locomotion poses. Row 1: neutral idle, quiet shoulder breath idle, walk right lead heel strike, walk right foot flat as rear foot lifts. Row 2: pass stance with raised heel, opposite heel strike, opposite foot supporting with other heel lifted, opposite pass stance. Keep supporting feet near 85 percent of cell height and leave empty transparent gutters. A pose is complete even if cane dips. Each cell independently repaints anatomy, feet and fabric folds. Keep all artwork within the center 76 percent of each invisible cell, scalable at roughly 90px screen height without losing identity. Wide transparent gutters on all sides, actual PNG RGBA, no text, no cards, no labels, no background, floor or gradients. No palette swap, pixel art, vector silhouettes or 3D render. All assets independently painted with layered material textures, strong readable outline and subtle painterly environmental edge light.",
+    "reference": "tools/wizard-art/handpainted-sample/animation-source/wizard-locomotion-v2.png",
+    "sha256": "6cf230e038bba61b0acefb1fac3209b7514fe5efcd5eb3a45f6c38f7f7ab951b"
+  },
+  {
+    "file": "locomotion-v2.png",
+    "source": "内置图片生成",
+    "generatedImage": "exec-5c4293d7-b4e7-4e8d-be6b-0320fe7a1b0c.png",
+    "transparentBackground": true,
+    "prompt": "Make a replacement PRODUCTION GAME sprite sheet for the attached finished tan and teal wandering desert wizard. Preserve the exact head wrap, clothing layers, blue scarf, bronze wand, medium brown skin, tall olive face, satchel and traveler design. Redraw ONLY the eight independent clean-edged full-body locomotion gestures with no atmospheric effect. In a single landscape transparent 4 columns × 2 rows plate: neutral, breathing, first right heel landing, rear heel rising, passing pose, other heel landing, other rear heel rising, opposite passing pose. All eight complete small figures keep the same 3/4 right-facing angle, fully inside their separate invisible cells with much blank space. Technical requirement: everything beyond edge antialiasing must have absolute alpha zero, paid-attention to straight matte cleanup, no haze, no diffuse border, no noise, no chalk, no sparks, no local bloom, no floor shadows, no tinted or checkerboard backdrop, no ink in gutters. Texture inside the silhouette remains refined layered gouache painting. No writing or grid.",
+    "reference": "tools/wizard-art/handpainted-completion/presets/08/locomotion-v1.png",
+    "sha256": "10677e0ef0b97112bf18ac42138d389430b5eb3e530d3018ef806e4c7c6b2254"
+  },
+  {
+    "file": "casting-v1.png",
+    "source": "内置图片生成",
+    "generatedImage": "exec-44af4c71-3f57-47f6-99a1-5c70a9cf76eb.png",
+    "transparentBackground": true,
+    "prompt": "Transparent production asset for an original 2D fantasy wizard game. Match this exact individual and costume from the reference, same 3/4 game camera, material, skin, proportions and refined brushwork. Character details for continuity: Sandsea traveler: olive medium-brown lean adult Bedouin-inspired fantasy scholar, wrapped tawny ochre headscarf with cream side-wrap, dark indigo silk scarf loose to the back, drifting sand-dyed outer mantle over teal tunic, split travel boots, thin desert brass spyglass wand with a turquoise knob, rolled map at hip and worn leather canteen. Distinct angular olive face and tired dark eyes. No realistic cultural insignias. Layout exactly 5 columns by 4 rows, landscape 5:4. Each cell is a complete distinct full-body right-facing action with wand tip visible and isolated entirely within its cell. Five columns in order are high upward (about +60 degrees), mid upward (+30), horizontal (0), mid downward (-30), down (-60). Four rows are deliberate coiled PREPARE, steady bent-armed HOLD, energetic extended RELEASE with body pivot, and relaxed still-directed RECOVER. In every column bend the wrist, elbow, shoulders and gaze to the correct aim. The row and column variants must change body and wand trajectory. Do not add magic trail or obscure feet. All visible limbs, staff and costume in their own cell. Actual PNG RGBA, wide clean transparent gutters. Absolutely no boxes, numbers, lettering, background, floor, vignettes or opaque gradient. Poses are independently painted, no copied silhouettes or reversed glyphs. Preserve painted details and exact identity throughout; maintain lively shapes at game size.",
+    "reference": "tools/wizard-art/handpainted-completion/presets/08/locomotion-v1.png",
+    "sha256": "fb8fc423fb9a3db6d63c973767ea7db71d92cda7b832b1942e363fcc0ea0141e"
+  },
+  {
+    "file": "reactions-v1.png",
+    "source": "内置图片生成",
+    "generatedImage": "exec-cef8a786-4308-4e13-a005-5c7e396cebb3.png",
+    "transparentBackground": true,
+    "prompt": "Transparent production asset for an original 2D fantasy wizard game. Match this exact individual and costume from the reference, same 3/4 game camera, material, skin, proportions and refined brushwork. Character details for continuity: Sandsea traveler: olive medium-brown lean adult Bedouin-inspired fantasy scholar, wrapped tawny ochre headscarf with cream side-wrap, dark indigo silk scarf loose to the back, drifting sand-dyed outer mantle over teal tunic, split travel boots, thin desert brass spyglass wand with a turquoise knob, rolled map at hip and worn leather canteen. Distinct angular olive face and tired dark eyes. No realistic cultural insignias. Layout exactly 4 columns by 3 rows, landscape 4:3. Paint 12 unique whole-body poses, facing screen right, in row-major order: light hit flinch; heavy hit recoil; recover balance from hit; raised arm recoils interrupted cast; defensive forward squat and forward raised wand; rigid petrified stiff upright; upright in air limp with shoulders falling and feet below head (the game inverts it); startled involuntary dance turn; empty-handed disarmed flinch with wand standing separately close to hand; down on right knee; falling sideways toward right; lie on side on ground. Preserve identity and keep the complete body in every cell including boots. All visible limbs, staff and costume in their own cell. Actual PNG RGBA, wide clean transparent gutters. Absolutely no boxes, numbers, lettering, background, floor, vignettes or opaque gradient. Poses are independently painted, no copied silhouettes or reversed glyphs. Preserve painted details and exact identity throughout; maintain lively shapes at game size.",
+    "reference": "tools/wizard-art/handpainted-completion/presets/08/locomotion-v1.png",
+    "sha256": "a69e93c2f9b957a1da3bd2915756c663fea28a8c1ff2fe0695f8c105aa0c45e3"
+  },
+  {
+    "file": "parts-v1.png",
+    "source": "内置图片生成",
+    "generatedImage": "exec-0048089b-2e2d-4231-8e56-fef0ef32a5a6.png",
+    "transparentBackground": true,
+    "prompt": "Transparent production asset for an original 2D fantasy wizard game. Match this exact individual and costume from the reference, same 3/4 game camera, material, skin, proportions and refined brushwork. Character details for continuity: Sandsea traveler: olive medium-brown lean adult Bedouin-inspired fantasy scholar, wrapped tawny ochre headscarf with cream side-wrap, dark indigo silk scarf loose to the back, drifting sand-dyed outer mantle over teal tunic, split travel boots, thin desert brass spyglass wand with a turquoise knob, rolled map at hip and worn leather canteen. Distinct angular olive face and tired dark eyes. No realistic cultural insignias. Layout exactly 4 columns by 3 rows, landscape 4:3. These are the twelve separate usable restore-source costume and skeleton parts independently painted, no full body, ordered row-major: head with identity headgear; torso vest/coat front; back mantle and attached trailing fabric; belt and sash; hand holding complete wand; empty open gloved hand; near upper sleeve shoulder to elbow; rear sleeve shoulder to elbow; near boot leg; far boot leg; signature accessory; second signature accessory. Absolute transparency outside each independent part. Leave empty sides and keep the entire detail of each part visible. All visible limbs, staff and costume in their own cell. Actual PNG RGBA, wide clean transparent gutters. Absolutely no boxes, numbers, lettering, background, floor, vignettes or opaque gradient. Poses are independently painted, no copied silhouettes or reversed glyphs. Preserve painted details and exact identity throughout; maintain lively shapes at game size.",
+    "reference": "tools/wizard-art/handpainted-completion/presets/08/locomotion-v1.png",
+    "sha256": "8bd7761b59f6c27185bc1fb6e4acb2f34000f064c0171e3f2973aaca9ec6c72c"
+  },
+  {
+    "file": "casting-finish-v3.png",
+    "source": "内置图片生成",
+    "generatedImage": "exec-5b9b1504-2dc5-4621-9213-b3f46a07c575.png",
+    "transparentBackground": true,
+    "prompt": "Original wizard-duel hand-painted game animation. Maintain the exact sandsea traveler's face, dark teal robe, blue scarf, tunic, boots, map, leather canteen, head wrap and brass wand already shown. Both inputs are style/identity reference and the first also shows the proper aim per column. Make EXACTLY TWO ROWS of FIVE different small FULL BODY right-facing actions in a clean invisible 5×2 grid. Row one strong sweeping release with arm straight forward (along its aim angle) and powerful split stance, visible wand tip. Row two relaxed small recovery after that exact shot. Each row must have identical aim order by wand diagonal in its five cells: 1 points sharply up-right at 65°; 2 points gently up-right at 32°; 3 points perfectly horizontal right at 0°; 4 points gently DOWN-right at -32°; 5 points sharply DOWN-right at -65°. This is an essential geometry constraint, visually clear with a wand-tip above head, above shoulder, straight even with hand, below elbow, below waist, respectively. Character slight three-quarter right on all cells. Full unbroken robe, wand tip and two boots in every cell. Shoots no magic. No colored halo outlines, floor, gradient, text, edges, boxes. Actual true transparent PNG RGBA. Strict blank margin in every cell especially around extended wand tip and boot. Rich painterly detailed edge and inside only.",
+    "references": [
+      "tools/wizard-art/handpainted-completion/presets/08/casting-v1.png",
+      "tools/wizard-art/handpainted-completion/presets/08/locomotion-v2.png"
+    ],
+    "sha256": "b576e8e2767d120e6bb706e284ff1ef04272b2d1cde3b5621ed5f49829812d06"
+  },
+  {
+    "file": "casting-finish-v4.png",
+    "source": "内置图片生成",
+    "generatedImage": "exec-5dc20c9b-4906-4071-a740-63243178462d.png",
+    "transparentBackground": true,
+    "prompt": "Transparent hand-painted game sprite sheet for the exact sandsea traveller depicted, fully matching costume, fabric folds, features and individually painted movement. Follow a clean five columns by TWO rows grid, wide 5:2. ONLY subjects; zero-alpha canvas in a clean thick strip around every cell. Allow large margins around silhouette and wand. All five columns have a right-facing wizard in uninterrupted full body across two series: top row firing RELEASE as his front elbow extends; bottom row relaxed RECOVER. Every row follows unequivocal five angle silhouettes by column, from wand POINTING UP-right at 62 degrees, diagonally up-right at 30, perfectly level right, gently DOWN-right at minus 30, to sharply DOWN-right at minus 62. This is the wand's painted direction itself, with the respective arm changes. No magical particles, trails, shadows, fog, outline glow, background, uneven row height, writing, labels, grid, dirt, noise, fading below the feet. Absolutely transparent RGBA with all pixels outside the clean antialiased subject edge alpha zero. Small separate subjects and clean empty space. Feel like polished fantasy production art, intricate brushwork, no pixel art.",
+    "reference": "tools/wizard-art/handpainted-completion/presets/08/locomotion-v2.png",
+    "sha256": "bd38489138d9e4ecb480b9ed132ac36d7d4e0689f93155a7993212cc93724ad7"
+  },
+  {
+    "file": "casting-start-v3.png",
+    "source": "内置图片生成",
+    "generatedImage": "exec-f58ed7a5-c29e-4725-b69f-560dbcb373b7.png",
+    "transparentBackground": true,
+    "prompt": "Original wizard-duel hand-painted game animation. Maintain the exact sandsea traveler's face, dark teal robe, blue scarf, tunic, boots, map, leather canteen, head wrap and brass wand already shown. Both inputs are style/identity reference and the first also shows the proper aim per column. Make EXACTLY TWO ROWS of FIVE different small FULL BODY right-facing actions in a clean invisible 5×2 grid. Row one low preparation with tense knees and elbows partially contracted. Row two focused hold with elbow firm and wand kept stable. Each row must have identical aim order by wand diagonal in its five cells: 1 points sharply up-right at 65°; 2 points gently up-right at 32°; 3 points perfectly horizontal right at 0°; 4 points gently DOWN-right at -32°; 5 points sharply DOWN-right at -65°. This is an essential geometry constraint, visually clear with a wand-tip above head, above shoulder, straight even with hand, below elbow, below waist, respectively. Character slight three-quarter right on all cells. Full unbroken robe, wand tip and two boots in every cell. Shoots no magic. No colored halo outlines, floor, gradient, text, edges, boxes. Actual true transparent PNG RGBA. Strict blank margin in every cell especially around extended wand tip and boot. Rich painterly detailed edge and inside only.",
+    "references": [
+      "tools/wizard-art/handpainted-completion/presets/08/casting-v1.png",
+      "tools/wizard-art/handpainted-completion/presets/08/locomotion-v2.png"
+    ],
+    "sha256": "da69a9d5047026bc9102ea86ba12f91a3c5c4281473c2ecbcd972199972c06f1"
+  },
+  {
+    "file": "casting-v2.png",
+    "source": "内置图片生成",
+    "generatedImage": "exec-c6ff366f-64d6-4a4a-a90d-a28af4fa8b06.png",
+    "transparentBackground": true,
+    "prompt": "Individually hand-paint a production 2D animation asset for an original polished fantasy duel. Preserve exactly the identity in the supplied reference. Sandsea traveler: lean olive medium-brown adult wizard with angular long face, hazel dark eyes, wrapped ochre headscarf with cream wrap, indigo silk scarf trailing to the back, sand-yellow mantle over teal tunic, bifurcated brown boots, tapered bronze spyglass wand with turquoise knob, rolled map and worn leather canteen. Layout precisely 5 columns by 4 rows, all figures facing right in slight 3/4. Five column angles +60, +30, 0, -30, -60 degrees, respectively. Distinguish these with elbow, wrist, wand axis and gaze, body bent as needed. Four rows are coiled prepare, steady hold, energetic extended release, and relaxed directed recover. No trails. Gently keep even the tip and both feet inside its own cell no matter the action. Strict grid isolation is the main technical requirement: maximum width and height each 68% of its equal cell dimension including arms, ears, scarf, tail and wand. Keep every subject truly centered with spacious empty 16% alpha gutters on all four sides; all transparent RGBA, zero alpha beyond edge antialiasing, no visible grid, no floor, outlines around a cell, scenery, gradient, glow, dust, particles, writing, labels or text. Aim for richly resolved hand-painted oil/gouache brushwork inside the silhouette and precise smooth alpha, good at game size, no pixel art.",
+    "reference": "tools/wizard-art/handpainted-completion/presets/08/locomotion-v2.png",
+    "sha256": "ab21dfd99ed5590cd22b7bccb475c0d19718c5769ae7714e2b8b70251ab04191"
+  },
+  {
+    "file": "reactions-v2.png",
+    "source": "内置图片生成",
+    "generatedImage": "exec-6ba1a5a6-59e9-4579-aaf7-945c52e54dbb.png",
+    "transparentBackground": true,
+    "prompt": "Individually hand-paint a production 2D animation asset for an original polished fantasy duel. Preserve exactly the identity in the supplied reference. Sandsea traveler: lean olive medium-brown adult wizard with angular long face, hazel dark eyes, wrapped ochre headscarf with cream wrap, indigo silk scarf trailing to the back, sand-yellow mantle over teal tunic, bifurcated brown boots, tapered bronze spyglass wand with turquoise knob, rolled map and worn leather canteen. Layout precisely 4 columns by 3 rows. The 12 independent full-body right-facing actions row by row are light hit flinch, heavy backward recoil, recover from hit, interrupted cast with raised shoulder; defensive squatting guard, rigid upright petrified, upright hanging in air limp with head lower and both feet hanging below torso (the game inverts), startled compulsory dance pose; disarmed reaching for disconnected wand, right knee kneeling, falling laterally, lying on right side. For last row give smaller horizontally extended poses so the entire sleeve, hand, feet and body lie within one cell. Strict grid isolation is the main technical requirement: maximum width and height each 68% of its equal cell dimension including arms, ears, scarf, tail and wand. Keep every subject truly centered with spacious empty 16% alpha gutters on all four sides; all transparent RGBA, zero alpha beyond edge antialiasing, no visible grid, no floor, outlines around a cell, scenery, gradient, glow, dust, particles, writing, labels or text. Aim for richly resolved hand-painted oil/gouache brushwork inside the silhouette and precise smooth alpha, good at game size, no pixel art.",
+    "reference": "tools/wizard-art/handpainted-completion/presets/08/locomotion-v2.png",
+    "sha256": "89866410d75752908756e250216aa84fd61bdba7ff4fc7dbfdc9258fdbb038ed"
+  },
+  {
+    "file": "cast-release-up-v5.png",
+    "source": "内置图片生成",
+    "generatedImage": "exec-c4092d92-bc72-46cb-9a0d-47d6a02d09fa.png",
+    "transparentBackground": true,
+    "prompt": "Create ONE full-body transparent game sprite of this exact sandsea traveler, with a FIRM WIDE stance and the right arm extended steeply UP and RIGHT as he promptly releases a high aim spell. The complete bronze wand, wand tip, wrist, indigo scarf, head wrap and both boots must be drawn with plentiful clear transparent margins on ALL sides, especially above tip. Third-quarter RIGHT-facing same game perspective. Wand diagonal about +62 degrees from horizontal. Braced front knee and strong push through shoulders. Empty true RGBA transparent PNG background, no light or spell effects, no floor, no shadows, no text. Make the silhouette fit only 60 percent of the central height and 62 percent of canvas width. Delicate finished painterly detail and visible raised wand tip. Keep face and original exact costume.",
+    "reference": "tools/wizard-art/handpainted-completion/presets/08/locomotion-v2.png",
+    "sha256": "30b67fabf1b4d80e89d721cb7effb38f912ee038d798c624de66bb84dc26c7c4"
+  }
+]

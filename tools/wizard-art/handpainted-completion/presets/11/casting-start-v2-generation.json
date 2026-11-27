@@ -1,0 +1,9 @@
+{
+  "file": "casting-start-v2.png",
+  "source": "内置图片生成",
+  "generatedImage": "exec-4c172f18-b574-4036-af30-26768f7e7727.png",
+  "transparentBackground": true,
+  "prompt": "Production polished hand-painted game character. The exact same adult cat witch as the reference, preserve ears, single tail, dark violet coat, crescent charm and curved white-tipped wand, amber eyes. Create a wide rectangular five columns by TWO rows exact invisible grid with ten independently painted full-body right-facing slightly 3/4 witch sprites. TOP ROW crouched preparing. BOTTOM ROW aimed standing holding. EVERY row follows THIS order of wand shaft inclination, vary elbow+arm+head gaze. Column 1: wand points STEEPLY UP-RIGHT at +60°, tip high above ears, arm bends or extends above shoulder. Column 2: wand points GENTLY UP-RIGHT at +30°, tip near eye height. Column 3: wand due RIGHT at 0°, right hand and tip same height. Column 4: wand GENTLY DOWN-RIGHT at -30°, tip below hand and at belly to hip height. Column 5: wand STEEPLY DOWN-RIGHT at -60°, tip at knee height or lower. The curves of the wand should not obscure these clearly distinct angles. Keep wand, ears, boots and tail visible, well within each cell with generous 12% or greater clean empty margin; put both boots at ~85% of cell height. Truly transparent PNG RGBA no extra effects or floor, lettering, boxes, guides, borders, fog, magic or other elements. Draw full polished gouache and oil painterly 2D form at stable relative scale with rich material details.",
+  "reference": "tools/wizard-art/handpainted-completion/presets/11/locomotion-v1.png",
+  "sha256": "85c6c65b1a6dd79e2af6f35bae431eee9777a3fa80cd4ed80e2e3d7723f01781"
+}

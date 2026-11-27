@@ -1,0 +1,56 @@
+[
+  {
+    "file": "locomotion-v1.png",
+    "source": "内置图片生成",
+    "generatedImage": "exec-cef6d6db-bfd0-4be1-adef-d463d85bb324.png",
+    "transparentBackground": true,
+    "prompt": "Transparent production asset for this original 2D fantasy wizard game. Use the input only as reference for finalized refined oil and gouache digital brushwork, 3/4 right-facing gameplay perspective, level of details and lighting. Draw this variant instead with identity kept consistently across all cells: Moonlit cat witch: wiry short young adult feline humanoid woman with triangular midnight-violet cat ears, one long furry cat tail with a small pale tip, subtly feline nose and amber eyes, shoulder-length charcoal hair, crescent diadem, layered plum coat with black embroidered velvet, silver moon pin, ivory-tipped short crooked wand, and fingerless gloves. Both dark boots plainly visible. Layout exactly 4 columns by 2 rows, landscape 2:1 aspect. Independently draw eight held neutral wand and full-body locomotion poses. Row 1: neutral idle, quiet shoulder breath idle, walk right lead heel strike, walk right foot flat as rear foot lifts. Row 2: pass stance with raised heel, opposite heel strike, opposite foot supporting with other heel lifted, opposite pass stance. Keep supporting feet near 85 percent of cell height and leave empty transparent gutters. A pose is complete even if cane dips. Each cell independently repaints anatomy, feet and fabric folds. Keep all artwork within the center 76 percent of each invisible cell, scalable at roughly 90px screen height without losing identity. Wide transparent gutters on all sides, actual PNG RGBA, no text, no cards, no labels, no background, floor or gradients. No palette swap, pixel art, vector silhouettes or 3D render. All assets independently painted with layered material textures, strong readable outline and subtle painterly environmental edge light.",
+    "reference": "tools/wizard-art/handpainted-sample/animation-source/wizard-locomotion-v2.png",
+    "sha256": "1b4e0a690272a647e4e673e39cb77c050ce4be7907635ecf6097c8111572ee98"
+  },
+  {
+    "file": "parts-v1.png",
+    "source": "内置图片生成",
+    "generatedImage": "exec-2dddacb0-6cd1-4d64-ac8a-33dab3bcd10a.png",
+    "transparentBackground": true,
+    "prompt": "Individually hand-paint a production 2D animation asset for an original polished fantasy duel. Preserve exactly the identity in the supplied reference. Moonlit cat witch: wiry short feline humanoid adult woman with midnight-violet cat ears, one long dark tail with pale tip, subtly feline nose and amber eyes, shoulder-length charcoal hair, crescent diadem, layered plum coat with black embroidered velvet, silver moon pin, ivory-tipped short crooked wand, fingerless gloves and dark boots. Layout precisely 4 columns by 3 rows. 12 independent individually designed parts with no full body. Order is identity head and accessories, torso vest/front coat, trailing mantle, waist sash and belt, hand with complete wand, empty open hand, near sleeve shoulder to elbow, far sleeve shoulder to elbow, near leg and boot, far leg and boot, main pocket accessory, second identity accessory. Strict grid isolation is the main technical requirement: maximum width and height each 68% of its equal cell dimension including arms, ears, scarf, tail and wand. Keep every subject truly centered with spacious empty 16% alpha gutters on all four sides; all transparent RGBA, zero alpha beyond edge antialiasing, no visible grid, no floor, outlines around a cell, scenery, gradient, glow, dust, particles, writing, labels or text. Aim for richly resolved hand-painted oil/gouache brushwork inside the silhouette and precise smooth alpha, good at game size, no pixel art.",
+    "reference": "tools/wizard-art/handpainted-completion/presets/11/locomotion-v1.png",
+    "sha256": "1c12e1afeeb98534f1f485ead292eb70c4286686f769d46e730185e9349baa60"
+  },
+  {
+    "file": "casting-finish-v2.png",
+    "source": "内置图片生成",
+    "generatedImage": "exec-ba19a4be-1a41-4ac4-8ed0-04049d52869d.png",
+    "transparentBackground": true,
+    "prompt": "Production polished hand-painted game character. The exact same adult cat witch as the reference, preserve ears, single tail, dark violet coat, crescent charm and curved white-tipped wand, amber eyes. Create a wide rectangular five columns by TWO rows exact invisible grid with ten independently painted full-body right-facing slightly 3/4 witch sprites. TOP ROW energetic extension of casting arm: release. BOTTOM ROW relaxed finishing gesture still aligned to original direction: recover. EVERY row follows THIS order of wand shaft inclination, vary elbow+arm+head gaze. Column 1: wand points STEEPLY UP-RIGHT at +60°, tip high above ears, arm bends or extends above shoulder. Column 2: wand points GENTLY UP-RIGHT at +30°, tip near eye height. Column 3: wand due RIGHT at 0°, right hand and tip same height. Column 4: wand GENTLY DOWN-RIGHT at -30°, tip below hand and at belly to hip height. Column 5: wand STEEPLY DOWN-RIGHT at -60°, tip at knee height or lower. The curves of the wand should not obscure these clearly distinct angles. Keep wand, ears, boots and tail visible, well within each cell with generous 12% or greater clean empty margin; put both boots at ~85% of cell height. Truly transparent PNG RGBA no extra effects or floor, lettering, boxes, guides, borders, fog, magic or other elements. Draw full polished gouache and oil painterly 2D form at stable relative scale with rich material details.",
+    "reference": "tools/wizard-art/handpainted-completion/presets/11/locomotion-v1.png",
+    "sha256": "4e07295b86adeafca0b0fd8554e53dbfeea95775bdda342b038ad90fe81ecca9"
+  },
+  {
+    "file": "casting-start-v2.png",
+    "source": "内置图片生成",
+    "generatedImage": "exec-4c172f18-b574-4036-af30-26768f7e7727.png",
+    "transparentBackground": true,
+    "prompt": "Production polished hand-painted game character. The exact same adult cat witch as the reference, preserve ears, single tail, dark violet coat, crescent charm and curved white-tipped wand, amber eyes. Create a wide rectangular five columns by TWO rows exact invisible grid with ten independently painted full-body right-facing slightly 3/4 witch sprites. TOP ROW crouched preparing. BOTTOM ROW aimed standing holding. EVERY row follows THIS order of wand shaft inclination, vary elbow+arm+head gaze. Column 1: wand points STEEPLY UP-RIGHT at +60°, tip high above ears, arm bends or extends above shoulder. Column 2: wand points GENTLY UP-RIGHT at +30°, tip near eye height. Column 3: wand due RIGHT at 0°, right hand and tip same height. Column 4: wand GENTLY DOWN-RIGHT at -30°, tip below hand and at belly to hip height. Column 5: wand STEEPLY DOWN-RIGHT at -60°, tip at knee height or lower. The curves of the wand should not obscure these clearly distinct angles. Keep wand, ears, boots and tail visible, well within each cell with generous 12% or greater clean empty margin; put both boots at ~85% of cell height. Truly transparent PNG RGBA no extra effects or floor, lettering, boxes, guides, borders, fog, magic or other elements. Draw full polished gouache and oil painterly 2D form at stable relative scale with rich material details.",
+    "reference": "tools/wizard-art/handpainted-completion/presets/11/locomotion-v1.png",
+    "sha256": "85c6c65b1a6dd79e2af6f35bae431eee9777a3fa80cd4ed80e2e3d7723f01781"
+  },
+  {
+    "file": "casting-v1.png",
+    "source": "内置图片生成",
+    "generatedImage": "exec-ceda8382-38b3-4c5b-8839-3995ac02dea9.png",
+    "transparentBackground": true,
+    "prompt": "Individually hand-paint a production 2D animation asset for an original polished fantasy duel. Preserve exactly the identity in the supplied reference. Moonlit cat witch: wiry short feline humanoid adult woman with midnight-violet cat ears, one long dark tail with pale tip, subtly feline nose and amber eyes, shoulder-length charcoal hair, crescent diadem, layered plum coat with black embroidered velvet, silver moon pin, ivory-tipped short crooked wand, fingerless gloves and dark boots. Layout precisely 5 columns by 4 rows, all figures facing right in slight 3/4. Five column angles +60, +30, 0, -30, -60 degrees, respectively. Distinguish these with elbow, wrist, wand axis and gaze, body bent as needed. Four rows are coiled prepare, steady hold, energetic extended release, and relaxed directed recover. No trails. Gently keep even the tip and both feet inside its own cell no matter the action. Strict grid isolation is the main technical requirement: maximum width and height each 68% of its equal cell dimension including arms, ears, scarf, tail and wand. Keep every subject truly centered with spacious empty 16% alpha gutters on all four sides; all transparent RGBA, zero alpha beyond edge antialiasing, no visible grid, no floor, outlines around a cell, scenery, gradient, glow, dust, particles, writing, labels or text. Aim for richly resolved hand-painted oil/gouache brushwork inside the silhouette and precise smooth alpha, good at game size, no pixel art.",
+    "reference": "tools/wizard-art/handpainted-completion/presets/11/locomotion-v1.png",
+    "sha256": "a48301869d63b4a76b124e17a44ee4157d8f0c90fb5802e2e9323d16ccce8645"
+  },
+  {
+    "file": "reactions-v1.png",
+    "source": "内置图片生成",
+    "generatedImage": "exec-30a99958-ee73-4e23-9fbb-c2616995b550.png",
+    "transparentBackground": true,
+    "prompt": "Individually hand-paint a production 2D animation asset for an original polished fantasy duel. Preserve exactly the identity in the supplied reference. Moonlit cat witch: wiry short feline humanoid adult woman with midnight-violet cat ears, one long dark tail with pale tip, subtly feline nose and amber eyes, shoulder-length charcoal hair, crescent diadem, layered plum coat with black embroidered velvet, silver moon pin, ivory-tipped short crooked wand, fingerless gloves and dark boots. Layout precisely 4 columns by 3 rows. The 12 independent full-body right-facing actions row by row are light hit flinch, heavy backward recoil, recover from hit, interrupted cast with raised shoulder; defensive squatting guard, rigid upright petrified, upright hanging in air limp with head lower and both feet hanging below torso (the game inverts), startled compulsory dance pose; disarmed reaching for disconnected wand, right knee kneeling, falling laterally, lying on right side. For last row give smaller horizontally extended poses so the entire sleeve, hand, feet and body lie within one cell. Strict grid isolation is the main technical requirement: maximum width and height each 68% of its equal cell dimension including arms, ears, scarf, tail and wand. Keep every subject truly centered with spacious empty 16% alpha gutters on all four sides; all transparent RGBA, zero alpha beyond edge antialiasing, no visible grid, no floor, outlines around a cell, scenery, gradient, glow, dust, particles, writing, labels or text. Aim for richly resolved hand-painted oil/gouache brushwork inside the silhouette and precise smooth alpha, good at game size, no pixel art.",
+    "reference": "tools/wizard-art/handpainted-completion/presets/11/locomotion-v1.png",
+    "sha256": "bb506619c1e4edee2d2ce64a7ee91c0bfb40e4529c6728e9255fcd495b9d9294"
+  }
+]

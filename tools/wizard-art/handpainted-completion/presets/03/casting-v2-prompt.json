@@ -1,0 +1,7 @@
+{
+  "file": "casting-v2.png",
+  "source": "tools/wizard-art/handpainted-completion/presets/03/locomotion-v1.png",
+  "generatedImage": "exec-da7ff743-4f90-4718-9e87-b3a7a8563f16.png",
+  "prompt": "Use case: transparent 2D fantasy battle sprites for Woodvoice Druid, same oak-leaf hood, brown braid, green and bark-brown coat with oak acorn charm, wood branch wand with a leaf sprout point. Match the reference appearance and painterly cloth and metals precisely. Fully right facing in three quarter profile. Draw 20 independent full-body key poses in an even 5-column by 4-row sprite sheet. Row 1 preparation, elbow drawn in; row 2 held aim, planted; row 3 release with lunge and outstretched arm; row 4 recover back into guard. Each row uses aiming to the right at +40°, +20°, horizontal, −20°, −40° in columns 1–5. Wand direction must agree with aim band and postures should move the arm and legs. Keep full torso, feet and wand in each cell. The surrounding image is deliberately empty, true RGBA with alpha zero and broad invisible gutters. No scene, floor, gray-paper field, layout grid, labels, letters or obscuring effects. Fixed view, same suit, wand and proportions in all cells. Isolated full poses, visibly distinct anatomy, pose and folds.",
+  "sha256": "53e111c911324198134e7b3715bd5ade671ab2a7a408b4e330cd3b5974941b5e"
+}

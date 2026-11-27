@@ -1,0 +1,9 @@
+{
+  "file": "casting-finish-v4.png",
+  "source": "内置图片生成",
+  "generatedImage": "exec-5dc20c9b-4906-4071-a740-63243178462d.png",
+  "transparentBackground": true,
+  "prompt": "Transparent hand-painted game sprite sheet for the exact sandsea traveller depicted, fully matching costume, fabric folds, features and individually painted movement. Follow a clean five columns by TWO rows grid, wide 5:2. ONLY subjects; zero-alpha canvas in a clean thick strip around every cell. Allow large margins around silhouette and wand. All five columns have a right-facing wizard in uninterrupted full body across two series: top row firing RELEASE as his front elbow extends; bottom row relaxed RECOVER. Every row follows unequivocal five angle silhouettes by column, from wand POINTING UP-right at 62 degrees, diagonally up-right at 30, perfectly level right, gently DOWN-right at minus 30, to sharply DOWN-right at minus 62. This is the wand's painted direction itself, with the respective arm changes. No magical particles, trails, shadows, fog, outline glow, background, uneven row height, writing, labels, grid, dirt, noise, fading below the feet. Absolutely transparent RGBA with all pixels outside the clean antialiased subject edge alpha zero. Small separate subjects and clean empty space. Feel like polished fantasy production art, intricate brushwork, no pixel art.",
+  "reference": "tools/wizard-art/handpainted-completion/presets/08/locomotion-v2.png",
+  "sha256": "bd38489138d9e4ecb480b9ed132ac36d7d4e0689f93155a7993212cc93724ad7"
+}

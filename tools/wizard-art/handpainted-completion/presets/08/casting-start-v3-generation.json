@@ -1,0 +1,12 @@
+{
+  "file": "casting-start-v3.png",
+  "source": "内置图片生成",
+  "generatedImage": "exec-f58ed7a5-c29e-4725-b69f-560dbcb373b7.png",
+  "transparentBackground": true,
+  "prompt": "Original wizard-duel hand-painted game animation. Maintain the exact sandsea traveler's face, dark teal robe, blue scarf, tunic, boots, map, leather canteen, head wrap and brass wand already shown. Both inputs are style/identity reference and the first also shows the proper aim per column. Make EXACTLY TWO ROWS of FIVE different small FULL BODY right-facing actions in a clean invisible 5×2 grid. Row one low preparation with tense knees and elbows partially contracted. Row two focused hold with elbow firm and wand kept stable. Each row must have identical aim order by wand diagonal in its five cells: 1 points sharply up-right at 65°; 2 points gently up-right at 32°; 3 points perfectly horizontal right at 0°; 4 points gently DOWN-right at -32°; 5 points sharply DOWN-right at -65°. This is an essential geometry constraint, visually clear with a wand-tip above head, above shoulder, straight even with hand, below elbow, below waist, respectively. Character slight three-quarter right on all cells. Full unbroken robe, wand tip and two boots in every cell. Shoots no magic. No colored halo outlines, floor, gradient, text, edges, boxes. Actual true transparent PNG RGBA. Strict blank margin in every cell especially around extended wand tip and boot. Rich painterly detailed edge and inside only.",
+  "references": [
+    "tools/wizard-art/handpainted-completion/presets/08/casting-v1.png",
+    "tools/wizard-art/handpainted-completion/presets/08/locomotion-v2.png"
+  ],
+  "sha256": "da69a9d5047026bc9102ea86ba12f91a3c5c4281473c2ecbcd972199972c06f1"
+}

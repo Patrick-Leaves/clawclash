@@ -1,0 +1,1924 @@
+{
+  "originals": [
+    {
+      "file": "locomotion-v1.png",
+      "sha256": "cc6d202a5267af919075dc0112e42b4b0cc896005961de0c21ec4b05dce8325a",
+      "size": [
+        1774,
+        887
+      ],
+      "alpha": {
+        "zero": 748660,
+        "faint": 271826,
+        "partial": 204109,
+        "nearlyOpaque": 348881,
+        "opaque": 62
+      },
+      "bytes": 1987606
+    },
+    {
+      "file": "casting-start-v2.png",
+      "sha256": "0ad6d112727002c5116a93aef01704e13f7e32e6457e29f31a0390a574abeb84",
+      "size": [
+        1983,
+        793
+      ],
+      "alpha": {
+        "zero": 662878,
+        "faint": 341601,
+        "partial": 190059,
+        "nearlyOpaque": 377863,
+        "opaque": 118
+      },
+      "bytes": 1970697
+    },
+    {
+      "file": "casting-finish-v2.png",
+      "sha256": "a9f61ce05b660fede50ef3a6982236eddf9665f38e129d06803eaae9d3f0f263",
+      "size": [
+        1983,
+        793
+      ],
+      "alpha": {
+        "zero": 520255,
+        "faint": 399351,
+        "partial": 237365,
+        "nearlyOpaque": 415495,
+        "opaque": 53
+      },
+      "bytes": 2303808
+    },
+    {
+      "file": "reactions-v1.png",
+      "sha256": "febdeac33d9561106ff17f25fcca04cd44c6312b2260ebf08e9e07c8f931dc52",
+      "size": [
+        1448,
+        1086
+      ],
+      "alpha": {
+        "zero": 890171,
+        "faint": 107895,
+        "partial": 172272,
+        "nearlyOpaque": 401486,
+        "opaque": 704
+      },
+      "bytes": 1941357
+    },
+    {
+      "file": "parts-v1.png",
+      "sha256": "0d17a739daf8ee6f23e5892289bd4bbb997d2adbf0e233775ea3c656ecc5f8d9",
+      "size": [
+        1448,
+        1086
+      ],
+      "alpha": {
+        "zero": 740784,
+        "faint": 253112,
+        "partial": 163000,
+        "nearlyOpaque": 415406,
+        "opaque": 226
+      },
+      "bytes": 1928860
+    }
+  ],
+  "parts": {
+    "file": "parts-v1.png",
+    "columns": 4,
+    "rows": 3,
+    "sourceSize": [
+      1448,
+      1086
+    ],
+    "order": [
+      "braid-shell",
+      "face",
+      "translucent-shoulder",
+      "embroidered-torso",
+      "rear-robes",
+      "front-robes",
+      "arm-and-wrist",
+      "wand-hand",
+      "near-boot",
+      "far-boot",
+      "conch-wand",
+      "pearl-charm"
+    ]
+  },
+  "calibration": {
+    "idle": {
+      "sourcePose": "locomotion/idle",
+      "scale": 0.4469135802469136,
+      "bounds": [
+        193,
+        99,
+        131,
+        183
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          235.89,
+          280
+        ],
+        "footFar": [
+          275.66,
+          279.55
+        ],
+        "hand": [
+          292.2,
+          162.91
+        ],
+        "wandTip": [
+          316.33,
+          122.24000000000001
+        ],
+        "hitCenter": [
+          254.66,
+          163.8
+        ],
+        "robeHem": [
+          252.87,
+          263.91
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 4698,
+      "clearedAlphaSum": 6028
+    },
+    "idle.breathe": {
+      "sourcePose": "locomotion/idle.breathe",
+      "scale": 0.4469135802469136,
+      "bounds": [
+        193,
+        99,
+        133,
+        182
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          236.34,
+          280
+        ],
+        "footFar": [
+          275.66,
+          279.11
+        ],
+        "hand": [
+          293.54,
+          163.36
+        ],
+        "wandTip": [
+          317.67,
+          122.69
+        ],
+        "hitCenter": [
+          255.55,
+          164.25
+        ],
+        "robeHem": [
+          252.87,
+          264.8
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 6844,
+      "clearedAlphaSum": 8080
+    },
+    "walk.0": {
+      "sourcePose": "locomotion/walk.0",
+      "scale": 0.4469135802469136,
+      "bounds": [
+        174,
+        101,
+        136,
+        181
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          217.12,
+          280
+        ],
+        "footFar": [
+          294.88,
+          269.72
+        ],
+        "hand": [
+          280.13,
+          165.14
+        ],
+        "wandTip": [
+          301.14,
+          124.03
+        ],
+        "hitCenter": [
+          243.93,
+          165.14
+        ],
+        "robeHem": [
+          239.46,
+          262.57
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 6877,
+      "clearedAlphaSum": 8209
+    },
+    "walk.1": {
+      "sourcePose": "locomotion/walk.1",
+      "scale": 0.4469135802469136,
+      "bounds": [
+        165,
+        103,
+        152,
+        179
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          226.95,
+          280
+        ],
+        "footFar": [
+          285.05,
+          280
+        ],
+        "hand": [
+          285.94,
+          167.82
+        ],
+        "wandTip": [
+          310.08,
+          124.91999999999999
+        ],
+        "hitCenter": [
+          249.74,
+          166.48000000000002
+        ],
+        "robeHem": [
+          246.17,
+          261.68
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 5972,
+      "clearedAlphaSum": 7453
+    },
+    "walk.5": {
+      "sourcePose": "locomotion/walk.5",
+      "scale": 0.4469135802469136,
+      "bounds": [
+        188,
+        97,
+        140,
+        185
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          270.3,
+          280
+        ],
+        "footFar": [
+          241.7,
+          268.38
+        ],
+        "hand": [
+          298.9,
+          160.67000000000002
+        ],
+        "wandTip": [
+          322.14,
+          121.78999999999999
+        ],
+        "hitCenter": [
+          263.15,
+          164.7
+        ],
+        "robeHem": [
+          260.02,
+          263.46
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 7292,
+      "clearedAlphaSum": 8871
+    },
+    "hurt.light": {
+      "sourcePose": "reactions/hurt.light",
+      "scale": 0.5451807228915663,
+      "bounds": [
+        197,
+        110,
+        119,
+        174
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          234.19,
+          280
+        ],
+        "footFar": [
+          277.26,
+          279.45
+        ],
+        "hand": [
+          286.53,
+          157.88
+        ],
+        "wandTip": [
+          307.79,
+          120.25999999999999
+        ],
+        "hitCenter": [
+          252.73,
+          165.51
+        ],
+        "robeHem": [
+          262,
+          262.55
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 2340,
+      "clearedAlphaSum": 3419
+    },
+    "hurt.recover": {
+      "sourcePose": "reactions/hurt.recover",
+      "scale": 0.5451807228915663,
+      "bounds": [
+        167,
+        120,
+        157,
+        163
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          204.75,
+          280
+        ],
+        "footFar": [
+          307.25,
+          278.36
+        ],
+        "hand": [
+          284.89,
+          162.79000000000002
+        ],
+        "wandTip": [
+          299.61,
+          147.52
+        ],
+        "hitCenter": [
+          241.83,
+          176.42000000000002
+        ],
+        "robeHem": [
+          247.28,
+          262.01
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 2733,
+      "clearedAlphaSum": 3734
+    },
+    "hurt.heavy": {
+      "sourcePose": "reactions/hurt.heavy",
+      "scale": 0.5451807228915663,
+      "bounds": [
+        102,
+        110,
+        200,
+        173
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          224.38,
+          280
+        ],
+        "footFar": [
+          287.08,
+          252.2
+        ],
+        "hand": [
+          218.38,
+          164.42000000000002
+        ],
+        "wandTip": [
+          236.92000000000002,
+          116.44999999999999
+        ],
+        "hitCenter": [
+          174.22,
+          185.14
+        ],
+        "robeHem": [
+          195.48,
+          254.38
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 3662,
+      "clearedAlphaSum": 4898
+    },
+    "interrupt": {
+      "sourcePose": "reactions/interrupt",
+      "scale": 0.5451807228915663,
+      "bounds": [
+        188,
+        118,
+        117,
+        166
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          236.92000000000002,
+          280
+        ],
+        "footFar": [
+          274.54,
+          278.91
+        ],
+        "hand": [
+          259.82,
+          166.06
+        ],
+        "wandTip": [
+          279.44,
+          142.61
+        ],
+        "hitCenter": [
+          245.1,
+          170.42000000000002
+        ],
+        "robeHem": [
+          248.91,
+          263.1
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 1747,
+      "clearedAlphaSum": 2605
+    },
+    "guard": {
+      "sourcePose": "reactions/guard",
+      "scale": 0.5451807228915663,
+      "bounds": [
+        160,
+        107,
+        172,
+        176
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          193.85,
+          280
+        ],
+        "footFar": [
+          317.61,
+          278.36
+        ],
+        "hand": [
+          193.85,
+          142.61
+        ],
+        "wandTip": [
+          221.65,
+          106.63
+        ],
+        "hitCenter": [
+          232.56,
+          169.32999999999998
+        ],
+        "robeHem": [
+          233.1,
+          258.74
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 3343,
+      "clearedAlphaSum": 4718
+    },
+    "control.petrify": {
+      "sourcePose": "reactions/control.petrify",
+      "scale": 0.5451807228915663,
+      "bounds": [
+        209,
+        98,
+        89,
+        185
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          244.55,
+          280
+        ],
+        "footFar": [
+          266.9,
+          278.91
+        ],
+        "hand": [
+          283.8,
+          156.79000000000002
+        ],
+        "wandTip": [
+          292.53,
+          126.25999999999999
+        ],
+        "hitCenter": [
+          245.64,
+          167.15
+        ],
+        "robeHem": [
+          244.01,
+          257.1
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 2160,
+      "clearedAlphaSum": 2887
+    },
+    "control.hang": {
+      "sourcePose": "reactions/control.hang",
+      "scale": 0.5451807228915663,
+      "bounds": [
+        188,
+        95,
+        116,
+        187
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          246.19,
+          280
+        ],
+        "footFar": [
+          265.27,
+          277.82
+        ],
+        "hand": [
+          286.53,
+          202.04000000000002
+        ],
+        "wandTip": [
+          295.25,
+          237.48
+        ],
+        "hitCenter": [
+          244.01,
+          168.24
+        ],
+        "robeHem": [
+          241.28,
+          255.47
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 2393,
+      "clearedAlphaSum": 3287
+    },
+    "control.dance": {
+      "sourcePose": "reactions/control.dance",
+      "scale": 0.5451807228915663,
+      "bounds": [
+        148,
+        107,
+        166,
+        176
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          215.11,
+          280
+        ],
+        "footFar": [
+          296.89,
+          196.59
+        ],
+        "hand": [
+          245.1,
+          149.16
+        ],
+        "wandTip": [
+          259.82,
+          120.25999999999999
+        ],
+        "hitCenter": [
+          221.11,
+          169.87
+        ],
+        "robeHem": [
+          220.56,
+          262.55
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 2327,
+      "clearedAlphaSum": 3445
+    },
+    "control.disarm": {
+      "sourcePose": "reactions/control.disarm",
+      "scale": 0.5451807228915663,
+      "bounds": [
+        188,
+        115,
+        191,
+        169
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          212.93,
+          280
+        ],
+        "footFar": [
+          298.52,
+          280
+        ],
+        "hand": [
+          319.24,
+          166.6
+        ],
+        "wandTip": [
+          374.85,
+          121.35
+        ],
+        "hitCenter": [
+          266.9,
+          175.87
+        ],
+        "robeHem": [
+          262,
+          259.83
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 3380,
+      "clearedAlphaSum": 4443,
+      "discardedSourcePixels": 1700
+    },
+    "defeat.kneel": {
+      "sourcePose": "reactions/defeat.kneel",
+      "scale": 0.5451807228915663,
+      "bounds": [
+        144,
+        114,
+        169,
+        169
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          228.74,
+          279.45
+        ],
+        "footFar": [
+          282.71,
+          280
+        ],
+        "hand": [
+          280.53,
+          197.68
+        ],
+        "wandTip": [
+          295.8,
+          163.32999999999998
+        ],
+        "hitCenter": [
+          244.01,
+          202.04000000000002
+        ],
+        "robeHem": [
+          238.01,
+          271.82
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 2978,
+      "clearedAlphaSum": 3916
+    },
+    "defeat.fall": {
+      "sourcePose": "reactions/defeat.fall",
+      "scale": 0.5451807228915663,
+      "bounds": [
+        108,
+        118,
+        194,
+        166
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          232.01,
+          280
+        ],
+        "footFar": [
+          279.44,
+          250.56
+        ],
+        "hand": [
+          207.48,
+          176.42000000000002
+        ],
+        "wandTip": [
+          221.65,
+          127.88999999999999
+        ],
+        "hitCenter": [
+          185.67000000000002,
+          201.49
+        ],
+        "robeHem": [
+          197.12,
+          254.92000000000002
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 3911,
+      "clearedAlphaSum": 5336
+    },
+    "defeat.down": {
+      "sourcePose": "reactions/defeat.down",
+      "scale": 0.5451807228915663,
+      "bounds": [
+        158,
+        206,
+        208,
+        78
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          175.31,
+          272.37
+        ],
+        "footFar": [
+          209.66,
+          266.92
+        ],
+        "hand": [
+          323.06,
+          265.83
+        ],
+        "wandTip": [
+          361.77,
+          264.73
+        ],
+        "hitCenter": [
+          308.88,
+          246.2
+        ],
+        "robeHem": [
+          266.36,
+          264.19
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 1891,
+      "clearedAlphaSum": 2706
+    },
+    "walk.2": {
+      "sourcePose": "locomotion/walk.2",
+      "scale": 0.4469135802469136,
+      "bounds": [
+        164,
+        96,
+        156,
+        186
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          270.75,
+          280
+        ],
+        "footFar": [
+          240.8,
+          262.12
+        ],
+        "hand": [
+          289.97,
+          159.78
+        ],
+        "wandTip": [
+          313.2,
+          120
+        ],
+        "hitCenter": [
+          255.11,
+          162.01
+        ],
+        "robeHem": [
+          250.64,
+          262.12
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 6948,
+      "clearedAlphaSum": 8545
+    },
+    "walk.3": {
+      "sourcePose": "locomotion/walk.3",
+      "scale": 0.4469135802469136,
+      "bounds": [
+        159,
+        97,
+        148,
+        185
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          216.22,
+          280
+        ],
+        "footFar": [
+          295.78,
+          267.49
+        ],
+        "hand": [
+          278.79,
+          161.57
+        ],
+        "wandTip": [
+          299.8,
+          121.78999999999999
+        ],
+        "hitCenter": [
+          243.04,
+          163.8
+        ],
+        "robeHem": [
+          239.91,
+          263.02
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 7531,
+      "clearedAlphaSum": 8919
+    },
+    "walk.4": {
+      "sourcePose": "locomotion/walk.4",
+      "scale": 0.4469135802469136,
+      "bounds": [
+        181,
+        97,
+        144,
+        185
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          284.16,
+          280
+        ],
+        "footFar": [
+          227.84,
+          268.38
+        ],
+        "hand": [
+          295.78,
+          161.57
+        ],
+        "wandTip": [
+          319.46,
+          122.24000000000001
+        ],
+        "hitCenter": [
+          260.47,
+          163.36
+        ],
+        "robeHem": [
+          255.11,
+          263.46
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 7758,
+      "clearedAlphaSum": 9307
+    },
+    "prepare.up": {
+      "sourcePose": "castingStart/prepare.up",
+      "scale": 0.5070028011204482,
+      "bounds": [
+        194,
+        99,
+        146,
+        184
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          233.18,
+          280
+        ],
+        "footFar": [
+          278.31,
+          278.99
+        ],
+        "hand": [
+          298.59000000000003,
+          140.57
+        ],
+        "wandTip": [
+          333.57,
+          106.1
+        ],
+        "hitCenter": [
+          257.52,
+          162.38
+        ],
+        "robeHem": [
+          254.48,
+          261.24
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 7755,
+      "clearedAlphaSum": 9623
+    },
+    "prepare.up-mid": {
+      "sourcePose": "castingStart/prepare.up-mid",
+      "scale": 0.5070028011204482,
+      "bounds": [
+        189,
+        101,
+        152,
+        182
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          225.57999999999998,
+          280
+        ],
+        "footFar": [
+          286.42,
+          278.99
+        ],
+        "hand": [
+          298.59000000000003,
+          152.74
+        ],
+        "wandTip": [
+          333.06,
+          131.45
+        ],
+        "hitCenter": [
+          252.45,
+          164.4
+        ],
+        "robeHem": [
+          250.93,
+          259.72
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 7885,
+      "clearedAlphaSum": 9508
+    },
+    "prepare.flat": {
+      "sourcePose": "castingStart/prepare.flat",
+      "scale": 0.5070028011204482,
+      "bounds": [
+        189,
+        101,
+        159,
+        182
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          226.09,
+          280
+        ],
+        "footFar": [
+          285.41,
+          278.99
+        ],
+        "hand": [
+          303.65999999999997,
+          163.9
+        ],
+        "wandTip": [
+          340.15999999999997,
+          156.8
+        ],
+        "hitCenter": [
+          253.97,
+          166.43
+        ],
+        "robeHem": [
+          251.44,
+          260.73
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 8956,
+      "clearedAlphaSum": 10635
+    },
+    "prepare.down-mid": {
+      "sourcePose": "castingStart/prepare.down-mid",
+      "scale": 0.5070028011204482,
+      "bounds": [
+        190,
+        102,
+        152,
+        181
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          226.09,
+          280
+        ],
+        "footFar": [
+          285.91,
+          279.49
+        ],
+        "hand": [
+          293.52,
+          178.09
+        ],
+        "wandTip": [
+          334.59000000000003,
+          189.75
+        ],
+        "hitCenter": [
+          253.97,
+          169.47
+        ],
+        "robeHem": [
+          250.93,
+          261.24
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 10486,
+      "clearedAlphaSum": 12353
+    },
+    "prepare.down": {
+      "sourcePose": "castingStart/prepare.down",
+      "scale": 0.5070028011204482,
+      "bounds": [
+        192,
+        101,
+        130,
+        182
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          227.61,
+          280
+        ],
+        "footFar": [
+          284.39,
+          278.99
+        ],
+        "hand": [
+          287.94,
+          189.25
+        ],
+        "wandTip": [
+          315.83,
+          225.75
+        ],
+        "hitCenter": [
+          255.49,
+          172.01
+        ],
+        "robeHem": [
+          251.94,
+          260.23
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 8062,
+      "clearedAlphaSum": 9357
+    },
+    "hold.up": {
+      "sourcePose": "castingStart/hold.up",
+      "scale": 0.5070028011204482,
+      "bounds": [
+        186,
+        82,
+        152,
+        201
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          227.61,
+          280
+        ],
+        "footFar": [
+          284.39,
+          278.99
+        ],
+        "hand": [
+          301.12,
+          140.57
+        ],
+        "wandTip": [
+          331.04,
+          101.53999999999999
+        ],
+        "hitCenter": [
+          247.89,
+          162.88
+        ],
+        "robeHem": [
+          243.83,
+          257.18
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 8229,
+      "clearedAlphaSum": 10685
+    },
+    "hold.up-mid": {
+      "sourcePose": "castingStart/hold.up-mid",
+      "scale": 0.5070028011204482,
+      "bounds": [
+        181,
+        93,
+        167,
+        191
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          227.61,
+          280
+        ],
+        "footFar": [
+          283.89,
+          278.48
+        ],
+        "hand": [
+          305.18,
+          148.18
+        ],
+        "wandTip": [
+          339.15,
+          125.87
+        ],
+        "hitCenter": [
+          249.41,
+          162.38
+        ],
+        "robeHem": [
+          244.34,
+          256.17
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 8701,
+      "clearedAlphaSum": 10726
+    },
+    "hold.flat": {
+      "sourcePose": "castingStart/hold.flat",
+      "scale": 0.5070028011204482,
+      "bounds": [
+        181,
+        94,
+        172,
+        190
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          227.61,
+          280
+        ],
+        "footFar": [
+          283.89,
+          278.48
+        ],
+        "hand": [
+          310.76,
+          159.84
+        ],
+        "wandTip": [
+          345.74,
+          156.8
+        ],
+        "hitCenter": [
+          249.92,
+          165.92000000000002
+        ],
+        "robeHem": [
+          244.34,
+          257.18
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 10226,
+      "clearedAlphaSum": 12390
+    },
+    "hold.down-mid": {
+      "sourcePose": "castingStart/hold.down-mid",
+      "scale": 0.5070028011204482,
+      "bounds": [
+        181,
+        93,
+        167,
+        191
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          227.61,
+          280
+        ],
+        "footFar": [
+          284.39,
+          278.48
+        ],
+        "hand": [
+          304.67,
+          168.97
+        ],
+        "wandTip": [
+          340.15999999999997,
+          180.12
+        ],
+        "hitCenter": [
+          251.44,
+          167.95
+        ],
+        "robeHem": [
+          246.87,
+          257.69
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 10044,
+      "clearedAlphaSum": 12183
+    },
+    "hold.down": {
+      "sourcePose": "castingStart/hold.down",
+      "scale": 0.5070028011204482,
+      "bounds": [
+        182,
+        93,
+        149,
+        190
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          227.1,
+          280
+        ],
+        "footFar": [
+          284.39,
+          278.48
+        ],
+        "hand": [
+          290.98,
+          179.61
+        ],
+        "wandTip": [
+          322.92,
+          214.09
+        ],
+        "hitCenter": [
+          251.94,
+          168.97
+        ],
+        "robeHem": [
+          245.86,
+          257.69
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 8533,
+      "clearedAlphaSum": 10616
+    },
+    "release.up": {
+      "sourcePose": "castingFinish/release.up",
+      "scale": 0.5070028011204482,
+      "bounds": [
+        161,
+        98,
+        178,
+        186
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          190.09,
+          280
+        ],
+        "footFar": [
+          321.4,
+          275.44
+        ],
+        "hand": [
+          292.5,
+          150.71
+        ],
+        "wandTip": [
+          331.04,
+          106.61000000000001
+        ],
+        "hitCenter": [
+          259.55,
+          168.45999999999998
+        ],
+        "robeHem": [
+          243.32,
+          261.75
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 9083,
+      "clearedAlphaSum": 11735
+    },
+    "release.up-mid": {
+      "sourcePose": "castingFinish/release.up-mid",
+      "scale": 0.5070028011204482,
+      "bounds": [
+        158,
+        106,
+        206,
+        177
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          186.54000000000002,
+          280
+        ],
+        "footFar": [
+          325.46,
+          274.93
+        ],
+        "hand": [
+          317.85,
+          154.26
+        ],
+        "wandTip": [
+          356.39,
+          127.38999999999999
+        ],
+        "hitCenter": [
+          265.63,
+          168.97
+        ],
+        "robeHem": [
+          247.89,
+          262.25
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 10396,
+      "clearedAlphaSum": 13000,
+      "discardedSourcePixels": 1786
+    },
+    "release.flat": {
+      "sourcePose": "castingFinish/release.flat",
+      "scale": 0.5070028011204482,
+      "bounds": [
+        154,
+        110,
+        214,
+        173
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          185.53,
+          280
+        ],
+        "footFar": [
+          326.47,
+          275.94
+        ],
+        "hand": [
+          327.49,
+          158.32
+        ],
+        "wandTip": [
+          358.40999999999997,
+          152.74
+        ],
+        "hitCenter": [
+          265.13,
+          172.01
+        ],
+        "robeHem": [
+          249.92,
+          259.72
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 9695,
+      "clearedAlphaSum": 12411,
+      "discardedSourcePixels": 1463
+    },
+    "release.down-mid": {
+      "sourcePose": "castingFinish/release.down-mid",
+      "scale": 0.5070028011204482,
+      "bounds": [
+        154,
+        110,
+        207,
+        173
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          184.01,
+          280
+        ],
+        "footFar": [
+          327.99,
+          275.44
+        ],
+        "hand": [
+          319.38,
+          169.47
+        ],
+        "wandTip": [
+          355.37,
+          182.15
+        ],
+        "hitCenter": [
+          263.1,
+          172.51999999999998
+        ],
+        "robeHem": [
+          251.94,
+          260.23
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 11137,
+      "clearedAlphaSum": 13569,
+      "discardedSourcePixels": 1511
+    },
+    "release.down": {
+      "sourcePose": "castingFinish/release.down",
+      "scale": 0.5070028011204482,
+      "bounds": [
+        152,
+        112,
+        197,
+        170
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          184.01,
+          280
+        ],
+        "footFar": [
+          327.99,
+          275.44
+        ],
+        "hand": [
+          316.84000000000003,
+          194.82
+        ],
+        "wandTip": [
+          342.19,
+          226.76
+        ],
+        "hitCenter": [
+          262.59,
+          175.05
+        ],
+        "robeHem": [
+          246.37,
+          262.76
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 8750,
+      "clearedAlphaSum": 11267,
+      "discardedSourcePixels": 334
+    },
+    "recover.up": {
+      "sourcePose": "castingFinish/recover.up",
+      "scale": 0.5070028011204482,
+      "bounds": [
+        171,
+        84,
+        145,
+        200
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          239.78,
+          280
+        ],
+        "footFar": [
+          272.22,
+          278.48
+        ],
+        "hand": [
+          281.86,
+          129.42
+        ],
+        "wandTip": [
+          309.74,
+          90.88999999999999
+        ],
+        "hitCenter": [
+          246.37,
+          153.76
+        ],
+        "robeHem": [
+          239.78,
+          256.17
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 9806,
+      "clearedAlphaSum": 12133
+    },
+    "recover.up-mid": {
+      "sourcePose": "castingFinish/recover.up-mid",
+      "scale": 0.5070028011204482,
+      "bounds": [
+        170,
+        90,
+        165,
+        193
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          242.31,
+          280
+        ],
+        "footFar": [
+          269.18,
+          277.46
+        ],
+        "hand": [
+          298.59000000000003,
+          142.1
+        ],
+        "wandTip": [
+          326.47,
+          118.77000000000001
+        ],
+        "hitCenter": [
+          248.9,
+          154.76999999999998
+        ],
+        "robeHem": [
+          241.8,
+          255.16
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 11455,
+      "clearedAlphaSum": 14031
+    },
+    "recover.flat": {
+      "sourcePose": "castingFinish/recover.flat",
+      "scale": 0.5070028011204482,
+      "bounds": [
+        172,
+        91,
+        170,
+        192
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          240.79,
+          280
+        ],
+        "footFar": [
+          270.7,
+          277.46
+        ],
+        "hand": [
+          297.57,
+          153.25
+        ],
+        "wandTip": [
+          334.59000000000003,
+          152.24
+        ],
+        "hitCenter": [
+          249.41,
+          156.8
+        ],
+        "robeHem": [
+          239.78,
+          256.17
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 9889,
+      "clearedAlphaSum": 12252
+    },
+    "recover.down-mid": {
+      "sourcePose": "castingFinish/recover.down-mid",
+      "scale": 0.5070028011204482,
+      "bounds": [
+        169,
+        95,
+        162,
+        189
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          241.3,
+          280
+        ],
+        "footFar": [
+          270.7,
+          277.46
+        ],
+        "hand": [
+          292,
+          163.39
+        ],
+        "wandTip": [
+          324.95,
+          179.11
+        ],
+        "hitCenter": [
+          247.38,
+          157.81
+        ],
+        "robeHem": [
+          241.3,
+          256.68
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 10861,
+      "clearedAlphaSum": 13457
+    },
+    "recover.down": {
+      "sourcePose": "castingFinish/recover.down",
+      "scale": 0.5070028011204482,
+      "bounds": [
+        181,
+        94,
+        150,
+        188
+      ],
+      "root": [
+        256,
+        280
+      ],
+      "sockets": {
+        "footNear": [
+          243.83,
+          280
+        ],
+        "footFar": [
+          267.66,
+          276.96
+        ],
+        "hand": [
+          300.62,
+          173.53
+        ],
+        "wandTip": [
+          323.43,
+          208.01
+        ],
+        "hitCenter": [
+          256.51,
+          159.32999999999998
+        ],
+        "robeHem": [
+          248.9,
+          257.69
+        ]
+      },
+      "clippedPixels": 0,
+      "clearedPixels": 9051,
+      "clearedAlphaSum": 11378
+    }
+  },
+  "motion": {
+    "frames": 292,
+    "uniqueFrames": 146,
+    "pages": 6,
+    "decodedBytes": 20004864,
+    "sourcePoses": [
+      "locomotion/idle",
+      "locomotion/idle.breathe",
+      "locomotion/walk.0",
+      "locomotion/walk.1",
+      "locomotion/walk.5",
+      "reactions/hurt.light",
+      "reactions/hurt.recover",
+      "reactions/hurt.heavy",
+      "reactions/interrupt",
+      "reactions/guard",
+      "reactions/defeat.kneel",
+      "reactions/defeat.fall",
+      "reactions/defeat.down",
+      "reactions/control.petrify",
+      "reactions/control.hang",
+      "reactions/control.dance",
+      "reactions/control.disarm",
+      "locomotion/walk.2",
+      "locomotion/walk.3",
+      "locomotion/walk.4",
+      "castingStart/hold.up",
+      "castingStart/prepare.up",
+      "castingFinish/release.up",
+      "castingFinish/recover.up",
+      "castingStart/hold.up-mid",
+      "castingStart/prepare.up-mid",
+      "castingFinish/release.up-mid",
+      "castingFinish/recover.up-mid",
+      "castingStart/hold.flat",
+      "castingStart/prepare.flat",
+      "castingFinish/release.flat",
+      "castingFinish/recover.flat",
+      "castingStart/hold.down-mid",
+      "castingStart/prepare.down-mid",
+      "castingFinish/release.down-mid",
+      "castingFinish/recover.down-mid",
+      "castingStart/hold.down",
+      "castingStart/prepare.down",
+      "castingFinish/release.down",
+      "castingFinish/recover.down"
+    ]
+  },
+  "contactSheetOrder": [
+    "idle",
+    "idle.breathe",
+    "walk.0",
+    "walk.1",
+    "walk.5",
+    "hurt.light",
+    "hurt.recover",
+    "hurt.heavy",
+    "interrupt",
+    "guard",
+    "control.petrify",
+    "control.hang",
+    "control.dance",
+    "control.disarm",
+    "defeat.kneel",
+    "defeat.fall",
+    "defeat.down",
+    "walk.2",
+    "walk.3",
+    "walk.4",
+    "prepare.up",
+    "prepare.up-mid",
+    "prepare.flat",
+    "prepare.down-mid",
+    "prepare.down",
+    "hold.up",
+    "hold.up-mid",
+    "hold.flat",
+    "hold.down-mid",
+    "hold.down",
+    "release.up",
+    "release.up-mid",
+    "release.flat",
+    "release.down-mid",
+    "release.down",
+    "recover.up",
+    "recover.up-mid",
+    "recover.flat",
+    "recover.down-mid",
+    "recover.down"
+  ]
+}

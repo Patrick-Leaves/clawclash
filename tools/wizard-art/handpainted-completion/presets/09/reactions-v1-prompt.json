@@ -1,0 +1,7 @@
+{
+  "file": "reactions-v1.png",
+  "source": "tools/wizard-art/handpainted-completion/presets/09/locomotion-v1.png",
+  "generatedImage": "exec-63adaec8-787d-4474-8c9d-bd914e775c3b.png",
+  "prompt": "Use case: transparent 2D fantasy battle sprites for Tide Witch, same white seashell hair ornament, deep navy braids, light teal wave embroidered layered robe, white wrist accessory and sea shell-pointed wand. Match the reference appearance and painterly cloth and metals precisely. Fully right facing in three quarter profile. Draw 12 independent full-body reaction sprites in an even 4-column by 3-row sheet. Row 1 light flinch, heavy backward knockback, regain balance, spell interruption curling in. Row 2 defensive brace without a shield object, rigid petrified stance with no stone, upright limp suspension (do not invert), awkward dance kick. Row 3 disarm, wand outside the open hand fully in tile; kneel; topple sideways; lie defeated on the side. No spell strokes or gore. The surrounding image is deliberately empty, true RGBA with alpha zero and broad invisible gutters. No scene, floor, gray-paper field, layout grid, labels, letters or obscuring effects. Fixed view, same suit, wand and proportions in all cells. Isolated full poses, visibly distinct anatomy, pose and folds.",
+  "sha256": "febdeac33d9561106ff17f25fcca04cd44c6312b2260ebf08e9e07c8f931dc52"
+}

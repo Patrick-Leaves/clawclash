@@ -1,0 +1,45 @@
+[
+  {
+    "file": "locomotion-v1.png",
+    "source": "tools/wizard-art/handpainted-sample/animation-source/wizard-locomotion-v2.png",
+    "generatedImage": "exec-69ce0248-7de6-41d3-92d7-f6f597867beb.png",
+    "prompt": "Game asset production, original transparent high-quality refined 2D fantasy game character sprite sheet for Dawn Monk. Reference art dictates camera, scale and hand-painted mature game-art finish only. Create this original character instead: An original mature lean human monk, warm brown skin and clean-shaven narrow thoughtful face, short chestnut hair under a warm ivory small round domed cloth cap with a gold band. Layered warm ivory cream scholar's chapel robe with antique gold woven hems and an obvious circular stylized sunrise sunburst embroidered on upper chest, slim silhouette with layered cream fabric, muted ocher lining, split skirt with clear tailored trouser legs, simple medium brown leather boots. Distinctive slender, short polished pale wood wand with a small bright matte antique-gold sun disc at tip, held right hand. Keep the same face, body height, fabrics and recognizable right-hand wand in every pose. Fixed right-facing view in a stable three-quarter side profile toward the opponent, all characters face right. Full complete isolated body from head to two clear boots and full wand with tip, no cropping. Landscape layout with strictly exactly 4 EVENLY spaced columns × 2 EVENLY spaced rows, no drawn cells. 8 separate independent painted key drawings in reading order: ready idle with soft knees; subtly shifted idle with different arm position; near-foot heel strike; near-foot compression and far heel lift; far leg passes with knee forward in swing; far-foot heel strike; far-foot compression with near heel lifting; near leg passes lifted and free elbow moves forward. Show each weight shift, waist/arm counterbalance and independent cloth folds. Light direction and fixed 3/4 camera stay consistent. Same baseline across each row, ample fully empty transparent padding on ALL four sides of every cell, no touching neighboring assets. Subtle antialias, rich painterly folds, believable layered material. True transparent alpha PNG; no ground, checker pattern, black/light background, tinted rectangles, shadow, halo, paint wash, magic effects, text, numbers, frames, lines, or reflected view.",
+    "sha256": "ef895f90e3f8e85da3071c1ac23a7824b5853c99fa8b10bf849a346ad0b76051"
+  },
+  {
+    "file": "parts-v1.png",
+    "source": "tools/wizard-art/handpainted-completion/presets/06/locomotion-v1.png",
+    "generatedImage": "exec-defbf749-7eef-4e0a-b650-32df0d5db4eb.png",
+    "prompt": "Game sprite parts for the same original Dawn Monk in the attached reference. Exactly 12 separate painted editable pieces, isolated in 4 even columns and 3 rows with wide transparent padding. Full true RGBA alpha-zero background, no checkerboard, no text or layout lines. Keep the reference's warm ivory woven cloth, gold trim, brown leather, clean-shaven face and the small round sunhead wand. Reading order: row one ivory domed soft cap with short chestnut hair; clean-shaven warm tan right-facing face; cream shoulder mantle with gold edge; cream upper robe torso with centered embroidered warm gold sunburst. Row two rear flowing cream and gold coat panel; front split cream long robe panel; folded wool sleeve with cuff; isolated right hand shaped to grip wand. Row three nearer cream trouser leg with brown boot; farther cream trouser leg with brown boot; complete slim pale wooden wand with circular sun-disc as reference; embroidered golden sun chest ornament on its own. Rich textured painterly hand-painted cutouts, each full piece separated by true transparent alpha gaps; no shadow or lights outside actual cutout.",
+    "sha256": "33222e68391ba1d325ab87c2559df3dea5f840369d5743dbf229b70a77b43084",
+    "transparentBackground": true,
+    "sourceSize": [
+      1448,
+      1086
+    ]
+  },
+  {
+    "file": "reactions-v1.png",
+    "source": "tools/wizard-art/handpainted-completion/presets/06/locomotion-v1.png",
+    "generatedImage": "exec-48fc35a5-6ec7-42e0-9583-05fd27785f4b.png",
+    "prompt": "Original production fantasy game sprites, refined natural and dark-ground-legible pained 2D finish. Reference defines the exact same identity. Dawn Monk is a lean handsome adult original fantasy monk with warm brown skin, a slim clean-shaven face, short dark chestnut hair under a small close-fitting ivory round-domed cloth cap with antique gold band. Flowing warm ivory cream layered scholar's robe, fine gold woven hems, prominent stylized golden sun at upper chest, split front and rear robe over fitted cream trousers, simple brown leather short boots. Small thin pale wooden rod with a gold small sun disc at tip, held right hand. Keep the exact consistent original figure, height, face, motifs and wand. Fixed right-facing 3/4 side profile. Each full-body silhouette has generous perfectly transparent alpha zero padding at all edges. Never crop soles or wand tip. Draw independently painted anatomy and fold variations. Native clear transparent RGBA PNG. No checkerboard, floor, shadow, background, spotlights, cell border, labels, frames, or magic effects. Exactly 12 independent separate full-body poses in a strict evenly spaced layout 4 columns × 3 rows. One entire figure per cell, head to boots. Large blank alpha margin everywhere. First row light impact shoulder flinch; heavy knockback recoil with chest leaning back, same hat stays on; recovery draws body upright; cast interrupted with right elbow retracted and left palm visible. Second row defensive braced crouch; petrified rigid upright with arms locked and same outfit, no stone or effects; upright levitation relaxed same pose but legs together and feet pointed down (do not invert); forced dancing with one knee lifted and counterbalance arms. Third row entirely disarmed with exact wand nearby on the right detached from open right hand; one-knee kneel; diagonal falling with limb reach and wind-swing clothing; defeated on side horizontally, arms and wand beside, no crop, fit entire final pose comfortably. Keep face, round warm ivory cap and gold chest sun identical, no props besides own wand, always clear transparent PNG.",
+    "sha256": "04c35e03e2e3818aaded0e12bcfe06e360725d50f6e3200d385a6b015d6f7f78",
+    "transparentBackground": true,
+    "sourceSize": [
+      1448,
+      1086
+    ]
+  },
+  {
+    "file": "casting-v1.png",
+    "source": "tools/wizard-art/handpainted-completion/presets/06/locomotion-v1.png",
+    "generatedImage": "exec-0472054e-6445-4978-8ff3-85ee21ad2b24.png",
+    "prompt": "Original production fantasy game sprites, refined natural and dark-ground-legible pained 2D finish. Reference defines the exact same identity. Dawn Monk is a lean handsome adult original fantasy monk with warm brown skin, a slim clean-shaven face, short dark chestnut hair under a small close-fitting ivory round-domed cloth cap with antique gold band. Flowing warm ivory cream layered scholar's robe, fine gold woven hems, prominent stylized golden sun at upper chest, split front and rear robe over fitted cream trousers, simple brown leather short boots. Small thin pale wooden rod with a gold small sun disc at tip, held right hand. Keep the exact consistent original figure, height, face, motifs and wand. Fixed right-facing 3/4 side profile. Each full-body silhouette has generous perfectly transparent alpha zero padding at all edges. Never crop soles or wand tip. Draw independently painted anatomy and fold variations. Native clear transparent RGBA PNG. No checkerboard, floor, shadow, background, spotlights, cell border, labels, frames, or magic effects. Make EXACTLY twenty separate full-body illustrations in a strict landscape sheet of 5 evenly spaced columns by 4 evenly spaced rows. Four rows respectively prepare, hold, release, and recover. Five fixed wand aim angles in EACH row: first column clearly +40 degrees up, second column +20 up, third rightward horizontal, fourth -20 down, fifth -40 down. For high overhead aims keep the figure small enough fitting entire arm and wand head comfortably with 12% margins. Wand appears slender and actually points in the appropriate direction, retained warm shiny sun-disc small tip. In row one gather with elbows conspicuously folded and wand pulled back close to shoulder or waist. Row two bring forearm forward, knees well-balanced, wand held on line before release. Row three lunge forward and extend whole arm long toward aim direction, shoulder and cloth follow, hips over front planted leg; all limbs and wand stay within cell. Row four lean backward with arm retreating in the same aim band and chest low. Do not depict any spell effect. True alpha 0 all around every individual character and good spacing at all borders.",
+    "sha256": "aa31e6ba01c5678a8035e17c1e042edf6b5a3fdeb9ea29536a63eaa2a44aa97b",
+    "transparentBackground": true,
+    "sourceSize": [
+      1402,
+      1122
+    ]
+  }
+]
