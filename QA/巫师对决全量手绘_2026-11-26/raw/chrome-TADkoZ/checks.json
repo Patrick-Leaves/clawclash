@@ -1,0 +1,35 @@
+{
+  "passed": 20,
+  "failed": 6,
+  "errors": [],
+  "smoke": false,
+  "chrome": "158.0.8127.38",
+  "failures": [
+    {
+      "name": "live-red 真实键盘输入释放 tickle 并绘制手绘",
+      "passed": false
+    },
+    {
+      "name": "live-red 真实键盘输入释放 impede 并绘制手绘",
+      "passed": false
+    },
+    {
+      "name": "live-red 真实键盘输入释放 silence 并绘制手绘",
+      "passed": false
+    },
+    {
+      "name": "live-red 真实键盘输入释放 shatter 并绘制手绘",
+      "passed": false
+    },
+    {
+      "name": "live-tide 真实键盘输入释放 shadowblade 并绘制手绘",
+      "passed": false
+    },
+    {
+      "name": "live-tide 真实键盘输入释放 hang 并绘制手绘",
+      "passed": false
+    }
+  ],
+  "replays": 0,
+  "screenshots": 2
+}

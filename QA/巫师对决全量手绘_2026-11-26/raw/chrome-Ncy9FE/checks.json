@@ -1,0 +1,29 @@
+{
+  "passed": 241,
+  "failed": 3,
+  "errors": [
+    {
+      "type": "case",
+      "scene": "disarm-clash",
+      "message": "page.goto: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:3005/g/wizard#leaderboard\", waiting until \"networkidle\"\u001b[22m\n"
+    }
+  ],
+  "smoke": false,
+  "chrome": "158.0.8127.38",
+  "failures": [
+    {
+      "name": "live-red 试玩画布绘制所选手绘外观 2",
+      "passed": false
+    },
+    {
+      "name": "live-tide 试玩画布绘制所选手绘外观 9",
+      "passed": false
+    },
+    {
+      "name": "页面与控制台无错误",
+      "passed": false
+    }
+  ],
+  "replays": 33,
+  "screenshots": 63
+}

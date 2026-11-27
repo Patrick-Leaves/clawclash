@@ -1,0 +1,47 @@
+{
+  "passed": 134,
+  "failed": 9,
+  "errors": [],
+  "smoke": false,
+  "chrome": "158.0.8127.38",
+  "failures": [
+    {
+      "name": "deer/form 实际画布绘制高质量手绘姿态",
+      "passed": false
+    },
+    {
+      "name": "deer/guard 实际画布绘制高质量手绘姿态",
+      "passed": false
+    },
+    {
+      "name": "deer/charge 实际画布绘制高质量手绘姿态",
+      "passed": false
+    },
+    {
+      "name": "deer/end 实际画布绘制高质量手绘姿态",
+      "passed": false
+    },
+    {
+      "name": "deer-exhausted/intercept 实际画布绘制高质量手绘姿态",
+      "passed": false
+    },
+    {
+      "name": "deer-exhausted/hit 实际画布绘制高质量手绘姿态",
+      "passed": false
+    },
+    {
+      "name": "deer-exhausted/exhaust 实际画布绘制高质量手绘姿态",
+      "passed": false
+    },
+    {
+      "name": "deer-exhausted/exhaust-end 实际画布绘制高质量手绘姿态",
+      "passed": false
+    },
+    {
+      "name": "live-preset-03 真实键盘输入释放 guardian/deer 并绘制手绘",
+      "passed": false
+    }
+  ],
+  "replays": 12,
+  "screenshots": 30
+}
