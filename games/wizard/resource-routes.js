@@ -49,7 +49,10 @@ function mountResourceRoutes(route){
   const root = path.resolve(__dirname, 'public/resources', version);
   const whitelist = JSON.parse(fs.readFileSync(path.join(root, 'http-whitelist.json'), 'utf8'));
   if (whitelist.version !== version || fs.realpathSync(root) !== root) throw Error('Invalid registered resource version root');
-  versions.set(version, {root, whitelist, stages});
+  const groups = Object.keys(resources.groups);
+  const paintedPngCache = groups.length > 0 && groups.every(group => group.startsWith('handpainted-')) &&
+    Object.keys(resources.staticImages).length === 0;
+  versions.set(version, {root, whitelist, stages, paintedPngCache});
  }
  route('GET', /^\/games\/wizard\/resources\/([a-z0-9-]+)\/stages\/([a-z0-9_-]+)\/([a-z0-9_-]+)\.json$/,
   (req, res, match) => sendStage(req, res, match, versions));
@@ -62,7 +65,9 @@ function mountResourceRoutes(route){
   try{
    const stat=fs.lstatSync(target);if(!stat.isFile()||stat.isSymbolicLink()||fs.realpathSync(target)!==target)return denied();
    const bytes=fs.readFileSync(target);if(bytes.length!==spec.fileBytes||crypto.createHash('sha256').update(bytes).digest('hex')!==spec.sha256)return denied();
-   res.writeHead(200,{'Content-Type':m[2].endsWith('.json')?'application/json; charset=utf-8':'image/png','Content-Length':bytes.length,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(bytes);
+   const manifest = m[2].endsWith('.json');
+   const cacheControl = !manifest && bundle.paintedPngCache ? 'private, max-age=300' : 'no-store';
+   res.writeHead(200,{'Content-Type':manifest?'application/json; charset=utf-8':'image/png','Content-Length':bytes.length,'Cache-Control':cacheControl,'X-Content-Type-Options':'nosniff'});res.end(bytes);
   }catch{return denied();}
  });
 }

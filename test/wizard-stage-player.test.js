@@ -11,7 +11,7 @@ const index = require('../games/wizard/public/resource-index');
 const publicRoot = path.join(__dirname, '../games/wizard/public');
 const qualified = (type, id, stage) => 'pixel-' + type + '-' + id + '/' + stage;
 
-function fixture({beforeRead, limit = 3000, loader = streamed} = {}) {
+function fixture({beforeRead, limit = 3000, loader = streamed, paintedSpell = null} = {}) {
   const requests = [], packets = new Map();
   const stageIndex = {version: index.version, metadataBounds: {indexBytes: 5000}, groups: {}};
   const read = spec => JSON.parse(fs.readFileSync(path.join(publicRoot, spec.url.substring('/games/wizard/'.length))));
@@ -29,13 +29,24 @@ function fixture({beforeRead, limit = 3000, loader = streamed} = {}) {
     }
     stageIndex.groups[id] = {stages, bodyBounds: {left: -30, right: 30, top: -50, bottom: 3}};
   }
-  const request = {artStyle: 'pixel', resourceIndex: index,
+  let resourceIndex = index, paintedPack;
+  if (paintedSpell) {
+    const {resources, stages} = paintedSpell === 'frost'
+      ? require('../games/wizard/public/handpainted-samples-index')
+      : {resources: index, stages: require('../games/wizard/public/stage-index')};
+    const group = 'handpainted-spell-' + paintedSpell;
+    resourceIndex = {...index, groups: {...index.groups, [group]: resources.groups[group]}};
+    stageIndex.groups[group] = stages.groups[group];
+    paintedPack = fs.readFileSync(path.join(publicRoot, 'resources', stages.pack));
+  }
+  const request = {artStyle: paintedSpell ? 'handpainted' : 'pixel', resourceIndex,
     appearances: {a: {kind: 'preset', preset: 1, guardian: 'deer'}, b: {kind: 'preset', preset: 1}},
-    spells: {a: ['stun', 'shield', 'guardian'], b: ['stun']}};
+    spells: paintedSpell ? {a: [paintedSpell], b: [paintedSpell]} : {a: ['stun', 'shield', 'guardian'], b: ['stun']}};
   const open = () => loader.prepare(request, {stageIndex, stageCacheBytes: limit,
     async loadJson(spec, opts) {
       requests.push(spec.url);
       await beforeRead?.(spec, opts);
+      if (paintedPack && spec.offset != null) return JSON.parse(paintedPack.subarray(spec.offset, spec.offset + spec.fileBytes));
       return packets.get(spec.url) || read(spec);
     },
     async loadImage(spec) { return {width: spec.size[0], height: spec.size[1], close() {}}; },
@@ -43,6 +54,82 @@ function fixture({beforeRead, limit = 3000, loader = streamed} = {}) {
   return {open, requests};
 }
 const effects = (...entries) => ({fx: entries.map(([spell, stage]) => ({spell, stage}))});
+
+function frostFrame(casting = null) {
+  return {
+    ...effects(...(casting ? [['frost', 'cast']] : [])),
+    actors: {a: {casting}, b: {casting: null}},
+    view: {game: {spellbook: {frost: {type: 'proj'}}}},
+  };
+}
+
+const frostChant = {spell: 'frost', castId: 1, releaseIn: 0.2};
+const frostFlight = /handpainted-spell-frost\/flight\.json$/;
+
+test('live hand-painted chant lookahead prepares the flight manifest before release', async t => {
+  const f = fixture({limit: null, paintedSpell: 'frost'}), s = await f.open();
+  t.after(() => s.destroy());
+  const casting = frostFrame(frostChant);
+  assert.equal((await s.prepareFrame(casting)).status, 'resample');
+  assert.ok(s.commitFrame(await s.prepareFrame(casting)));
+  const before = f.requests.length;
+  await s.prefetch(() => casting);
+  assert.equal(f.requests.length, before);
+
+  await s.prefetch(() => casting, {chantStages: true});
+  const staged = f.requests.slice(before);
+  assert.equal(staged.length, 1, 'the visible chant should prompt one manifest read');
+  assert.match(staged[0], frostFlight);
+  assert.equal((await s.prepareFrame(effects(['frost', 'flight']))).status, 'ready');
+  assert.equal(f.requests.length, before + 1);
+});
+
+test('blast chant lookahead warms the flight manifest needed by the released zone', async t => {
+  const f = fixture({limit: null, paintedSpell: 'blast'}), s = await f.open();
+  t.after(() => s.destroy());
+  const casting = {
+    ...effects(['blast', 'cast']),
+    actors: {a: {casting: {spell: 'blast', castId: 1, releaseIn: 0.2}}},
+    view: {game: {spellbook: {blast: {type: 'area'}}}},
+  };
+  assert.equal((await s.prepareFrame(casting)).status, 'resample');
+  assert.ok(s.commitFrame(await s.prepareFrame(casting)));
+  const before = f.requests.length;
+  assert.ok(await s.prefetch(() => casting, {chantStages: true}));
+  const staged = f.requests.slice(before);
+  assert.equal(staged.length, 1);
+  assert.match(staged[0], /handpainted-spell-blast\/flight\.json$/);
+  const released = {view: {game: {zones: [{spell: 'blast'}]}}};
+  assert.equal((await s.prepareFrame(released)).status, 'ready');
+  assert.equal(f.requests.length, before + 1);
+});
+
+test('a hot frame that interrupts a chant cancels its unneeded manifest read', async t => {
+  let finish, readSignal, onStart;
+  const started = new Promise(resolve => { onStart = resolve; });
+  const f = fixture({limit: null, paintedSpell: 'frost', beforeRead(spec, {signal}) {
+    if (!frostFlight.test(spec.url)) return;
+    readSignal = signal;
+    return new Promise(resolve => {
+      finish = resolve;
+      onStart(true);
+    });
+  }});
+  const s = await f.open();
+  t.after(() => { s.destroy(); finish?.(); });
+  const casting = frostFrame(frostChant);
+  assert.equal((await s.prepareFrame(casting)).status, 'resample');
+  assert.ok(s.commitFrame(await s.prepareFrame(casting)));
+
+  const warming = s.prefetch(() => casting, {chantStages: true});
+  assert.equal(await Promise.race([started, warming.then(() => false)]), true, 'flight read should begin');
+  assert.ok(s.commitFrame(s.acquireReady(frostFrame())));
+  assert.equal(readSignal.aborted, true);
+  finish();
+  await warming;
+  assert.equal(s.spells.frost.stages.has('flight'), false);
+  assert.equal(s.faults.length, 0);
+});
 
 test('stage cache defaults to the raised 2 MiB ceiling and rejects one byte more', async () => {
   const roomy = await fixture({limit: null}).open();

@@ -1,6 +1,7 @@
 (function(r,f){if(typeof module==='object'&&module.exports)module.exports=f(globalThis);else r.WizardBoundedTransport=f(r);})(typeof globalThis!=='undefined'?globalThis:this,function(root){
  'use strict';
  const CAP=2097152;
+ const RUNTIME_PNG=/^\/games\/wizard\/resources\/runtime-v1-[a-f0-9]{64}\/frames\/f-\d+x\d+-[a-f0-9]{64}\.png$/;
  function aborted(){return Object.assign(new Error('Resource request aborted'),{name:'AbortError'});}
  function createTransport(options={}){
   const fetcher=options.fetch||root.fetch?.bind(root),bitmap=options.createImageBitmap||root.createImageBitmap?.bind(root);
@@ -48,11 +49,11 @@
     pump();
    });
   }
-  async function read(spec,signal){
+  async function read(spec,signal,cache='no-store'){
    if(signal.aborted)throw aborted();if(typeof fetcher!=='function')throw Error('Fetch unavailable');
    let response,reader,bytes=new Uint8Array(spec.fileBytes),chunk=null;let used=0,complete=false;
    try{
-    response=await fetcher(spec.url,{signal,cache:'no-store',credentials:'same-origin'});if(signal.aborted)throw aborted();if(!response.ok)throw Error('Resource HTTP '+response.status+': '+spec.url);
+    response=await fetcher(spec.url,{signal,cache,credentials:'same-origin'});if(signal.aborted)throw aborted();if(!response.ok)throw Error('Resource HTTP '+response.status+': '+spec.url);
     const length=response.headers.get('content-length');if(length!==null&&(!/^\d+$/.test(length)||Number(length)>spec.fileBytes))throw Error('Response length exceeds file bound');
     if(!response.body?.getReader)throw Error('Bounded readable stream required');reader=response.body.getReader();
     for(;;){const item=await reader.read();if(item.done){complete=true;break;}chunk=item.value;if(!(chunk instanceof Uint8Array))throw Error('Invalid response chunk');receivedBytes+=chunk.byteLength;
@@ -66,7 +67,8 @@
   async function decodeImage(spec, signal) {
    let bytes = null, blob = null, image = null;
    try {
-    const result = await read(spec, signal);
+    const useCache = spec.cacheValidatedPng === true && RUNTIME_PNG.test(spec.url) && /^[a-f0-9]{64}$/.test(spec.sha256);
+    const result = await read(spec, signal, useCache ? 'default' : 'no-store');
     bytes = result.bytes;
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     const signature = [137,80,78,71,13,10,26,10];

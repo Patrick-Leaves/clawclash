@@ -13,6 +13,8 @@
   if (stageIndex && (stageIndex.version !== index.version || !stageIndex.groups)) throw Error('Incompatible stage index version');
   const stageLimit = options.stageCacheBytes ?? STAGE_CACHE_BYTES;
   if (!boundValue(stageLimit) || stageLimit > STAGE_CACHE_BYTES) throw Error('Invalid stage cache capacity');
+  const reusePaintedPng = options.reusePaintedPng === true && request.artStyle === 'handpainted' && request.quality !== 'low';
+  const mixedBundle = '/games/wizard/resources/' + index.version + '/';
   // Iteration order is least recently used first. Bytes include unpublished
   // decoded slices and the one in-flight decode, even while it is cancelling.
   const stageEntries = new Map(), stagePages = new Map();
@@ -221,8 +223,13 @@
   observeMetadataPeak();
   function staticSpec(url){const descriptor=index.staticImages[url];if(!descriptor)throw Error('Missing registered static image metadata: '+url);return descriptor;}
   function withInputBound(spec) {
-   return spec.inputBound && spec.compressedBytes !== spec.inputBound
-     ? Object.freeze({ ...spec, compressedBytes: spec.inputBound }) : spec;
+   const compressedBytes = spec.inputBound ?? spec.compressedBytes;
+   // The mixed bundle keeps the old path. For other versioned PNGs the
+   // server decides cache eligibility from its registered hand-painted bundles.
+   const cacheValidatedPng = reusePaintedPng && spec.url.startsWith('/games/wizard/resources/runtime-v1-') &&
+     !spec.url.startsWith(mixedBundle);
+   if (cacheValidatedPng) return Object.freeze({ ...spec, compressedBytes, cacheValidatedPng });
+   return compressedBytes !== spec.compressedBytes ? Object.freeze({ ...spec, compressedBytes }) : spec;
   }
   function collectFrameImages(frame){
    check();const staticImages=[],compatibilityImages=[];
@@ -299,19 +306,24 @@
     work.external?.removeEventListener('abort', work.abort);
     if (pending === work) pending = null;
   }
+  function stageTarget(type, id, stage) {
+    const state = groups.get(type + ':' + id);
+    if (!state?.stages || !stage) return null;
+    const spec = stageIndex.groups[state.group].stages[stage];
+    return spec ? {key: state.group + '/' + stage, state, stage, spec} : null;
+  }
+  function zoneStage(spell) {
+    return spell === 'blast' ? 'flight' : 'status';
+  }
   function wantedStages(frame) {
     const wanted = new Map();
     function add(type, id, stage) {
-      const state = groups.get(type + ':' + id);
-      if (!state?.stages || !stage) return;
-      const spec = stageIndex.groups[state.group].stages[stage];
-      if (!spec) return; // This identity has no animation for that rule stage.
-      const key = state.group + '/' + stage;
-      wanted.set(key, {key, state, stage, spec});
+      const target = stageTarget(type, id, stage);
+      if (target) wanted.set(target.key, target);
     }
     const game = frame.view?.game;
     for (const item of game?.projectiles || []) add('spell', item.spell, 'flight');
-    for (const item of game?.zones || []) add('spell', item.spell, item.spell === 'blast' ? 'flight' : 'status');
+    for (const item of game?.zones || []) add('spell', item.spell, zoneStage(item.spell));
     for (const item of game?.guardians || []) add('guardian', item.guardianId, item.state);
     for (const item of frame.fx || []) if (item.stage && !item.replacedBySpell) add('spell', item.spell, item.stage);
     return wanted;
@@ -527,6 +539,12 @@
     // finish when playback stops, without starting another speculative item.
     if (force || !pending?.wanted?.has(speculation.stageKey)) speculation.controller.abort();
   }
+  function cancelInterruptedChant(frame, wanted) {
+    const chant = speculation?.chant;
+    if (!chant || wanted.has(speculation.stageKey)) return;
+    const casting = frame.actors?.[chant.seat]?.casting;
+    if (casting?.castId !== chant.castId || casting.spell !== chant.spell) cancelPrefetch();
+  }
   function transportIdle() {
     const {activeLoads, queued} = transport.snapshot();
     return activeLoads === 0 && queued === 0;
@@ -558,12 +576,32 @@
       add(item, group?.stages?.get(stage) || group?.manifest, stage);
     }
     const game = frame.view?.game;
+    for (const item of game?.guardians || []) {
+      const { guardianId, state } = item;
+      const group = selection.guardians[guardianId];
+      add(item, group?.stages?.get(state) || group?.manifest, state);
+    }
     for (const item of game?.projectiles || []) spell(item, 'flight');
-    for (const item of game?.zones || []) spell(item, item.spell === 'blast' ? 'flight' : 'status');
+    for (const item of game?.zones || []) spell(item, zoneStage(item.spell));
     for (const item of frame.fx || []) if (item.stage && !item.replacedBySpell) spell(item, item.stage);
     return next;
   }
-  async function prefetch(sampleFuture, { adjacentPoses = false } = {}) {
+  function nextChantStage(frame) {
+    let next = null;
+    for (const seat of ['a', 'b']) {
+      const casting = frame.actors?.[seat]?.casting;
+      if (casting?.castId == null || !(casting.releaseIn > 0) ||
+        (next && next.releaseIn <= casting.releaseIn)) continue;
+      const type = frame.view?.game?.spellbook?.[casting.spell]?.type;
+      const stage = type === 'area' ? zoneStage(casting.spell) : ['proj', 'beam', 'cone'].includes(type) ? 'flight' : null;
+      if (!stage) continue;
+      const target = stageTarget('spell', casting.spell, stage);
+      if (!target?.state.group.startsWith('handpainted-') || stageEntries.has(target.key)) continue;
+      next = {target, seat, castId: casting.castId, spell: casting.spell, releaseIn: casting.releaseIn};
+    }
+    return next;
+  }
+  async function prefetch(sampleFuture, { adjacentPoses = false, chantStages = false } = {}) {
     if (!canPrefetch()) return false;
     const work = {speculative: true, controller: new AbortController(), revision: selection.revision, stageKey: null};
     work.yieldForForeground = () => {
@@ -587,6 +625,18 @@
       }
       if (!canStart()) return false;
       if (missing.length) frame = sampleFuture();
+      if (chantStages && selection.artStyle === 'handpainted' && selection.runtimeQuality === 'high') {
+        const chant = nextChantStage(frame);
+        if (chant) {
+          const {target, seat, castId, spell} = chant;
+          const wanted = new Map([[target.key, target]]);
+          if (stageBytes + planStages(wanted).peakGrowth <= stageLimit - STAGE_PREFETCH_HEADROOM) {
+            work.stageKey = target.key;
+            work.chant = {seat, castId, spell};
+            return await fillStages(wanted, work);
+          }
+        }
+      }
       const specs = collectFrameImages(frame);
       if (adjacentPoses) specs.push(...nextPoseImages(frame));
       return await pool.prefetch(specs, {
@@ -634,6 +684,7 @@
     try {
       if (stageIndex) {
         const wanted = wantedStages(frame);
+        cancelInterruptedChant(frame, wanted);
         if ([...wanted.keys()].some(key => !stageEntries.has(key))) return null;
         touchStages(wanted);
       }

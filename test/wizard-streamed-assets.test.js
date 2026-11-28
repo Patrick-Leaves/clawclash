@@ -52,6 +52,38 @@ test('live lookahead warms the next pose without replacing the visible pose', as
   assert.deepEqual(loads.filter(url => url === next.url), [next.url]);
 });
 
+test('live lookahead loads a guardian’s next pose from the current phase', async t => {
+  const loads = [];
+  const stageIndex = require('../games/wizard/public/stage-index');
+  const { loadJson } = disk();
+  const pack = fs.readFileSync(path.join(__dirname, '../games/wizard/public/resources', stageIndex.pack));
+  const selection = await api().prepare(indexed(), {
+    stageIndex,
+    loadJson: spec => spec.offset == null ? loadJson(spec) : JSON.parse(pack.subarray(spec.offset, spec.offset + spec.fileBytes)),
+    loadImage: async spec => { loads.push(spec.url); return image(spec); },
+  });
+  t.after(() => selection.destroy());
+  const frame = sample(selection);
+  const guardian = { guardianId: 'deer', state: 'guard', ownerSeat: 'a' };
+  frame.view.game.guardians.push(guardian);
+  assert.equal((await selection.prepareFrame(frame)).status, 'resample');
+  const manifest = selection.guardians.deer.stages.get('guard');
+  const frames = manifest.clips.guard.frames;
+  const nextIndex = frames.findIndex((next, index) => index > 0 &&
+    manifest.frames[next.id].page !== manifest.frames[frames[index - 1].id].page);
+  assert.ok(nextIndex > 0, 'fixture needs distinct consecutive guardian images');
+  const transition = frames.slice(0, nextIndex).reduce((time, pose) => time + pose.durationMs, 0);
+  guardian.motion = visual.sampleMotionFrame(manifest, 'guard', transition - 1);
+  const next = visual.sampleMotionFrame(manifest, 'guard', transition);
+  assert.ok(selection.commitFrame(await selection.prepareFrame(frame)));
+  assert.ok(!loads.includes(next.url));
+  assert.equal(await selection.prefetch(() => frame, { adjacentPoses: true }), true);
+  assert.ok(selection.images.has(guardian.motion.url));
+  guardian.motion = next;
+  assert.ok(selection.commitFrame(selection.acquireReady(frame)));
+  assert.equal(loads.filter(url => url === next.url).length, 1);
+});
+
 test('warm frame handoffs read the image byte counter without copying pool diagnostics', async () => {
   const pool = require('../games/wizard/public/frame-residency').createPool({ loadImage: async spec => image(spec) });
   const selection = await api().prepare(indexed(), { ...disk(), pool });
@@ -161,6 +193,58 @@ test('visible stage JSON preempts an unrelated speculative PNG at the shared inp
 });
 const pngBytes=()=>new Uint8Array(fs.readFileSync(path.join(__dirname,'../games/wizard/public/sprites/wizard-01.png')));
 function descriptor(bytes,id='/png'){return {url:id,size:[128,48],fileBytes:bytes.length,compressedBytes:bytes.length*3+65536};}
+test('opted-in runtime PNGs can use browser cache while retaining input validation', async t => {
+  const bytes = pngBytes();
+  const url = '/games/wizard/resources/runtime-v1-' + 'a'.repeat(64) + '/frames/f-128x48-' + 'b'.repeat(64) + '.png';
+  const sha256 = require('node:crypto').createHash('sha256').update(bytes).digest('hex');
+  const requested = [];
+  let corrupt = false;
+  let decodes = 0;
+  const transport = createTransport({
+    async fetch(path, { cache }) {
+      requested.push(cache);
+      return new Response(path.endsWith('.json') ? '{}' : corrupt ? new Uint8Array(bytes.length) : bytes);
+    },
+    createImageBitmap: async () => {
+      decodes++;
+      return image(descriptor(bytes));
+    },
+  });
+  t.after(() => transport.destroy());
+  const spec = { ...descriptor(bytes, url), sha256, cacheValidatedPng: true };
+  await transport.loadImage(spec);
+  await transport.loadImage({ ...spec, cacheValidatedPng: false });
+  await transport.loadImage({ ...spec, url: '/games/wizard/sprites/wizard-01.png' });
+  await transport.loadImage({ ...spec, sha256: undefined });
+  await transport.loadJson({ url: '/phase.json', fileBytes: 2, inputBound: 65542, cacheValidatedPng: true });
+  corrupt = true;
+  await assert.rejects(transport.loadImage(spec), /SHA256 mismatch/);
+  assert.deepEqual(requested, ['default', 'no-store', 'no-store', 'no-store', 'no-store', 'default']);
+  assert.equal(decodes, 4);
+});
+
+test('high-quality painted live selection marks versioned image requests without copying its manifest pages', async t => {
+  const base = require('../games/wizard/public/resource-index');
+  const { resources } = require('../games/wizard/public/handpainted-completion-presets-index');
+  const live = indexed();
+  live.appearances.a.preset = 8;
+  live.resourceIndex = { ...base, groups: { ...base.groups, ...resources.groups } };
+  const loaded = [];
+  const selection = await api().prepare(live, {
+    ...disk(), reusePaintedPng: true,
+    loadImage: async spec => { loaded.push(spec); return image(spec); },
+  });
+  t.after(() => selection.destroy());
+  const manifest = selection.actors.a.manifest;
+  assert.ok(Object.isFrozen(manifest) && Object.isFrozen(manifest.pages[0]));
+  assert.equal(manifest.pages[0].cacheValidatedPng, undefined);
+  assert.ok(selection.commitFrame(await selection.prepareFrame(sample(selection))));
+  const painted = loaded.filter(spec => spec.url.includes(resources.version));
+  assert.ok(painted.length > 0);
+  assert.ok(painted.every(spec => spec.cacheValidatedPng === true));
+  assert.ok(loaded.filter(spec => !spec.url.includes(resources.version)).every(spec => !spec.cacheValidatedPng));
+});
+
 test('transport globally gates JSON/PNG together to two concurrent requests and includes copies in 2MiB reservations',async()=>{
  const bytes=pngBytes(),started=[],complete=[];const transport=createTransport({fetch:async url=>{started.push(url);await new Promise(r=>complete.push(r));return new Response(bytes);},createImageBitmap:async()=>({width:128,height:48,close(){}})});
  const jobs=[1,2,3].map(n=>transport.loadImage(descriptor(bytes,'/p'+n)));await turn();assert.equal(started.length,2);assert.equal(transport.snapshot().activeLoads,2);assert.equal(transport.snapshot().inputBytes,descriptor(bytes).compressedBytes*2);complete.shift()();await jobs[0];await turn();assert.equal(started.length,3);for(const done of complete)done();await Promise.all(jobs);await turn();assert.equal(transport.snapshot().inputBytes,0);assert.equal(transport.snapshot().peakActive,2);assert.ok(transport.snapshot().peakInputBytes<=2097152);transport.destroy();

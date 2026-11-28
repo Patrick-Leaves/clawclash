@@ -2585,7 +2585,7 @@
         const bucket = Math.floor(position.mediaMs / 40);
         if (pendingPlay && selection?.artStyle === 'handpainted' && bucket !== prefetchBucket && selection.canPrefetch?.()) {
           prefetchBucket = bucket;
-          void selection.prefetch(() => sample, { adjacentPoses: true });
+          void selection.prefetch(() => sample, { adjacentPoses: true, chantStages: quality === 'high' });
         }
         const outcomeReady = outcomeMediaMs == null ? position.sceneMs >= st.tick * 100 : position.mediaMs >= outcomeMediaMs;
         if (st.over && !outcomeSent && outcomeReady) {
@@ -2633,7 +2633,9 @@
     }
     if (root.document?.addEventListener) root.document.addEventListener('visibilitychange', visibilityChanged);
     root.WizardAssets.prepare({ appearances, spells: { a: mySpells, b: bot.spells }, quality, artStyle,
-      budgetTier: opts?.budgetTier || hooks.budgetTier, motionManifest: root.WizardMotion }, assetOptions(hooks, controller)).then(assets => {
+      budgetTier: opts?.budgetTier || hooks.budgetTier, motionManifest: root.WizardMotion }, {
+      ...assetOptions(hooks, controller), reusePaintedPng: true,
+    }).then(assets => {
       if (destroyed) { assets.release(); return; }
       selection = assets;
       frames.loaded(assets);

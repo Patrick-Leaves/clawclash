@@ -17,6 +17,48 @@ test('raw HTTP rejects encoded paths/backslashes/traversal and unregistered othe
  assert.equal((await fetch(s.base+Object.values(index.groups)[0].url,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).status,404);
 });
 
+test('only registered PNGs from the five handpainted-only versions permit a short private cache', async t => {
+  const { decode } = require('../games/wizard/public/resource-codec');
+  const mixed = require('../games/wizard/public/resource-index');
+  const app = await startApp(t);
+  const fixtures = [
+    [require('../games/wizard/public/handpainted-samples-index'), 'private, max-age=300'],
+    [require('../games/wizard/public/handpainted-expansion-index'), 'private, max-age=300'],
+    [require('../games/wizard/public/handpainted-completion-spells-index'), 'private, max-age=300'],
+    [require('../games/wizard/public/handpainted-completion-guardians-index'), 'private, max-age=300'],
+    [require('../games/wizard/public/handpainted-completion-presets-index'), 'private, max-age=300'],
+    [{ resources: mixed, stages: require('../games/wizard/public/stage-index') }, 'no-store'],
+  ];
+  for (const [{ resources, stages }, imagePolicy] of fixtures) {
+    const group = Object.values(resources.groups)[0];
+    const manifest = await fetch(app.base + group.url);
+    assert.equal(manifest.status, 200, group.url);
+    assert.equal(manifest.headers.get('cache-control'), 'no-store', group.url);
+    const { pages } = decode(await manifest.json());
+    const { url, fileBytes, sha256 } = pages[0];
+    const image = await fetch(app.base + url);
+    assert.equal(image.status, 200, url);
+    assert.equal(image.headers.get('cache-control'), imagePolicy, url);
+    assert.equal(image.headers.get('content-type'), 'image/png', url);
+    const bytes = Buffer.from(await image.arrayBuffer());
+    assert.equal(bytes.length, fileBytes, url);
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), sha256, url);
+
+    const stage = Object.values(stages.groups).flatMap(group => Object.values(group.stages))[0];
+    if (stage) {
+      const response = await fetch(app.base + stage.url);
+      assert.equal(response.status, 200, stage.url);
+      assert.equal(response.headers.get('cache-control'), 'no-store', stage.url);
+      await response.arrayBuffer();
+    }
+    const missingUrl = url.replace(/-[a-f0-9]{64}\.png$/, '-' + '0'.repeat(64) + '.png');
+    const missing = await fetch(app.base + missingUrl);
+    assert.equal(missing.status, 404, missingUrl);
+    assert.equal(missing.headers.get('cache-control'), 'no-store', missingUrl);
+    await missing.text();
+  }
+});
+
 test('second handpainted batch has only its three spells and serves the exact registered stages and images', async t => {
   const { resources, stages } = require('../games/wizard/public/handpainted-expansion-index');
   const originals = require('../games/wizard/public/handpainted-samples-index').resources;
@@ -30,11 +72,11 @@ test('second handpainted batch has only its three spells and serves the exact re
   assert.deepEqual(Object.keys(stages.groups).sort(), Object.keys(resources.groups).sort());
   assert.deepEqual(resources.staticImages, {});
   const app = await startApp(t);
-  async function fetchRegistered(spec, contentType) {
+  async function fetchRegistered(spec, contentType, cacheControl = 'no-store') {
     const response = await fetch(app.base + spec.url);
     assert.equal(response.status, 200, spec.url);
     assert.match(response.headers.get('content-type'), contentType);
-    assert.equal(response.headers.get('cache-control'), 'no-store');
+    assert.equal(response.headers.get('cache-control'), cacheControl);
     const bytes = Buffer.from(await response.arrayBuffer());
     assert.equal(bytes.length, spec.fileBytes);
     assert.equal(createHash('sha256').update(bytes).digest('hex'), spec.sha256);
@@ -61,7 +103,7 @@ test('second handpainted batch has only its three spells and serves the exact re
       assert.equal(single.audit.stage, phase);
       assert.deepEqual(single.clips[phase], full.clips[phase]);
     }
-    await fetchRegistered(full.pages[0], /image\/png/);
+    await fetchRegistered(full.pages[0], /image\/png/, 'private, max-age=300');
   }
   const prefix = '/games/wizard/resources/' + resources.version;
   assert.equal((await fetch(app.base + prefix + '/groups/handpainted-spell-stun.json')).status, 404);
