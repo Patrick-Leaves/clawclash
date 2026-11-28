@@ -9,8 +9,7 @@ const { gzipSync } = require('node:zlib');
 const { chromium } = require(process.env.WIZARD_PLAYWRIGHT || 'C:/Users/Patri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const completion = process.argv.includes('--completion-full-art');
 const completionDir = '../../巫师对决全量手绘_2026-11-26/';
-const startApp = completion ? require(completionDir + 'performance-service.cjs').startLoopbackApp : require('../../../test/helpers/app').startApp;
-const { install, openPage, setDenseOpponent, snapshotLive, verifyRelease, report, liveActions, liveSpells, liveOpponentSpells } =
+const { startApp, openBrowserImageCache, install, openPage, setDenseOpponent, snapshotLive, verifyRelease, report, liveActions, liveSpells, liveOpponentSpells } =
   require('../../巫师对决资源返修_2026-11-17/chrome-streamed-player.cjs');
 const { attachLiveFixture } = require('./fixture.cjs');
 
@@ -88,9 +87,11 @@ async function prepareGame(page, style) {
   await page.evaluate(() => document.activeElement?.blur());
 }
 
-async function playGame(page, row) {
+async function playGame(page, row, cache) {
   const game = {};
   row.games.push(game);
+  const gameLabel = 'game-' + row.games.length;
+  cache?.checkpoint(gameLabel + '-before');
   game.driverStart = clock();
   await page.locator('#wzStartBtn').click();
   await page.evaluate(() => document.activeElement?.blur());
@@ -125,6 +126,7 @@ async function playGame(page, row) {
   assert.deepEqual(game.result.fixture.errors, []);
   game.beforeLeave = await snapshotLive(page);
   const { sharedPool, debug } = game.beforeLeave;
+  cache?.checkpoint(gameLabel + '-end');
   const { transport, metadata, faults } = debug.residency;
   assert.equal(sharedPool.maxBytes, 24 * MiB);
   assert.equal(metadata.stageCache.limitBytes, 2 * MiB);
@@ -141,6 +143,7 @@ async function playGame(page, row) {
   }, Boolean, 20_000);
   game.released = await snapshotLive(page);
   verifyRelease(game.released);
+  cache?.checkpoint(gameLabel + '-exit');
   game.releaseMarks = await page.evaluate(() => {
     const q = window.__resourceQa;
     q.live = null;
@@ -158,9 +161,11 @@ async function playGame(page, row) {
 
 async function runStyle(browser, service, style, row) {
   const context = await browser.newContext(browserContext);
+  let cache;
   try {
     await install(context, service);
     const page = await context.newPage();
+    cache = await openBrowserImageCache(page, service);
     page.on('pageerror', error => row.errors.push(error.message));
     page.on('console', message => { if (message.type() === 'error') row.consoleErrors.push(message.text()); });
     page.on('requestfailed', request => row.requestFailures.push({
@@ -194,7 +199,7 @@ async function runStyle(browser, service, style, row) {
       for (let i = 0; i < 3; i++) {
         await prepareGame(page, style);
         await delay(minimumIdleMs);
-        await playGame(page, row);
+        await playGame(page, row, cache);
         console.log(style, i + 1, '900 steps, resources cleared');
       }
       assert.deepEqual(row.errors, []);
@@ -207,6 +212,7 @@ async function runStyle(browser, service, style, row) {
       await cdp.detach();
     }
   } finally {
+    if (cache) row.browserImageCache = cache.report();
     await context.close();
   }
 }
@@ -225,6 +231,7 @@ async function main(out = path.join(__dirname, 'raw', 'heap')) {
     series.workload.appearances = require(completionDir + 'performance-live.cjs').liveAppearances;
     series.artworkVersions = report.artworkVersions;
   }
+  if (report.native.browserRouting === false) series.native = report.native;
   if (report.sampleResourceVersion) series.sampleResourceVersion = report.sampleResourceVersion;
   const cleanup = [];
   let service, browser, chromePids = [];

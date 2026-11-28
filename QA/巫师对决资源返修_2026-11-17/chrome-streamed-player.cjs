@@ -17,12 +17,14 @@ const liveLong = process.argv.includes('--live-long');
 const threeSpells = process.argv.includes('--three-spell-samples');
 const secondSpells = process.argv.includes('--second-spell-samples');
 const completion = process.argv.includes('--completion-full-art');
+const browserCache = process.argv.includes('--browser-image-cache');
 const spellSamples = threeSpells || secondSpells || completion;
 const shortSteps = argument('preflight-steps');
 const liveEndStep = shortSteps === undefined ? 900 : Number(shortSteps);
 if (shortSteps !== undefined) assert.ok(completion && Number.isInteger(liveEndStep) && liveEndStep >= 30 && liveEndStep <= 250);
 if (native) assert.ok(!revision && ['pool-mib', 'stage-kib', 'prefetch'].every(name => argument(name) === undefined));
 if (liveLong) assert.ok(native);
+if (browserCache) assert.ok(native && completion && (liveLong || process.argv.includes('--long-only')));
 if (spellSamples) assert.ok(native && [threeSpells, secondSpells, completion].filter(Boolean).length === 1 &&
   (argument('only') || argument('art')) === 'handpainted');
 if (revision) assert.match(revision, /^[0-9a-f]{7,40}$/);
@@ -33,7 +35,23 @@ const layouts = {
 const layout = argument('layout');
 if (layout) assert.ok(Object.hasOwn(layouts, layout), `Unknown viewport layout: ${layout}`);
 const completionDir = '../巫师对决全量手绘_2026-11-26/';
-const startApp = completion ? require(completionDir + 'performance-service.cjs').startLoopbackApp : require('../../test/helpers/app').startApp;
+const cacheQaDir = '../巫师对决手绘试玩分步提速_2026-11-28/';
+async function startApp(test) {
+  if (browserCache) {
+    const { startLoopback } = require(cacheQaDir + 'loopback.cjs');
+    const service = await startLoopback({ ...(liveLong ? {} : { replaySteps: liveEndStep }) });
+    test.after(service.stop);
+    return service;
+  }
+  const { startLoopbackApp } = completion ? require(completionDir + 'performance-service.cjs') : {};
+  return (startLoopbackApp ?? require('../../test/helpers/app').startApp)(test);
+}
+
+async function openBrowserImageCache(page, service) {
+  if (!browserCache) return;
+  const { observeBrowserImageCache } = require(cacheQaDir + 'browser-image-cache.cjs');
+  return observeBrowserImageCache(page, service.base);
+}
 const { captureReplay, makeDenseScenario, makeVisualReplay } = require('../../test/helpers/wizard-full-scenarios');
 const Engine = require('../../games/wizard/engine/engine');
 const Book = require('../../games/wizard/engine/spellbook');
@@ -180,6 +198,11 @@ if (native) {
     auxiliaryLimitBytes: limits.auxiliaryJsBytes, totalLimitBytes: limits.totalBytes };
   report.native = { mode: 'ordinary-entry', htmlOverride: false, scriptOverride: false, apiFixtures: true,
     commit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim() };
+  if (browserCache) {
+    const routeSource = fs.readFileSync(path.join(root, 'games/wizard/resource-routes.js'));
+    Object.assign(report.native, { apiFixtureTransport: 'loopback-server', browserRouting: false,
+      resourceRoutesSha256: crypto.createHash('sha256').update(routeSource).digest('hex') });
+  }
 }
 
 async function openPage(page, service, row) {
@@ -216,6 +239,10 @@ async function openPage(page, service, row) {
     if (Object.hasOwn(report.sourceDigests, name)) assert.equal(digest, report.sourceDigests[name], pathname);
     observed.sha256[pathname] = digest;
   }
+  if (browserCache) {
+    const { apiFixtureTransport, browserRouting, resourceRoutesSha256 } = report.native;
+    Object.assign(observed, { apiFixtureTransport, browserRouting, resourceRoutesSha256 });
+  }
   row.native = observed;
 }
 
@@ -226,6 +253,7 @@ let output;
 const summary = { id: 1, name: '本机巫师甲', currentVersion: 1, status: 'published', rp: 100, wins: 1, losses: 0, draws: 0, avatar: 'preset:1' };
 
 async function install(context, service) {
+  if (browserCache) return;
   if (!native) await installCandidate(context, service);
   await installFixtures(context, service);
 }
@@ -787,9 +815,11 @@ async function runLiveLong(browser, service, layoutName, style) {
   if (spellSamples) row.workload.seed = liveSeed;
   report.cases.push(row);
   const context = await browser.newContext(layouts[layoutName]);
+  let cache;
   try {
     await install(context, service);
     const page = await context.newPage();
+    cache = await openBrowserImageCache(page, service);
     page.on('pageerror', error => row.errors.push(error.message));
     page.on('console', message => { if (message.type() === 'error') row.consoleErrors.push(message.text()); });
     page.on('requestfailed', request => row.requestFailures.push({ path: new URL(request.url()).pathname, error: request.failure()?.errorText }));
@@ -798,6 +828,7 @@ async function runLiveLong(browser, service, layoutName, style) {
     const cdp = await context.newCDPSession(page);
     await setDenseOpponent(page);
     await page.locator('#wzPlayArtStyle').selectOption(style);
+    cache?.checkpoint('before-play');
     const actions = [];
     row.heap = await measure(cdp, async () => {
       await page.evaluate(() => {
@@ -831,6 +862,7 @@ async function runLiveLong(browser, service, layoutName, style) {
         return q.liveEnd || q.errors.length || q.livePauses.size || (steps < 900 && q.liveRuleEnd != null);
       }, liveEndStep, { timeout: 180_000, polling: 250 });
     }, 100);
+    cache?.checkpoint('after-play');
     const game = await page.evaluate(() => {
       const q = window.__resourceQa;
       const { cpu, gaps, waits, requestedAt } = q.liveSample;
@@ -878,11 +910,15 @@ async function runLiveLong(browser, service, layoutName, style) {
       return pool.imageBytes === 0 && pool.activeLoads === 0 && pool.requestCount === 0;
     });
     row.released = await snapshotLive(page);
+    cache?.checkpoint('after-exit');
     verifyRelease(row.released);
     assert.deepEqual(row.errors, []);
     assert.deepEqual(row.consoleErrors, []);
     assert.deepEqual(row.requestFailures.filter(r => r.error !== 'net::ERR_ABORTED'), []);
-  } finally { await context.close(); }
+  } finally {
+    if (cache) row.browserImageCache = cache.report();
+    await context.close();
+  }
 }
 
 async function measure(cdp, action, interval = 8) {
@@ -1036,9 +1072,11 @@ async function runCase(browser, service, viewport, deviceScaleFactor, id, style 
     'entitySpawn', 'entityEnd', 'charge', 'outcome'].includes(event.type));
   report.cases.push(row);
   const context = await browser.newContext({ viewport, deviceScaleFactor });
+  let cache;
   try {
     await install(context, service);
     const page = await context.newPage();
+    cache = await openBrowserImageCache(page, service);
     page.on('pageerror', error => row.errors.push(error.message));
     page.on('console', message => { if (message.type() === 'error') row.consoleErrors.push(message.text()); });
     page.on('requestfailed', request => row.requestFailures.push({ path: new URL(request.url()).pathname, error: request.failure()?.errorText }));
@@ -1053,6 +1091,7 @@ async function runCase(browser, service, viewport, deviceScaleFactor, id, style 
     await instrument(page);
     const cdp = await context.newCDPSession(page);
     row.idlePageHeap = await page.evaluate(() => performance.memory?.usedJSHeapSize ?? null);
+    cache?.checkpoint('before-play');
     row.openingHeap = await measure(cdp, () => openReplay(page, style));
     row.first = await state(page);
     console.log(JSON.stringify({event:'first-frame', id, endHash:replay.endHash, jsPeakDelta:row.openingHeap.jsPeakDelta,
@@ -1063,6 +1102,7 @@ async function runCase(browser, service, viewport, deviceScaleFactor, id, style 
 
     if (process.argv.includes('--long-only')) {
       row.longPlayback = await measureWholeMatch(page, cdp, row.openingHeap.initial.usedSize);
+      cache?.checkpoint('after-play');
       row.afterLong = await state(page);
       console.log(JSON.stringify({ event: 'end-of-replay', id, result: row.longPlayback.result, wallMs: row.longPlayback.wallMs,
         jsPeakDeltaFromIdle: row.longPlayback.jsPeakDeltaFromIdle }));
@@ -1076,6 +1116,7 @@ async function runCase(browser, service, viewport, deviceScaleFactor, id, style 
         return pool.imageBytes === 0 && pool.activeLoads === 0 && pool.requestCount === 0;
       });
       const released = await state(page);
+      cache?.checkpoint('after-exit');
       if (native) {
         verifyRelease(released);
         assert.equal(released.debug.snapshotStorage, null);
@@ -1154,7 +1195,10 @@ async function runCase(browser, service, viewport, deviceScaleFactor, id, style 
     assert.deepEqual(row.errors, []);
     assert.deepEqual(row.consoleErrors.filter(msg => !row.stress || !msg.includes('404')), []);
     assert.deepEqual(row.requestFailures.filter(x => !Object.hasOwn(x, 'error') || !/ERR_ABORTED/.test(x.error)), []);
-  } finally { await context.close(); }
+  } finally {
+    if (cache) row.browserImageCache = cache.report();
+    await context.close();
+  }
 }
 
 async function main() {
@@ -1262,6 +1306,6 @@ async function main() {
 
 function setReplay(value) { replay = value; }
 
-module.exports = { install, instrument, state, openReplay, measure, runCase, report, setReplay, openPage, setDenseOpponent, snapshotLive, verifyRelease,
+module.exports = { startApp, openBrowserImageCache, install, instrument, state, openReplay, measure, runCase, report, setReplay, openPage, setDenseOpponent, snapshotLive, verifyRelease,
   liveActions, liveSpells, liveOpponentSpells, liveSeed };
 if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });

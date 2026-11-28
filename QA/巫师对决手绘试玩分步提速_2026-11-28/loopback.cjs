@@ -12,13 +12,16 @@ const Book = require('../../games/wizard/engine/spellbook');
 const host = '127.0.0.1';
 const root = path.resolve(__dirname, '../..');
 
-async function startLoopback() {
+async function startLoopback({ replaySteps } = {}) {
+  if (replaySteps !== undefined) assert.ok(Number.isInteger(replaySteps) && replaySteps > 0 && replaySteps <= 900);
   const env = { ...process.env };
   for (const key of Object.keys(env)) {
     if (/^(SMTP_|SESSION_SECRET$|EMAIL_VERIFICATION)/.test(key)) delete env[key];
   }
   Object.assign(env, { PORT: '0', DB_PATH: ':memory:', NODE_ENV: 'test', SESSION_SECRET: 'wizard-qa-local-only' });
-  const child = fork(__filename, ['--serve'], { cwd: root, env, stdio: ['ignore', 'ignore', 'pipe', 'ipc'] });
+  const args = ['--serve'];
+  if (replaySteps !== undefined) args.push('--replay-steps=' + replaySteps);
+  const child = fork(__filename, args, { cwd: root, env, stdio: ['ignore', 'ignore', 'pipe', 'ipc'] });
   let errors = '';
   child.stderr.on('data', part => { errors += part; });
   async function stop() {
@@ -51,19 +54,24 @@ async function startLoopback() {
 // The account and loadout are fictional. Everything outside these exact,
 // read-only API fixtures is handled by the normal server. Browser routing
 // would disable the HTTP cache, including for unregistered URLs.
-function fixtures() {
+function fixtures(replaySteps) {
   const me = { id: 1, name: '本机巫师甲', currentVersion: 1, status: 'published', rp: 100, wins: 1, losses: 0, draws: 0, avatar: 'preset:1' };
-  const appearance = liveAppearances.a;
+  const replay = replaySteps === undefined ? null
+    : require('../巫师对决全量手绘_2026-11-26/performance-workload.cjs').makeFullReplay({ maxTicks: replaySteps }).replay;
+  const appearance = replay?.appearances.a ?? liveAppearances.a;
   const spellbook = Engine.publicBook(Book.book(rulesVersion));
-  return new Map([
+  const entries = [
     ['/api/me', { ok: true, account: { id: 1, nickname: '本机验收' }, players: { wizard: me } }],
     ['/api/games/wizard/me', { ok: true, wizard: me }],
     ['/api/games/wizard/players/1/spells', { ok: true, guardian: appearance.guardian,
-      spells: liveSpells.map(id => ({ id, ...spellbook[id] })) }],
+      spells: (replay?.spells.a ?? liveSpells).map(id => ({ id, ...spellbook[id] })) }],
     ['/api/games/wizard/players/1/appearance', { ok: true, ...appearance }],
     ['/api/games/wizard/me/versions', { ok: true, versions: [] }],
     ['/api/games/wizard/me/matches', { ok: true, battles: [{ matchUrlId: 'local900', opponentName: '本机巫师乙', result: 'win', reason: 'time' }] }],
-  ].map(([url, value]) => [url, Buffer.from(JSON.stringify(value))]));
+  ];
+  if (replay) entries.push(['/api/games/wizard/match/local900', { ok: true, replayAvailable: true, replay,
+    challengerName: me.name, challengedName: '本机巫师乙' }]);
+  return new Map(entries.map(([url, value]) => [url, Buffer.from(JSON.stringify(value))]));
 }
 
 function serveLoopback() {
@@ -71,7 +79,8 @@ function serveLoopback() {
   assert.equal(process.env.NODE_ENV, 'test');
   assert.ok(process.send);
   const create = http.createServer;
-  const responses = fixtures();
+  const replayArgument = process.argv.find(arg => arg.startsWith('--replay-steps='));
+  const responses = fixtures(replayArgument === undefined ? undefined : Number(replayArgument.slice('--replay-steps='.length)));
   http.createServer = function (listener) {
     http.createServer = create;
     const server = create.call(http, (req, res) => {

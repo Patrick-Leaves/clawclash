@@ -166,18 +166,22 @@ function repeatedEvidence(run, checks) {
 
 const profile = { baseDir: __dirname, expectedScripts, requiredReleases: liveSpells, makeReplay, drawEvidence, repeatedEvidence };
 
-function summarize(archive = 'performance', repeatedRecord) {
-  if (!/^performance(?:-[a-z0-9]+)*$/.test(archive)) throw Error('无效的归档名');
-  const report = first.summarize(path.join(__dirname, 'raw', archive), repeatedRecord, profile);
+function summarizeDirectory(directory, repeatedRecord, baseDir = __dirname) {
+  const report = first.summarize(directory, repeatedRecord, { ...profile, baseDir });
   const prior = [first.summarize(path.resolve(__dirname, '../巫师对决三咒手绘小样_2026-11-24/raw/performance-recovery')),
     second.summarize()];
   return { ...report, previousAcceptedRuns: prior.map(({ passed, live, replay }) =>
     ({ passed, liveSpeed: live.speed, replaySpeed: replay.speed })) };
 }
 
-function inspectPreflight() {
+function summarize(archive = 'performance', repeatedRecord) {
+  if (!/^performance(?:-[a-z0-9]+)*$/.test(archive)) throw Error('无效的归档名');
+  return summarizeDirectory(path.join(__dirname, 'raw', archive), repeatedRecord);
+}
+
+function inspectPreflight(directory = path.join(__dirname, 'raw', 'performance', 'preflight')) {
   return Object.fromEntries(['live', 'replay'].map(mode => {
-    const file = path.join(__dirname, 'raw', 'performance', 'preflight', mode + '-long.json.gz');
+    const file = path.join(directory, mode + '-long.json.gz');
     const report = JSON.parse(gunzipSync(fs.readFileSync(file)));
     const checks = {};
     const measured = drawEvidence(report.cases[0], report, checks, mode);
@@ -185,7 +189,7 @@ function inspectPreflight() {
   }));
 }
 
-module.exports = { summarize, inspectPreflight };
+module.exports = { summarize, summarizeDirectory, inspectPreflight };
 if (require.main === module) {
   const args = process.argv.slice(2);
   const archiveArgument = args.find(arg => arg.startsWith('--archive='));
