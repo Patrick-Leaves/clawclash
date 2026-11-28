@@ -1,0 +1,3377 @@
+{
+  "stage": "after-scope",
+  "layout": {
+    "viewport": {
+      "width": 1280,
+      "height": 1000
+    },
+    "deviceScaleFactor": 1
+  },
+  "cases": [
+    {
+      "style": "pixel",
+      "leftSeat": "a",
+      "endHash": "a891200d",
+      "move": {
+        "type": "entityMove",
+        "entityKind": "zone",
+        "entityId": "z3",
+        "castId": 11,
+        "actorSeat": "a",
+        "spell": "hellfire",
+        "beforePos": [
+          9000,
+          400
+        ],
+        "afterPos": [
+          9500,
+          400
+        ],
+        "eventId": 67,
+        "stepTick": 64,
+        "phase": "zone",
+        "order": 0,
+        "tick": 64,
+        "side": "left",
+        "sceneMs": 6500
+      },
+      "points": [
+        {
+          "name": "before-spawn",
+          "eventId": 57,
+          "position": {
+            "planRevision": 1,
+            "mediaMs": 5999,
+            "sceneMs": 5499,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "zones": [],
+          "hellfireProjectiles": 0,
+          "draws": []
+        },
+        {
+          "name": "spawn",
+          "eventId": 57,
+          "position": {
+            "planRevision": 1,
+            "mediaMs": 6000,
+            "sceneMs": 5500,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "zones": [
+            {
+              "id": "z3",
+              "center": [
+                9,
+                0.4
+              ],
+              "screen": [
+                320,
+                265.6
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-c9d547e3fbce0c970dcabde4d625bedbd34bd318bf82e92766ac101e0e97a94d.png",
+              "rect": [
+                0,
+                0,
+                64,
+                64
+              ]
+            },
+            {
+              "id": "z4",
+              "center": [
+                9,
+                0.4
+              ],
+              "screen": [
+                320,
+                265.6
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-c9d547e3fbce0c970dcabde4d625bedbd34bd318bf82e92766ac101e0e97a94d.png",
+              "rect": [
+                0,
+                0,
+                64,
+                64
+              ]
+            }
+          ],
+          "hellfireProjectiles": 0,
+          "draws": [
+            {
+              "ellipse": [
+                320,
+                265.6,
+                45.33333333333333
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-c9d547e3fbce0c970dcabde4d625bedbd34bd318bf82e92766ac101e0e97a94d.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-c9d547e3fbce0c970dcabde4d625bedbd34bd318bf82e92766ac101e0e97a94d.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-c9d547e3fbce0c970dcabde4d625bedbd34bd318bf82e92766ac101e0e97a94d.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-c9d547e3fbce0c970dcabde4d625bedbd34bd318bf82e92766ac101e0e97a94d.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-c9d547e3fbce0c970dcabde4d625bedbd34bd318bf82e92766ac101e0e97a94d.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "ellipse": [
+                320,
+                265.6,
+                45.33333333333333
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-c9d547e3fbce0c970dcabde4d625bedbd34bd318bf82e92766ac101e0e97a94d.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-c9d547e3fbce0c970dcabde4d625bedbd34bd318bf82e92766ac101e0e97a94d.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-c9d547e3fbce0c970dcabde4d625bedbd34bd318bf82e92766ac101e0e97a94d.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-c9d547e3fbce0c970dcabde4d625bedbd34bd318bf82e92766ac101e0e97a94d.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-c9d547e3fbce0c970dcabde4d625bedbd34bd318bf82e92766ac101e0e97a94d.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "ellipse": [
+                138.66666666666666,
+                200,
+                9
+              ]
+            },
+            {
+              "ellipse": [
+                501.33333333333337,
+                200,
+                9
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-c9d547e3fbce0c970dcabde4d625bedbd34bd318bf82e92766ac101e0e97a94d.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-c9d547e3fbce0c970dcabde4d625bedbd34bd318bf82e92766ac101e0e97a94d.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            }
+          ]
+        },
+        {
+          "name": "move-start",
+          "eventId": 67,
+          "position": {
+            "planRevision": 1,
+            "mediaMs": 7000,
+            "sceneMs": 6400,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "zones": [
+            {
+              "id": "z3",
+              "center": [
+                9,
+                0.4
+              ],
+              "screen": [
+                320,
+                265.6
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "rect": [
+                0,
+                0,
+                64,
+                64
+              ]
+            },
+            {
+              "id": "z4",
+              "center": [
+                9,
+                0.4
+              ],
+              "screen": [
+                320,
+                265.6
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "rect": [
+                0,
+                0,
+                64,
+                64
+              ]
+            }
+          ],
+          "hellfireProjectiles": 0,
+          "draws": [
+            {
+              "ellipse": [
+                320,
+                265.6,
+                45.33333333333333
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "ellipse": [
+                320,
+                265.6,
+                45.33333333333333
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "ellipse": [
+                138.66666666666666,
+                200,
+                9
+              ]
+            },
+            {
+              "ellipse": [
+                501.33333333333337,
+                200,
+                9
+              ]
+            }
+          ],
+          "pngFile": "pixel-move-start.png",
+          "pngSha256": "16c296addef9bbec37bab198cfc350faacf52470af735f58c104a3df7574437b"
+        },
+        {
+          "name": "move-middle",
+          "eventId": 67,
+          "position": {
+            "planRevision": 1,
+            "mediaMs": 7150,
+            "sceneMs": 6450,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "zones": [
+            {
+              "id": "z3",
+              "center": [
+                9.25,
+                0.4
+              ],
+              "screen": [
+                327.55555555555554,
+                265.6
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "rect": [
+                0,
+                0,
+                64,
+                64
+              ]
+            },
+            {
+              "id": "z4",
+              "center": [
+                8.8235,
+                0.5765
+              ],
+              "screen": [
+                314.66577777777775,
+                261.011
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "rect": [
+                0,
+                0,
+                64,
+                64
+              ]
+            }
+          ],
+          "hellfireProjectiles": 0,
+          "draws": [
+            {
+              "ellipse": [
+                327.55555555555554,
+                265.6,
+                45.33333333333333
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "ellipse": [
+                314.66577777777775,
+                261.011,
+                45.33333333333333
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "ellipse": [
+                138.66666666666666,
+                200,
+                9
+              ]
+            },
+            {
+              "ellipse": [
+                501.33333333333337,
+                200,
+                9
+              ]
+            }
+          ],
+          "pngFile": "pixel-move-middle.png",
+          "pngSha256": "872139fc8cd1487746c1c975160b0371e173f8fc43f30cd649171374c4ac1d14"
+        },
+        {
+          "name": "move-before",
+          "eventId": 67,
+          "position": {
+            "planRevision": 1,
+            "mediaMs": 7199,
+            "sceneMs": 6499,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "zones": [
+            {
+              "id": "z3",
+              "center": [
+                9.494999999999997,
+                0.4
+              ],
+              "screen": [
+                334.9599999999999,
+                265.6
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "rect": [
+                0,
+                0,
+                64,
+                64
+              ]
+            },
+            {
+              "id": "z4",
+              "center": [
+                8.650530000000002,
+                0.7494699999999982
+              ],
+              "screen": [
+                309.43824000000006,
+                256.51378000000005
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "rect": [
+                0,
+                0,
+                64,
+                64
+              ]
+            }
+          ],
+          "hellfireProjectiles": 0,
+          "draws": [
+            {
+              "ellipse": [
+                334.9599999999999,
+                265.6,
+                45.33333333333333
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "ellipse": [
+                309.43824000000006,
+                256.51378000000005,
+                45.33333333333333
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "ellipse": [
+                138.66666666666666,
+                200,
+                9
+              ]
+            },
+            {
+              "ellipse": [
+                501.33333333333337,
+                200,
+                9
+              ]
+            }
+          ]
+        },
+        {
+          "name": "move-end",
+          "eventId": 67,
+          "position": {
+            "planRevision": 1,
+            "mediaMs": 7200,
+            "sceneMs": 6500,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "zones": [
+            {
+              "id": "z3",
+              "center": [
+                9.5,
+                0.4
+              ],
+              "screen": [
+                335.1111111111111,
+                265.6
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "rect": [
+                0,
+                0,
+                64,
+                64
+              ]
+            },
+            {
+              "id": "z4",
+              "center": [
+                8.647,
+                0.753
+              ],
+              "screen": [
+                309.33155555555555,
+                256.422
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "rect": [
+                0,
+                0,
+                64,
+                64
+              ]
+            }
+          ],
+          "hellfireProjectiles": 0,
+          "draws": [
+            {
+              "ellipse": [
+                335.1111111111111,
+                265.6,
+                45.33333333333333
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "ellipse": [
+                309.33155555555555,
+                256.422,
+                45.33333333333333
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "ellipse": [
+                138.66666666666666,
+                200,
+                9
+              ]
+            },
+            {
+              "ellipse": [
+                501.33333333333337,
+                200,
+                9
+              ]
+            }
+          ],
+          "pngFile": "pixel-move-end.png",
+          "pngSha256": "357303dae619a87001d338b321519864a8f385068146cbd5facb7933d341264a"
+        },
+        {
+          "name": "expired",
+          "eventId": 89,
+          "position": {
+            "planRevision": 1,
+            "mediaMs": 10400,
+            "sceneMs": 9500,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "zones": [],
+          "hellfireProjectiles": 0,
+          "draws": []
+        }
+      ],
+      "centers": [
+        [
+          9,
+          0.4
+        ],
+        [
+          9.25,
+          0.4
+        ],
+        [
+          9.494999999999997,
+          0.4
+        ],
+        [
+          9.5,
+          0.4
+        ]
+      ],
+      "expectedCenters": [
+        [
+          9,
+          0.4
+        ],
+        [
+          9.25,
+          0.4
+        ],
+        [
+          9.495,
+          0.4
+        ],
+        [
+          9.5,
+          0.4
+        ]
+      ],
+      "allCentersMatch": true,
+      "presentationSha256": "4f9172d312ae42e5a4569bfd02ea6193a71cb53c93923b1f966ba67604aef473",
+      "errors": [],
+      "faults": []
+    },
+    {
+      "style": "handpainted",
+      "leftSeat": "a",
+      "endHash": "a891200d",
+      "move": {
+        "type": "entityMove",
+        "entityKind": "zone",
+        "entityId": "z3",
+        "castId": 11,
+        "actorSeat": "a",
+        "spell": "hellfire",
+        "beforePos": [
+          9000,
+          400
+        ],
+        "afterPos": [
+          9500,
+          400
+        ],
+        "eventId": 67,
+        "stepTick": 64,
+        "phase": "zone",
+        "order": 0,
+        "tick": 64,
+        "side": "left",
+        "sceneMs": 6500
+      },
+      "points": [
+        {
+          "name": "before-spawn",
+          "eventId": 57,
+          "position": {
+            "planRevision": 1,
+            "mediaMs": 5999,
+            "sceneMs": 5499,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "zones": [],
+          "hellfireProjectiles": 0,
+          "draws": []
+        },
+        {
+          "name": "spawn",
+          "eventId": 57,
+          "position": {
+            "planRevision": 1,
+            "mediaMs": 6000,
+            "sceneMs": 5500,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "zones": [
+            {
+              "id": "z3",
+              "center": [
+                9,
+                0.4
+              ],
+              "screen": [
+                320,
+                265.6
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-359x137-5a11a9f9c39507f9255031d290434570f8031c6a2ffb4e74211840a7336dbe29.png",
+              "rect": [
+                0,
+                0,
+                359,
+                137
+              ]
+            },
+            {
+              "id": "z4",
+              "center": [
+                9,
+                0.4
+              ],
+              "screen": [
+                320,
+                265.6
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-359x137-5a11a9f9c39507f9255031d290434570f8031c6a2ffb4e74211840a7336dbe29.png",
+              "rect": [
+                0,
+                0,
+                359,
+                137
+              ]
+            }
+          ],
+          "hellfireProjectiles": 0,
+          "draws": [
+            {
+              "url": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-359x137-5a11a9f9c39507f9255031d290434570f8031c6a2ffb4e74211840a7336dbe29.png",
+              "args": [
+                0,
+                0,
+                359,
+                137,
+                0,
+                0,
+                87.03030303030302,
+                33.21212121212121
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-359x137-5a11a9f9c39507f9255031d290434570f8031c6a2ffb4e74211840a7336dbe29.png",
+              "args": [
+                0,
+                0,
+                359,
+                137,
+                0,
+                0,
+                87.03030303030302,
+                33.21212121212121
+              ]
+            }
+          ]
+        },
+        {
+          "name": "move-start",
+          "eventId": 67,
+          "position": {
+            "planRevision": 1,
+            "mediaMs": 7000,
+            "sceneMs": 6400,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "zones": [
+            {
+              "id": "z3",
+              "center": [
+                9,
+                0.4
+              ],
+              "screen": [
+                320,
+                265.6
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-369x233-a70dc45ac1a4614455c232510af0e0393832af1890ba57e1c397bec2d8f727da.png",
+              "rect": [
+                0,
+                0,
+                369,
+                233
+              ]
+            },
+            {
+              "id": "z4",
+              "center": [
+                9,
+                0.4
+              ],
+              "screen": [
+                320,
+                265.6
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-369x233-a70dc45ac1a4614455c232510af0e0393832af1890ba57e1c397bec2d8f727da.png",
+              "rect": [
+                0,
+                0,
+                369,
+                233
+              ]
+            }
+          ],
+          "hellfireProjectiles": 0,
+          "draws": [
+            {
+              "url": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-369x233-a70dc45ac1a4614455c232510af0e0393832af1890ba57e1c397bec2d8f727da.png",
+              "args": [
+                0,
+                0,
+                369,
+                233,
+                0,
+                0,
+                89.45454545454545,
+                56.48484848484848
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-369x233-a70dc45ac1a4614455c232510af0e0393832af1890ba57e1c397bec2d8f727da.png",
+              "args": [
+                0,
+                0,
+                369,
+                233,
+                0,
+                0,
+                89.45454545454545,
+                56.48484848484848
+              ]
+            }
+          ],
+          "pngFile": "handpainted-move-start.png",
+          "pngSha256": "233dcc51781c59bb38a3d8f997da053478a06448e6cf417304557b070c60edd8"
+        },
+        {
+          "name": "move-middle",
+          "eventId": 67,
+          "position": {
+            "planRevision": 1,
+            "mediaMs": 7150,
+            "sceneMs": 6450,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "zones": [
+            {
+              "id": "z3",
+              "center": [
+                9,
+                0.4
+              ],
+              "screen": [
+                320,
+                265.6
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-366x176-896b827da55c6be2e2bc1065482f66cd9b70952001980c32b2f7e535928fe097.png",
+              "rect": [
+                0,
+                0,
+                366,
+                176
+              ]
+            },
+            {
+              "id": "z4",
+              "center": [
+                9,
+                0.4
+              ],
+              "screen": [
+                320,
+                265.6
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-366x176-896b827da55c6be2e2bc1065482f66cd9b70952001980c32b2f7e535928fe097.png",
+              "rect": [
+                0,
+                0,
+                366,
+                176
+              ]
+            }
+          ],
+          "hellfireProjectiles": 0,
+          "draws": [
+            {
+              "url": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-366x176-896b827da55c6be2e2bc1065482f66cd9b70952001980c32b2f7e535928fe097.png",
+              "args": [
+                0,
+                0,
+                366,
+                176,
+                0,
+                0,
+                88.72727272727272,
+                42.666666666666664
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-366x176-896b827da55c6be2e2bc1065482f66cd9b70952001980c32b2f7e535928fe097.png",
+              "args": [
+                0,
+                0,
+                366,
+                176,
+                0,
+                0,
+                88.72727272727272,
+                42.666666666666664
+              ]
+            }
+          ],
+          "pngFile": "handpainted-move-middle.png",
+          "pngSha256": "a4d6f2e1abbcb79e1c7dad4ba231face69a331fa8c6b002544bcf7029cea1ed8"
+        },
+        {
+          "name": "move-before",
+          "eventId": 67,
+          "position": {
+            "planRevision": 1,
+            "mediaMs": 7199,
+            "sceneMs": 6499,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "zones": [
+            {
+              "id": "z3",
+              "center": [
+                9,
+                0.4
+              ],
+              "screen": [
+                320,
+                265.6
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-366x176-896b827da55c6be2e2bc1065482f66cd9b70952001980c32b2f7e535928fe097.png",
+              "rect": [
+                0,
+                0,
+                366,
+                176
+              ]
+            },
+            {
+              "id": "z4",
+              "center": [
+                9,
+                0.4
+              ],
+              "screen": [
+                320,
+                265.6
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-366x176-896b827da55c6be2e2bc1065482f66cd9b70952001980c32b2f7e535928fe097.png",
+              "rect": [
+                0,
+                0,
+                366,
+                176
+              ]
+            }
+          ],
+          "hellfireProjectiles": 0,
+          "draws": [
+            {
+              "url": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-366x176-896b827da55c6be2e2bc1065482f66cd9b70952001980c32b2f7e535928fe097.png",
+              "args": [
+                0,
+                0,
+                366,
+                176,
+                0,
+                0,
+                88.72727272727272,
+                42.666666666666664
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-366x176-896b827da55c6be2e2bc1065482f66cd9b70952001980c32b2f7e535928fe097.png",
+              "args": [
+                0,
+                0,
+                366,
+                176,
+                0,
+                0,
+                88.72727272727272,
+                42.666666666666664
+              ]
+            }
+          ]
+        },
+        {
+          "name": "move-end",
+          "eventId": 67,
+          "position": {
+            "planRevision": 1,
+            "mediaMs": 7200,
+            "sceneMs": 6500,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "zones": [
+            {
+              "id": "z3",
+              "center": [
+                9.5,
+                0.4
+              ],
+              "screen": [
+                335.1111111111111,
+                265.6
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-366x176-896b827da55c6be2e2bc1065482f66cd9b70952001980c32b2f7e535928fe097.png",
+              "rect": [
+                0,
+                0,
+                366,
+                176
+              ]
+            },
+            {
+              "id": "z4",
+              "center": [
+                8.647,
+                0.753
+              ],
+              "screen": [
+                309.33155555555555,
+                256.422
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-366x176-896b827da55c6be2e2bc1065482f66cd9b70952001980c32b2f7e535928fe097.png",
+              "rect": [
+                0,
+                0,
+                366,
+                176
+              ]
+            }
+          ],
+          "hellfireProjectiles": 0,
+          "draws": [
+            {
+              "url": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-366x176-896b827da55c6be2e2bc1065482f66cd9b70952001980c32b2f7e535928fe097.png",
+              "args": [
+                0,
+                0,
+                366,
+                176,
+                0,
+                0,
+                88.72727272727272,
+                42.666666666666664
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-366x176-896b827da55c6be2e2bc1065482f66cd9b70952001980c32b2f7e535928fe097.png",
+              "args": [
+                0,
+                0,
+                366,
+                176,
+                0,
+                0,
+                88.72727272727272,
+                42.666666666666664
+              ]
+            }
+          ],
+          "pngFile": "handpainted-move-end.png",
+          "pngSha256": "bd60cc80fece07d114f5edbd46224c039b95cc5e8157488ee8c352ac6b529c83"
+        },
+        {
+          "name": "expired",
+          "eventId": 89,
+          "position": {
+            "planRevision": 1,
+            "mediaMs": 10400,
+            "sceneMs": 9500,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "zones": [],
+          "hellfireProjectiles": 0,
+          "draws": []
+        }
+      ],
+      "centers": [
+        [
+          9,
+          0.4
+        ],
+        [
+          9,
+          0.4
+        ],
+        [
+          9,
+          0.4
+        ],
+        [
+          9.5,
+          0.4
+        ]
+      ],
+      "expectedCenters": [
+        [
+          9,
+          0.4
+        ],
+        [
+          9.25,
+          0.4
+        ],
+        [
+          9.495,
+          0.4
+        ],
+        [
+          9.5,
+          0.4
+        ]
+      ],
+      "allCentersMatch": false,
+      "presentationSha256": "4f9172d312ae42e5a4569bfd02ea6193a71cb53c93923b1f966ba67604aef473",
+      "errors": [],
+      "faults": []
+    },
+    {
+      "style": "pixel",
+      "leftSeat": "b",
+      "endHash": "19a1242f",
+      "move": {
+        "type": "entityMove",
+        "entityKind": "zone",
+        "entityId": "z3",
+        "castId": 11,
+        "actorSeat": "a",
+        "spell": "hellfire",
+        "beforePos": [
+          9000,
+          400
+        ],
+        "afterPos": [
+          9500,
+          400
+        ],
+        "eventId": 67,
+        "stepTick": 64,
+        "phase": "zone",
+        "order": 0,
+        "tick": 64,
+        "side": "right",
+        "sceneMs": 6500
+      },
+      "points": [
+        {
+          "name": "before-spawn",
+          "eventId": 57,
+          "position": {
+            "planRevision": 1,
+            "mediaMs": 5999,
+            "sceneMs": 5499,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "zones": [],
+          "hellfireProjectiles": 0,
+          "draws": []
+        },
+        {
+          "name": "spawn",
+          "eventId": 57,
+          "position": {
+            "planRevision": 1,
+            "mediaMs": 6000,
+            "sceneMs": 5500,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "zones": [
+            {
+              "id": "z3",
+              "center": [
+                9,
+                0.4
+              ],
+              "screen": [
+                320,
+                265.6
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-c9d547e3fbce0c970dcabde4d625bedbd34bd318bf82e92766ac101e0e97a94d.png",
+              "rect": [
+                0,
+                0,
+                64,
+                64
+              ]
+            },
+            {
+              "id": "z4",
+              "center": [
+                9,
+                0.4
+              ],
+              "screen": [
+                320,
+                265.6
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-c9d547e3fbce0c970dcabde4d625bedbd34bd318bf82e92766ac101e0e97a94d.png",
+              "rect": [
+                0,
+                0,
+                64,
+                64
+              ]
+            }
+          ],
+          "hellfireProjectiles": 0,
+          "draws": [
+            {
+              "ellipse": [
+                320,
+                265.6,
+                45.33333333333333
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-c9d547e3fbce0c970dcabde4d625bedbd34bd318bf82e92766ac101e0e97a94d.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-c9d547e3fbce0c970dcabde4d625bedbd34bd318bf82e92766ac101e0e97a94d.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-c9d547e3fbce0c970dcabde4d625bedbd34bd318bf82e92766ac101e0e97a94d.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-c9d547e3fbce0c970dcabde4d625bedbd34bd318bf82e92766ac101e0e97a94d.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-c9d547e3fbce0c970dcabde4d625bedbd34bd318bf82e92766ac101e0e97a94d.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "ellipse": [
+                320,
+                265.6,
+                45.33333333333333
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-c9d547e3fbce0c970dcabde4d625bedbd34bd318bf82e92766ac101e0e97a94d.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-c9d547e3fbce0c970dcabde4d625bedbd34bd318bf82e92766ac101e0e97a94d.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-c9d547e3fbce0c970dcabde4d625bedbd34bd318bf82e92766ac101e0e97a94d.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-c9d547e3fbce0c970dcabde4d625bedbd34bd318bf82e92766ac101e0e97a94d.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-c9d547e3fbce0c970dcabde4d625bedbd34bd318bf82e92766ac101e0e97a94d.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "ellipse": [
+                138.66666666666666,
+                200,
+                9
+              ]
+            },
+            {
+              "ellipse": [
+                501.33333333333337,
+                200,
+                9
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-c9d547e3fbce0c970dcabde4d625bedbd34bd318bf82e92766ac101e0e97a94d.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-c9d547e3fbce0c970dcabde4d625bedbd34bd318bf82e92766ac101e0e97a94d.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            }
+          ]
+        },
+        {
+          "name": "move-start",
+          "eventId": 67,
+          "position": {
+            "planRevision": 1,
+            "mediaMs": 7000,
+            "sceneMs": 6400,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "zones": [
+            {
+              "id": "z3",
+              "center": [
+                9,
+                0.4
+              ],
+              "screen": [
+                320,
+                265.6
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "rect": [
+                0,
+                0,
+                64,
+                64
+              ]
+            },
+            {
+              "id": "z4",
+              "center": [
+                9,
+                0.4
+              ],
+              "screen": [
+                320,
+                265.6
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "rect": [
+                0,
+                0,
+                64,
+                64
+              ]
+            }
+          ],
+          "hellfireProjectiles": 0,
+          "draws": [
+            {
+              "ellipse": [
+                320,
+                265.6,
+                45.33333333333333
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "ellipse": [
+                320,
+                265.6,
+                45.33333333333333
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "ellipse": [
+                138.66666666666666,
+                200,
+                9
+              ]
+            },
+            {
+              "ellipse": [
+                501.33333333333337,
+                200,
+                9
+              ]
+            }
+          ]
+        },
+        {
+          "name": "move-middle",
+          "eventId": 67,
+          "position": {
+            "planRevision": 1,
+            "mediaMs": 7150,
+            "sceneMs": 6450,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "zones": [
+            {
+              "id": "z3",
+              "center": [
+                9.25,
+                0.4
+              ],
+              "screen": [
+                327.55555555555554,
+                265.6
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "rect": [
+                0,
+                0,
+                64,
+                64
+              ]
+            },
+            {
+              "id": "z4",
+              "center": [
+                8.8235,
+                0.5765
+              ],
+              "screen": [
+                314.66577777777775,
+                261.011
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "rect": [
+                0,
+                0,
+                64,
+                64
+              ]
+            }
+          ],
+          "hellfireProjectiles": 0,
+          "draws": [
+            {
+              "ellipse": [
+                327.55555555555554,
+                265.6,
+                45.33333333333333
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "ellipse": [
+                314.66577777777775,
+                261.011,
+                45.33333333333333
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-f5d47b9c5181f46846c564e31c7c8024a2afe5524667e35235d896d517507537.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "ellipse": [
+                138.66666666666666,
+                200,
+                9
+              ]
+            },
+            {
+              "ellipse": [
+                501.33333333333337,
+                200,
+                9
+              ]
+            }
+          ]
+        },
+        {
+          "name": "move-before",
+          "eventId": 67,
+          "position": {
+            "planRevision": 1,
+            "mediaMs": 7199,
+            "sceneMs": 6499,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "zones": [
+            {
+              "id": "z3",
+              "center": [
+                9.494999999999997,
+                0.4
+              ],
+              "screen": [
+                334.9599999999999,
+                265.6
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "rect": [
+                0,
+                0,
+                64,
+                64
+              ]
+            },
+            {
+              "id": "z4",
+              "center": [
+                8.650530000000002,
+                0.7494699999999982
+              ],
+              "screen": [
+                309.43824000000006,
+                256.51378000000005
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "rect": [
+                0,
+                0,
+                64,
+                64
+              ]
+            }
+          ],
+          "hellfireProjectiles": 0,
+          "draws": [
+            {
+              "ellipse": [
+                334.9599999999999,
+                265.6,
+                45.33333333333333
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "ellipse": [
+                309.43824000000006,
+                256.51378000000005,
+                45.33333333333333
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "ellipse": [
+                138.66666666666666,
+                200,
+                9
+              ]
+            },
+            {
+              "ellipse": [
+                501.33333333333337,
+                200,
+                9
+              ]
+            }
+          ]
+        },
+        {
+          "name": "move-end",
+          "eventId": 67,
+          "position": {
+            "planRevision": 1,
+            "mediaMs": 7200,
+            "sceneMs": 6500,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "zones": [
+            {
+              "id": "z3",
+              "center": [
+                9.5,
+                0.4
+              ],
+              "screen": [
+                335.1111111111111,
+                265.6
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "rect": [
+                0,
+                0,
+                64,
+                64
+              ]
+            },
+            {
+              "id": "z4",
+              "center": [
+                8.647,
+                0.753
+              ],
+              "screen": [
+                309.33155555555555,
+                256.422
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "rect": [
+                0,
+                0,
+                64,
+                64
+              ]
+            }
+          ],
+          "hellfireProjectiles": 0,
+          "draws": [
+            {
+              "ellipse": [
+                335.1111111111111,
+                265.6,
+                45.33333333333333
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "ellipse": [
+                309.33155555555555,
+                256.422,
+                45.33333333333333
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/frames/f-64x64-3a51a76346590faf816b2be7743c1b539cf33a6111f7aeeb130bd1fe7d103971.png",
+              "args": [
+                0,
+                0,
+                64,
+                64,
+                -32,
+                -32,
+                64,
+                64
+              ]
+            },
+            {
+              "ellipse": [
+                138.66666666666666,
+                200,
+                9
+              ]
+            },
+            {
+              "ellipse": [
+                501.33333333333337,
+                200,
+                9
+              ]
+            }
+          ]
+        },
+        {
+          "name": "expired",
+          "eventId": 89,
+          "position": {
+            "planRevision": 1,
+            "mediaMs": 10400,
+            "sceneMs": 9500,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "zones": [],
+          "hellfireProjectiles": 0,
+          "draws": []
+        }
+      ],
+      "centers": [
+        [
+          9,
+          0.4
+        ],
+        [
+          9.25,
+          0.4
+        ],
+        [
+          9.494999999999997,
+          0.4
+        ],
+        [
+          9.5,
+          0.4
+        ]
+      ],
+      "expectedCenters": [
+        [
+          9,
+          0.4
+        ],
+        [
+          9.25,
+          0.4
+        ],
+        [
+          9.495,
+          0.4
+        ],
+        [
+          9.5,
+          0.4
+        ]
+      ],
+      "allCentersMatch": true,
+      "presentationSha256": "4f9172d312ae42e5a4569bfd02ea6193a71cb53c93923b1f966ba67604aef473",
+      "errors": [],
+      "faults": []
+    },
+    {
+      "style": "handpainted",
+      "leftSeat": "b",
+      "endHash": "19a1242f",
+      "move": {
+        "type": "entityMove",
+        "entityKind": "zone",
+        "entityId": "z3",
+        "castId": 11,
+        "actorSeat": "a",
+        "spell": "hellfire",
+        "beforePos": [
+          9000,
+          400
+        ],
+        "afterPos": [
+          9500,
+          400
+        ],
+        "eventId": 67,
+        "stepTick": 64,
+        "phase": "zone",
+        "order": 0,
+        "tick": 64,
+        "side": "right",
+        "sceneMs": 6500
+      },
+      "points": [
+        {
+          "name": "before-spawn",
+          "eventId": 57,
+          "position": {
+            "planRevision": 1,
+            "mediaMs": 5999,
+            "sceneMs": 5499,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "zones": [],
+          "hellfireProjectiles": 0,
+          "draws": []
+        },
+        {
+          "name": "spawn",
+          "eventId": 57,
+          "position": {
+            "planRevision": 1,
+            "mediaMs": 6000,
+            "sceneMs": 5500,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "zones": [
+            {
+              "id": "z3",
+              "center": [
+                9,
+                0.4
+              ],
+              "screen": [
+                320,
+                265.6
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-359x137-5a11a9f9c39507f9255031d290434570f8031c6a2ffb4e74211840a7336dbe29.png",
+              "rect": [
+                0,
+                0,
+                359,
+                137
+              ]
+            },
+            {
+              "id": "z4",
+              "center": [
+                9,
+                0.4
+              ],
+              "screen": [
+                320,
+                265.6
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-359x137-5a11a9f9c39507f9255031d290434570f8031c6a2ffb4e74211840a7336dbe29.png",
+              "rect": [
+                0,
+                0,
+                359,
+                137
+              ]
+            }
+          ],
+          "hellfireProjectiles": 0,
+          "draws": [
+            {
+              "url": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-359x137-5a11a9f9c39507f9255031d290434570f8031c6a2ffb4e74211840a7336dbe29.png",
+              "args": [
+                0,
+                0,
+                359,
+                137,
+                0,
+                0,
+                87.03030303030302,
+                33.21212121212121
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-359x137-5a11a9f9c39507f9255031d290434570f8031c6a2ffb4e74211840a7336dbe29.png",
+              "args": [
+                0,
+                0,
+                359,
+                137,
+                0,
+                0,
+                87.03030303030302,
+                33.21212121212121
+              ]
+            }
+          ]
+        },
+        {
+          "name": "move-start",
+          "eventId": 67,
+          "position": {
+            "planRevision": 1,
+            "mediaMs": 7000,
+            "sceneMs": 6400,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "zones": [
+            {
+              "id": "z3",
+              "center": [
+                9,
+                0.4
+              ],
+              "screen": [
+                320,
+                265.6
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-369x233-a70dc45ac1a4614455c232510af0e0393832af1890ba57e1c397bec2d8f727da.png",
+              "rect": [
+                0,
+                0,
+                369,
+                233
+              ]
+            },
+            {
+              "id": "z4",
+              "center": [
+                9,
+                0.4
+              ],
+              "screen": [
+                320,
+                265.6
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-369x233-a70dc45ac1a4614455c232510af0e0393832af1890ba57e1c397bec2d8f727da.png",
+              "rect": [
+                0,
+                0,
+                369,
+                233
+              ]
+            }
+          ],
+          "hellfireProjectiles": 0,
+          "draws": [
+            {
+              "url": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-369x233-a70dc45ac1a4614455c232510af0e0393832af1890ba57e1c397bec2d8f727da.png",
+              "args": [
+                0,
+                0,
+                369,
+                233,
+                0,
+                0,
+                89.45454545454545,
+                56.48484848484848
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-369x233-a70dc45ac1a4614455c232510af0e0393832af1890ba57e1c397bec2d8f727da.png",
+              "args": [
+                0,
+                0,
+                369,
+                233,
+                0,
+                0,
+                89.45454545454545,
+                56.48484848484848
+              ]
+            }
+          ]
+        },
+        {
+          "name": "move-middle",
+          "eventId": 67,
+          "position": {
+            "planRevision": 1,
+            "mediaMs": 7150,
+            "sceneMs": 6450,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "zones": [
+            {
+              "id": "z3",
+              "center": [
+                9,
+                0.4
+              ],
+              "screen": [
+                320,
+                265.6
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-366x176-896b827da55c6be2e2bc1065482f66cd9b70952001980c32b2f7e535928fe097.png",
+              "rect": [
+                0,
+                0,
+                366,
+                176
+              ]
+            },
+            {
+              "id": "z4",
+              "center": [
+                9,
+                0.4
+              ],
+              "screen": [
+                320,
+                265.6
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-366x176-896b827da55c6be2e2bc1065482f66cd9b70952001980c32b2f7e535928fe097.png",
+              "rect": [
+                0,
+                0,
+                366,
+                176
+              ]
+            }
+          ],
+          "hellfireProjectiles": 0,
+          "draws": [
+            {
+              "url": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-366x176-896b827da55c6be2e2bc1065482f66cd9b70952001980c32b2f7e535928fe097.png",
+              "args": [
+                0,
+                0,
+                366,
+                176,
+                0,
+                0,
+                88.72727272727272,
+                42.666666666666664
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-366x176-896b827da55c6be2e2bc1065482f66cd9b70952001980c32b2f7e535928fe097.png",
+              "args": [
+                0,
+                0,
+                366,
+                176,
+                0,
+                0,
+                88.72727272727272,
+                42.666666666666664
+              ]
+            }
+          ]
+        },
+        {
+          "name": "move-before",
+          "eventId": 67,
+          "position": {
+            "planRevision": 1,
+            "mediaMs": 7199,
+            "sceneMs": 6499,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "zones": [
+            {
+              "id": "z3",
+              "center": [
+                9,
+                0.4
+              ],
+              "screen": [
+                320,
+                265.6
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-366x176-896b827da55c6be2e2bc1065482f66cd9b70952001980c32b2f7e535928fe097.png",
+              "rect": [
+                0,
+                0,
+                366,
+                176
+              ]
+            },
+            {
+              "id": "z4",
+              "center": [
+                9,
+                0.4
+              ],
+              "screen": [
+                320,
+                265.6
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-366x176-896b827da55c6be2e2bc1065482f66cd9b70952001980c32b2f7e535928fe097.png",
+              "rect": [
+                0,
+                0,
+                366,
+                176
+              ]
+            }
+          ],
+          "hellfireProjectiles": 0,
+          "draws": [
+            {
+              "url": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-366x176-896b827da55c6be2e2bc1065482f66cd9b70952001980c32b2f7e535928fe097.png",
+              "args": [
+                0,
+                0,
+                366,
+                176,
+                0,
+                0,
+                88.72727272727272,
+                42.666666666666664
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-366x176-896b827da55c6be2e2bc1065482f66cd9b70952001980c32b2f7e535928fe097.png",
+              "args": [
+                0,
+                0,
+                366,
+                176,
+                0,
+                0,
+                88.72727272727272,
+                42.666666666666664
+              ]
+            }
+          ]
+        },
+        {
+          "name": "move-end",
+          "eventId": 67,
+          "position": {
+            "planRevision": 1,
+            "mediaMs": 7200,
+            "sceneMs": 6500,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "zones": [
+            {
+              "id": "z3",
+              "center": [
+                9.5,
+                0.4
+              ],
+              "screen": [
+                335.1111111111111,
+                265.6
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-366x176-896b827da55c6be2e2bc1065482f66cd9b70952001980c32b2f7e535928fe097.png",
+              "rect": [
+                0,
+                0,
+                366,
+                176
+              ]
+            },
+            {
+              "id": "z4",
+              "center": [
+                8.647,
+                0.753
+              ],
+              "screen": [
+                309.33155555555555,
+                256.422
+              ],
+              "motion": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-366x176-896b827da55c6be2e2bc1065482f66cd9b70952001980c32b2f7e535928fe097.png",
+              "rect": [
+                0,
+                0,
+                366,
+                176
+              ]
+            }
+          ],
+          "hellfireProjectiles": 0,
+          "draws": [
+            {
+              "url": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-366x176-896b827da55c6be2e2bc1065482f66cd9b70952001980c32b2f7e535928fe097.png",
+              "args": [
+                0,
+                0,
+                366,
+                176,
+                0,
+                0,
+                88.72727272727272,
+                42.666666666666664
+              ]
+            },
+            {
+              "url": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-366x176-896b827da55c6be2e2bc1065482f66cd9b70952001980c32b2f7e535928fe097.png",
+              "args": [
+                0,
+                0,
+                366,
+                176,
+                0,
+                0,
+                88.72727272727272,
+                42.666666666666664
+              ]
+            }
+          ]
+        },
+        {
+          "name": "expired",
+          "eventId": 89,
+          "position": {
+            "planRevision": 1,
+            "mediaMs": 10400,
+            "sceneMs": 9500,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "zones": [],
+          "hellfireProjectiles": 0,
+          "draws": []
+        }
+      ],
+      "centers": [
+        [
+          9,
+          0.4
+        ],
+        [
+          9,
+          0.4
+        ],
+        [
+          9,
+          0.4
+        ],
+        [
+          9.5,
+          0.4
+        ]
+      ],
+      "expectedCenters": [
+        [
+          9,
+          0.4
+        ],
+        [
+          9.25,
+          0.4
+        ],
+        [
+          9.495,
+          0.4
+        ],
+        [
+          9.5,
+          0.4
+        ]
+      ],
+      "allCentersMatch": false,
+      "presentationSha256": "4f9172d312ae42e5a4569bfd02ea6193a71cb53c93923b1f966ba67604aef473",
+      "errors": [],
+      "faults": []
+    }
+  ],
+  "chrome": "158.0.8127.38"
+}

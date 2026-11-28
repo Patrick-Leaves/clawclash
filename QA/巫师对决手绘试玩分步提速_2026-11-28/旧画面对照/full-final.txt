@@ -1,0 +1,6454 @@
+TAP version 13
+# Subtest: only desktop live acceptance raises the single-game growth limit to 5 MiB
+ok 1 - only desktop live acceptance raises the single-game growth limit to 5 MiB
+  ---
+  duration_ms: 4.8865
+  type: 'test'
+  ...
+# Subtest: existing same-version recordings are regraded without altering the measured heap growth
+ok 2 - existing same-version recordings are regraded without altering the measured heap growth
+  ---
+  duration_ms: 9.4311
+  type: 'test'
+  ...
+# Subtest: documented case names parse without an extra style suffix
+ok 3 - documented case names parse without an extra style suffix
+  ---
+  duration_ms: 1.1374
+  type: 'test'
+  ...
+# Subtest: legacy fixture is loaded in read-only native mode with a real source baseline
+ok 4 - legacy fixture is loaded in read-only native mode with a real source baseline
+  ---
+  duration_ms: 0.1523
+  type: 'test'
+  ...
+# Subtest: baseline diagnostic rewrites only the exact guarded source anchors
+ok 5 - baseline diagnostic rewrites only the exact guarded source anchors
+  ---
+  duration_ms: 123.4454
+  type: 'test'
+  ...
+# Subtest: candidate submits a current prepared frame without touching the RAF handle or driving rule ticks
+ok 6 - candidate submits a current prepared frame without touching the RAF handle or driving rule ticks
+  ---
+  duration_ms: 115.6124
+  type: 'test'
+  ...
+# Subtest: mutually exclusive attribution covers each wait exactly once despite overlaps
+ok 7 - mutually exclusive attribution covers each wait exactly once despite overlaps
+  ---
+  duration_ms: 0.8877
+  type: 'test'
+  ...
+# Subtest: wait union counts overlapping intervals once and keeps the longest pause
+ok 8 - wait union counts overlapping intervals once and keeps the longest pause
+  ---
+  duration_ms: 0.2732
+  type: 'test'
+  ...
+# Subtest: speed and threshold use unrounded measured wall time
+ok 9 - speed and threshold use unrounded measured wall time
+  ---
+  duration_ms: 0.3332
+  type: 'test'
+  ...
+# Subtest: cross-wait overlap is not double-counted and appears in its own bucket
+ok 10 - cross-wait overlap is not double-counted and appears in its own bucket
+  ---
+  duration_ms: 0.4574
+  type: 'test'
+  ...
+# Subtest: standalone raw replay uses trace intervals for opening and rule playback
+ok 11 - standalone raw replay uses trace intervals for opening and rule playback
+  ---
+  duration_ms: 0.9156
+  type: 'test'
+  ...
+# Subtest: commit gap gate uses P95 and retains the maximum for diagnosis
+ok 12 - commit gap gate uses P95 and retains the maximum for diagnosis
+  ---
+  duration_ms: 0.1756
+  type: 'test'
+  ...
+# Subtest: real queue and manifest events partition waits and retain same-category concurrency
+ok 13 - real queue and manifest events partition waits and retain same-category concurrency
+  ---
+  duration_ms: 7.1046
+  type: 'test'
+  ...
+# Subtest: fixture digest is recomputed and checked against both stored copies
+ok 14 - fixture digest is recomputed and checked against both stored copies
+  ---
+  duration_ms: 0.231
+  type: 'test'
+  ...
+# Subtest: 90-step smoke recomputes recorded evidence and measures waits through capture end
+ok 15 - 90-step smoke recomputes recorded evidence and measures waits through capture end
+  ---
+  duration_ms: 0.2378
+  type: 'test'
+  ...
+# Subtest: submission and resource verification have their own measured intervals
+ok 16 - submission and resource verification have their own measured intervals
+  ---
+  duration_ms: 0.305
+  type: 'test'
+  ...
+# Subtest: full rule event evidence is recomputed and catches differences beyond fixture events
+ok 17 - full rule event evidence is recomputed and catches differences beyond fixture events
+  ---
+  duration_ms: 0.5915
+  type: 'test'
+  ...
+# Subtest: candidate compares every baseline with the same style and pair
+ok 18 - candidate compares every baseline with the same style and pair
+  ---
+  duration_ms: 0.3495
+  type: 'test'
+  ...
+# Subtest: failed captures are reported without masking later rows or certifying a pair
+ok 19 - failed captures are reported without masking later rows or certifying a pair
+  ---
+  duration_ms: 0.19
+  type: 'test'
+  ...
+# Subtest: 完整窗口验证首尾覆盖、内部缺测和半开区间
+ok 20 - 完整窗口验证首尾覆盖、内部缺测和半开区间
+  ---
+  duration_ms: 1.7073
+  type: 'test'
+  ...
+# Subtest: 结局后采样不补整窗或参与整局峰值
+ok 21 - 结局后采样不补整窗或参与整局峰值
+  ---
+  duration_ms: 4.8842
+  type: 'test'
+  ...
+# Subtest: 缺失、重复或迟到的必需开局锚点不能通过
+ok 22 - 缺失、重复或迟到的必需开局锚点不能通过
+  ---
+  duration_ms: 3.5106
+  type: 'test'
+  ...
+# Subtest: 同页浏览器时间基准偏移 60ms 时，按点击和首帧握手对齐，不把点击后读数当基线
+ok 23 - 同页浏览器时间基准偏移 60ms 时，按点击和首帧握手对齐，不把点击后读数当基线
+  ---
+  duration_ms: 3.4173
+  type: 'test'
+  ...
+# Subtest: 901 标识第 900 步的结局收尾，不要求不存在的规则第 901 步
+ok 24 - 901 标识第 900 步的结局收尾，不要求不存在的规则第 901 步
+  ---
+  duration_ms: 3.5643
+  type: 'test'
+  ...
+# Subtest: 总预算含开局高点，缺失 P95 不能通过
+ok 25 - 总预算含开局高点，缺失 P95 不能通过
+  ---
+  duration_ms: 1.8582
+  type: 'test'
+  ...
+# Subtest: 每种 P95 都须有真实采样计数
+ok 26 - 每种 P95 都须有真实采样计数
+  ---
+  duration_ms: 1.7944
+  type: 'test'
+  ...
+# Subtest: 速度与首帧到规则终点的时长一致，收尾动画不计入
+ok 27 - 速度与首帧到规则终点的时长一致，收尾动画不计入
+  ---
+  duration_ms: 1.8773
+  type: 'test'
+  ...
+# Subtest: 资源预算及离场判定从原始证据重算
+ok 28 - 资源预算及离场判定从原始证据重算
+  ---
+  duration_ms: 1.6406
+  type: 'test'
+  ...
+# Subtest: 同画布时钟与像素才通过，任一字段缺失或不等时保留对照
+ok 29 - 同画布时钟与像素才通过，任一字段缺失或不等时保留对照
+  ---
+  duration_ms: 0.883
+  type: 'test'
+  ...
+# Subtest: 双方引擎随机结果和实际决策不等时保留画面但不给通过
+ok 30 - 双方引擎随机结果和实际决策不等时保留画面但不给通过
+  ---
+  duration_ms: 0.2623
+  type: 'test'
+  ...
+# Subtest: 报告显示首帧对齐首末低点、两个离场区间以及未通过画面
+ok 31 - 报告显示首帧对齐首末低点、两个离场区间以及未通过画面
+  ---
+  duration_ms: 6.7213
+  type: 'test'
+  ...
+# Subtest: 隔离候选只在试玩 createTrack 启用现有紧凑历史，并开放诊断计数
+ok 32 - 隔离候选只在试玩 createTrack 启用现有紧凑历史，并开放诊断计数
+  ---
+  duration_ms: 2.7376
+  type: 'test'
+  ...
+# Subtest: 遇到缺失或重复锚点时拒绝生成候选，不猜测修改位置
+ok 33 - 遇到缺失或重复锚点时拒绝生成候选，不猜测修改位置
+  ---
+  duration_ms: 1.9471
+  type: 'test'
+  ...
+# Subtest: 普通游戏页已先加载同一份紧凑历史模块，候选不需增加其他模块
+ok 34 - 普通游戏页已先加载同一份紧凑历史模块，候选不需增加其他模块
+  ---
+  duration_ms: 0.4631
+  type: 'test'
+  ...
+# Subtest: 现有历史容器保留 901 个快照索引，限制缓存与重建工作并能逐值恢复
+ok 35 - 现有历史容器保留 901 个快照索引，限制缓存与重建工作并能逐值恢复
+  ---
+  duration_ms: 5.4059
+  type: 'test'
+  ...
+# Subtest: 离线指标复算沿用完整 10 秒窗，并保留点击/首帧开局锚点
+ok 36 - 离线指标复算沿用完整 10 秒窗，并保留点击/首帧开局锚点
+  ---
+  duration_ms: 8.905
+  type: 'test'
+  ...
+# Subtest: 差量不划算时自动退回完整快照记录，而不是生成更大的差量
+ok 37 - 差量不划算时自动退回完整快照记录，而不是生成更大的差量
+  ---
+  duration_ms: 0.2825
+  type: 'test'
+  ...
+# Subtest: API 端到端冒烟（真实 server + 临时库）
+    # Subtest: 注册 ×3 + 登录态
+    ok 1 - 注册 ×3 + 登录态
+      ---
+      duration_ms: 311.7504
+      type: 'test'
+      ...
+    # Subtest: 建棋手 ×3 + 唯一性约束 + 取密钥
+    ok 2 - 建棋手 ×3 + 唯一性约束 + 取密钥
+      ---
+      duration_ms: 134.0446
+      type: 'test'
+      ...
+    # Subtest: 提交代码：未过烟雾不占版本号、通过后发布 v1
+    ok 3 - 提交代码：未过烟雾不占版本号、通过后发布 v1
+      ---
+      duration_ms: 140.9843
+      type: 'test'
+      ...
+    # Subtest: 正式挑战 甲→乙：记账不变量 + 战报落库
+    ok 4 - 正式挑战 甲→乙：记账不变量 + 战报落库
+      ---
+      duration_ms: 56.2204
+      type: 'test'
+      ...
+    # Subtest: 并发结算回归：甲→丙 与 乙→丙 同时打，丙的分不丢不覆盖
+    ok 5 - 并发结算回归：甲→丙 与 乙→丙 同时打，丙的分不丢不覆盖
+      ---
+      duration_ms: 32.2264
+      type: 'test'
+      ...
+    # Subtest: 哈希对计分窗口：同对代码前 10 场计分，第 11 场转练习赛
+    ok 6 - 哈希对计分窗口：同对代码前 10 场计分，第 11 场转练习赛
+      ---
+      duration_ms: 198.1392
+      type: 'test'
+      ...
+    # Subtest: 版本历史 + 回滚（新版本号、哈希不变）
+    ok 7 - 版本历史 + 回滚（新版本号、哈希不变）
+      ---
+      duration_ms: 80.2586
+      type: 'test'
+      ...
+    # Subtest: 暗棋：同账号独立建选手、提交脚本与跨游戏密钥隔离
+    ok 8 - 暗棋：同账号独立建选手、提交脚本与跨游戏密钥隔离
+      ---
+      duration_ms: 192.5029
+      type: 'test'
+      ...
+    # Subtest: 暗棋挑战：真实对局、RP记账和公开回放
+    ok 9 - 暗棋挑战：真实对局、RP记账和公开回放
+      ---
+      duration_ms: 33.1315
+      type: 'test'
+      ...
+    # Subtest: 展示名称长度上限：账号昵称 8、棋手名称 8
+    ok 10 - 展示名称长度上限：账号昵称 8、棋手名称 8
+      ---
+      duration_ms: 24.0206
+      type: 'test'
+      ...
+    # Subtest: 黑白棋：建棋手、提交脚本与双局挑战
+    ok 11 - 黑白棋：建棋手、提交脚本与双局挑战
+      ---
+      duration_ms: 252.8994
+      type: 'test'
+      ...
+    # Subtest: 黑白棋：试玩与对手清单
+    ok 12 - 黑白棋：试玩与对手清单
+      ---
+      duration_ms: 31.3216
+      type: 'test'
+      ...
+    # Subtest: 旧囚徒路径全部退出，旧密钥不能越权
+    ok 13 - 旧囚徒路径全部退出，旧密钥不能越权
+      ---
+      duration_ms: 1525.5744
+      type: 'test'
+      ...
+    # Subtest: 试玩与公共接口（游戏专属路由特征）
+    ok 14 - 试玩与公共接口（游戏专属路由特征）
+      ---
+      duration_ms: 66.4998
+      type: 'test'
+      ...
+    # Subtest: P2 规范路径（/api/games/<id>/…）与 legacy 别名等价
+    ok 15 - P2 规范路径（/api/games/<id>/…）与 legacy 别名等价
+      ---
+      duration_ms: 94.3793
+      type: 'test'
+      ...
+    # Subtest: 频控按真实客户端分桶：回环直连信任 X-Forwarded-For 最后一跳
+    ok 16 - 频控按真实客户端分桶：回环直连信任 X-Forwarded-For 最后一跳
+      ---
+      duration_ms: 157.0009
+      type: 'test'
+      ...
+    # Subtest: 天梯榜与指南
+    ok 17 - 天梯榜与指南
+      ---
+      duration_ms: 78.5744
+      type: 'test'
+      ...
+    # Subtest: 畸形回放：API 受控报错且不返回半截棋谱
+    ok 18 - 畸形回放：API 受控报错且不返回半截棋谱
+      ---
+      duration_ms: 51.9193
+      type: 'test'
+      ...
+    1..18
+ok 38 - API 端到端冒烟（真实 server + 临时库）
+  ---
+  duration_ms: 3844.5799
+  type: 'test'
+  ...
+# Subtest: 真实 1×1 PNG 通过
+ok 39 - 真实 1×1 PNG 通过
+  ---
+  duration_ms: 0.9385
+  type: 'test'
+  ...
+# Subtest: 没有 PNG 签名的伪造字节被拒绝
+ok 40 - 没有 PNG 签名的伪造字节被拒绝
+  ---
+  duration_ms: 0.2444
+  type: 'test'
+  ...
+# Subtest: 带 SOI + SOF 的 JPEG 标记序列通过
+ok 41 - 带 SOI + SOF 的 JPEG 标记序列通过
+  ---
+  duration_ms: 0.1211
+  type: 'test'
+  ...
+# Subtest: 没有 JPEG SOI 的伪造字节被拒绝
+ok 42 - 没有 JPEG SOI 的伪造字节被拒绝
+  ---
+  duration_ms: 0.1231
+  type: 'test'
+  ...
+# Subtest: 非正方形 PNG 被拒绝
+ok 43 - 非正方形 PNG 被拒绝
+  ---
+  duration_ms: 0.8095
+  type: 'test'
+  ...
+# Subtest: 超过 100KB 的图片被拒绝
+ok 44 - 超过 100KB 的图片被拒绝
+  ---
+  duration_ms: 0.396
+  type: 'test'
+  ...
+# Subtest: 非 PNG/JPEG 的 data URL 被拒绝
+ok 45 - 非 PNG/JPEG 的 data URL 被拒绝
+  ---
+  duration_ms: 0.0929
+  type: 'test'
+  ...
+# Subtest: 全部已登记游戏的实际浏览器包可冷加载，且不再携带囚徒运行时
+ok 46 - 全部已登记游戏的实际浏览器包可冷加载，且不再携带囚徒运行时
+  ---
+  duration_ms: 285.1947
+  type: 'test'
+  ...
+# Subtest: clawclash replay builds frames from a legal history
+ok 47 - clawclash replay builds frames from a legal history
+  ---
+  duration_ms: 1.5901
+  type: 'test'
+  ...
+# Subtest: clawclash replay rejects malformed history with a clear error
+ok 48 - clawclash replay rejects malformed history with a clear error
+  ---
+  duration_ms: 0.4697
+  type: 'test'
+  ...
+# Subtest: clawclash safe replay wrapper reports errors instead of throwing
+ok 49 - clawclash safe replay wrapper reports errors instead of throwing
+  ---
+  duration_ms: 0.2267
+  type: 'test'
+  ...
+# Subtest: darkchess sandbox preserves valid right-half action {"action":"flip","at":[4,0]}
+ok 50 - darkchess sandbox preserves valid right-half action {"action":"flip","at":[4,0]}
+  ---
+  duration_ms: 2.7457
+  type: 'test'
+  ...
+# Subtest: darkchess sandbox preserves valid right-half action {"action":"flip","at":[7,3]}
+ok 51 - darkchess sandbox preserves valid right-half action {"action":"flip","at":[7,3]}
+  ---
+  duration_ms: 1.0103
+  type: 'test'
+  ...
+# Subtest: darkchess sandbox preserves valid right-half action {"action":"move","from":[3,0],"to":[4,0]}
+ok 52 - darkchess sandbox preserves valid right-half action {"action":"move","from":[3,0],"to":[4,0]}
+  ---
+  duration_ms: 1.4785
+  type: 'test'
+  ...
+# Subtest: darkchess sandbox preserves valid right-half action {"action":"move","from":[6,3],"to":[7,3]}
+ok 53 - darkchess sandbox preserves valid right-half action {"action":"move","from":[6,3],"to":[7,3]}
+  ---
+  duration_ms: 0.8853
+  type: 'test'
+  ...
+# Subtest: darkchess sandbox preserves valid right-half action {"action":"move","from":[7,0],"to":[6,0]}
+ok 54 - darkchess sandbox preserves valid right-half action {"action":"move","from":[7,0],"to":[6,0]}
+  ---
+  duration_ms: 0.8114
+  type: 'test'
+  ...
+# Subtest: darkchess sandbox rejects out-of-board coordinates [8,0]
+ok 55 - darkchess sandbox rejects out-of-board coordinates [8,0]
+  ---
+  duration_ms: 2.4773
+  type: 'test'
+  ...
+# Subtest: darkchess sandbox rejects out-of-board coordinates [0,4]
+ok 56 - darkchess sandbox rejects out-of-board coordinates [0,4]
+  ---
+  duration_ms: 2.1267
+  type: 'test'
+  ...
+# Subtest: darkchess sandbox rejects out-of-board coordinates [-1,0]
+ok 57 - darkchess sandbox rejects out-of-board coordinates [-1,0]
+  ---
+  duration_ms: 1.9219
+  type: 'test'
+  ...
+# Subtest: darkchess sandbox rejects out-of-board coordinates [0,-1]
+ok 58 - darkchess sandbox rejects out-of-board coordinates [0,-1]
+  ---
+  duration_ms: 1.729
+  type: 'test'
+  ...
+# Subtest: darkchess sandbox rejects out-of-board coordinates [1.5,0]
+ok 59 - darkchess sandbox rejects out-of-board coordinates [1.5,0]
+  ---
+  duration_ms: 2.0143
+  type: 'test'
+  ...
+# Subtest: darkchess sandbox rejects out-of-board coordinates ["7",0]
+ok 60 - darkchess sandbox rejects out-of-board coordinates ["7",0]
+  ---
+  duration_ms: 1.8739
+  type: 'test'
+  ...
+# Subtest: darkchess sandbox rejects out-of-board coordinates [7,"3"]
+ok 61 - darkchess sandbox rejects out-of-board coordinates [7,"3"]
+  ---
+  duration_ms: 2.2447
+  type: 'test'
+  ...
+# Subtest: darkchess challenge accepts the rightmost legal action from sandboxed players
+ok 62 - darkchess challenge accepts the rightmost legal action from sandboxed players
+  ---
+  duration_ms: 11.2295
+  type: 'test'
+  ...
+# Subtest: darkchess six-game smoke accepts right-half actions
+ok 63 - darkchess six-game smoke accepts right-half actions
+  ---
+  duration_ms: 87.2117
+  type: 'test'
+  ...
+# Subtest: darkchess play accepts a sandboxed right-half flip and keeps identities masked
+ok 64 - darkchess play accepts a sandboxed right-half flip and keeps identities masked
+  ---
+  duration_ms: 1.7778
+  type: 'test'
+  ...
+# Subtest: darkchess real hidden board can reach a balanced 40-step value draw
+ok 65 - darkchess real hidden board can reach a balanced 40-step value draw
+  ---
+  duration_ms: 0.194
+  type: 'test'
+  ...
+# Subtest: darkchess real hidden material counts toward value and elimination takes precedence
+ok 66 - darkchess real hidden material counts toward value and elimination takes precedence
+  ---
+  duration_ms: 0.1873
+  type: 'test'
+  ...
+# Subtest: darkchess masked all-hidden and mixed boards remain inconclusive
+ok 67 - darkchess masked all-hidden and mixed boards remain inconclusive
+  ---
+  duration_ms: 0.1127
+  type: 'test'
+  ...
+# Subtest: darkchess bot judge remains conservative even if a bot invents hidden identities
+ok 68 - darkchess bot judge remains conservative even if a bot invents hidden identities
+  ---
+  duration_ms: 0.2359
+  type: 'test'
+  ...
+# Subtest: darkchess stepAction settles 40 non-capture steps with hidden pieces remaining
+ok 69 - darkchess stepAction settles 40 non-capture steps with hidden pieces remaining
+  ---
+  duration_ms: 0.1433
+  type: 'test'
+  ...
+# Subtest: darkchess stepAction settles elimination even when the winning side has hidden pieces
+ok 70 - darkchess stepAction settles elimination even when the winning side has hidden pieces
+  ---
+  duration_ms: 0.1521
+  type: 'test'
+  ...
+# Subtest: darkchess stepPass uses the same real-board judge
+ok 71 - darkchess stepPass uses the same real-board judge
+  ---
+  duration_ms: 0.2053
+  type: 'test'
+  ...
+# Subtest: darkchess browser UMD uses the real-board judge and conservative bot helper
+ok 72 - darkchess browser UMD uses the real-board judge and conservative bot helper
+  ---
+  duration_ms: 4.2609
+  type: 'test'
+  ...
+# Subtest: darkchess replay agrees with rules after ordinary higher-power capture
+ok 73 - darkchess replay agrees with rules after ordinary higher-power capture
+  ---
+  duration_ms: 1.8527
+  type: 'test'
+  ...
+# Subtest: darkchess replay agrees with rules after soldier captures general
+ok 74 - darkchess replay agrees with rules after soldier captures general
+  ---
+  duration_ms: 0.2252
+  type: 'test'
+  ...
+# Subtest: darkchess replay agrees with rules after equal pieces mutually capture
+ok 75 - darkchess replay agrees with rules after equal pieces mutually capture
+  ---
+  duration_ms: 0.1559
+  type: 'test'
+  ...
+# Subtest: darkchess replay agrees with rules after cannon captures revealed piece
+ok 76 - darkchess replay agrees with rules after cannon captures revealed piece
+  ---
+  duration_ms: 0.1519
+  type: 'test'
+  ...
+# Subtest: darkchess replay agrees with rules after cannon captures cannon without mutual destruction
+ok 77 - darkchess replay agrees with rules after cannon captures cannon without mutual destruction
+  ---
+  duration_ms: 0.1959
+  type: 'test'
+  ...
+# Subtest: darkchess replay agrees with rules after cannon captures hidden enemy
+ok 78 - darkchess replay agrees with rules after cannon captures hidden enemy
+  ---
+  duration_ms: 0.7735
+  type: 'test'
+  ...
+# Subtest: darkchess replay agrees with rules after cannon captures hidden friendly
+ok 79 - darkchess replay agrees with rules after cannon captures hidden friendly
+  ---
+  duration_ms: 0.3894
+  type: 'test'
+  ...
+# Subtest: darkchess replay agrees with rules after vertical cannon capture
+ok 80 - darkchess replay agrees with rules after vertical cannon capture
+  ---
+  duration_ms: 0.3988
+  type: 'test'
+  ...
+# Subtest: darkchess replay preserves flip, empty-square move and pass frames
+ok 81 - darkchess replay preserves flip, empty-square move and pass frames
+  ---
+  duration_ms: 0.6208
+  type: 'test'
+  ...
+# Subtest: darkchess replay rejects malformed history with a clear error
+ok 82 - darkchess replay rejects malformed history with a clear error
+  ---
+  duration_ms: 0.5861
+  type: 'test'
+  ...
+# Subtest: darkchess safe replay wrapper reports errors instead of throwing
+ok 83 - darkchess safe replay wrapper reports errors instead of throwing
+  ---
+  duration_ms: 0.2044
+  type: 'test'
+  ...
+# warning: in the working copy of 'deploy.js', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'deploy.js', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/deploy-from-gitee.sh', LF will be replaced by CRLF the next time Git touches it
+# To C:\\Users\\Patri\\AppData\\Local\\Temp\\claw-gitee-deploy-1mTDkw\\remote.git
+#  * [new branch]      main -> main
+# warning: in the working copy of 'deploy.js', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'deploy.js', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/deploy-from-gitee.sh', LF will be replaced by CRLF the next time Git touches it
+# To C:\\Users\\Patri\\AppData\\Local\\Temp\\claw-gitee-deploy-2G6SHN\\remote.git
+#  * [new branch]      main -> main
+# warning: in the working copy of 'deploy.js', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'deploy.js', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/deploy-from-gitee.sh', LF will be replaced by CRLF the next time Git touches it
+# To C:\\Users\\Patri\\AppData\\Local\\Temp\\claw-gitee-deploy-kqBQph\\remote.git
+#  * [new branch]      main -> main
+# warning: in the working copy of 'deploy.js', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'deploy.js', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/deploy-from-gitee.sh', LF will be replaced by CRLF the next time Git touches it
+# To C:\\Users\\Patri\\AppData\\Local\\Temp\\claw-gitee-deploy-kmPgDZ\\remote.git
+#  * [new branch]      main -> main
+# warning: in the working copy of 'deploy.js', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'deploy.js', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/deploy-from-gitee.sh', LF will be replaced by CRLF the next time Git touches it
+# To C:\\Users\\Patri\\AppData\\Local\\Temp\\claw-gitee-deploy-IfNut9\\remote.git
+#  * [new branch]      main -> main
+# warning: in the working copy of 'deploy.js', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'deploy.js', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/deploy-from-gitee.sh', LF will be replaced by CRLF the next time Git touches it
+# To C:\\Users\\Patri\\AppData\\Local\\Temp\\claw-gitee-deploy-l84s8I\\remote.git
+#  * [new branch]      main -> main
+# Cloning into 'C:\\Users\\Patri\\AppData\\Local\\Temp\\claw-gitee-deploy-l84s8I\\source mirror'...
+# done.
+# warning: in the working copy of 'deploy.js', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'deploy.js', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/deploy-from-gitee.sh', LF will be replaced by CRLF the next time Git touches it
+# To C:\\Users\\Patri\\AppData\\Local\\Temp\\claw-gitee-deploy-K02QGD\\remote.git
+#  * [new branch]      main -> main
+# warning: in the working copy of 'deploy.js', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'deploy.js', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/deploy-from-gitee.sh', LF will be replaced by CRLF the next time Git touches it
+# To C:\\Users\\Patri\\AppData\\Local\\Temp\\claw-gitee-deploy-Rc0heN\\remote.git
+#  * [new branch]      main -> main
+# warning: in the working copy of 'deploy.js', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'deploy.js', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/deploy-from-gitee.sh', LF will be replaced by CRLF the next time Git touches it
+# To C:\\Users\\Patri\\AppData\\Local\\Temp\\claw-gitee-deploy-PaVXsg\\remote.git
+#  * [new branch]      main -> main
+# warning: in the working copy of 'deploy.js', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'deploy.js', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/deploy-from-gitee.sh', LF will be replaced by CRLF the next time Git touches it
+# To C:\\Users\\Patri\\AppData\\Local\\Temp\\claw-gitee-deploy-YrKsQG\\remote.git
+#  * [new branch]      main -> main
+# Cloning into 'C:\\Users\\Patri\\AppData\\Local\\Temp\\claw-gitee-deploy-YrKsQG\\source mirror'...
+# done.
+# warning: in the working copy of 'deploy.js', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'deploy.js', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/deploy-from-gitee.sh', LF will be replaced by CRLF the next time Git touches it
+# To C:\\Users\\Patri\\AppData\\Local\\Temp\\claw-gitee-deploy-mlkOvQ\\remote.git
+#  * [new branch]      main -> main
+# warning: in the working copy of 'scripts/deploy-from-gitee.sh', LF will be replaced by CRLF the next time Git touches it
+# To C:\\Users\\Patri\\AppData\\Local\\Temp\\claw-gitee-deploy-FWOTGH\\remote.git
+#  * [new branch]      main -> main
+# Subtest: 默认部署 Gitee origin/main 的最新提交
+ok 84 - 默认部署 Gitee origin/main 的最新提交
+  ---
+  duration_ms: 2032.7716
+  type: 'test'
+  ...
+# Subtest: --commit 可以部署指定的历史提交
+ok 85 - --commit 可以部署指定的历史提交
+  ---
+  duration_ms: 1858.7002
+  type: 'test'
+  ...
+# Subtest: 非法参数和未知提交在调用部署脚本前失败
+ok 86 - 非法参数和未知提交在调用部署脚本前失败
+  ---
+  duration_ms: 2062.9224
+  type: 'test'
+  ...
+# Subtest: 镜像目录存在但不是 Git 仓库时拒绝部署
+ok 87 - 镜像目录存在但不是 Git 仓库时拒绝部署
+  ---
+  duration_ms: 1193.4115
+  type: 'test'
+  ...
+# Subtest: 镜像工作区不干净时拒绝部署
+ok 88 - 镜像工作区不干净时拒绝部署
+  ---
+  duration_ms: 2305.2196
+  type: 'test'
+  ...
+# Subtest: Gitee 拉取失败时给出中止信息且不调用部署
+ok 89 - Gitee 拉取失败时给出中止信息且不调用部署
+  ---
+  duration_ms: 1672.608
+  type: 'test'
+  ...
+# Subtest: 已有部署锁时拒绝第二个部署
+ok 90 - 已有部署锁时拒绝第二个部署
+  ---
+  duration_ms: 1199.1221
+  type: 'test'
+  ...
+# Subtest: 重复运行成功且不遗留临时锁
+ok 91 - 重复运行成功且不遗留临时锁
+  ---
+  duration_ms: 2846.3325
+  type: 'test'
+  ...
+# Subtest: 保留 deploy.js 失败退出码并清理锁
+ok 92 - 保留 deploy.js 失败退出码并清理锁
+  ---
+  duration_ms: 2154.8929
+  type: 'test'
+  ...
+# Subtest: 拒绝 origin 不是配置 Gitee 地址的镜像
+ok 93 - 拒绝 origin 不是配置 Gitee 地址的镜像
+  ---
+  duration_ms: 1407.0725
+  type: 'test'
+  ...
+# Subtest: --help 只显示用法，不访问仓库或部署
+ok 94 - --help 只显示用法，不访问仓库或部署
+  ---
+  duration_ms: 1155.9088
+  type: 'test'
+  ...
+# Subtest: 真实 deploy.js 在假目录完成完整演练
+ok 95 - 真实 deploy.js 在假目录完成完整演练
+  ---
+  duration_ms: 2290.232
+  type: 'test'
+  ...
+# Subtest: 权限归一化等价于 chmod -R a+rX：文件补读、已有执行位才补执行、目录补读和进入
+ok 96 - 权限归一化等价于 chmod -R a+rX：文件补读、已有执行位才补执行、目录补读和进入
+  ---
+  duration_ms: 0.5801
+  type: 'test'
+  ...
+# Subtest: 只递归归一化 games/ 与 platform/，不碰密钥、数据库和头像
+ok 97 - 只递归归一化 games/ 与 platform/，不碰密钥、数据库和头像
+  ---
+  duration_ms: 9.5321
+  type: 'test'
+  ...
+# Subtest: 遇到目录链接不跟随，避免把权限改到目录外
+ok 98 - 遇到目录链接不跟随，避免把权限改到目录外
+  ---
+  duration_ms: 7.3935
+  type: 'test'
+  ...
+# Subtest: 低权限执行池体检以 clawbot 身份跑一次黑白棋最小烟雾
+ok 99 - 低权限执行池体检以 clawbot 身份跑一次黑白棋最小烟雾
+  ---
+  duration_ms: 0.3822
+  type: 'test'
+  ...
+# Subtest: 执行池体检脚本在本仓库真跑一次最小烟雾并通过
+ok 100 - 执行池体检脚本在本仓库真跑一次最小烟雾并通过
+  ---
+  duration_ms: 224.646
+  type: 'test'
+  ...
+# Subtest: 部署模块导入无副作用，清单精确十文件，预检只读
+ok 101 - 部署模块导入无副作用，清单精确十文件，预检只读
+  ---
+  duration_ms: 141.2959
+  type: 'test'
+  ...
+# Subtest: 演练实际解压并精确删除，保留库/密钥/头像，删除可重放
+ok 102 - 演练实际解压并精确删除，保留库/密钥/头像，删除可重放
+  ---
+  duration_ms: 281.2292
+  type: 'test'
+  ...
+# Subtest: 真实 tar 回退：third-delete
+ok 103 - 真实 tar 回退：third-delete
+  ---
+  duration_ms: 342.6009
+  type: 'test'
+  ...
+# Subtest: 真实 tar 回退：health
+ok 104 - 真实 tar 回退：health
+  ---
+  duration_ms: 335.0102
+  type: 'test'
+  ...
+# Subtest: 低权限执行池体检失败会真实回退，受保护文件保持不变
+ok 105 - 低权限执行池体检失败会真实回退，受保护文件保持不变
+  ---
+  duration_ms: 336.0544
+  type: 'test'
+  ...
+# Subtest: 越界路径、保留文件、目录和父级链接全部拒绝
+ok 106 - 越界路径、保留文件、目录和父级链接全部拒绝
+  ---
+  duration_ms: 74.4656
+  type: 'test'
+  ...
+# Subtest: 未知额外旧文件中止并回退，新包夹带旧文件在预检拒绝
+ok 107 - 未知额外旧文件中止并回退，新包夹带旧文件在预检拒绝
+  ---
+  duration_ms: 446.5824
+  type: 'test'
+  ...
+# Subtest: 新版健康检查精确三游戏与旧入口404，回退允许旧版额外游戏
+ok 108 - 新版健康检查精确三游戏与旧入口404，回退允许旧版额外游戏
+  ---
+  duration_ms: 42.9983
+  type: 'test'
+  ...
+# Subtest: 健康检查读取真实临时服务的 API 契约
+ok 109 - 健康检查读取真实临时服务的 API 契约
+  ---
+  duration_ms: 369.6971
+  type: 'test'
+  ...
+# Subtest: clawclash sandbox canonicalizes a getter-backed move inside the VM
+ok 110 - clawclash sandbox canonicalizes a getter-backed move inside the VM
+  ---
+  duration_ms: 2.5347
+  type: 'test'
+  ...
+# Subtest: darkchess sandbox canonicalizes flip and move actions
+ok 111 - darkchess sandbox canonicalizes flip and move actions
+  ---
+  duration_ms: 2.307
+  type: 'test'
+  ...
+# Subtest: sandbox getter loops are contained by the VM timeout
+ok 112 - sandbox getter loops are contained by the VM timeout
+  ---
+  duration_ms: 3006.9235
+  type: 'test'
+  ...
+# Subtest: clawclash history is not mutable through the bot view
+ok 113 - clawclash history is not mutable through the bot view
+  ---
+  duration_ms: 1.9377
+  type: 'test'
+  ...
+# Subtest: darkchess history is not mutable through the bot view
+ok 114 - darkchess history is not mutable through the bot view
+  ---
+  duration_ms: 5.6449
+  type: 'test'
+  ...
+# Subtest: clawclash charges elapsed time to the side that ran
+ok 115 - clawclash charges elapsed time to the side that ran
+  ---
+  duration_ms: 0.2204
+  type: 'test'
+  ...
+# Subtest: darkchess charges elapsed time to the side that ran
+ok 116 - darkchess charges elapsed time to the side that ran
+  ---
+  duration_ms: 0.2698
+  type: 'test'
+  ...
+# Subtest: clawclash default match deadline cannot spend the other side's clock
+ok 117 - clawclash default match deadline cannot spend the other side's clock
+  ---
+  duration_ms: 0.3351
+  type: 'test'
+  ...
+# Subtest: clawclash explicit whole-match guard aborts without awarding a player win
+ok 118 - clawclash explicit whole-match guard aborts without awarding a player win
+  ---
+  duration_ms: 0.2253
+  type: 'test'
+  ...
+# Subtest: clawclash supplies the lesser of the single-turn limit and remaining side budget
+ok 119 - clawclash supplies the lesser of the single-turn limit and remaining side budget
+  ---
+  duration_ms: 0.2369
+  type: 'test'
+  ...
+# Subtest: clawclash sandbox applies a short remaining budget to action extraction
+ok 120 - clawclash sandbox applies a short remaining budget to action extraction
+  ---
+  duration_ms: 24.4525
+  type: 'test'
+  ...
+# Subtest: clawclash guide documents the actual independent-clock invocation limit
+ok 121 - clawclash guide documents the actual independent-clock invocation limit
+  ---
+  duration_ms: 4.6735
+  type: 'test'
+  ...
+# Subtest: darkchess default match deadline cannot spend the other side's clock
+ok 122 - darkchess default match deadline cannot spend the other side's clock
+  ---
+  duration_ms: 0.2559
+  type: 'test'
+  ...
+# Subtest: darkchess explicit whole-match guard aborts without awarding a player win
+ok 123 - darkchess explicit whole-match guard aborts without awarding a player win
+  ---
+  duration_ms: 0.1266
+  type: 'test'
+  ...
+# Subtest: darkchess supplies the lesser of the single-turn limit and remaining side budget
+ok 124 - darkchess supplies the lesser of the single-turn limit and remaining side budget
+  ---
+  duration_ms: 0.1168
+  type: 'test'
+  ...
+# Subtest: darkchess sandbox applies a short remaining budget to action extraction
+ok 125 - darkchess sandbox applies a short remaining budget to action extraction
+  ---
+  duration_ms: 24.5684
+  type: 'test'
+  ...
+# Subtest: darkchess guide documents the actual independent-clock invocation limit
+ok 126 - darkchess guide documents the actual independent-clock invocation limit
+  ---
+  duration_ms: 2.1183
+  type: 'test'
+  ...
+# Subtest: RECYCLE_AFTER=200：第 200 个任务后换新 worker，旧进程标记消失
+ok 127 - RECYCLE_AFTER=200：第 200 个任务后换新 worker，旧进程标记消失
+  ---
+  duration_ms: 364.7336
+  type: 'test'
+  ...
+# Subtest: MAX_QUEUE=16：队列满后新任务立即 busy，排空后恢复
+ok 128 - MAX_QUEUE=16：队列满后新任务立即 busy，排空后恢复
+  ---
+  duration_ms: 2922.041
+  type: 'test'
+  ...
+# Subtest: runner 环境白名单剥离会话与全部 SMTP 配置
+ok 129 - runner 环境白名单剥离会话与全部 SMTP 配置
+  ---
+  duration_ms: 1.8545
+  type: 'test'
+  ...
+# Subtest: 常驻池：顺序任务复用 warm worker，结果正确
+ok 130 - 常驻池：顺序任务复用 warm worker，结果正确
+  ---
+  duration_ms: 126.9056
+  type: 'test'
+  ...
+# Subtest: 并发派发 + per-owner 上限：同 owner 第 3 个并发任务 busy，完成后释放
+ok 131 - 并发派发 + per-owner 上限：同 owner 第 3 个并发任务 busy，完成后释放
+  ---
+  duration_ms: 42.8678
+  type: 'test'
+  ...
+# Subtest: 未注册任务：直接拒绝，不占池
+ok 132 - 未注册任务：直接拒绝，不占池
+  ---
+  duration_ms: 0.3611
+  type: 'test'
+  ...
+# Subtest: 失败任务不污染池：编译失败正常回报后，同 worker 池继续服务新任务
+ok 133 - 失败任务不污染池：编译失败正常回报后，同 worker 池继续服务新任务
+  ---
+  duration_ms: 19.4713
+  type: 'test'
+  ...
+# Subtest: 已移除的囚徒任务不得派发到执行池
+ok 134 - 已移除的囚徒任务不得派发到执行池
+  ---
+  duration_ms: 0.3125
+  type: 'test'
+  ...
+# Subtest: test\\helpers\\app.js
+ok 18 - test\\helpers\\app.js
+  ---
+  duration_ms: 44.8804
+  type: 'test'
+  ...
+# Subtest: test\\helpers\\retirement-fixture.js
+ok 19 - test\\helpers\\retirement-fixture.js
+  ---
+  duration_ms: 41.5925
+  type: 'test'
+  ...
+# Subtest: test\\helpers\\wizard-animation-player.js
+ok 20 - test\\helpers\\wizard-animation-player.js
+  ---
+  duration_ms: 44.0282
+  type: 'test'
+  ...
+# Subtest: test\\helpers\\wizard-full-scenarios.js
+ok 21 - test\\helpers\\wizard-full-scenarios.js
+  ---
+  duration_ms: 43.9162
+  type: 'test'
+  ...
+# Subtest: test\\helpers\\wizard-handpainted-scenarios.js
+ok 22 - test\\helpers\\wizard-handpainted-scenarios.js
+  ---
+  duration_ms: 47.2972
+  type: 'test'
+  ...
+# Subtest: test\\helpers\\wizard-png.js
+ok 23 - test\\helpers\\wizard-png.js
+  ---
+  duration_ms: 44.8531
+  type: 'test'
+  ...
+# Subtest: test\\helpers\\wizard-presentation-storage.js
+ok 24 - test\\helpers\\wizard-presentation-storage.js
+  ---
+  duration_ms: 56.4261
+  type: 'test'
+  ...
+# Subtest: test\\helpers\\wizard-streamed-player.js
+ok 25 - test\\helpers\\wizard-streamed-player.js
+  ---
+  duration_ms: 50.8248
+  type: 'test'
+  ...
+# Subtest: withLock：同 key 严格串行，异 key 可并行
+ok 143 - withLock：同 key 严格串行，异 key 可并行
+  ---
+  duration_ms: 87.1628
+  type: 'test'
+  ...
+# Subtest: withLock：前一环异常不阻塞后续，且异常正确抛给各自调用方
+ok 144 - withLock：前一环异常不阻塞后续，且异常正确抛给各自调用方
+  ---
+  duration_ms: 13.2267
+  type: 'test'
+  ...
+# Subtest: withLock：返回值透传
+ok 145 - withLock：返回值透传
+  ---
+  duration_ms: 0.4326
+  type: 'test'
+  ...
+# Subtest: withTwoLocks：A/B 与 B/A 并发不死锁，临界区互斥
+ok 146 - withTwoLocks：A/B 与 B/A 并发不死锁，临界区互斥
+  ---
+  duration_ms: 56.5538
+  type: 'test'
+  ...
+# Subtest: withTwoLocks：与单把锁互斥（持有 bot:1 时双锁临界区不得进入）
+ok 147 - withTwoLocks：与单把锁互斥（持有 bot:1 时双锁临界区不得进入）
+  ---
+  duration_ms: 28.1973
+  type: 'test'
+  ...
+# Subtest: withTwoLocks：同 key 退化为单锁不挂起
+ok 148 - withTwoLocks：同 key 退化为单锁不挂起
+  ---
+  duration_ms: 0.3727
+  type: 'test'
+  ...
+# Subtest: configuration validates every supplied value before permitting simulation
+ok 149 - configuration validates every supplied value before permitting simulation
+  ---
+  duration_ms: 1.521
+  type: 'test'
+  ...
+# Subtest: invalid message values fail before a connection opens
+ok 150 - invalid message values fail before a connection opens
+  ---
+  duration_ms: 16.1407
+  type: 'test'
+  ...
+# Subtest: message has encoded Chinese subject, CRLF, folded UTF-8 base64, and Beijing expiry
+ok 151 - message has encoded Chinese subject, CRLF, folded UTF-8 base64, and Beijing expiry
+  ---
+  duration_ms: 1.441
+  type: 'test'
+  ...
+# Subtest: implicit TLS serializes authenticated delivery and one DATA terminator
+ok 152 - implicit TLS serializes authenticated delivery and one DATA terminator
+  ---
+  duration_ms: 16.5554
+  type: 'test'
+  ...
+# Subtest: STARTTLS serializes authenticated delivery and one DATA terminator
+ok 153 - STARTTLS serializes authenticated delivery and one DATA terminator
+  ---
+  duration_ms: 9.0536
+  type: 'test'
+  ...
+# Subtest: TLS hostname mismatch fails without authentication or retry
+ok 154 - TLS hostname mismatch fails without authentication or retry
+  ---
+  duration_ms: 6.921
+  type: 'test'
+  ...
+# Subtest: untrusted certificate chain fails while verification remains enabled
+ok 155 - untrusted certificate chain fails while verification remains enabled
+  ---
+  duration_ms: 5.6879
+  type: 'test'
+  ...
+# Subtest: required capability absence fails without credentials: {"starttls":true,"noStarttls":true}
+ok 156 - required capability absence fails without credentials: {"starttls":true,"noStarttls":true}
+  ---
+  duration_ms: 2.1895
+  type: 'test'
+  ...
+# Subtest: required capability absence fails without credentials: {"noAuth":true}
+ok 157 - required capability absence fails without credentials: {"noAuth":true}
+  ---
+  duration_ms: 4.9628
+  type: 'test'
+  ...
+# Subtest: explicit rejection at AUTH LOGIN is sanitized and never retries
+ok 158 - explicit rejection at AUTH LOGIN is sanitized and never retries
+  ---
+  duration_ms: 5.8438
+  type: 'test'
+  ...
+# Subtest: explicit rejection at RCPT TO:<alice@example.com> is sanitized and never retries
+ok 159 - explicit rejection at RCPT TO:<alice@example.com> is sanitized and never retries
+  ---
+  duration_ms: 5.5896
+  type: 'test'
+  ...
+# Subtest: explicit rejection at DATA is sanitized and never retries
+ok 160 - explicit rejection at DATA is sanitized and never retries
+  ---
+  duration_ms: 6.4171
+  type: 'test'
+  ...
+# Subtest: DATA final close distinguishes unknown from failed
+ok 161 - DATA final close distinguishes unknown from failed
+  ---
+  duration_ms: 6.4448
+  type: 'test'
+  ...
+# Subtest: DATA final reject distinguishes unknown from failed
+ok 162 - DATA final reject distinguishes unknown from failed
+  ---
+  duration_ms: 5.9711
+  type: 'test'
+  ...
+# Subtest: bare DATA final 250 is accepted
+ok 163 - bare DATA final 250 is accepted
+  ---
+  duration_ms: 5.897
+  type: 'test'
+  ...
+# Subtest: bare DATA final 550 is failed
+ok 164 - bare DATA final 550 is failed
+  ---
+  duration_ms: 7.6623
+  type: 'test'
+  ...
+# Subtest: QUIT close preserves final acceptance and its timestamp
+ok 165 - QUIT close preserves final acceptance and its timestamp
+  ---
+  duration_ms: 6.4741
+  type: 'test'
+  ...
+# Subtest: QUIT reject preserves final acceptance and its timestamp
+ok 166 - QUIT reject preserves final acceptance and its timestamp
+  ---
+  duration_ms: 7.0953
+  type: 'test'
+  ...
+# Subtest: production cannot use an injected development config or disclose a code
+ok 167 - production cannot use an injected development config or disclose a code
+  ---
+  duration_ms: 0.4131
+  type: 'test'
+  ...
+# Subtest: development simulation returns its code but real SMTP failure never downgrades
+ok 168 - development simulation returns its code but real SMTP failure never downgrades
+  ---
+  duration_ms: 4.8778
+  type: 'test'
+  ...
+# Subtest: an already-expired response deadline observes the abandoned reader rejection
+ok 169 - an already-expired response deadline observes the abandoned reader rejection
+  ---
+  duration_ms: 0.7132
+  type: 'test'
+  ...
+# Subtest: response parser handles arbitrary fragmentation, coalescing, and consistent multiline codes
+ok 170 - response parser handles arbitrary fragmentation, coalescing, and consistent multiline codes
+  ---
+  duration_ms: 0.263
+  type: 'test'
+  ...
+# Subtest: a multiline response has one fixed 15-second deadline despite incremental complete lines
+ok 171 - a multiline response has one fixed 15-second deadline despite incremental complete lines
+  ---
+  duration_ms: 0.693
+  type: 'test'
+  ...
+# Subtest: reader disposal settles pending readers and removes socket listeners
+ok 172 - reader disposal settles pending readers and removes socket listeners
+  ---
+  duration_ms: 0.0896
+  type: 'test'
+  ...
+# Subtest: DATA dot-stuffing preserves leading dots and appends exactly one terminator
+ok 173 - DATA dot-stuffing preserves leading dots and appends exactly one terminator
+  ---
+  duration_ms: 0.0449
+  type: 'test'
+  ...
+# Subtest: command deadline includes writing and reading and total deadline wins across steps
+ok 174 - command deadline includes writing and reading and total deadline wins across steps
+  ---
+  duration_ms: 0.5315
+  type: 'test'
+  ...
+# Subtest: P3 迁移：保留钳王旧资产、囚徒旧表不导入
+    # Subtest: 启动即迁移（旧表留底 legacy_*）
+    ok 1 - 启动即迁移（旧表留底 legacy_*）
+      ---
+      duration_ms: 3.8306
+      type: 'test'
+      ...
+    # Subtest: 账号与登录态原样：密码可登录、资产归属正确
+    ok 2 - 账号与登录态原样：密码可登录、资产归属正确
+      ---
+      duration_ms: 69.2384
+      type: 'test'
+      ...
+    # Subtest: 天梯榜：钳王旧资产分数/战绩/排序原样
+    ok 3 - 天梯榜：钳王旧资产分数/战绩/排序原样
+      ---
+      duration_ms: 2.8636
+      type: 'test'
+      ...
+    # Subtest: 密钥与版本历史原样：旧 Bearer Key 直接可用
+    ok 4 - 密钥与版本历史原样：旧 Bearer Key 直接可用
+      ---
+      duration_ms: 52.5344
+      type: 'test'
+      ...
+    # Subtest: 钳王战报与棋谱：battle→matches 链接原样、回放可取
+    ok 5 - 钳王战报与棋谱：battle→matches 链接原样、回放可取
+      ---
+      duration_ms: 18.0854
+      type: 'test'
+      ...
+    # Subtest: 囚徒旧表保留、不再导入统一表，旧服务退出
+    ok 6 - 囚徒旧表保留、不再导入统一表，旧服务退出
+      ---
+      duration_ms: 15.1305
+      type: 'test'
+      ...
+    # Subtest: 哈希对计分窗口跨迁移保留：用满 10 场的钳王对第一场即练习赛
+    ok 7 - 哈希对计分窗口跨迁移保留：用满 10 场的钳王对第一场即练习赛
+      ---
+      duration_ms: 42.7755
+      type: 'test'
+      ...
+    # Subtest: 二次启动幂等：不重复迁移，数据保持
+    ok 8 - 二次启动幂等：不重复迁移，数据保持
+      ---
+      duration_ms: 187.8509
+      type: 'test'
+      ...
+    1..8
+ok 175 - P3 迁移：保留钳王旧资产、囚徒旧表不导入
+  ---
+  duration_ms: 869.3281
+  type: 'test'
+  ...
+# Subtest: 账号昵称上限 8 个字符（中文/英文/emoji 按码点计）
+ok 176 - 账号昵称上限 8 个字符（中文/英文/emoji 按码点计）
+  ---
+  duration_ms: 0.8361
+  type: 'test'
+  ...
+# Subtest: 棋手/Bot 名称上限 8 个字符
+ok 177 - 棋手/Bot 名称上限 8 个字符
+  ---
+  duration_ms: 0.1192
+  type: 'test'
+  ...
+# Subtest: 名称去首尾空格后计数；空名称、控制/格式字符被拒绝
+ok 178 - 名称去首尾空格后计数；空名称、控制/格式字符被拒绝
+  ---
+  duration_ms: 0.5266
+  type: 'test'
+  ...
+# Subtest: 名称中的普通空格、标点、中文标点允许
+ok 179 - 名称中的普通空格、标点、中文标点允许
+  ---
+  duration_ms: 0.0917
+  type: 'test'
+  ...
+# Subtest: clawclash play: quota/timeout exception is runtime, not error
+ok 180 - clawclash play: quota/timeout exception is runtime, not error
+  ---
+  duration_ms: 1.1074
+  type: 'test'
+  ...
+# Subtest: clawclash play: ordinary exception stays error
+ok 181 - clawclash play: ordinary exception stays error
+  ---
+  duration_ms: 0.1831
+  type: 'test'
+  ...
+# Subtest: darkchess play: timeout exception is runtime, not error
+ok 182 - darkchess play: timeout exception is runtime, not error
+  ---
+  duration_ms: 0.8507
+  type: 'test'
+  ...
+# Subtest: darkchess play: ordinary exception stays error
+ok 183 - darkchess play: ordinary exception stays error
+  ---
+  duration_ms: 0.2102
+  type: 'test'
+  ...
+# Subtest: 默认盘点只读且脱敏，识别统一表、两种旧表和确切头像
+ok 184 - 默认盘点只读且脱敏，识别统一表、两种旧表和确切头像
+  ---
+  duration_ms: 287.9517
+  type: 'test'
+  ...
+# Subtest: 清理仅删除囚徒，备份可恢复，重复执行幂等，重启不会复活
+ok 185 - 清理仅删除囚徒，备份可恢复，重复执行幂等，重启不会复活
+  ---
+  duration_ms: 475.8878
+  type: 'test'
+  ...
+# Subtest: 拒绝未停服声明、错误确认和被改写报告，且不触碰数据
+ok 186 - 拒绝未停服声明、错误确认和被改写报告，且不触碰数据
+  ---
+  duration_ms: 237.7755
+  type: 'test'
+  ...
+# Subtest: 拒绝盘点后变化与伪造备份证明
+ok 187 - 拒绝盘点后变化与伪造备份证明
+  ---
+  duration_ms: 303.1418
+  type: 'test'
+  ...
+# Subtest: 硬链接同一数据库不能冒充独立备份，核验和执行均拒绝
+ok 188 - 硬链接同一数据库不能冒充独立备份，核验和执行均拒绝
+  ---
+  duration_ms: 240.5781
+  type: 'test'
+  ...
+# Subtest: 孤立头像须明确纳入盘点，被保留游戏引用的头像不得清理
+ok 189 - 孤立头像须明确纳入盘点，被保留游戏引用的头像不得清理
+  ---
+  duration_ms: 252.554
+  type: 'test'
+  ...
+# Subtest: 未知囚徒表或保留表外键引用阻止清理
+ok 190 - 未知囚徒表或保留表外键引用阻止清理
+  ---
+  duration_ms: 299.865
+  type: 'test'
+  ...
+# Subtest: 头像目录越界和目录链接不得被清理
+ok 191 - 头像目录越界和目录链接不得被清理
+  ---
+  duration_ms: 303.6581
+  type: 'test'
+  ...
+# Subtest: 故障回滚数据库和头像：before-avatar-copy
+ok 192 - 故障回滚数据库和头像：before-avatar-copy
+  ---
+  duration_ms: 376.9332
+  type: 'test'
+  ...
+# Subtest: 故障回滚数据库和头像：before-commit
+ok 193 - 故障回滚数据库和头像：before-commit
+  ---
+  duration_ms: 350.483
+  type: 'test'
+  ...
+# Subtest: 真实进程中断可恢复：before-commit
+ok 194 - 真实进程中断可恢复：before-commit
+  ---
+  duration_ms: 404.3544
+  type: 'test'
+  ...
+# Subtest: 真实进程中断可恢复：after-commit
+ok 195 - 真实进程中断可恢复：after-commit
+  ---
+  duration_ms: 398.0631
+  type: 'test'
+  ...
+# Subtest: 中文CLI默认只读；取消写入确认不改变数据
+ok 196 - 中文CLI默认只读；取消写入确认不改变数据
+  ---
+  duration_ms: 397.3169
+  type: 'test'
+  ...
+# Subtest: 恢复后的同份报告可重试，备份头像不被覆盖
+ok 197 - 恢复后的同份报告可重试，备份头像不被覆盖
+  ---
+  duration_ms: 373.1054
+  type: 'test'
+  ...
+# Subtest: SQL 外键错误回滚，并保全已转移的头像
+ok 198 - SQL 外键错误回滚，并保全已转移的头像
+  ---
+  duration_ms: 326.8783
+  type: 'test'
+  ...
+# Subtest: 数据库忽略删除时不得提交成功凭据，须回滚并恢复头像
+ok 199 - 数据库忽略删除时不得提交成功凭据，须回滚并恢复头像
+  ---
+  duration_ms: 319.6932
+  type: 'test'
+  ...
+# Subtest: 旧自增表可退出且保留游戏的序号、内容不变；中文工具可生成备份证明
+ok 200 - 旧自增表可退出且保留游戏的序号、内容不变；中文工具可生成备份证明
+  ---
+  duration_ms: 342.0296
+  type: 'test'
+  ...
+# Subtest: HTTP registration is two-step, no-store, and signs a session only after verify
+ok 201 - HTTP registration is two-step, no-store, and signs a session only after verify
+  ---
+  duration_ms: 2040.6968
+  type: 'test'
+  ...
+# Subtest: production without SMTP rejects only sending and can verify an existing pending round
+ok 202 - production without SMTP rejects only sending and can verify an existing pending round
+  ---
+  duration_ms: 1500.5134
+  type: 'test'
+  ...
+# Subtest: 已移除游戏的旧 hash 书签停在首页，不重定向至囚徒页面
+ok 203 - 已移除游戏的旧 hash 书签停在首页，不重定向至囚徒页面
+  ---
+  duration_ms: 9.8435
+  type: 'test'
+  ...
+# Subtest: initial registration sends protocol and canonical email, clears passwords, fills dev code without verifying
+ok 204 - initial registration sends protocol and canonical email, clears passwords, fills dev code without verifying
+  ---
+  duration_ms: 6.2482
+  type: 'test'
+  ...
+# Subtest: initial mail recovery wait disables retry until the server deadline without blocking login
+ok 205 - initial mail recovery wait disables retry until the server deadline without blocking login
+  ---
+  duration_ms: 5.7857
+  type: 'test'
+  ...
+# Subtest: auth success without a usable Cookie session cannot navigate into a guarded tab
+ok 206 - auth success without a usable Cookie session cannot navigate into a guarded tab
+  ---
+  duration_ms: 4.6318
+  type: 'test'
+  ...
+# Subtest: late successful resend after close cannot replace a newly opened registration round
+ok 207 - late successful resend after close cannot replace a newly opened registration round
+  ---
+  duration_ms: 4.0296
+  type: 'test'
+  ...
+# Subtest: verification busy prevents resend, switching panels, changing email and duplicate submission
+ok 208 - verification busy prevents resend, switching panels, changing email and duplicate submission
+  ---
+  duration_ms: 6.766
+  type: 'test'
+  ...
+# Subtest: pending_missing without a Cookie returns to data entry and explicitly offers password login
+ok 209 - pending_missing without a Cookie returns to data entry and explicitly offers password login
+  ---
+  duration_ms: 2.8038
+  type: 'test'
+  ...
+# Subtest: resend pending_missing recovers a shared Cookie session and completes guarded navigation
+ok 210 - resend pending_missing recovers a shared Cookie session and completes guarded navigation
+  ---
+  duration_ms: 2.6399
+  type: 'test'
+  ...
+# Subtest: resend pending_missing without a Cookie returns to data entry with password login guidance
+ok 211 - resend pending_missing without a Cookie returns to data entry with password login guidance
+  ---
+  duration_ms: 2.3932
+  type: 'test'
+  ...
+# Subtest: resend pending_missing recovery cannot replace a login panel opened after close
+ok 212 - resend pending_missing recovery cannot replace a login panel opened after close
+  ---
+  duration_ms: 4.6906
+  type: 'test'
+  ...
+# Subtest: registration success focuses the enabled code input after busy is released
+ok 213 - registration success focuses the enabled code input after busy is released
+  ---
+  duration_ms: 3.9159
+  type: 'test'
+  ...
+# Subtest: expired verification focuses the enabled password input after returning to data entry
+ok 214 - expired verification focuses the enabled password input after returning to data entry
+  ---
+  duration_ms: 2.2668
+  type: 'test'
+  ...
+# Subtest: nickname conflict focuses the enabled conflicting field rather than password
+ok 215 - nickname conflict focuses the enabled conflicting field rather than password
+  ---
+  duration_ms: 1.9844
+  type: 'test'
+  ...
+# Subtest: verify rate limit uses the server retry deadline and still allows switching to password login
+ok 216 - verify rate limit uses the server retry deadline and still allows switching to password login
+  ---
+  duration_ms: 2.3895
+  type: 'test'
+  ...
+# Subtest: register conflict marks nickname and retains guarded navigation intent
+ok 217 - register conflict marks nickname and retains guarded navigation intent
+  ---
+  duration_ms: 2.1886
+  type: 'test'
+  ...
+# Subtest: register conflict marks email and retains guarded navigation intent
+ok 218 - register conflict marks email and retains guarded navigation intent
+  ---
+  duration_ms: 1.8913
+  type: 'test'
+  ...
+# Subtest: verify conflict marks nickname and retains guarded navigation intent
+ok 219 - verify conflict marks nickname and retains guarded navigation intent
+  ---
+  duration_ms: 1.7976
+  type: 'test'
+  ...
+# Subtest: verify conflict marks email and retains guarded navigation intent
+ok 220 - verify conflict marks email and retains guarded navigation intent
+  ---
+  duration_ms: 1.8278
+  type: 'test'
+  ...
+# Subtest: resend conflict marks nickname and retains guarded navigation intent
+ok 221 - resend conflict marks nickname and retains guarded navigation intent
+  ---
+  duration_ms: 1.7469
+  type: 'test'
+  ...
+# Subtest: resend conflict marks email and retains guarded navigation intent
+ok 222 - resend conflict marks email and retains guarded navigation intent
+  ---
+  duration_ms: 1.8585
+  type: 'test'
+  ...
+# Subtest: mail unavailable explains password login availability
+ok 223 - mail unavailable explains password login availability
+  ---
+  duration_ms: 2.9285
+  type: 'test'
+  ...
+# Subtest: expired discards round and secrets while retaining nickname and email
+ok 224 - expired discards round and secrets while retaining nickname and email
+  ---
+  duration_ms: 4.5736
+  type: 'test'
+  ...
+# Subtest: exhausted discards round and secrets while retaining nickname and email
+ok 225 - exhausted discards round and secrets while retaining nickname and email
+  ---
+  duration_ms: 5.2514
+  type: 'test'
+  ...
+# Subtest: registration_stale discards round and secrets while retaining nickname and email
+ok 226 - registration_stale discards round and secrets while retaining nickname and email
+  ---
+  duration_ms: 2.2294
+  type: 'test'
+  ...
+# Subtest: wrong code displays remaining attempts; non-ASCII digits cannot submit and Enter submits once
+ok 227 - wrong code displays remaining attempts; non-ASCII digits cannot submit and Enter submits once
+  ---
+  duration_ms: 2.0032
+  type: 'test'
+  ...
+# Subtest: resend mail_failed preserves usable old code
+ok 228 - resend mail_failed preserves usable old code
+  ---
+  duration_ms: 4.1928
+  type: 'test'
+  ...
+# Subtest: resend mail_unavailable preserves usable old code
+ok 229 - resend mail_unavailable preserves usable old code
+  ---
+  duration_ms: 2.0045
+  type: 'test'
+  ...
+# Subtest: lost verification response recovers an already committed Cookie session and guarded destination
+ok 230 - lost verification response recovers an already committed Cookie session and guarded destination
+  ---
+  duration_ms: 2.296
+  type: 'test'
+  ...
+# Subtest: late login success refreshes Cookie state but cannot consume a new guard intent
+ok 231 - late login success refreshes Cookie state but cannot consume a new guard intent
+  ---
+  duration_ms: 3.686
+  type: 'test'
+  ...
+# Subtest: hash guard and subsequent close never leak the guarded destination into ordinary login
+ok 232 - hash guard and subsequent close never leak the guarded destination into ordinary login
+  ---
+  duration_ms: 3.0412
+  type: 'test'
+  ...
+# Subtest: ordinary home registration success refreshes auth and keeps the home URL
+ok 233 - ordinary home registration success refreshes auth and keeps the home URL
+  ---
+  duration_ms: 2.2209
+  type: 'test'
+  ...
+# Subtest: clawclash mine page renders the create-player state with obsolete email status false
+ok 234 - clawclash mine page renders the create-player state with obsolete email status false
+  ---
+  duration_ms: 3.6041
+  type: 'test'
+  ...
+# Subtest: darkchess mine page renders the create-player state with obsolete email status false
+ok 235 - darkchess mine page renders the create-player state with obsolete email status false
+  ---
+  duration_ms: 2.6211
+  type: 'test'
+  ...
+# Subtest: register busy locks inputs and competing panel actions; input events cannot reenable duplicate requests
+ok 236 - register busy locks inputs and competing panel actions; input events cannot reenable duplicate requests
+  ---
+  duration_ms: 1.587
+  type: 'test'
+  ...
+# Subtest: close through overlay clears every credential, registration round, timers and guarded intent
+ok 237 - close through overlay clears every credential, registration round, timers and guarded intent
+  ---
+  duration_ms: 2.2856
+  type: 'test'
+  ...
+# Subtest: closing and reopening registration clears stale password validation feedback
+ok 238 - closing and reopening registration clears stale password validation feedback
+  ---
+  duration_ms: 1.5355
+  type: 'test'
+  ...
+# Subtest: late register after panel switch never revives verification
+ok 239 - late register after panel switch never revives verification
+  ---
+  duration_ms: 1.5005
+  type: 'test'
+  ...
+# Subtest: late operation finally cannot unlock a newer verification request
+ok 240 - late operation finally cannot unlock a newer verification request
+  ---
+  duration_ms: 2.0961
+  type: 'test'
+  ...
+# Subtest: absolute countdown survives background pause and resend rotates the round without automatic verification
+ok 241 - absolute countdown survives background pause and resend rotates the round without automatic verification
+  ---
+  duration_ms: 1.8922
+  type: 'test'
+  ...
+# Subtest: unknown resend preserves old code and round while applying recovery wait
+ok 242 - unknown resend preserves old code and round while applying recovery wait
+  ---
+  duration_ms: 1.8258
+  type: 'test'
+  ...
+# Subtest: lost resend response does not promise that the old round is still valid
+ok 243 - lost resend response does not promise that the old round is still valid
+  ---
+  duration_ms: 1.6843
+  type: 'test'
+  ...
+# Subtest: pending_missing recovery cannot replace a panel opened after close
+ok 244 - pending_missing recovery cannot replace a panel opened after close
+  ---
+  duration_ms: 1.8238
+  type: 'test'
+  ...
+# Subtest: failed /api/me recovery is handled and guides password login
+ok 245 - failed /api/me recovery is handled and guides password login
+  ---
+  duration_ms: 2.008
+  type: 'test'
+  ...
+# Subtest: opening a new modal while auth refresh is pending cancels old navigation
+ok 246 - opening a new modal while auth refresh is pending cancels old navigation
+  ---
+  duration_ms: 1.9425
+  type: 'test'
+  ...
+# Subtest: guarded login consumes intent across panel switches and ordinary login stays on current tab
+ok 247 - guarded login consumes intent across panel switches and ordinary login stays on current tab
+  ---
+  duration_ms: 3.6458
+  type: 'test'
+  ...
+# Subtest: 注册第二步面板包含垃圾邮件提示，且第一步面板不含
+ok 248 - 注册第二步面板包含垃圾邮件提示，且第一步面板不含
+  ---
+  duration_ms: 0.5775
+  type: 'test'
+  ...
+# Subtest: resend accepted after original code expiry counts mail but cannot revive the flow
+ok 249 - resend accepted after original code expiry counts mail but cannot revive the flow
+  ---
+  duration_ms: 26.779
+  type: 'test'
+  ...
+# Subtest: storage errors are controlled and logs cannot echo sensitive exception data
+ok 250 - storage errors are controlled and logs cannot echo sensitive exception data
+  ---
+  duration_ms: 97.2151
+  type: 'test'
+  ...
+# Subtest: unexpected database reads become controlled storage responses and release locks
+ok 251 - unexpected database reads become controlled storage responses and release locks
+  ---
+  duration_ms: 18.8564
+  type: 'test'
+  ...
+# Subtest: successful verification exposes no hashes even in the service account result
+ok 252 - successful verification exposes no hashes even in the service account result
+  ---
+  duration_ms: 128.765
+  type: 'test'
+  ...
+# Subtest: legacy migration rolls back verification changes when marker insertion fails
+ok 253 - legacy migration rolls back verification changes when marker insertion fails
+  ---
+  duration_ms: 28.3773
+  type: 'test'
+  ...
+# Subtest: migration preflights canonical collisions and leaves existing records intact
+ok 254 - migration preflights canonical collisions and leaves existing records intact
+  ---
+  duration_ms: 23.5378
+  type: 'test'
+  ...
+# Subtest: migration marker is idempotent and preserves account and game data
+ok 255 - migration marker is idempotent and preserves account and game data
+  ---
+  duration_ms: 32.4908
+  type: 'test'
+  ...
+# Subtest: fifth wrong code deletes the row and stale requests never consume attempts
+ok 256 - fifth wrong code deletes the row and stale requests never consume attempts
+  ---
+  duration_ms: 18.851
+  type: 'test'
+  ...
+# Subtest: account insert and pending deletion roll back together on unexpected SQL failure
+ok 257 - account insert and pending deletion roll back together on unexpected SQL failure
+  ---
+  duration_ms: 18.121
+  type: 'test'
+  ...
+# Subtest: nickname conflict commits pending deletion without affecting the winning account
+ok 258 - nickname conflict commits pending deletion without affecting the winning account
+  ---
+  duration_ms: 18.1258
+  type: 'test'
+  ...
+# Subtest: quotas are atomic and reservations count across Shanghai midnight
+ok 259 - quotas are atomic and reservations count across Shanghai midnight
+  ---
+  duration_ms: 15.5029
+  type: 'test'
+  ...
+# Subtest: global zero retains email and IP daily quotas with email priority
+ok 260 - global zero retains email and IP daily quotas with email priority
+  ---
+  duration_ms: 28.2253
+  type: 'test'
+  ...
+# Subtest: failed releases immediately; unknown and restart reservations protect until exact lease expiry
+ok 261 - failed releases immediately; unknown and restart reservations protect until exact lease expiry
+  ---
+  duration_ms: 24.2802
+  type: 'test'
+  ...
+# Subtest: cleanup skips locked pending and retains terminal mail for 48 hours from acceptance
+ok 262 - cleanup skips locked pending and retains terminal mail for 48 hours from acceptance
+  ---
+  duration_ms: 18.7941
+  type: 'test'
+  ...
+# Subtest: allowAll refuses both buckets without charging the unconstrained bucket
+ok 263 - allowAll refuses both buckets without charging the unconstrained bucket
+  ---
+  duration_ms: 0.7627
+  type: 'test'
+  ...
+# Subtest: input validation preserves Unicode nicknames, exact passwords and leading zero codes
+ok 264 - input validation preserves Unicode nicknames, exact passwords and leading zero codes
+  ---
+  duration_ms: 0.4898
+  type: 'test'
+  ...
+# Subtest: async salted scrypt preserves leading zeros and permits the event loop to run
+ok 265 - async salted scrypt preserves leading zeros and permits the event loop to run
+  ---
+  duration_ms: 178.6445
+  type: 'test'
+  ...
+# Subtest: four concurrent sends are bounded and same-email register/resend/verify fail fast
+ok 266 - four concurrent sends are bounded and same-email register/resend/verify fail fast
+  ---
+  duration_ms: 144.4729
+  type: 'test'
+  ...
+# Subtest: resend failure and unknown preserve existing registration and allow verification
+ok 267 - resend failure and unknown preserve existing registration and allow verification
+  ---
+  duration_ms: 303.3369
+  type: 'test'
+  ...
+# Subtest: resend success changes code and ID, resets errors and retains original data and deadline
+ok 268 - resend success changes code and ID, resets errors and retains original data and deadline
+  ---
+  duration_ms: 137.7987
+  type: 'test'
+  ...
+# Subtest: every quota check recovers expired leases without resetting successful records
+ok 269 - every quota check recovers expired leases without resetting successful records
+  ---
+  duration_ms: 19.2859
+  type: 'test'
+  ...
+# Subtest: historical email lookup uses the same JavaScript trim and lowercase canonical key
+ok 270 - historical email lookup uses the same JavaScript trim and lowercase canonical key
+  ---
+  duration_ms: 16.5465
+  type: 'test'
+  ...
+# Subtest: SMTP mode never forwards a dev code in a successful client response
+ok 271 - SMTP mode never forwards a dev code in a successful client response
+  ---
+  duration_ms: 56.4963
+  type: 'test'
+  ...
+# Subtest: default global quota is 200 confirmed mails and rejected reservations make no writes
+ok 272 - default global quota is 200 confirmed mails and rejected reservations make no writes
+  ---
+  duration_ms: 256.5744
+  type: 'test'
+  ...
+# Subtest: accepted mail remains counted for conflicting accounts and duplicate callbacks
+ok 273 - accepted mail remains counted for conflicting accounts and duplicate callbacks
+  ---
+  duration_ms: 16.0298
+  type: 'test'
+  ...
+# Subtest: cooldown survives pending deletion and restart and allows sending at exactly 60 seconds
+ok 274 - cooldown survives pending deletion and restart and allows sending at exactly 60 seconds
+  ---
+  duration_ms: 105.7358
+  type: 'test'
+  ...
+# Subtest: verify rechecks expiry after asynchronous hash comparison and unlocks on error
+ok 275 - verify rechecks expiry after asynchronous hash comparison and unlocks on error
+  ---
+  duration_ms: 92.1508
+  type: 'test'
+  ...
+# Subtest: fifth wrong code is 410 then verify and resend are 404
+ok 276 - fifth wrong code is 410 then verify and resend are 404
+  ---
+  duration_ms: 231.9927
+  type: 'test'
+  ...
+# Subtest: unavailable mail blocks sending but already issued codes remain usable
+ok 277 - unavailable mail blocks sending but already issued codes remain usable
+  ---
+  duration_ms: 89.3116
+  type: 'test'
+  ...
+# Subtest: service exposes configuration status without SMTP credentials
+ok 278 - service exposes configuration status without SMTP credentials
+  ---
+  duration_ms: 16.0044
+  type: 'test'
+  ...
+# Subtest: mail failures emit bounded diagnostic stages without arbitrary provider text
+ok 279 - mail failures emit bounded diagnostic stages without arbitrary provider text
+  ---
+  duration_ms: 55.4832
+  type: 'test'
+  ...
+# Subtest: minute cleanup and startup cleanup delete expired pending
+ok 280 - minute cleanup and startup cleanup delete expired pending
+  ---
+  duration_ms: 55.6708
+  type: 'test'
+  ...
+# Subtest: simultaneous correct verification creates exactly one account and one successful response
+ok 281 - simultaneous correct verification creates exactly one account and one successful response
+  ---
+  duration_ms: 88.0442
+  type: 'test'
+  ...
+# Subtest: avatarPrefix：已登记游戏的前缀合规且互不撞名
+ok 282 - avatarPrefix：已登记游戏的前缀合规且互不撞名
+  ---
+  duration_ms: 1.0666
+  type: 'test'
+  ...
+# Subtest: avatarPrefix 校验器能识别各类违规，且不误伤合规组合
+ok 283 - avatarPrefix 校验器能识别各类违规，且不误伤合规组合
+  ---
+  duration_ms: 0.1849
+  type: 'test'
+  ...
+# Subtest: limits：已登记游戏的 tasks 里每个 kind 都有硬超时
+ok 284 - limits：已登记游戏的 tasks 里每个 kind 都有硬超时
+  ---
+  duration_ms: 0.1301
+  type: 'test'
+  ...
+# Subtest: limits 校验器能识别缺失与非法数值，且不误伤合规组合
+ok 285 - limits 校验器能识别缺失与非法数值，且不误伤合规组合
+  ---
+  duration_ms: 0.1458
+  type: 'test'
+  ...
+# Subtest: claw replay validator accepts a legal history
+ok 286 - claw replay validator accepts a legal history
+  ---
+  duration_ms: 1.8571
+  type: 'test'
+  ...
+# Subtest: claw replay validator treats null initial board + empty history as empty replay
+ok 287 - claw replay validator treats null initial board + empty history as empty replay
+  ---
+  duration_ms: 0.1121
+  type: 'test'
+  ...
+# Subtest: claw replay validator rejects malformed records
+ok 288 - claw replay validator rejects malformed records
+  ---
+  duration_ms: 0.9627
+  type: 'test'
+  ...
+# Subtest: claw replay validator rejects actions after terminal
+ok 289 - claw replay validator rejects actions after terminal
+  ---
+  duration_ms: 0.2531
+  type: 'test'
+  ...
+# Subtest: dark replay validator accepts a legal history
+ok 290 - dark replay validator accepts a legal history
+  ---
+  duration_ms: 4.6906
+  type: 'test'
+  ...
+# Subtest: dark replay validator treats null layout + empty history as empty replay
+ok 291 - dark replay validator treats null layout + empty history as empty replay
+  ---
+  duration_ms: 0.1247
+  type: 'test'
+  ...
+# Subtest: dark replay validator rejects malformed records
+ok 292 - dark replay validator rejects malformed records
+  ---
+  duration_ms: 1.9738
+  type: 'test'
+  ...
+# Subtest: dark replay validator rejects actions after terminal
+ok 293 - dark replay validator rejects actions after terminal
+  ---
+  duration_ms: 1.1886
+  type: 'test'
+  ...
+# Subtest: dark public history drops extra fields from captured/revealed
+ok 294 - dark public history drops extra fields from captured/revealed
+  ---
+  duration_ms: 0.3662
+  type: 'test'
+  ...
+# Subtest: 两游戏版本启动和重启保留所有账号、棋谱及尚未批准清理的囚徒历史数据
+ok 295 - 两游戏版本启动和重启保留所有账号、棋谱及尚未批准清理的囚徒历史数据
+  ---
+  duration_ms: 649.365
+  type: 'test'
+  ...
+# Subtest: reversi replay validator accepts a legal history
+ok 296 - reversi replay validator accepts a legal history
+  ---
+  duration_ms: 10.3663
+  type: 'test'
+  ...
+# Subtest: reversi replay validator treats empty history as empty replay
+ok 297 - reversi replay validator treats empty history as empty replay
+  ---
+  duration_ms: 0.1265
+  type: 'test'
+  ...
+# Subtest: reversi replay validator rejects malformed records
+ok 298 - reversi replay validator rejects malformed records
+  ---
+  duration_ms: 3.8037
+  type: 'test'
+  ...
+# Subtest: 初始布局：中央四子交叉摆放，黑先
+ok 299 - 初始布局：中央四子交叉摆放，黑先
+  ---
+  duration_ms: 1.1846
+  type: 'test'
+  ...
+# Subtest: 黑方开局恰好四个合法落点，各翻一枚
+ok 300 - 黑方开局恰好四个合法落点，各翻一枚
+  ---
+  duration_ms: 0.4023
+  type: 'test'
+  ...
+# Subtest: 八个方向都能夹住并翻子
+ok 301 - 八个方向都能夹住并翻子
+  ---
+  duration_ms: 0.2226
+  type: 'test'
+  ...
+# Subtest: 无法夹住任何棋子的落点是非法落点
+ok 302 - 无法夹住任何棋子的落点是非法落点
+  ---
+  duration_ms: 0.3693
+  type: 'test'
+  ...
+# Subtest: 已占用的格子不能落子
+ok 303 - 已占用的格子不能落子
+  ---
+  duration_ms: 0.1244
+  type: 'test'
+  ...
+# Subtest: 一次落子可同时在多个方向翻子
+ok 304 - 一次落子可同时在多个方向翻子
+  ---
+  duration_ms: 0.1518
+  type: 'test'
+  ...
+# Subtest: applyMove 返回新棋盘，不修改原棋盘
+ok 305 - applyMove 返回新棋盘，不修改原棋盘
+  ---
+  duration_ms: 0.163
+  type: 'test'
+  ...
+# Subtest: legalMoves 只返回空格，且每项至少翻一枚
+ok 306 - legalMoves 只返回空格，且每项至少翻一枚
+  ---
+  duration_ms: 0.6977
+  type: 'test'
+  ...
+# Subtest: 终局：初始局面未结束，棋盘下满按子数判定
+ok 307 - 终局：初始局面未结束，棋盘下满按子数判定
+  ---
+  duration_ms: 0.2629
+  type: 'test'
+  ...
+# Subtest: 停一手由引擎自动处理，不调用该方脚本
+ok 308 - 停一手由引擎自动处理，不调用该方脚本
+  ---
+  duration_ms: 1.1958
+  type: 'test'
+  ...
+# Subtest: 双方都无落点立即终局，不产生多余停一手
+ok 309 - 双方都无落点立即终局，不产生多余停一手
+  ---
+  duration_ms: 0.3673
+  type: 'test'
+  ...
+# Subtest: playMatch 正常跑完：落子数 = 终局总子数 − 4
+ok 310 - playMatch 正常跑完：落子数 = 终局总子数 − 4
+  ---
+  duration_ms: 4.7993
+  type: 'test'
+  ...
+# Subtest: playMatch 返回非法动作判负
+ok 311 - playMatch 返回非法动作判负
+  ---
+  duration_ms: 0.196
+  type: 'test'
+  ...
+# Subtest: playMatch 抛异常判负
+ok 312 - playMatch 抛异常判负
+  ---
+  duration_ms: 0.2734
+  type: 'test'
+  ...
+# Subtest: playMatch 把用时记到实际运行的一方
+ok 313 - playMatch 把用时记到实际运行的一方
+  ---
+  duration_ms: 0.8403
+  type: 'test'
+  ...
+# Subtest: playMatch 显式整场上限只中止任务，不判任何一方负
+ok 314 - playMatch 显式整场上限只中止任务，不判任何一方负
+  ---
+  duration_ms: 2.7131
+  type: 'test'
+  ...
+# Subtest: 每座位独立随机流：消耗一方不影响另一方
+ok 315 - 每座位独立随机流：消耗一方不影响另一方
+  ---
+  duration_ms: 0.2538
+  type: 'test'
+  ...
+# Subtest: buildView 的 history 是深拷贝，脚本改不到引擎状态
+ok 316 - buildView 的 history 是深拷贝，脚本改不到引擎状态
+  ---
+  duration_ms: 0.2497
+  type: 'test'
+  ...
+# Subtest: sandbox 规范化合法落点
+ok 317 - sandbox 规范化合法落点
+  ---
+  duration_ms: 2.3253
+  type: 'test'
+  ...
+# Subtest: sandbox 对非法形状/越界/非整数坐标返回 null
+ok 318 - sandbox 对非法形状/越界/非整数坐标返回 null
+  ---
+  duration_ms: 5.7103
+  type: 'test'
+  ...
+# Subtest: sandbox 的 getter 死循环被挂钟超时拦住
+ok 319 - sandbox 的 getter 死循环被挂钟超时拦住
+  ---
+  duration_ms: 3002.4071
+  type: 'test'
+  ...
+# Subtest: sandbox 把剩余预算作为动作提取的时限
+ok 320 - sandbox 把剩余预算作为动作提取的时限
+  ---
+  duration_ms: 25.1174
+  type: 'test'
+  ...
+# Subtest: 试玩重放拒绝历史里的 pass 记录
+ok 321 - 试玩重放拒绝历史里的 pass 记录
+  ---
+  duration_ms: 0.6417
+  type: 'test'
+  ...
+# Subtest: 试玩重放拒绝行动方不符与非法落点
+ok 322 - 试玩重放拒绝行动方不符与非法落点
+  ---
+  duration_ms: 0.5552
+  type: 'test'
+  ...
+# Subtest: 试玩重放：机器人应手后回到人类回合
+ok 323 - 试玩重放：机器人应手后回到人类回合
+  ---
+  duration_ms: 1.5658
+  type: 'test'
+  ...
+# Subtest: 试玩重放：历史只接受真实落子，重算后的棋盘与历史一致
+ok 324 - 试玩重放：历史只接受真实落子，重算后的棋盘与历史一致
+  ---
+  duration_ms: 0.6342
+  type: 'test'
+  ...
+# Subtest: 试玩重放返回的 history 是深拷贝，调用方修改不影响内部状态
+ok 325 - 试玩重放返回的 history 是深拷贝，调用方修改不影响内部状态
+  ---
+  duration_ms: 0.2615
+  type: 'test'
+  ...
+# Subtest: 烟雾测试可加载并跑完 6 局
+ok 326 - 烟雾测试可加载并跑完 6 局
+  ---
+  duration_ms: 44.9013
+  type: 'test'
+  ...
+# Subtest: 引擎对座位/颜色的映射：blackSeat=b 时座位 b 先手
+ok 327 - 引擎对座位/颜色的映射：blackSeat=b 时座位 b 先手
+  ---
+  duration_ms: 0.191
+  type: 'test'
+  ...
+# Subtest: clawclash guide vector: landing line captures opponent tail
+ok 328 - clawclash guide vector: landing line captures opponent tail
+  ---
+  duration_ms: 1.7301
+  type: 'test'
+  ...
+# Subtest: clawclash guide vector: double-line capture is simultaneous
+ok 329 - clawclash guide vector: double-line capture is simultaneous
+  ---
+  duration_ms: 0.157
+  type: 'test'
+  ...
+# Subtest: clawclash guide vector: 20 non-capture steps use material result
+ok 330 - clawclash guide vector: 20 non-capture steps use material result
+  ---
+  duration_ms: 0.1645
+  type: 'test'
+  ...
+# Subtest: darkchess guide vector: masked judge is inconclusive
+ok 331 - darkchess guide vector: masked judge is inconclusive
+  ---
+  duration_ms: 0.3152
+  type: 'test'
+  ...
+# Subtest: 段位标签：小段边界与夹取
+ok 332 - 段位标签：小段边界与夹取
+  ---
+  duration_ms: 0.6464
+  type: 'test'
+  ...
+# Subtest: 小段/大段序号
+ok 333 - 小段/大段序号
+  ---
+  duration_ms: 0.1167
+  type: 'test'
+  ...
+# Subtest: RP 增减：同大段位基准 +25 / +10 / −15
+ok 334 - RP 增减：同大段位基准 +25 / +10 / −15
+  ---
+  duration_ms: 0.1194
+  type: 'test'
+  ...
+# Subtest: RP 增减：跨大段位修正（每差一段 ±8，平局 ±4）
+ok 335 - RP 增减：跨大段位修正（每差一段 ±8，平局 ±4）
+  ---
+  duration_ms: 0.0754
+  type: 'test'
+  ...
+# Subtest: RP 增减：保号夹取（胜[3,50] / 负[−50,−3] / 平[0,20]）
+ok 336 - RP 增减：保号夹取（胜[3,50] / 负[−50,−3] / 平[0,20]）
+  ---
+  duration_ms: 0.6942
+  type: 'test'
+  ...
+# Subtest: RP 增减：全段位差扫描恒在夹取区间内
+ok 337 - RP 增减：全段位差扫描恒在夹取区间内
+  ---
+  duration_ms: 0.4181
+  type: 'test'
+  ...
+# Subtest: 战绩增量 wldInc
+ok 338 - 战绩增量 wldInc
+  ---
+  duration_ms: 0.6257
+  type: 'test'
+  ...
+# Subtest: darkchess opening RNG is separate from each exposed seat RNG
+ok 339 - darkchess opening RNG is separate from each exposed seat RNG
+  ---
+  duration_ms: 1.9121
+  type: 'test'
+  ...
+# Subtest: masked darkchess judge does not infer hidden pieces as red
+ok 340 - masked darkchess judge does not infer hidden pieces as red
+  ---
+  duration_ms: 0.3519
+  type: 'test'
+  ...
+# Subtest: public darkchess board masks hidden identity
+ok 341 - public darkchess board masks hidden identity
+  ---
+  duration_ms: 0.7563
+  type: 'test'
+  ...
+# Subtest: public replay history keeps only replay fields
+ok 342 - public replay history keeps only replay fields
+  ---
+  duration_ms: 0.217
+  type: 'test'
+  ...
+# Subtest: public claw replay history drops unknown fields and clones coordinates
+ok 343 - public claw replay history drops unknown fields and clones coordinates
+  ---
+  duration_ms: 0.1766
+  type: 'test'
+  ...
+# Subtest: runner child environment excludes application secrets
+ok 344 - runner child environment excludes application secrets
+  ---
+  duration_ms: 95.9322
+  type: 'test'
+  ...
+# Subtest: 基础计分：胜 +25 / 败方夹 0，战绩入账，结果字段齐全
+ok 345 - 基础计分：胜 +25 / 败方夹 0，战绩入账，结果字段齐全
+  ---
+  duration_ms: 4.057
+  type: 'test'
+  ...
+# Subtest: 平局：双方 +10；跨段修正走 scoring 公式
+ok 346 - 平局：双方 +10；跨段修正走 scoring 公式
+  ---
+  duration_ms: 0.5483
+  type: 'test'
+  ...
+# Subtest: RP 下限：低分方败不跌破 0
+ok 347 - RP 下限：低分方败不跌破 0
+  ---
+  duration_ms: 0.258
+  type: 'test'
+  ...
+# Subtest: 哈希对窗口：前 N 场计分，第 N+1 场练习赛（applyScored 不再调用、RP 不动）
+ok 348 - 哈希对窗口：前 N 场计分，第 N+1 场练习赛（applyScored 不再调用、RP 不动）
+  ---
+  duration_ms: 0.742
+  type: 'test'
+  ...
+# Subtest: 哈希对双向记录：挑战者与被挑战者各记一条（方向互换）
+ok 349 - 哈希对双向记录：挑战者与被挑战者各记一条（方向互换）
+  ---
+  duration_ms: 0.3124
+  type: 'test'
+  ...
+# Subtest: 窗口按哈希判定而非对手：换新哈希即重获资格
+ok 350 - 窗口按哈希判定而非对手：换新哈希即重获资格
+  ---
+  duration_ms: 0.382
+  type: 'test'
+  ...
+# Subtest: 并发丢更新回归：两场并发挑战携带同一过期快照，结算必须锁内重读
+ok 351 - 并发丢更新回归：两场并发挑战携带同一过期快照，结算必须锁内重读
+  ---
+  duration_ms: 0.3103
+  type: 'test'
+  ...
+# Subtest: 反向锁序并发（A→B 与 B→A）不死锁
+ok 352 - 反向锁序并发（A→B 与 B→A）不死锁
+  ---
+  duration_ms: 0.3184
+  type: 'test'
+  ...
+# Subtest: getFresh 查无此行时回退到调用方快照（兜底路径）
+ok 353 - getFresh 查无此行时回退到调用方快照（兜底路径）
+  ---
+  duration_ms: 0.2364
+  type: 'test'
+  ...
+# Subtest: 真实页面离开试玩暂停规则并清空按键，返回后可继续且后台暂停仍有效
+ok 354 - 真实页面离开试玩暂停规则并清空按键，返回后可继续且后台暂停仍有效
+  ---
+  duration_ms: 121.6143
+  type: 'test'
+  ...
+# Subtest: 真实页面打开回放释放试玩，离开回放释放图集，反复打开不累积驻留资源
+ok 355 - 真实页面打开回放释放试玩，离开回放释放图集，反复打开不累积驻留资源
+  ---
+  duration_ms: 1269.9175
+  type: 'test'
+  ...
+# Subtest: 真实页面资源准备期间离开不会在就绪后隐藏播放，回放加载被释放
+ok 356 - 真实页面资源准备期间离开不会在就绪后隐藏播放，回放加载被释放
+  ---
+  duration_ms: 93.4598
+  type: 'test'
+  ...
+# Subtest: 真实页面离开后旧试玩和回放接口结果不能重开隐藏播放器
+ok 357 - 真实页面离开后旧试玩和回放接口结果不能重开隐藏播放器
+  ---
+  duration_ms: 13.1588
+  type: 'test'
+  ...
+# Subtest: 真实页面与播放器共用手绘选择并在回放切换时释放旧图集及保持精确位置
+ok 358 - 真实页面与播放器共用手绘选择并在回放切换时释放旧图集及保持精确位置
+  ---
+  duration_ms: 853.2795
+  type: 'test'
+  ...
+# Subtest: 真实页面切换美术保留完整播放计划与terminal tail
+ok 359 - 真实页面切换美术保留完整播放计划与terminal tail
+  ---
+  duration_ms: 204.6167
+  type: 'test'
+  ...
+# Subtest: 真实页面切换美术保留完整播放计划与smart hold
+ok 360 - 真实页面切换美术保留完整播放计划与smart hold
+  ---
+  duration_ms: 189.5929
+  type: 'test'
+  ...
+# Subtest: 真实页面切换美术保留完整播放计划与speed history tail
+ok 361 - 真实页面切换美术保留完整播放计划与speed history tail
+  ---
+  duration_ms: 191.8696
+  type: 'test'
+  ...
+# Subtest: 真实页面结束后切换美术保留结果与回放校验
+ok 362 - 真实页面结束后切换美术保留结果与回放校验
+  ---
+  duration_ms: 170.7734
+  type: 'test'
+  ...
+# Subtest: 实际页面按显示侧姓名绘制血条标签、事件姓名和胜者
+ok 363 - 实际页面按显示侧姓名绘制血条标签、事件姓名和胜者
+  ---
+  duration_ms: 5.719
+  type: 'test'
+  ...
+# Subtest: 挡下日志使用防御者姓名
+ok 364 - 挡下日志使用防御者姓名
+  ---
+  duration_ms: 1.5136
+  type: 'test'
+  ...
+# Subtest: 事件按钮通过稳定编号定位并停在完整事件画面
+ok 365 - 事件按钮通过稳定编号定位并停在完整事件画面
+  ---
+  duration_ms: 2.7521
+  type: 'test'
+  ...
+# Subtest: 事件按钮保留引擎数字编号的类型
+ok 366 - 事件按钮保留引擎数字编号的类型
+  ---
+  duration_ms: 1.4175
+  type: 'test'
+  ...
+# Subtest: 字幕由采样画面重建和到期清除，自动暂停同步按钮及提示
+ok 367 - 字幕由采样画面重建和到期清除，自动暂停同步按钮及提示
+  ---
+  duration_ms: 1.3632
+  type: 'test'
+  ...
+# Subtest: 旧回放异步就绪及回调不能覆盖新回放
+ok 368 - 旧回放异步就绪及回调不能覆盖新回放
+  ---
+  duration_ms: 1.6494
+  type: 'test'
+  ...
+# Subtest: 新回放准备期间清除上一场事件定位按钮
+ok 369 - 新回放准备期间清除上一场事件定位按钮
+  ---
+  duration_ms: 1.4197
+  type: 'test'
+  ...
+# Subtest: 公开回放请求乱序返回时保留最后打开的一场
+ok 370 - 公开回放请求乱序返回时保留最后打开的一场
+  ---
+  duration_ms: 2.2497
+  type: 'test'
+  ...
+# Subtest: 试玩自动暂停后显示可操作的继续入口
+ok 371 - 试玩自动暂停后显示可操作的继续入口
+  ---
+  duration_ms: 2.8599
+  type: 'test'
+  ...
+# Subtest: 公开回放美术切换保持位置、暂停、速度和画质并屏蔽旧回调
+ok 372 - 公开回放美术切换保持位置、暂停、速度和画质并屏蔽旧回调
+  ---
+  duration_ms: 2.1876
+  type: 'test'
+  ...
+# Subtest: 试玩选择下局美术并持续显示当前画面实际状态
+ok 373 - 试玩选择下局美术并持续显示当前画面实际状态
+  ---
+  duration_ms: 1.7812
+  type: 'test'
+  ...
+# Subtest: 连续切换中的旧回放就绪不能复活，试玩导航保持暂停与重开释放
+ok 374 - 连续切换中的旧回放就绪不能复活，试玩导航保持暂停与重开释放
+  ---
+  duration_ms: 1.4396
+  type: 'test'
+  ...
+# Subtest: 播放器准备失败后美术状态结束等待并保留所选风格
+ok 375 - 播放器准备失败后美术状态结束等待并保留所选风格
+  ---
+  duration_ms: 1.3757
+  type: 'test'
+  ...
+# Subtest: 按需回放切换共享资源池，首幅保留原进度和字幕，导航释放画面
+ok 376 - 按需回放切换共享资源池，首幅保留原进度和字幕，导航释放画面
+  ---
+  duration_ms: 1.9349
+  type: 'test'
+  ...
+# Subtest: 按需试玩离开即释放，过期回调失效，页面关闭释放共享所有权
+ok 377 - 按需试玩离开即释放，过期回调失效，页面关闭释放共享所有权
+  ---
+  duration_ms: 2.2192
+  type: 'test'
+  ...
+# Subtest: real live player consumes ten seconds at 30Hz
+ok 378 - real live player consumes ten seconds at 30Hz
+  ---
+  duration_ms: 119.5108
+  type: 'test'
+  ...
+# Subtest: real live player consumes ten seconds at 60Hz
+ok 379 - real live player consumes ten seconds at 60Hz
+  ---
+  duration_ms: 103.3277
+  type: 'test'
+  ...
+# Subtest: real live player consumes ten seconds at 120Hz
+ok 380 - real live player consumes ten seconds at 120Hz
+  ---
+  duration_ms: 124.3789
+  type: 'test'
+  ...
+# Subtest: prepared resources are reused by drawing with default historical seat identity
+ok 381 - prepared resources are reused by drawing with default historical seat identity
+  ---
+  duration_ms: 55.8768
+  type: 'test'
+  ...
+# Subtest: hidden and stalled live players pause with synchronized intent and clear input
+ok 382 - hidden and stalled live players pause with synchronized intent and clear input
+  ---
+  duration_ms: 108.0789
+  type: 'test'
+  ...
+# Subtest: replay can finish, seek, and emit outcome and tail completion again
+ok 383 - replay can finish, seek, and emit outcome and tail completion again
+  ---
+  duration_ms: 82.0637
+  type: 'test'
+  ...
+# Subtest: destroy cancels slow resource loading without a stale callback or cancellation error
+ok 384 - destroy cancels slow resource loading without a stale callback or cancellation error
+  ---
+  duration_ms: 33.0249
+  type: 'test'
+  ...
+# Subtest: replay stall exposes pause state through real player callbacks
+ok 385 - replay stall exposes pause state through real player callbacks
+  ---
+  duration_ms: 49.3278
+  type: 'test'
+  ...
+# Subtest: slow image preparation preserves the initial frame until the ready barrier opens
+ok 386 - slow image preparation preserves the initial frame until the ready barrier opens
+  ---
+  duration_ms: 58.5339
+  type: 'test'
+  ...
+# Subtest: locked fallback groups keep original identities and image instances across repeated frames
+ok 387 - locked fallback groups keep original identities and image instances across repeated frames
+  ---
+  duration_ms: 56.5329
+  type: 'test'
+  ...
+# Subtest: real player frames query event windows while full event cloning stays outside the frame loop
+ok 388 - real player frames query event windows while full event cloning stays outside the frame loop
+  ---
+  duration_ms: 136.712
+  type: 'test'
+  ...
+# Subtest: drawing uses sampled screen sockets and projected velocity even after passing the aim point
+ok 389 - drawing uses sampled screen sockets and projected velocity even after passing the aim point
+  ---
+  duration_ms: 56.6183
+  type: 'test'
+  ...
+# Subtest: compatibility defeated sprites reconstruct the same angle at the same tail position after seek
+ok 390 - compatibility defeated sprites reconstruct the same angle at the same tail position after seek
+  ---
+  duration_ms: 268.6968
+  type: 'test'
+  ...
+# Subtest: motion grayscale and flash variants stay within a bounded single-frame pixel cache
+ok 391 - motion grayscale and flash variants stay within a bounded single-frame pixel cache
+  ---
+  duration_ms: 495.8603
+  type: 'test'
+  ...
+# Subtest: real replay pause freezes a complete frame and event seeks retain complete markers
+ok 392 - real replay pause freezes a complete frame and event seeks retain complete markers
+  ---
+  duration_ms: 327.0658
+  type: 'test'
+  ...
+# Subtest: historical swapped seats expose display names and preserve hidden pause until explicit resume
+ok 393 - historical swapped seats expose display names and preserve hidden pause until explicit resume
+  ---
+  duration_ms: 60.946
+  type: 'test'
+  ...
+# Subtest: destroyed slow replay cannot publish frames or errors into a newly opened replay
+ok 394 - destroyed slow replay cannot publish frames or errors into a newly opened replay
+  ---
+  duration_ms: 72.8856
+  type: 'test'
+  ...
+# Subtest: repeated real player teardown releases owned images and frame variants
+ok 395 - repeated real player teardown releases owned images and frame variants
+  ---
+  duration_ms: 283.7058
+  type: 'test'
+  ...
+# Subtest: historical guardian keeps its owning appearance across swapped seats, fallback=false
+ok 396 - historical guardian keeps its owning appearance across swapped seats, fallback=false
+  ---
+  duration_ms: 86.3417
+  type: 'test'
+  ...
+# Subtest: historical guardian keeps its owning appearance across swapped seats, fallback=true
+ok 397 - historical guardian keeps its owning appearance across swapped seats, fallback=true
+  ---
+  duration_ms: 91.0733
+  type: 'test'
+  ...
+# Subtest: 巫师创建必须携带外观且创建后外观永久锁定
+ok 398 - 巫师创建必须携带外观且创建后外观永久锁定
+  ---
+  duration_ms: 398.717
+  type: 'test'
+  ...
+# Subtest: 2:3框选始终留在图片内，方图和横图都可裁切
+ok 399 - 2:3框选始终留在图片内，方图和横图都可裁切
+  ---
+  duration_ms: 1.495
+  type: 'test'
+  ...
+# Subtest: 区域平均缩小到32×48，8/12/16色量化都守住上限
+ok 400 - 区域平均缩小到32×48，8/12/16色量化都守住上限
+  ---
+  duration_ms: 14.6405
+  type: 'test'
+  ...
+# Subtest: 极宽和极高原图预处理保持比例，小于输出的短边仍可采样
+ok 401 - 极宽和极高原图预处理保持比例，小于输出的短边仍可采样
+  ---
+  duration_ms: 1.8126
+  type: 'test'
+  ...
+# Subtest: 去背景和描边一起使用后仍不超色，并保留人物中心
+ok 402 - 去背景和描边一起使用后仍不超色，并保留人物中心
+  ---
+  duration_ms: 2.4052
+  type: 'test'
+  ...
+# Subtest: 方形头像居中且不引入额外颜色
+ok 403 - 方形头像居中且不引入额外颜色
+  ---
+  duration_ms: 1.2893
+  type: 'test'
+  ...
+# Subtest: 过小原图给出中文提示，普通方图允许进入框选
+ok 404 - 过小原图给出中文提示，普通方图允许进入框选
+  ---
+  duration_ms: 0.2438
+  type: 'test'
+  ...
+# Subtest: 上传预览与取消不产生请求，只有确认才上传立绘和方形头像
+ok 405 - 上传预览与取消不产生请求，只有确认才上传立绘和方形头像
+  ---
+  duration_ms: 0.2403
+  type: 'test'
+  ...
+# Subtest: 预设也要本人确认才保存，而且连续点击不会重复提交
+ok 406 - 预设也要本人确认才保存，而且连续点击不会重复提交
+  ---
+  duration_ms: 0.1418
+  type: 'test'
+  ...
+# Subtest: 另选文件时清除旧预览，坏图不能把上一次的外观误保存
+ok 407 - 另选文件时清除旧预览，坏图不能把上一次的外观误保存
+  ---
+  duration_ms: 0.1094
+  type: 'test'
+  ...
+# Subtest: 创建巫师打开同一张昵称+外观弹窗，试玩带上本人外观及守护兽
+ok 408 - 创建巫师打开同一张昵称+外观弹窗，试玩带上本人外观及守护兽
+  ---
+  duration_ms: 3.2739
+  type: 'test'
+  ...
+# Subtest: 浏览器生成的方形头像与服务器规范生成的每个像素一致
+ok 409 - 浏览器生成的方形头像与服务器规范生成的每个像素一致
+  ---
+  duration_ms: 12.9574
+  type: 'test'
+  ...
+# Subtest: 巫师外观：创建锁定、合法上传、PNG 复核、人类权限与方形头像
+    # Subtest: 创建后外观锁定，并同步方形榜单头像
+    ok 1 - 创建后外观锁定，并同步方形榜单头像
+      ---
+      duration_ms: 14.2513
+      type: 'test'
+      ...
+    # Subtest: Agent 与未登录写请求一律 401
+    ok 2 - Agent 与未登录写请求一律 401
+      ---
+      duration_ms: 45.8123
+      type: 'test'
+      ...
+    # Subtest: 合法上传创建生效，公开立绘有 ETag 且不可缓存旧图
+    ok 3 - 合法上传创建生效，公开立绘有 ETag 且不可缓存旧图
+      ---
+      duration_ms: 37.0517
+      type: 'test'
+      ...
+    # Subtest: 旧巫师可一次性补选，错图被拒且外观保持
+    ok 4 - 旧巫师可一次性补选，错图被拒且外观保持
+      ---
+      duration_ms: 100.4269
+      type: 'test'
+      ...
+    # Subtest: 存储失败时保留旧头像和旧外观
+    ok 5 - 存储失败时保留旧头像和旧外观
+      ---
+      duration_ms: 31.3236
+      type: 'test'
+      ...
+    1..5
+ok 410 - 巫师外观：创建锁定、合法上传、PNG 复核、人类权限与方形头像
+  ---
+  duration_ms: 829.1552
+  type: 'test'
+  ...
+# Subtest: 游戏 PNG 静态路由：固定 sprites 目录、单层文件名及路径穿越保护
+ok 411 - 游戏 PNG 静态路由：固定 sprites 目录、单层文件名及路径穿越保护
+  ---
+  duration_ms: 312.7618
+  type: 'test'
+  ...
+# Subtest: 三名训练对手：见习巫师 / 莽撞决斗者 / 老练决斗者，本命咒合起来恰好覆盖 18 个咒语
+ok 412 - 三名训练对手：见习巫师 / 莽撞决斗者 / 老练决斗者，本命咒合起来恰好覆盖 18 个咒语
+  ---
+  duration_ms: 1.5268
+  type: 'test'
+  ...
+# Subtest: 训练对手两两对打不会出现 error / illegal / runtime
+ok 413 - 训练对手两两对打不会出现 error / illegal / runtime
+  ---
+  duration_ms: 56.2924
+  type: 'test'
+  ...
+# Subtest: 老练决斗者明显强于见习巫师（20 局胜率 ≥ 80%）
+ok 414 - 老练决斗者明显强于见习巫师（20 局胜率 ≥ 80%）
+  ---
+  duration_ms: 27.4441
+  type: 'test'
+  ...
+# Subtest: 通用决斗策略能驾驭任意本命组合，不出错、不无效施法
+ok 415 - 通用决斗策略能驾驭任意本命组合，不出错、不无效施法
+  ---
+  duration_ms: 53.1927
+  type: 'test'
+  ...
+# Subtest: 通用决斗策略不把绝招浪费在守护兽身上：对手有守护兽时只用一级咒去磨或用区域咒
+ok 416 - 通用决斗策略不把绝招浪费在守护兽身上：对手有守护兽时只用一级咒去磨或用区域咒
+  ---
+  duration_ms: 0.5556
+  type: 'test'
+  ...
+# Subtest: 通用决斗策略按冷却动态走位：近身咒就绪且够不着时上前，没就绪时退回后场
+ok 417 - 通用决斗策略按冷却动态走位：近身咒就绪且够不着时上前，没就绪时退回后场
+  ---
+  duration_ms: 0.3043
+  type: 'test'
+  ...
+# Subtest: 通用决斗策略会读招躲避：看到二级光束瞄准自己就横移
+ok 418 - 通用决斗策略会读招躲避：看到二级光束瞄准自己就横移
+  ---
+  duration_ms: 0.391
+  type: 'test'
+  ...
+# Subtest: peeking at future replay media keeps the cursor, anchors and pause state intact
+ok 419 - peeking at future replay media keeps the cursor, anchors and pause state intact
+  ---
+  duration_ms: 4.8653
+  type: 'test'
+  ...
+# Subtest: 导出常量与页面契约一致
+ok 420 - 导出常量与页面契约一致
+  ---
+  duration_ms: 3.2969
+  type: 'test'
+  ...
+# Subtest: normalize 把视图事件规范成 tick 与左右侧
+ok 421 - normalize 把视图事件规范成 tick 与左右侧
+  ---
+  duration_ms: 1.0508
+  type: 'test'
+  ...
+# Subtest: freshEvents 每个事件只返回一次
+ok 422 - freshEvents 每个事件只返回一次
+  ---
+  duration_ms: 38.5444
+  type: 'test'
+  ...
+# Subtest: scanReplay 不改 payload 且 endTick 等于引擎终局
+ok 423 - scanReplay 不改 payload 且 endTick 等于引擎终局
+  ---
+  duration_ms: 125.6727
+  type: 'test'
+  ...
+# Subtest: ko 局末尾追加合成事件
+ok 424 - ko 局末尾追加合成事件
+  ---
+  duration_ms: 7.5584
+  type: 'test'
+  ...
+# Subtest: scanReplay 每步确认已消费事件，密集长局保持原事件与终局
+ok 425 - scanReplay 每步确认已消费事件，密集长局保持原事件与终局
+  ---
+  duration_ms: 128.2146
+  type: 'test'
+  ...
+# Subtest: 扫描失败时抛出可识别的错误
+ok 426 - 扫描失败时抛出可识别的错误
+  ---
+  duration_ms: 1.9826
+  type: 'test'
+  ...
+# Subtest: buildSchedule 命中窗口与顿帧
+ok 427 - buildSchedule 命中窗口与顿帧
+  ---
+  duration_ms: 1.6273
+  type: 'test'
+  ...
+# Subtest: 角力整段放慢
+ok 428 - 角力整段放慢
+  ---
+  duration_ms: 1.8382
+  type: 'test'
+  ...
+# Subtest: 时钟数字档按倍数推进
+ok 429 - 时钟数字档按倍数推进
+  ---
+  duration_ms: 1.8031
+  type: 'test'
+  ...
+# Subtest: 时钟智能档顿帧
+ok 430 - 时钟智能档顿帧
+  ---
+  duration_ms: 1.9736
+  type: 'test'
+  ...
+# Subtest: 时钟智能档放慢
+ok 431 - 时钟智能档放慢
+  ---
+  duration_ms: 1.5036
+  type: 'test'
+  ...
+# Subtest: 时间轴标记
+ok 432 - 时间轴标记
+  ---
+  duration_ms: 1.4758
+  type: 'test'
+  ...
+# Subtest: 字幕文案
+ok 433 - 字幕文案
+  ---
+  duration_ms: 1.1593
+  type: 'test'
+  ...
+# Subtest: 示例 1：一级光束靠反应躲不开
+ok 434 - 示例 1：一级光束靠反应躲不开
+  ---
+  duration_ms: 3.4508
+  type: 'test'
+  ...
+# Subtest: 逐咒统计：发起、放出、命中、被挡、被打断各自计数（平衡诊断用）
+ok 435 - 逐咒统计：发起、放出、命中、被挡、被打断各自计数（平衡诊断用）
+  ---
+  duration_ms: 1.5593
+  type: 'test'
+  ...
+# Subtest: 示例 2：二级光束看到了就能躲
+ok 436 - 示例 2：二级光束看到了就能躲
+  ---
+  duration_ms: 0.3245
+  type: 'test'
+  ...
+# Subtest: 示例 3：念绝招被飞弹打断，冷却减半
+ok 437 - 示例 3：念绝招被飞弹打断，冷却减半
+  ---
+  duration_ms: 0.6976
+  type: 'test'
+  ...
+# Subtest: 示例 4：光束对撞与角力，出价累计多者胜
+ok 438 - 示例 4：光束对撞与角力，出价累计多者胜
+  ---
+  duration_ms: 0.9043
+  type: 'test'
+  ...
+# Subtest: 角力出价越界：夹到 min(3, 当前专注)，非数字记 0
+ok 439 - 角力出价越界：夹到 min(3, 当前专注)，非数字记 0
+  ---
+  duration_ms: 0.9136
+  type: 'test'
+  ...
+# Subtest: 示例 5：护壁挡下一级光束并反弹
+ok 440 - 示例 5：护壁挡下一级光束并反弹
+  ---
+  duration_ms: 0.5541
+  type: 'test'
+  ...
+# Subtest: 示例 6：击退撞墙额外伤害并减速
+ok 441 - 示例 6：击退撞墙额外伤害并减速
+  ---
+  duration_ms: 0.4864
+  type: 'test'
+  ...
+# Subtest: 示例 7：时间到血量相同，依次比总伤害、命中次数
+ok 442 - 示例 7：时间到血量相同，依次比总伤害、命中次数
+  ---
+  duration_ms: 0.2296
+  type: 'test'
+  ...
+# Subtest: 脚本坐标翻转：右方巫师看到自己在左半场，瞄准点换算回真实坐标
+ok 443 - 脚本坐标翻转：右方巫师看到自己在左半场，瞄准点换算回真实坐标
+  ---
+  duration_ms: 0.2448
+  type: 'test'
+  ...
+# Subtest: 石缚咒是原著的全身束缚：不能移动、不能念咒、不被询问，并打断吟唱
+ok 444 - 石缚咒是原著的全身束缚：不能移动、不能念咒、不被询问，并打断吟唱
+  ---
+  duration_ms: 0.59
+  type: 'test'
+  ...
+# Subtest: 边走边念：吟唱中移速 ×0.6
+ok 445 - 边走边念：吟唱中移速 ×0.6
+  ---
+  duration_ms: 0.1505
+  type: 'test'
+  ...
+# Subtest: 不保持上一次的移动方向：没写 move 就站住
+ok 446 - 不保持上一次的移动方向：没写 move 就站住
+  ---
+  duration_ms: 0.1386
+  type: 'test'
+  ...
+# Subtest: 施法条件不满足只忽略并记 invalidCast，不判负
+ok 447 - 施法条件不满足只忽略并记 invalidCast，不判负
+  ---
+  duration_ms: 0.1151
+  type: 'test'
+  ...
+# Subtest: 同帧互相命中：已放出的咒语不会被同帧后续命中收回
+ok 448 - 同帧互相命中：已放出的咒语不会被同帧后续命中收回
+  ---
+  duration_ms: 0.319
+  type: 'test'
+  ...
+# Subtest: 高速飞弹按整段路径判定，不会从巫师身上穿过去
+ok 449 - 高速飞弹按整段路径判定，不会从巫师身上穿过去
+  ---
+  duration_ms: 0.2754
+  type: 'test'
+  ...
+# Subtest: 区域咒挡不住：护壁中的巫师仍被爆燃咒炸到
+ok 450 - 区域咒挡不住：护壁中的巫师仍被爆燃咒炸到
+  ---
+  duration_ms: 0.5449
+  type: 'test'
+  ...
+# Subtest: 魔焰会烧到施法者自己，自伤不计入造成的伤害
+ok 451 - 魔焰会烧到施法者自己，自伤不计入造成的伤害
+  ---
+  duration_ms: 0.2351
+  type: 'test'
+  ...
+# Subtest: 守护兽替主人挡下光束
+ok 452 - 守护兽替主人挡下光束
+  ---
+  duration_ms: 0.2127
+  type: 'test'
+  ...
+# Subtest: 止咒令可以在封咒中念，并解除封咒
+ok 453 - 止咒令可以在封咒中念，并解除封咒
+  ---
+  duration_ms: 0.2102
+  type: 'test'
+  ...
+# Subtest: 本命咒必须每级恰好 2 个且来自咒语库
+ok 454 - 本命咒必须每级恰好 2 个且来自咒语库
+  ---
+  duration_ms: 0.2062
+  type: 'test'
+  ...
+# Subtest: 引擎可使用试验参数表（离线调平衡）：命中伤害与脚本看到的参数都随之改变
+ok 455 - 引擎可使用试验参数表（离线调平衡）：命中伤害与脚本看到的参数都随之改变
+  ---
+  duration_ms: 0.502
+  type: 'test'
+  ...
+# Subtest: 整场：返回非对象判 illegal，抛异常判 error
+ok 456 - 整场：返回非对象判 illegal，抛异常判 error
+  ---
+  duration_ms: 0.6614
+  type: 'test'
+  ...
+# Subtest: 整场：单次挂钟超时与累计思考超时都判 runtime
+ok 457 - 整场：单次挂钟超时与累计思考超时都判 runtime
+  ---
+  duration_ms: 3002.1417
+  type: 'test'
+  ...
+# Subtest: 脚本入参是独立快照：修改 me/opponent/game 不会污染引擎状态
+ok 458 - 脚本入参是独立快照：修改 me/opponent/game 不会污染引擎状态
+  ---
+  duration_ms: 0.246
+  type: 'test'
+  ...
+# Subtest: 八种状态能力矩阵：询问、移动、念咒和持续效果符合规则表
+ok 459 - 八种状态能力矩阵：询问、移动、念咒和持续效果符合规则表
+  ---
+  duration_ms: 0.3993
+  type: 'test'
+  ...
+# Subtest: 整场：move 不是两个有限数字判 illegal
+ok 460 - 整场：move 不是两个有限数字判 illegal
+  ---
+  duration_ms: 0.1333
+  type: 'test'
+  ...
+# Subtest: 整场：同种子同脚本结果完全一致（终局校验码相同）
+ok 461 - 整场：同种子同脚本结果完全一致（终局校验码相同）
+  ---
+  duration_ms: 7.6498
+  type: 'test'
+  ...
+# Subtest: 整场：每座位独立随机流，一方多消耗随机数不改变另一方的序列
+ok 462 - 整场：每座位独立随机流，一方多消耗随机数不改变另一方的序列
+  ---
+  duration_ms: 0.3535
+  type: 'test'
+  ...
+# Subtest: 整场结果带上失败座位，方便烟雾测试只拦用户自己的失败
+ok 463 - 整场结果带上失败座位，方便烟雾测试只拦用户自己的失败
+  ---
+  duration_ms: 0.3099
+  type: 'test'
+  ...
+# Subtest: 放出事件带上瞄准点（供回放绘制光束方向）；自身类咒语没有瞄准点
+ok 464 - 放出事件带上瞄准点（供回放绘制光束方向）；自身类咒语没有瞄准点
+  ---
+  duration_ms: 0.2074
+  type: 'test'
+  ...
+# Subtest: 旧规则版本回放使用当时参数表，而不是当前版本
+ok 465 - 旧规则版本回放使用当时参数表，而不是当前版本
+  ---
+  duration_ms: 1.4914
+  type: 'test'
+  ...
+# Subtest: isqrt 对完全平方数精确，对非完全平方数向下取整
+ok 466 - isqrt 对完全平方数精确，对非完全平方数向下取整
+  ---
+  duration_ms: 0.6083
+  type: 'test'
+  ...
+# Subtest: 点到线段距离：垂足落在线段内用垂直距离，边界值 600 恰好命中
+ok 467 - 点到线段距离：垂足落在线段内用垂直距离，边界值 600 恰好命中
+  ---
+  duration_ms: 0.1407
+  type: 'test'
+  ...
+# Subtest: 点到线段距离：垂足落在线段外时取到端点的距离
+ok 468 - 点到线段距离：垂足落在线段外时取到端点的距离
+  ---
+  duration_ms: 0.0723
+  type: 'test'
+  ...
+# Subtest: 光束线段延伸到舞台边缘，射程限制时取较短者
+ok 469 - 光束线段延伸到舞台边缘，射程限制时取较短者
+  ---
+  duration_ms: 1.0681
+  type: 'test'
+  ...
+# Subtest: 线段间最近距离：相交为 0；平行相距 400 恰好算对撞，401 不算
+ok 470 - 线段间最近距离：相交为 0；平行相距 400 恰好算对撞，401 不算
+  ---
+  duration_ms: 0.1845
+  type: 'test'
+  ...
+# Subtest: 扇形：距离 ≤ 5400 且偏角 ≤ 30° 命中
+ok 471 - 扇形：距离 ≤ 5400 且偏角 ≤ 30° 命中
+  ---
+  duration_ms: 0.1074
+  type: 'test'
+  ...
+# Subtest: 飞弹位置：沿方向整数推进
+ok 472 - 飞弹位置：沿方向整数推进
+  ---
+  duration_ms: 0.0998
+  type: 'test'
+  ...
+# Subtest: 圆与圆相交判定用平方，不开方
+ok 473 - 圆与圆相交判定用平方，不开方
+  ---
+  duration_ms: 0.0583
+  type: 'test'
+  ...
+# Subtest: 冻结正式四层场景、12 套巫师和两套炎弹清单
+ok 474 - 冻结正式四层场景、12 套巫师和两套炎弹清单
+  ---
+  duration_ms: 3.7616
+  type: 'test'
+  ...
+# Subtest: 场景战台外和环境交战区透明规则由离线检查器执行
+ok 475 - 场景战台外和环境交战区透明规则由离线检查器执行
+  ---
+  duration_ms: 317.4913
+  type: 'test'
+  ...
+# Subtest: 正式资源组键名和回退 URL 稳定
+ok 476 - 正式资源组键名和回退 URL 稳定
+  ---
+  duration_ms: 2.9448
+  type: 'test'
+  ...
+# Subtest: 正式巫师图集 URL 带缩放修复版本，避免同名 PNG 命中旧缓存
+ok 477 - 正式巫师图集 URL 带缩放修复版本，避免同名 PNG 命中旧缓存
+  ---
+  duration_ms: 1.3543
+  type: 'test'
+  ...
+# Subtest: 正式巫师时间映射覆盖循环、施法、受击和倒地锁定
+ok 478 - 正式巫师时间映射覆盖循环、施法、受击和倒地锁定
+  ---
+  duration_ms: 1.205
+  type: 'test'
+  ...
+# Subtest: 正式炎弹帧返回图集 URL、帧号和 pivot
+ok 479 - 正式炎弹帧返回图集 URL、帧号和 pivot
+  ---
+  duration_ms: 1.3299
+  type: 'test'
+  ...
+# Subtest: 离线检查器在无文件时仍返回可读的契约错误
+ok 480 - 离线检查器在无文件时仍返回可读的契约错误
+  ---
+  duration_ms: 0.2645
+  type: 'test'
+  ...
+# Subtest: 正式资产规范化入口固定输出场景和图集尺寸
+ok 481 - 正式资产规范化入口固定输出场景和图集尺寸
+  ---
+  duration_ms: 214.5008
+  type: 'test'
+  ...
+# Subtest: 高清巫师母图按八个主体分组，分离的手杖和披风碎片不会被丢弃
+ok 482 - 高清巫师母图按八个主体分组，分离的手杖和披风碎片不会被丢弃
+  ---
+  duration_ms: 485.4023
+  type: 'test'
+  ...
+# Subtest: 正式量化将 255 安全钳制，不会通道溢出为 0
+ok 483 - 正式量化将 255 安全钳制，不会通道溢出为 0
+  ---
+  duration_ms: 159.8916
+  type: 'test'
+  ...
+# Subtest: 远景层拒绝透明或半透明像素
+ok 484 - 远景层拒绝透明或半透明像素
+  ---
+  duration_ms: 143.3134
+  type: 'test'
+  ...
+# Subtest: 正式 raw 母图使用显式受控像素上限读取，默认上传上限仍保持不变
+ok 485 - 正式 raw 母图使用显式受控像素上限读取，默认上传上限仍保持不变
+  ---
+  duration_ms: 694.9248
+  type: 'test'
+  ...
+# Subtest: 运行时正式 PNG 全部存在并通过透明、锚点和颜色上限检查
+ok 486 - 运行时正式 PNG 全部存在并通过透明、锚点和颜色上限检查
+  ---
+  duration_ms: 137.2082
+  type: 'test'
+  ...
+# Subtest: 正式巫师每个 96×96 宫格只包含一套连续剪影，不夹带相邻帧碎片
+ok 487 - 正式巫师每个 96×96 宫格只包含一套连续剪影，不夹带相邻帧碎片
+  ---
+  duration_ms: 18.0736
+  type: 'test'
+  ...
+# Subtest: 正式巫师施法和受击帧不会因横向动作被压缩成矮化角色
+ok 488 - 正式巫师施法和受击帧不会因横向动作被压缩成矮化角色
+  ---
+  duration_ms: 18.288
+  type: 'test'
+  ...
+# Subtest: 离线检查器拒绝夹带相邻帧碎片的巫师宫格
+ok 489 - 离线检查器拒绝夹带相邻帧碎片的巫师宫格
+  ---
+  duration_ms: 13.2351
+  type: 'test'
+  ...
+# Subtest: 03..12 preset never attempts formal assets when side mode is formal
+ok 490 - 03..12 preset never attempts formal assets when side mode is formal
+  ---
+  duration_ms: 7.8348
+  type: 'test'
+  ...
+# Subtest: implicit live/replay preload is shared and blocks the first frame
+ok 491 - implicit live/replay preload is shared and blocks the first frame
+  ---
+  duration_ms: 19.5963
+  type: 'test'
+  ...
+# Subtest: director normalized events feed visual signatures without test-only coordinates
+ok 492 - director normalized events feed visual signatures without test-only coordinates
+  ---
+  duration_ms: 6.5197
+  type: 'test'
+  ...
+# Subtest: live/replay consume the same assetMode and visual event signature
+ok 493 - live/replay consume the same assetMode and visual event signature
+  ---
+  duration_ms: 3.96
+  type: 'test'
+  ...
+# Subtest: missing formal PNG changes asset mode only; replay ruling stays identical
+ok 494 - missing formal PNG changes asset mode only; replay ruling stays identical
+  ---
+  duration_ms: 9.5962
+  type: 'test'
+  ...
+# Subtest: preserves exact cropped RGBA including hidden RGB and alpha 1, semantic frames and clips; deduplicates across clips
+ok 495 - preserves exact cropped RGBA including hidden RGB and alpha 1, semantic frames and clips; deduplicates across clips
+  ---
+  duration_ms: 5.8324
+  type: 'test'
+  ...
+# Subtest: rejects malformed source dimensions, digest, bounds, trim, clips and unsupported schema before any write
+ok 496 - rejects malformed source dimensions, digest, bounds, trim, clips and unsupported schema before any write
+  ---
+  duration_ms: 2.6513
+  type: 'test'
+  ...
+# Subtest: accepts verified legacy RGBA digests and records explicit digest kind plus actual PNG provenance
+ok 497 - accepts verified legacy RGBA digests and records explicit digest kind plus actual PNG provenance
+  ---
+  duration_ms: 0.6169
+  type: 'test'
+  ...
+# Subtest: enforces longest edge and separate decoded/compressed 1MiB limits without shrinking
+ok 498 - enforces longest edge and separate decoded/compressed 1MiB limits without shrinking
+  ---
+  duration_ms: 346.8484
+  type: 'test'
+  ...
+# Subtest: keeps same RGBA with different dimensions distinct, accepts exact decoded/edge limits and propagates adapter failure
+ok 499 - keeps same RGBA with different dimensions distinct, accepts exact decoded/edge limits and propagates adapter failure
+  ---
+  duration_ms: 75.0543
+  type: 'test'
+  ...
+# Subtest: catalog writes versioned JSON and small JS index, shares pixels across groups and refuses conflicting existing files
+ok 500 - catalog writes versioned JSON and small JS index, shares pixels across groups and refuses conflicting existing files
+  ---
+  duration_ms: 57.3381
+  type: 'test'
+  ...
+# Subtest: catalog includes rootUrl in version identity and rejects symlink redirection without altering outside files
+ok 501 - catalog includes rootUrl in version identity and rejects symlink redirection without altering outside files
+  ---
+  duration_ms: 22.1706
+  type: 'test'
+  ...
+# Subtest: actual pixel assets and approved handpainted wizard 1, three spells and deer restore every source rectangle byte-for-byte
+ok 502 - actual pixel assets and approved handpainted wizard 1, three spells and deer restore every source rectangle byte-for-byte
+  ---
+  duration_ms: 8575.0375
+  type: 'test'
+  ...
+# Verified 41 manifests and 20858 logical frames byte-for-byte; excluded unapproved handpainted 14 spells.
+# Subtest: shared desktop limits are frozen and cap new pools
+ok 503 - shared desktop limits are frozen and cap new pools
+  ---
+  duration_ms: 1.4873
+  type: 'test'
+  ...
+# Subtest: speculation leaves eight MiB free, never evicts, and drops its image lease
+ok 504 - speculation leaves eight MiB free, never evicts, and drops its image lease
+  ---
+  duration_ms: 1.389
+  type: 'test'
+  ...
+# Subtest: playback lookahead can reclaim an idle image without displacing any visible or imminent image
+ok 505 - playback lookahead can reclaim an idle image without displacing any visible or imminent image
+  ---
+  duration_ms: 0.6917
+  type: 'test'
+  ...
+# Subtest: evicts a single-use idle image before a recently recurring animation frame
+ok 506 - evicts a single-use idle image before a recently recurring animation frame
+  ---
+  duration_ms: 0.5681
+  type: 'test'
+  ...
+# Subtest: a foreground frame shares the active image and starts before queued speculation
+ok 507 - a foreground frame shares the active image and starts before queued speculation
+  ---
+  duration_ms: 3.7806
+  type: 'test'
+  ...
+# Subtest: capacity pressure cancels unrelated speculation but waits for actual image cleanup
+ok 508 - capacity pressure cancels unrelated speculation but waits for actual image cleanup
+  ---
+  duration_ms: 0.8109
+  type: 'test'
+  ...
+# Subtest: an unrelated speculative image yields a needed input allowance or pool slot
+ok 509 - an unrelated speculative image yields a needed input allowance or pool slot
+  ---
+  duration_ms: 0.7754
+  type: 'test'
+  ...
+# Subtest: an abandoned speculative bitmap whose disposal fails remains charged without blocking other frames
+ok 510 - an abandoned speculative bitmap whose disposal fails remains charged without blocking other frames
+  ---
+  duration_ms: 0.8084
+  type: 'test'
+  ...
+# Subtest: rejects unknown dimensions and oversized frames before invoking loader
+ok 511 - rejects unknown dimensions and oversized frames before invoking loader
+  ---
+  duration_ms: 0.2662
+  type: 'test'
+  ...
+# Subtest: deduplicates URL loads and protects both async and synchronous hot leases
+ok 512 - deduplicates URL loads and protects both async and synchronous hot leases
+  ---
+  duration_ms: 0.397
+  type: 'test'
+  ...
+# Subtest: two individually legal frames switch after old lease release, without holding their union
+ok 513 - two individually legal frames switch after old lease release, without holding their union
+  ---
+  duration_ms: 0.2324
+  type: 'test'
+  ...
+# Subtest: cancellation keeps uncooperative pending reservations and disposes late completion
+ok 514 - cancellation keeps uncooperative pending reservations and disposes late completion
+  ---
+  duration_ms: 0.7104
+  type: 'test'
+  ...
+# Subtest: trimming closes idle images while protecting active leases and abandoned decodes
+ok 515 - trimming closes idle images while protecting active leases and abandoned decodes
+  ---
+  duration_ms: 0.4245
+  type: 'test'
+  ...
+# Subtest: concurrency and aggregate compressed-input reservations gate queued work
+ok 516 - concurrency and aggregate compressed-input reservations gate queued work
+  ---
+  duration_ms: 0.3131
+  type: 'test'
+  ...
+# Subtest: size mismatch and loader failure free resources and allow retry
+ok 517 - size mismatch and loader failure free resources and allow retry
+  ---
+  duration_ms: 0.2544
+  type: 'test'
+  ...
+# Subtest: timeout and destroy reject callers immediately but retain live underlying allocations
+ok 518 - timeout and destroy reject callers immediately but retain live underlying allocations
+  ---
+  duration_ms: 13.3198
+  type: 'test'
+  ...
+# Subtest: abort only detaches its own waiter from shared load and cancels queued unused work
+ok 519 - abort only detaches its own waiter from shared load and cancels queued unused work
+  ---
+  duration_ms: 0.5366
+  type: 'test'
+  ...
+# Subtest: collects actual motion page sizes plus explicit static and compatibility branches only
+ok 520 - collects actual motion page sizes plus explicit static and compatibility branches only
+  ---
+  duration_ms: 0.71
+  type: 'test'
+  ...
+# Subtest: evicts the least recently used unheld image, retains other cold cache within capacity
+ok 521 - evicts the least recently used unheld image, retains other cold cache within capacity
+  ---
+  duration_ms: 0.3699
+  type: 'test'
+  ...
+# Subtest: failed image disposal stays charged instead of claiming released bytes
+ok 522 - failed image disposal stays charged instead of claiming released bytes
+  ---
+  duration_ms: 0.32
+  type: 'test'
+  ...
+# Subtest: destroy cancels pending callers, releases queued reservations and waits for actual abort cleanup
+ok 523 - destroy cancels pending callers, releases queued reservations and waits for actual abort cleanup
+  ---
+  duration_ms: 2.1159
+  type: 'test'
+  ...
+# Subtest: image without any supported release method cannot free capacity or make destroy report zero
+ok 524 - image without any supported release method cannot free capacity or make destroy report zero
+  ---
+  duration_ms: 0.396
+  type: 'test'
+  ...
+# Subtest: pending asynchronous disposer retains capacity and safely consumes later rejection
+ok 525 - pending asynchronous disposer retains capacity and safely consumes later rejection
+  ---
+  duration_ms: 0.6427
+  type: 'test'
+  ...
+# Subtest: 十八咒实际释放与接触均采样独立技能阶段，状态和实体结束可定位
+ok 526 - 十八咒实际释放与接触均采样独立技能阶段，状态和实体结束可定位
+  ---
+  duration_ms: 111.0658
+  type: 'test'
+  ...
+# Subtest: 无影刃流血快照及每跳伤害完整，普通计时不重复触发状态生效
+ok 527 - 无影刃流血快照及每跳伤害完整，普通计时不重复触发状态生效
+  ---
+  duration_ms: 7.0033
+  type: 'test'
+  ...
+# Subtest: 爆燃落空仍在真实落点爆炸，魔焰按真实半径和中心采样并熄灭
+ok 528 - 爆燃落空仍在真实落点爆炸，魔焰按真实半径和中心采样并熄灭
+  ---
+  duration_ms: 11.3479
+  type: 'test'
+  ...
+# Subtest: 飞弹清除消散、控制解除与守护兽五阶段来自实际事件
+ok 529 - 飞弹清除消散、控制解除与守护兽五阶段来自实际事件
+  ---
+  duration_ms: 9.8815
+  type: 'test'
+  ...
+# Subtest: 真实止咒清除保留飞弹消散位置，解除状态取原技能且计时不重复播入场
+ok 530 - 真实止咒清除保留飞弹消散位置，解除状态取原技能且计时不重复播入场
+  ---
+  duration_ms: 50.7047
+  type: 'test'
+  ...
+# Subtest: 守护兽最后一次拦截仍播放拦截，然后耗尽消散，六兽双方身份保持
+ok 531 - 守护兽最后一次拦截仍播放拦截，然后耗尽消散，六兽双方身份保持
+  ---
+  duration_ms: 131.2884
+  type: 'test'
+  ...
+# Subtest: 实际扇区半径、爆燃离手抛物线和魔焰中心由真实几何产生
+ok 532 - 实际扇区半径、爆燃离手抛物线和魔焰中心由真实几何产生
+  ---
+  duration_ms: 14.0994
+  type: 'test'
+  ...
+# Subtest: 裂风斜向瞄准擦边命中保留释放方向，接触点单独跟随目标
+ok 533 - 裂风斜向瞄准擦边命中保留释放方向，接触点单独跟随目标
+  ---
+  duration_ms: 3.1655
+  type: 'test'
+  ...
+# Subtest: 角力交点及双方束体保留真实离轴几何并重建结束
+ok 534 - 角力交点及双方束体保留真实离轴几何并重建结束
+  ---
+  duration_ms: 5.8094
+  type: 'test'
+  ...
+# Subtest: 角力核心按公开投入在双方共享束线内移动，结束与重复定位使用同一交汇点
+ok 535 - 角力核心按公开投入在双方共享束线内移动，结束与重复定位使用同一交汇点
+  ---
+  duration_ms: 18.8193
+  type: 'test'
+  ...
+# Subtest: 十八咒序列图集有逐咒像素、阶段变化与合法裁切，每局十二咒≤12MiB
+ok 536 - 十八咒序列图集有逐咒像素、阶段变化与合法裁切，每局十二咒≤12MiB
+  ---
+  duration_ms: 269.7277
+  type: 'test'
+  ...
+# Subtest: 真实公开播放器逐咒加载并实际绘制独立图集，暂停定位重建同一裁切帧
+ok 537 - 真实公开播放器逐咒加载并实际绘制独立图集，暂停定位重建同一裁切帧
+  ---
+  duration_ms: 1419.8951
+  type: 'test'
+  ...
+# Subtest: 公开试玩先移动超过一步距再施法，准备释放收势仍从各自首帧开始
+ok 538 - 公开试玩先移动超过一步距再施法，准备释放收势仍从各自首帧开始
+  ---
+  duration_ms: 80.9892
+  type: 'test'
+  ...
+# Subtest: 真实倒悬完整人物轮廓保持离地，受击挂点和像素使用相同变换
+ok 539 - 真实倒悬完整人物轮廓保持离地，受击挂点和像素使用相同变换
+  ---
+  duration_ms: 102.0847
+  type: 'test'
+  ...
+# Subtest: 倒悬中真实击倒在终局尾段落回地面，公开回放跳转重建同一倒地姿态
+ok 540 - 倒悬中真实击倒在终局尾段落回地面，公开回放跳转重建同一倒地姿态
+  ---
+  duration_ms: 160.4685
+  type: 'test'
+  ...
+# Subtest: 两版规则全部咒语和双方座位开启采集后逐步状态、决定日志与终局不变
+ok 541 - 两版规则全部咒语和双方座位开启采集后逐步状态、决定日志与终局不变
+  ---
+  duration_ms: 1163.2846
+  type: 'test'
+  ...
+# Subtest: 十二套动作使用各自身份纹理、完整附件与真实分层源
+ok 542 - 十二套动作使用各自身份纹理、完整附件与真实分层源
+  ---
+  duration_ms: 910.9471
+  type: 'test'
+  ...
+# Subtest: 全套人物含独立控制与移动施法四阶段且实际像素随动作改变
+ok 543 - 全套人物含独立控制与移动施法四阶段且实际像素随动作改变
+  ---
+  duration_ms: 2838.9526
+  type: 'test'
+  ...
+# Subtest: 六兽每种五阶段均有实际物种像素动画并通过运行合同
+ok 544 - 六兽每种五阶段均有实际物种像素动画并通过运行合同
+  ---
+  duration_ms: 72.192
+  type: 'test'
+  ...
+# Subtest: 裁边可逐像素还原已验收首套，完整清单控制在1MiB以内
+ok 545 - 裁边可逐像素还原已验收首套，完整清单控制在1MiB以内
+  ---
+  duration_ms: 82.4161
+  type: 'test'
+  ...
+# Subtest: 首套原有584帧逐像素等于返修版本的既有图集
+ok 546 - 首套原有584帧逐像素等于返修版本的既有图集
+  ---
+  duration_ms: 609.2709
+  type: 'test'
+  ...
+# Subtest: 每个身份的实际图集页哈希与透明隔离边通过检查
+ok 547 - 每个身份的实际图集页哈希与透明隔离边通过检查
+  ---
+  duration_ms: 3242.7364
+  type: 'test'
+  ...
+# Subtest: 十八咒规则1座位a从默认出生点可确定性重播
+ok 548 - 十八咒规则1座位a从默认出生点可确定性重播
+  ---
+  duration_ms: 58.0121
+  type: 'test'
+  ...
+# Subtest: 十八咒规则1座位b从默认出生点可确定性重播
+ok 549 - 十八咒规则1座位b从默认出生点可确定性重播
+  ---
+  duration_ms: 34.7416
+  type: 'test'
+  ...
+# Subtest: 十八咒规则2座位a从默认出生点可确定性重播
+ok 550 - 十八咒规则2座位a从默认出生点可确定性重播
+  ---
+  duration_ms: 26.1807
+  type: 'test'
+  ...
+# Subtest: 十八咒规则2座位b从默认出生点可确定性重播
+ok 551 - 十八咒规则2座位b从默认出生点可确定性重播
+  ---
+  duration_ms: 26.3617
+  type: 'test'
+  ...
+# Subtest: 光束反射按释放、格挡、反射、反伤顺序作用于真实双方
+ok 552 - 光束反射按释放、格挡、反射、反伤顺序作用于真实双方
+  ---
+  duration_ms: 1.969
+  type: 'test'
+  ...
+# Subtest: 无影刃四跳流血在命中之后依次扣血并解除
+ok 553 - 无影刃四跳流血在命中之后依次扣血并解除
+  ---
+  duration_ms: 2.4387
+  type: 'test'
+  ...
+# Subtest: 魔焰逐跳、真实蔓延、到期清除与爆燃落空均有终止事件
+ok 554 - 魔焰逐跳、真实蔓延、到期清除与爆燃落空均有终止事件
+  ---
+  duration_ms: 2.4111
+  type: 'test'
+  ...
+# Subtest: 规则1守护兽拦截耗尽和到期冲撞分别真实结束
+ok 555 - 规则1守护兽拦截耗尽和到期冲撞分别真实结束
+  ---
+  duration_ms: 14.7836
+  type: 'test'
+  ...
+# Subtest: 规则2守护兽拦截耗尽和到期冲撞分别真实结束
+ok 556 - 规则2守护兽拦截耗尽和到期冲撞分别真实结束
+  ---
+  duration_ms: 12.3778
+  type: 'test'
+  ...
+# Subtest: 止咒分别解除既有噤声和清除靠近的真实飞弹
+ok 557 - 止咒分别解除既有噤声和清除靠近的真实飞弹
+  ---
+  duration_ms: 11.992
+  type: 'test'
+  ...
+# Subtest: 墙边击退截断位移并追加伤害，角力胜负和平局保持各自结果
+ok 558 - 墙边击退截断位移并追加伤害，角力胜负和平局保持各自结果
+  ---
+  duration_ms: 11.3695
+  type: 'test'
+  ...
+# Subtest: 视觉快照切换十二身份和六兽时保留同一真实决定日志与回放结果
+ok 559 - 视觉快照切换十二身份和六兽时保留同一真实决定日志与回放结果
+  ---
+  duration_ms: 4.6928
+  type: 'test'
+  ...
+# Subtest: 独立采集真实决定日志可保留逐步状态和顺序，缺失咒语及时报错
+ok 560 - 独立采集真实决定日志可保留逐步状态和顺序，缺失咒语及时报错
+  ---
+  duration_ms: 2.6632
+  type: 'test'
+  ...
+# Subtest: 密集长局规则1座位a持续施法直到九百步并完整重播
+ok 561 - 密集长局规则1座位a持续施法直到九百步并完整重播
+  ---
+  duration_ms: 48.4246
+  type: 'test'
+  ...
+# Subtest: 密集长局规则1座位b持续施法直到九百步并完整重播
+ok 562 - 密集长局规则1座位b持续施法直到九百步并完整重播
+  ---
+  duration_ms: 31.1435
+  type: 'test'
+  ...
+# Subtest: 密集长局规则2座位a持续施法直到九百步并完整重播
+ok 563 - 密集长局规则2座位a持续施法直到九百步并完整重播
+  ---
+  duration_ms: 25.2322
+  type: 'test'
+  ...
+# Subtest: 密集长局规则2座位b持续施法直到九百步并完整重播
+ok 564 - 密集长局规则2座位b持续施法直到九百步并完整重播
+  ---
+  duration_ms: 24.6037
+  type: 'test'
+  ...
+# Subtest: 验收十八咒规则1座位a保持合法观赏间距与完整生效阶段
+ok 565 - 验收十八咒规则1座位a保持合法观赏间距与完整生效阶段
+  ---
+  duration_ms: 42.6769
+  type: 'test'
+  ...
+# Subtest: 验收交互规则1座位a真实清除拦截耗尽撞墙并完成角力
+ok 566 - 验收交互规则1座位a真实清除拦截耗尽撞墙并完成角力
+  ---
+  duration_ms: 12.513
+  type: 'test'
+  ...
+# Subtest: 验收十八咒规则1座位b保持合法观赏间距与完整生效阶段
+ok 567 - 验收十八咒规则1座位b保持合法观赏间距与完整生效阶段
+  ---
+  duration_ms: 40.5859
+  type: 'test'
+  ...
+# Subtest: 验收交互规则1座位b真实清除拦截耗尽撞墙并完成角力
+ok 568 - 验收交互规则1座位b真实清除拦截耗尽撞墙并完成角力
+  ---
+  duration_ms: 11.3651
+  type: 'test'
+  ...
+# Subtest: 验收十八咒规则2座位a保持合法观赏间距与完整生效阶段
+ok 569 - 验收十八咒规则2座位a保持合法观赏间距与完整生效阶段
+  ---
+  duration_ms: 40.0432
+  type: 'test'
+  ...
+# Subtest: 验收交互规则2座位a真实清除拦截耗尽撞墙并完成角力
+ok 570 - 验收交互规则2座位a真实清除拦截耗尽撞墙并完成角力
+  ---
+  duration_ms: 10.4077
+  type: 'test'
+  ...
+# Subtest: 验收十八咒规则2座位b保持合法观赏间距与完整生效阶段
+ok 571 - 验收十八咒规则2座位b保持合法观赏间距与完整生效阶段
+  ---
+  duration_ms: 37.0834
+  type: 'test'
+  ...
+# Subtest: 验收交互规则2座位b真实清除拦截耗尽撞墙并完成角力
+ok 572 - 验收交互规则2座位b真实清除拦截耗尽撞墙并完成角力
+  ---
+  duration_ms: 11.0917
+  type: 'test'
+  ...
+# Subtest: 指南包含平台段落与全部必备章节
+ok 573 - 指南包含平台段落与全部必备章节
+  ---
+  duration_ms: 0.7734
+  type: 'test'
+  ...
+# Subtest: 指南只用自创名，不出现原著咒语名或作品名
+ok 574 - 指南只用自创名，不出现原著咒语名或作品名
+  ---
+  duration_ms: 0.1445
+  type: 'test'
+  ...
+# Subtest: 指南给出规范接口路径与正确的脚本契约
+ok 575 - 指南给出规范接口路径与正确的脚本契约
+  ---
+  duration_ms: 0.1126
+  type: 'test'
+  ...
+# Subtest: 生成器接口与 LAYOUT 固定值
+ok 576 - 生成器接口与 LAYOUT 固定值
+  ---
+  duration_ms: 29.7876
+  type: 'test'
+  ...
+# Subtest: 两张图尺寸正确且只用 32 色
+ok 577 - 两张图尺寸正确且只用 32 色
+  ---
+  duration_ms: 97.3958
+  type: 'test'
+  ...
+# Subtest: 背景不透明、前景不遮舞台菱形及巫师区
+ok 578 - 背景不透明、前景不遮舞台菱形及巫师区
+  ---
+  duration_ms: 59.3786
+  type: 'test'
+  ...
+# Subtest: 生成确定且体积小
+ok 579 - 生成确定且体积小
+  ---
+  duration_ms: 470.8126
+  type: 'test'
+  ...
+# Subtest: 地面延伸到画面底部且不是纯夜空
+ok 580 - 地面延伸到画面底部且不是纯夜空
+  ---
+  duration_ms: 35.0844
+  type: 'test'
+  ...
+# Subtest: 舞台外圈地面比台面暗（舞台不融进地面）
+ok 581 - 舞台外圈地面比台面暗（舞台不融进地面）
+  ---
+  duration_ms: 84.1502
+  type: 'test'
+  ...
+# Subtest: 手绘源密度按根点与身体高度换算，根点和挂点均保留物理像素
+ok 582 - 手绘源密度按根点与身体高度换算，根点和挂点均保留物理像素
+  ---
+  duration_ms: 16.6292
+  type: 'test'
+  ...
+# Subtest: 规范化清除三阶以内透明残留并保留可见半透明笔触
+ok 583 - 规范化清除三阶以内透明残留并保留可见半透明笔触
+  ---
+  duration_ms: 0.829
+  type: 'test'
+  ...
+# Subtest: 手绘打包裁边去重且保护两像素透明边，左右复用同一图片
+ok 584 - 手绘打包裁边去重且保护两像素透明边，左右复用同一图片
+  ---
+  duration_ms: 2.3749
+  type: 'test'
+  ...
+# Subtest: 打包优先填充已有页的空行空间以控制真实解码预算
+ok 585 - 打包优先填充已有页的空行空间以控制真实解码预算
+  ---
+  duration_ms: 17.1492
+  type: 'test'
+  ...
+# Subtest: 人物语义映射使用独立迈步、施法五档和受击倒地关键姿态
+ok 586 - 人物语义映射使用独立迈步、施法五档和受击倒地关键姿态
+  ---
+  duration_ms: 0.4171
+  type: 'test'
+  ...
+# Subtest: 非整除网格可用逐格矩形读取并拒绝带实色底的源图
+ok 587 - 非整除网格可用逐格矩形读取并拒绝带实色底的源图
+  ---
+  duration_ms: 7.2
+  type: 'test'
+  ...
+# Subtest: 施法释放关键姿态与既有发射标记在同一帧开始
+ok 588 - 施法释放关键姿态与既有发射标记在同一帧开始
+  ---
+  duration_ms: 1199.6452
+  type: 'test'
+  ...
+# Subtest: 移动施法叠加独立步态下身并按前后方向与行走周期取样
+ok 589 - 移动施法叠加独立步态下身并按前后方向与行走周期取样
+  ---
+  duration_ms: 21.7669
+  type: 'test'
+  ...
+# Subtest: 移动施法的实际像素保留上身并替换袍摆双腿，挂点分别跟随来源
+ok 590 - 移动施法的实际像素保留上身并替换袍摆双腿，挂点分别跟随来源
+  ---
+  duration_ms: 1399.5224
+  type: 'test'
+  ...
+# Subtest: 生成的手绘样例覆盖既有动作且保留时长和全部有效图片引用
+ok 591 - 生成的手绘样例覆盖既有动作且保留时长和全部有效图片引用
+  ---
+  duration_ms: 2666.4744
+  type: 'test'
+  ...
+# Subtest: 手绘请求优先准备已装备样例且保持其他人物与技能身份
+ok 592 - 手绘请求优先准备已装备样例且保持其他人物与技能身份
+  ---
+  duration_ms: 99.1436
+  type: 'test'
+  ...
+# Subtest: 运行高低画质只改变运行档，不改变资源选择
+ok 593 - 运行高低画质只改变运行档，不改变资源选择
+  ---
+  duration_ms: 194.1672
+  type: 'test'
+  ...
+# Subtest: 报告预算档独立于运行画质，compact 只作为 budgetTier 输入
+ok 594 - 报告预算档独立于运行画质，compact 只作为 budgetTier 输入
+  ---
+  duration_ms: 170.5836
+  type: 'test'
+  ...
+# Subtest: 手绘资源组失败后按同身份完整回退且报告部分回退
+ok 595 - 手绘资源组失败后按同身份完整回退且报告部分回退
+  ---
+  duration_ms: 111.638
+  type: 'test'
+  ...
+# Subtest: 像素默认与上传身份无需读取手绘样例
+ok 596 - 像素默认与上传身份无需读取手绘样例
+  ---
+  duration_ms: 168.5974
+  type: 'test'
+  ...
+# Subtest: 手绘预算预计算使用优先组并共享重复身份
+ok 597 - 手绘预算预计算使用优先组并共享重复身份
+  ---
+  duration_ms: 99.8874
+  type: 'test'
+  ...
+# Subtest: 缺少手绘模块时同身份兼容回退仍可使用
+ok 598 - 缺少手绘模块时同身份兼容回退仍可使用
+  ---
+  duration_ms: 105.9139
+  type: 'test'
+  ...
+# Subtest: 手绘准备取消时释放自身引用且共享中的另一播放器仍可完成
+ok 599 - 手绘准备取消时释放自身引用且共享中的另一播放器仍可完成
+  ---
+  duration_ms: 177.036
+  type: 'test'
+  ...
+# Subtest: 手绘超出完整组合预算时在解码前回退且预留帧变体空间
+ok 600 - 手绘超出完整组合预算时在解码前回退且预留帧变体空间
+  ---
+  duration_ms: 103.1156
+  type: 'test'
+  ...
+# Subtest: real replay stun: handpainted beam stays within its trimmed frame for both actors and screen directions
+ok 601 - real replay stun: handpainted beam stays within its trimmed frame for both actors and screen directions
+  ---
+  duration_ms: 377.4249
+  type: 'test'
+  ...
+# Subtest: real replay petrify: handpainted beam stays within its trimmed frame for both actors and screen directions
+ok 602 - real replay petrify: handpainted beam stays within its trimmed frame for both actors and screen directions
+  ---
+  duration_ms: 311.9844
+  type: 'test'
+  ...
+# Subtest: real replay silence: handpainted beam stays within its trimmed frame for both actors and screen directions
+ok 603 - real replay silence: handpainted beam stays within its trimmed frame for both actors and screen directions
+  ---
+  duration_ms: 309.5942
+  type: 'test'
+  ...
+# Subtest: real replay hang: handpainted beam stays within its trimmed frame for both actors and screen directions
+ok 604 - real replay hang: handpainted beam stays within its trimmed frame for both actors and screen directions
+  ---
+  duration_ms: 298.6595
+  type: 'test'
+  ...
+# Subtest: real replay disarm: handpainted beam stays within its trimmed frame for both actors and screen directions
+ok 605 - real replay disarm: handpainted beam stays within its trimmed frame for both actors and screen directions
+  ---
+  duration_ms: 300.0084
+  type: 'test'
+  ...
+# Subtest: pixel beam keeps its original central strip and endpoint mapping
+ok 606 - pixel beam keeps its original central strip and endpoint mapping
+  ---
+  duration_ms: 76.6358
+  type: 'test'
+  ...
+# Subtest: budget reports decoded, auxiliary and reserved bytes
+ok 607 - budget reports decoded, auxiliary and reserved bytes
+  ---
+  duration_ms: 0.7685
+  type: 'test'
+  ...
+# Subtest: over budget is stopped instead of silently lowering quality
+ok 608 - over budget is stopped instead of silently lowering quality
+  ---
+  duration_ms: 0.1919
+  type: 'test'
+  ...
+# Subtest: batch builder writes manifest and report metadata
+ok 609 - batch builder writes manifest and report metadata
+  ---
+  duration_ms: 16.0229
+  type: 'test'
+  ...
+# Subtest: batch builder rejects a missing source directory
+ok 610 - batch builder rejects a missing source directory
+  ---
+  duration_ms: 0.8407
+  type: 'test'
+  ...
+# Subtest: batch builder rejects a source directory without transparent PNG
+ok 611 - batch builder rejects a source directory without transparent PNG
+  ---
+  duration_ms: 3.0702
+  type: 'test'
+  ...
+# Subtest: budget with no measured pages is stopped instead of reporting a compact fit
+ok 612 - budget with no measured pages is stopped instead of reporting a compact fit
+  ---
+  duration_ms: 0.1581
+  type: 'test'
+  ...
+# Subtest: zero-byte pages and explicit measurements stop with a clear reason
+ok 613 - zero-byte pages and explicit measurements stop with a clear reason
+  ---
+  duration_ms: 0.1997
+  type: 'test'
+  ...
+# Subtest: full build isolates reports/contact sheets from accepted sample evidence and supports an explicit output directory
+ok 614 - full build isolates reports/contact sheets from accepted sample evidence and supports an explicit output directory
+  ---
+  duration_ms: 88622.3184
+  type: 'test'
+  ...
+# Subtest: full hand-painted catalog follows live V2 registries
+ok 615 - full hand-painted catalog follows live V2 registries
+  ---
+  duration_ms: 1.1148
+  type: 'test'
+  ...
+# Subtest: 普通页面登记 12 套手绘、18 咒和六兽，鹿的新阶段保留旧包读取
+ok 616 - 普通页面登记 12 套手绘、18 咒和六兽，鹿的新阶段保留旧包读取
+  ---
+  duration_ms: 687.208
+  type: 'test'
+  ...
+# Subtest: 新手绘巫师沿用动作时间，移动施法显出本人的六步态，左右不存两份图片
+ok 617 - 新手绘巫师沿用动作时间，移动施法显出本人的六步态，左右不存两份图片
+  ---
+  duration_ms: 111.5139
+  type: 'test'
+  ...
+# Subtest: 人物构建拒绝把同一幅原画平移后登记成独立关键姿态
+ok 618 - 人物构建拒绝把同一幅原画平移后登记成独立关键姿态
+  ---
+  duration_ms: 1.437
+  type: 'test'
+  ...
+# Subtest: 相邻画格的原画用标定轮廓隔离，挂点与保留像素不受隔离影响
+ok 619 - 相邻画格的原画用标定轮廓隔离，挂点与保留像素不受隔离影响
+  ---
+  duration_ms: 129.8187
+  type: 'test'
+  ...
+# Subtest: 剩余八咒使用独立原画和真实阶段挂点，运行裁片逐像素保持
+ok 620 - 剩余八咒使用独立原画和真实阶段挂点，运行裁片逐像素保持
+  ---
+  duration_ms: 2039.9052
+  type: 'test'
+  ...
+# Subtest: 噤声束结对齐受术者面部，并在同一部位自然松开
+ok 621 - 噤声束结对齐受术者面部，并在同一部位自然松开
+  ---
+  duration_ms: 16.1181
+  type: 'test'
+  ...
+# Subtest: 无影刃手绘首次命中用交叉切口，后续四次真实跳伤改用短斩痕
+ok 622 - 无影刃手绘首次命中用交叉切口，后续四次真实跳伤改用短斩痕
+  ---
+  duration_ms: 7.9789
+  type: 'test'
+  ...
+# Subtest: 规则 1 的真实守护兽拦截派生受击和耗尽，并保留自然冲撞
+ok 623 - 规则 1 的真实守护兽拦截派生受击和耗尽，并保留自然冲撞
+  ---
+  duration_ms: 55.636
+  type: 'test'
+  ...
+# Subtest: 规则 2 的真实守护兽拦截派生受击和耗尽，并保留自然冲撞
+ok 624 - 规则 2 的真实守护兽拦截派生受击和耗尽，并保留自然冲撞
+  ---
+  duration_ms: 19.9314
+  type: 'test'
+  ...
+# Subtest: 旧守护兽记录缺少扣层字段时保留拦截和消散
+ok 625 - 旧守护兽记录缺少扣层字段时保留拦截和消散
+  ---
+  duration_ms: 14.1761
+  type: 'test'
+  ...
+# Subtest: wolf 的七阶段保留 18 张独立的原画裁片和校准挂点
+ok 626 - wolf 的七阶段保留 18 张独立的原画裁片和校准挂点
+  ---
+  duration_ms: 1101.6195
+  type: 'test'
+  ...
+# Subtest: fox 的七阶段保留 18 张独立的原画裁片和校准挂点
+ok 627 - fox 的七阶段保留 18 张独立的原画裁片和校准挂点
+  ---
+  duration_ms: 1027.9052
+  type: 'test'
+  ...
+# Subtest: owl 的七阶段保留 18 张独立的原画裁片和校准挂点
+ok 628 - owl 的七阶段保留 18 张独立的原画裁片和校准挂点
+  ---
+  duration_ms: 1159.3591
+  type: 'test'
+  ...
+# Subtest: hare 的七阶段保留 18 张独立的原画裁片和校准挂点
+ok 629 - hare 的七阶段保留 18 张独立的原画裁片和校准挂点
+  ---
+  duration_ms: 996.3341
+  type: 'test'
+  ...
+# Subtest: otter 的七阶段保留 18 张独立的原画裁片和校准挂点
+ok 630 - otter 的七阶段保留 18 张独立的原画裁片和校准挂点
+  ---
+  duration_ms: 1020.3461
+  type: 'test'
+  ...
+# Subtest: 鹿保留原图、裁切、挂点及原有阶段，受击和耗尽使用同一图页
+ok 631 - 鹿保留原图、裁切、挂点及原有阶段，受击和耗尽使用同一图页
+  ---
+  duration_ms: 41.6054
+  type: 'test'
+  ...
+# Subtest: two-density sampling preserves physical atlas rectangles and scene-sized mirrored sockets
+ok 632 - two-density sampling preserves physical atlas rectangles and scene-sized mirrored sockets
+  ---
+  duration_ms: 4.3253
+  type: 'test'
+  ...
+# Subtest: motion validation rejects invalid pixel density and fitting rectangles
+ok 633 - motion validation rejects invalid pixel density and fitting rectangles
+  ---
+  duration_ms: 6.0908
+  type: 'test'
+  ...
+# Subtest: density conversion keeps real projectile contacts, mirrors and guardian separation in scene units
+ok 634 - density conversion keeps real projectile contacts, mirrors and guardian separation in scene units
+  ---
+  duration_ms: 66.6579
+  type: 'test'
+  ...
+# Subtest: hanging height and guardian envelopes use the same units as one-density art
+ok 635 - hanging height and guardian envelopes use the same units as one-density art
+  ---
+  duration_ms: 3.6285
+  type: 'test'
+  ...
+# Subtest: two-density movement and already displayed sockets remain stable after future records append
+ok 636 - two-density movement and already displayed sockets remain stable after future records append
+  ---
+  duration_ms: 4.1843
+  type: 'test'
+  ...
+# Subtest: real live and replay players request handpainted art before ready and use CSS-times-DPR backing
+ok 637 - real live and replay players request handpainted art before ready and use CSS-times-DPR backing
+  ---
+  duration_ms: 125.3857
+  type: 'test'
+  ...
+# Subtest: real handpainted replay uses full trimmed effect art for fireball, body shield and blast
+ok 638 - real handpainted replay uses full trimmed effect art for fireball, body shield and blast
+  ---
+  duration_ms: 205.9618
+  type: 'test'
+  ...
+# Subtest: handpainted fireball contact adds deterministic local illumination to the actual player frame
+ok 639 - handpainted fireball contact adds deterministic local illumination to the actual player frame
+  ---
+  duration_ms: 67.9443
+  type: 'test'
+  ...
+# Subtest: scene-time restore and paused handpainted frames are independent of RAF wall time
+ok 640 - scene-time restore and paused handpainted frames are independent of RAF wall time
+  ---
+  duration_ms: 19.9375
+  type: 'test'
+  ...
+# Subtest: real replay exposes its exact media clock while the terminal scene clock stays fixed
+ok 641 - real replay exposes its exact media clock while the terminal scene clock stays fixed
+  ---
+  duration_ms: 172.412
+  type: 'test'
+  ...
+# Subtest: real handpainted replay restores changed-speed history with the same immediate frame and later advance
+ok 642 - real handpainted replay restores changed-speed history with the same immediate frame and later advance
+  ---
+  duration_ms: 62.2951
+  type: 'test'
+  ...
+# Subtest: real handpainted replay restores a smart hold and the terminal tail with their remaining durations
+ok 643 - real handpainted replay restores a smart hold and the terminal tail with their remaining durations
+  ---
+  duration_ms: 127.3894
+  type: 'test'
+  ...
+# Subtest: real replay snapshot restore preserves pause reason and cannot reactivate a destroyed player
+ok 644 - real replay snapshot restore preserves pause reason and cannot reactivate a destroyed player
+  ---
+  duration_ms: 21.6331
+  type: 'test'
+  ...
+# Subtest: 裂风依据规则释放事件覆盖同一扇形，左右朝向均从杖尖伸到真实范围
+ok 645 - 裂风依据规则释放事件覆盖同一扇形，左右朝向均从杖尖伸到真实范围
+  ---
+  duration_ms: 59.9959
+  type: 'test'
+  ...
+# Subtest: 石缚的贴身石层和碎落分别绑定真实生效与清除事件
+ok 646 - 石缚的贴身石层和碎落分别绑定真实生效与清除事件
+  ---
+  duration_ms: 17.1574
+  type: 'test'
+  ...
+# Subtest: 止咒令用真实释放绘一张贴身光幕，噤声随真实状态清除事件消失
+ok 647 - 止咒令用真实释放绘一张贴身光幕，噤声随真实状态清除事件消失
+  ---
+  duration_ms: 18.4874
+  type: 'test'
+  ...
+# Subtest: 没有阶段索引时仍用完整组清单里的止咒令贴身光幕
+ok 648 - 没有阶段索引时仍用完整组清单里的止咒令贴身光幕
+  ---
+  duration_ms: 13.4597
+  type: 'test'
+  ...
+# Subtest: 一片魔焰按实际蔓延事件换中心，持续、跳伤与熄灭画在各自落点
+ok 649 - 一片魔焰按实际蔓延事件换中心，持续、跳伤与熄灭画在各自落点
+  ---
+  duration_ms: 33.165
+  type: 'test'
+  ...
+# Subtest: 真实昏雷打断魔焰吟唱时不会画出魔焰火区
+ok 650 - 真实昏雷打断魔焰吟唱时不会画出魔焰火区
+  ---
+  duration_ms: 11.1552
+  type: 'test'
+  ...
+# Subtest: 霜冻以冰锥尖端对准轨迹并以角色身体包络保持和解除冰霜
+ok 651 - 霜冻以冰锥尖端对准轨迹并以角色身体包络保持和解除冰霜
+  ---
+  duration_ms: 21.058
+  type: 'test'
+  ...
+# Subtest: 双向昏雷反射用原画束线挂点，护壁接触前无反弹、返程结束前无命中
+ok 652 - 双向昏雷反射用原画束线挂点，护壁接触前无反弹、返程结束前无命中
+  ---
+  duration_ms: 47.1843
+  type: 'test'
+  ...
+# Subtest: 五档瞄准保持分开的真实站位，施法者a，左席a
+ok 653 - 五档瞄准保持分开的真实站位，施法者a，左席a
+  ---
+  duration_ms: 28.8078
+  type: 'test'
+  ...
+# Subtest: 真实表现采样区分五档瞄准和左右朝向，施法者a，左席a
+ok 654 - 真实表现采样区分五档瞄准和左右朝向，施法者a，左席a
+  ---
+  duration_ms: 24.6209
+  type: 'test'
+  ...
+# Subtest: 五档瞄准保持分开的真实站位，施法者b，左席a
+ok 655 - 五档瞄准保持分开的真实站位，施法者b，左席a
+  ---
+  duration_ms: 11.9351
+  type: 'test'
+  ...
+# Subtest: 真实表现采样区分五档瞄准和左右朝向，施法者b，左席a
+ok 656 - 真实表现采样区分五档瞄准和左右朝向，施法者b，左席a
+  ---
+  duration_ms: 18.8379
+  type: 'test'
+  ...
+# Subtest: 五档瞄准保持分开的真实站位，施法者a，左席b
+ok 657 - 五档瞄准保持分开的真实站位，施法者a，左席b
+  ---
+  duration_ms: 10.7701
+  type: 'test'
+  ...
+# Subtest: 真实表现采样区分五档瞄准和左右朝向，施法者a，左席b
+ok 658 - 真实表现采样区分五档瞄准和左右朝向，施法者a，左席b
+  ---
+  duration_ms: 17.7309
+  type: 'test'
+  ...
+# Subtest: 五档瞄准保持分开的真实站位，施法者b，左席b
+ok 659 - 五档瞄准保持分开的真实站位，施法者b，左席b
+  ---
+  duration_ms: 10.2004
+  type: 'test'
+  ...
+# Subtest: 真实表现采样区分五档瞄准和左右朝向，施法者b，左席b
+ok 660 - 真实表现采样区分五档瞄准和左右朝向，施法者b，左席b
+  ---
+  duration_ms: 18.0327
+  type: 'test'
+  ...
+# Subtest: 验收页内嵌与可复查数据均使用分开站位的十个五档瞄准回放
+ok 661 - 验收页内嵌与可复查数据均使用分开站位的十个五档瞄准回放
+  ---
+  duration_ms: 25.4581
+  type: 'test'
+  ...
+# Subtest: 资产准备会加载首批全部技能并按技能身份报告
+ok 662 - 资产准备会加载首批全部技能并按技能身份报告
+  ---
+  duration_ms: 8.8644
+  type: 'test'
+  ...
+# Subtest: 表现采样保留技能阶段、接触挂点与时间连续性
+ok 663 - 表现采样保留技能阶段、接触挂点与时间连续性
+  ---
+  duration_ms: 0.9926
+  type: 'test'
+  ...
+# Subtest: 首批14个咒语均提供独立透明源图、标定和七阶段动作
+ok 664 - 首批14个咒语均提供独立透明源图、标定和七阶段动作
+  ---
+  duration_ms: 86.64
+  type: 'test'
+  ...
+# Subtest: 首批 manifest 使用独立版本并且不选择通用 procedural fallback
+ok 665 - 首批 manifest 使用独立版本并且不选择通用 procedural fallback
+  ---
+  duration_ms: 0.5568
+  type: 'test'
+  ...
+# Subtest: manifest 基本字段与头像前缀
+ok 666 - manifest 基本字段与头像前缀
+  ---
+  duration_ms: 0.5168
+  type: 'test'
+  ...
+# Subtest: limits 与 tasks 一一对应（烟雾、正式挑战；试玩在阶段 3 再加）
+ok 667 - limits 与 tasks 一一对应（烟雾、正式挑战；试玩在阶段 3 再加）
+  ---
+  duration_ms: 0.4818
+  type: 'test'
+  ...
+# Subtest: tasks.smoke 使用传入的本命咒与规则版本
+ok 668 - tasks.smoke 使用传入的本命咒与规则版本
+  ---
+  duration_ms: 59.123
+  type: 'test'
+  ...
+# Subtest: tasks.challenge 跑一局并按座位返回胜者与摘要
+ok 669 - tasks.challenge 跑一局并按座位返回胜者与摘要
+  ---
+  duration_ms: 72.6827
+  type: 'test'
+  ...
+# Subtest: 首套动作通过运行时合同并保持统一原画布和根点
+ok 670 - 首套动作通过运行时合同并保持统一原画布和根点
+  ---
+  duration_ms: 287.4042
+  type: 'test'
+  ...
+# Subtest: 完整片段含左右身体、五档瞄准、四向移动及移动吟唱
+ok 671 - 完整片段含左右身体、五档瞄准、四向移动及移动吟唱
+  ---
+  duration_ms: 0.5593
+  type: 'test'
+  ...
+# Subtest: 步态有交替落脚、衣袍响应和独立持杖手臂
+ok 672 - 步态有交替落脚、衣袍响应和独立持杖手臂
+  ---
+  duration_ms: 0.2953
+  type: 'test'
+  ...
+# Subtest: 五档法杖真实指向、镜像挂点与释放标记一致
+ok 673 - 五档法杖真实指向、镜像挂点与释放标记一致
+  ---
+  duration_ms: 0.2825
+  type: 'test'
+  ...
+# Subtest: 可编辑源显式保留各肢体分层、遮挡补画与确定性姿态生成
+ok 674 - 可编辑源显式保留各肢体分层、遮挡补画与确定性姿态生成
+  ---
+  duration_ms: 34.8237
+  type: 'test'
+  ...
+# Subtest: 全部动作源帧保留透明隔离边，完整倒地轮廓不碰画布边界
+ok 675 - 全部动作源帧保留透明隔离边，完整倒地轮廓不碰画布边界
+  ---
+  duration_ms: 4657.4843
+  type: 'test'
+  ...
+# Subtest: 源像素越界时明确拒绝生成，禁止静默丢弃轮廓
+ok 676 - 源像素越界时明确拒绝生成，禁止静默丢弃轮廓
+  ---
+  duration_ms: 0.6032
+  type: 'test'
+  ...
+# Subtest: 倒地全部源帧与图集像素一致，运行时采样保留同一尺寸和根点
+ok 677 - 倒地全部源帧与图集像素一致，运行时采样保留同一尺寸和根点
+  ---
+  duration_ms: 376.4632
+  type: 'test'
+  ...
+# Subtest: world projection preserves points outside arena and vectors retain reverse direction
+ok 678 - world projection preserves points outside arena and vectors retain reverse direction
+  ---
+  duration_ms: 1.0944
+  type: 'test'
+  ...
+# Subtest: motion manifest validates dependencies and sampling restores trim/root/socket with same transform
+ok 679 - motion manifest validates dependencies and sampling restores trim/root/socket with same transform
+  ---
+  duration_ms: 0.654
+  type: 'test'
+  ...
+# Subtest: motion manifest rejects invalid timing, missing dependency, rotation and out-of-source geometry
+ok 680 - motion manifest rejects invalid timing, missing dependency, rotation and out-of-source geometry
+  ---
+  duration_ms: 0.3775
+  type: 'test'
+  ...
+# Subtest: asset prepare decodes every dependency and chooses complete scene and role identity
+ok 681 - asset prepare decodes every dependency and chooses complete scene and role identity
+  ---
+  duration_ms: 57.2298
+  type: 'test'
+  ...
+# Subtest: failed formal scene downgrades whole group and invalid motion falls back to matching formal wizard
+ok 682 - failed formal scene downgrades whole group and invalid motion falls back to matching formal wizard
+  ---
+  duration_ms: 66.3112
+  type: 'test'
+  ...
+# Subtest: upload keeps its own single-frame identity and failed upload uses its procedural fallback
+ok 683 - upload keeps its own single-frame identity and failed upload uses its procedural fallback
+  ---
+  duration_ms: 46.3658
+  type: 'test'
+  ...
+# Subtest: shared loads survive one consumer abort and are released after both selections finish
+ok 684 - shared loads survive one consumer abort and are released after both selections finish
+  ---
+  duration_ms: 219.8426
+  type: 'test'
+  ...
+# Subtest: timeout and draw failure advance fallbacks within bounded time
+ok 685 - timeout and draw failure advance fallbacks within bounded time
+  ---
+  duration_ms: 191.0263
+  type: 'test'
+  ...
+# Subtest: dimension mismatch rejects whole motion set and formal group before matching hd fallback
+ok 686 - dimension mismatch rejects whole motion set and formal group before matching hd fallback
+  ---
+  duration_ms: 58.8069
+  type: 'test'
+  ...
+# Subtest: successful uploaded sprite remains its own single frame
+ok 687 - successful uploaded sprite remains its own single frame
+  ---
+  duration_ms: 48.4452
+  type: 'test'
+  ...
+# Subtest: shared image consumer timeout does not poison a slower consumer
+ok 688 - shared image consumer timeout does not poison a slower consumer
+  ---
+  duration_ms: 114.4164
+  type: 'test'
+  ...
+# Subtest: motion markers and frame references cannot resolve inherited object properties
+ok 689 - motion markers and frame references cannot resolve inherited object properties
+  ---
+  duration_ms: 0.2852
+  type: 'test'
+  ...
+# Subtest: compact decoded-pixel budget downgrades an entire oversized motion atlas
+ok 690 - compact decoded-pixel budget downgrades an entire oversized motion atlas
+  ---
+  duration_ms: 96.2413
+  type: 'test'
+  ...
+# Subtest: selection becomes visible only after asynchronous decoding and first-frame draw probe finish
+ok 691 - selection becomes visible only after asynchronous decoding and first-frame draw probe finish
+  ---
+  duration_ms: 57.4689
+  type: 'test'
+  ...
+# Subtest: compact budget rejects oversized known pages before download or decode starts
+ok 692 - compact budget rejects oversized known pages before download or decode starts
+  ---
+  duration_ms: 45.0128
+  type: 'test'
+  ...
+# Subtest: production asset selection loads only two identities, equipped spells and their actual guardian
+ok 693 - production asset selection loads only two identities, equipped spells and their actual guardian
+  ---
+  duration_ms: 67.7443
+  type: 'test'
+  ...
+# Subtest: two instances of the same original identity share every image page
+ok 694 - two instances of the same original identity share every image page
+  ---
+  duration_ms: 16.6457
+  type: 'test'
+  ...
+# Subtest: complete pair budget is checked before either large identity starts loading
+ok 695 - complete pair budget is checked before either large identity starts loading
+  ---
+  duration_ms: 47.8405
+  type: 'test'
+  ...
+# Subtest: historical guardian equipment without an appearance identity prepares its default deer
+ok 696 - historical guardian equipment without an appearance identity prepares its default deer
+  ---
+  duration_ms: 37.0428
+  type: 'test'
+  ...
+# Subtest: 阶段4生成的12张巫师精灵图和6张守护兽图尺寸正确且可解析
+ok 697 - 阶段4生成的12张巫师精灵图和6张守护兽图尺寸正确且可解析
+  ---
+  duration_ms: 24.4562
+  type: 'test'
+  ...
+# Subtest: 32×48、16色以内的 PNG 立绘通过，data URL 也通过
+ok 698 - 32×48、16色以内的 PNG 立绘通过，data URL 也通过
+  ---
+  duration_ms: 2.1804
+  type: 'test'
+  ...
+# Subtest: 非 PNG 签名被拒绝
+ok 699 - 非 PNG 签名被拒绝
+  ---
+  duration_ms: 0.2771
+  type: 'test'
+  ...
+# Subtest: 1:1 方图被拒绝
+ok 700 - 1:1 方图被拒绝
+  ---
+  duration_ms: 0.4667
+  type: 'test'
+  ...
+# Subtest: 31×48 图片被拒绝
+ok 701 - 31×48 图片被拒绝
+  ---
+  duration_ms: 0.5194
+  type: 'test'
+  ...
+# Subtest: 17 色图片被拒绝
+ok 702 - 17 色图片被拒绝
+  ---
+  duration_ms: 1.2557
+  type: 'test'
+  ...
+# Subtest: 超过100KB图片被拒绝
+ok 703 - 超过100KB图片被拒绝
+  ---
+  duration_ms: 0.5774
+  type: 'test'
+  ...
+# Subtest: 像素立绘能生成48×48方形头像，仍是合法PNG
+ok 704 - 像素立绘能生成48×48方形头像，仍是合法PNG
+  ---
+  duration_ms: 2.0941
+  type: 'test'
+  ...
+# Subtest: 16个不透明色的立绘生成方图时不会增加第17色
+ok 705 - 16个不透明色的立绘生成方图时不会增加第17色
+  ---
+  duration_ms: 2.0178
+  type: 'test'
+  ...
+# Subtest: 浏览器使用的RGBA过滤行可被真实还原，透明隐藏RGB不增加颜色数
+ok 706 - 浏览器使用的RGBA过滤行可被真实还原，透明隐藏RGB不增加颜色数
+  ---
+  duration_ms: 1.5662
+  type: 'test'
+  ...
+# Subtest: 1-bit索引PNG和透明调色板会实际展开像素再计色
+ok 707 - 1-bit索引PNG和透明调色板会实际展开像素再计色
+  ---
+  duration_ms: 0.8405
+  type: 'test'
+  ...
+# Subtest: 损坏CRC与缺少结尾的图片被拒绝
+ok 708 - 损坏CRC与缺少结尾的图片被拒绝
+  ---
+  duration_ms: 0.578
+  type: 'test'
+  ...
+# Subtest: 解压后像素长度不匹配的PNG被拒绝，不能以小尺寸头包裹巨大像素流
+ok 709 - 解压后像素长度不匹配的PNG被拒绝，不能以小尺寸头包裹巨大像素流
+  ---
+  duration_ms: 0.8052
+  type: 'test'
+  ...
+# Subtest: data URL拒绝伪造MIME和破损base64
+ok 710 - data URL拒绝伪造MIME和破损base64
+  ---
+  duration_ms: 0.4571
+  type: 'test'
+  ...
+# Subtest: 采集初始快照与逐步读取均为独立值副本，空队列返回null
+ok 711 - 采集初始快照与逐步读取均为独立值副本，空队列返回null
+  ---
+  duration_ms: 3.5299
+  type: 'test'
+  ...
+# Subtest: 采集开关在两版规则、双方座位及随机决定下逐步保持全部原状态相同
+ok 712 - 采集开关在两版规则、双方座位及随机决定下逐步保持全部原状态相同
+  ---
+  duration_ms: 272.0471
+  type: 'test'
+  ...
+# Subtest: 同一步保留自主移动、连续两次击退和命中前后的几何及顺序
+ok 713 - 同一步保留自主移动、连续两次击退和命中前后的几何及顺序
+  ---
+  duration_ms: 1.4948
+  type: 'test'
+  ...
+# Subtest: 零伤害束线仍记录命中、状态、真实释放方向和施法编号
+ok 714 - 零伤害束线仍记录命中、状态、真实释放方向和施法编号
+  ---
+  duration_ms: 0.4614
+  type: 'test'
+  ...
+# Subtest: 擦边束线的显示接触点保留真实束线方向
+ok 715 - 擦边束线的显示接触点保留真实束线方向
+  ---
+  duration_ms: 0.3809
+  type: 'test'
+  ...
+# Subtest: 护壁反射记录反向束线，命中归属和目标保持真实座位
+ok 716 - 护壁反射记录反向束线，命中归属和目标保持真实座位
+  ---
+  duration_ms: 0.3185
+  type: 'test'
+  ...
+# Subtest: 飞弹生成、命中、清除、射程到头、越界各有独立结束记录
+ok 717 - 飞弹生成、命中、清除、射程到头、越界各有独立结束记录
+  ---
+  duration_ms: 0.7884
+  type: 'test'
+  ...
+# Subtest: 区域编号独立于规则实体编号，并保留落地、蔓延、灼烧和到期
+ok 718 - 区域编号独立于规则实体编号，并保留落地、蔓延、灼烧和到期
+  ---
+  duration_ms: 1.7935
+  type: 'test'
+  ...
+# Subtest: 角力记录两束世界几何、独立施法编号、出价和结束命中
+ok 719 - 角力记录两束世界几何、独立施法编号、出价和结束命中
+  ---
+  duration_ms: 1.0897
+  type: 'test'
+  ...
+# Subtest: 计时状态到期、守护兽冲撞和失败终局均能被采集
+ok 720 - 计时状态到期、守护兽冲撞和失败终局均能被采集
+  ---
+  duration_ms: 1.8069
+  type: 'test'
+  ...
+# Subtest: 开启采集的决定日志可由现有回放入口复现终局校验
+ok 721 - 开启采集的决定日志可由现有回放入口复现终局校验
+  ---
+  duration_ms: 8.9951
+  type: 'test'
+  ...
+# Subtest: 同一步先受到击退的施法者保留其释放时的攻击原点
+ok 722 - 同一步先受到击退的施法者保留其释放时的攻击原点
+  ---
+  duration_ms: 0.701
+  type: 'test'
+  ...
+# Subtest: 无吟唱护壁也带完整施法时间，流血保留最初攻击的施法编号
+ok 723 - 无吟唱护壁也带完整施法时间，流血保留最初攻击的施法编号
+  ---
+  duration_ms: 0.7932
+  type: 'test'
+  ...
+# Subtest: 真实采集的击倒终局接入播放器后具有300毫秒击倒顿帧
+ok 724 - 真实采集的击倒终局接入播放器后具有300毫秒击倒顿帧
+  ---
+  duration_ms: 1.273
+  type: 'test'
+  ...
+# Subtest: 真实密集900步轨迹和Director的隔离Node持有辅助堆不超过6MiB（非Chrome最终门槛）
+ok 725 - 真实密集900步轨迹和Director的隔离Node持有辅助堆不超过6MiB（非Chrome最终门槛）
+  ---
+  duration_ms: 198.6784
+  type: 'test'
+  ...
+# Subtest: idle900 leftSeat=a逐追加/智能媒体/事件±1ms全部JSON值保持原版
+ok 726 - idle900 leftSeat=a逐追加/智能媒体/事件±1ms全部JSON值保持原版
+  ---
+  duration_ms: 155.9119
+  type: 'test'
+  ...
+# Subtest: knock900 leftSeat=a逐追加/智能媒体/事件±1ms全部JSON值保持原版
+ok 727 - knock900 leftSeat=a逐追加/智能媒体/事件±1ms全部JSON值保持原版
+  ---
+  duration_ms: 1038.4765
+  type: 'test'
+  ...
+# Subtest: dense900 leftSeat=a逐追加/智能媒体/事件±1ms全部JSON值保持原版
+ok 728 - dense900 leftSeat=a逐追加/智能媒体/事件±1ms全部JSON值保持原版
+  ---
+  duration_ms: 1036.685
+  type: 'test'
+  ...
+# Subtest: idle900 leftSeat=b逐追加/智能媒体/事件±1ms全部JSON值保持原版
+ok 729 - idle900 leftSeat=b逐追加/智能媒体/事件±1ms全部JSON值保持原版
+  ---
+  duration_ms: 137.0489
+  type: 'test'
+  ...
+# Subtest: knock900 leftSeat=b逐追加/智能媒体/事件±1ms全部JSON值保持原版
+ok 730 - knock900 leftSeat=b逐追加/智能媒体/事件±1ms全部JSON值保持原版
+  ---
+  duration_ms: 928.0525
+  type: 'test'
+  ...
+# Subtest: dense900 leftSeat=b逐追加/智能媒体/事件±1ms全部JSON值保持原版
+ok 731 - dense900 leftSeat=b逐追加/智能媒体/事件±1ms全部JSON值保持原版
+  ---
+  duration_ms: 944.4673
+  type: 'test'
+  ...
+# Subtest: leftSeat=a输入/输出隔离且未来append不修改已返回画面
+ok 732 - leftSeat=a输入/输出隔离且未来append不修改已返回画面
+  ---
+  duration_ms: 3208.3615
+  type: 'test'
+  ...
+# Subtest: leftSeat=b输入/输出隔离且未来append不修改已返回画面
+ok 733 - leftSeat=b输入/输出隔离且未来append不修改已返回画面
+  ---
+  duration_ms: 3153.0208
+  type: 'test'
+  ...
+# Subtest: 真实护壁样例依次显示来袭、接触、反射返程和命中并共享接触点
+ok 734 - 真实护壁样例依次显示来袭、接触、反射返程和命中并共享接触点
+  ---
+  duration_ms: 24.6378
+  type: 'test'
+  ...
+# Subtest: 护壁挡下字幕绑定防御者显示侧并保留攻击束线归属
+ok 735 - 护壁挡下字幕绑定防御者显示侧并保留攻击束线归属
+  ---
+  duration_ms: 3.3493
+  type: 'test'
+  ...
+# Subtest: 近身擦边束线沿真实屏幕方向前进并与爆发共享接触点
+ok 736 - 近身擦边束线沿真实屏幕方向前进并与爆发共享接触点
+  ---
+  duration_ms: 1.6158
+  type: 'test'
+  ...
+# Subtest: 近身炎弹末段沿真实方向前进并收敛至同一爆发点
+ok 737 - 近身炎弹末段沿真实方向前进并收敛至同一爆发点
+  ---
+  duration_ms: 2.1108
+  type: 'test'
+  ...
+# Subtest: 试玩一步缓冲内已经展示的挂点在追加未来记录后保持稳定
+ok 738 - 试玩一步缓冲内已经展示的挂点在追加未来记录后保持稳定
+  ---
+  duration_ms: 1.6643
+  type: 'test'
+  ...
+# Subtest: 炎弹在实际释放边界出生并从当前动作杖尖离手
+ok 739 - 炎弹在实际释放边界出生并从当前动作杖尖离手
+  ---
+  duration_ms: 2.1898
+  type: 'test'
+  ...
+# Subtest: 移动吟唱及起停片段使用实际路程且跨方向保持步态相位
+ok 740 - 移动吟唱及起停片段使用实际路程且跨方向保持步态相位
+  ---
+  duration_ms: 0.7407
+  type: 'test'
+  ...
+# Subtest: 左右身份与斜向移动释放保持出生、飞行高度和最终挂点连续
+ok 741 - 左右身份与斜向移动释放保持出生、飞行高度和最终挂点连续
+  ---
+  duration_ms: 4.5667
+  type: 'test'
+  ...
+# Subtest: 事件区间读取返回独立副本且使用开放左边界
+ok 742 - 事件区间读取返回独立副本且使用开放左边界
+  ---
+  duration_ms: 0.3479
+  type: 'test'
+  ...
+# Subtest: 独立吟唱字幕不需要重建过去的人物位置
+ok 743 - 独立吟唱字幕不需要重建过去的人物位置
+  ---
+  duration_ms: 0.4612
+  type: 'test'
+  ...
+# Subtest: world seats preserve identity when seat b occupies the physical left
+ok 744 - world seats preserve identity when seat b occupies the physical left
+  ---
+  duration_ms: 0.1962
+  type: 'test'
+  ...
+# Subtest: movement and projectile interpolation use the same scene position
+ok 745 - movement and projectile interpolation use the same scene position
+  ---
+  duration_ms: 0.1884
+  type: 'test'
+  ...
+# Subtest: a paused position reconstructs hit text and contact flash without aging
+ok 746 - a paused position reconstructs hit text and contact flash without aging
+  ---
+  duration_ms: 0.6501
+  type: 'test'
+  ...
+# Subtest: each accepted cast has its own preparation age
+ok 747 - each accepted cast has its own preparation age
+  ---
+  duration_ms: 0.2937
+  type: 'test'
+  ...
+# Subtest: same-boundary knockbacks share one visible root and settle continuously
+ok 748 - same-boundary knockbacks share one visible root and settle continuously
+  ---
+  duration_ms: 0.5943
+  type: 'test'
+  ...
+# Subtest: terminal tail advances defeat age while canonical scene time is fixed
+ok 749 - terminal tail advances defeat age while canonical scene time is fixed
+  ---
+  duration_ms: 0.1924
+  type: 'test'
+  ...
+# Subtest: record appends reject skipped or duplicated state boundaries
+ok 750 - record appends reject skipped or duplicated state boundaries
+  ---
+  duration_ms: 0.4946
+  type: 'test'
+  ...
+# Subtest: a projectile ending at the next boundary converges to the shared visible contact
+ok 751 - a projectile ending at the next boundary converges to the shared visible contact
+  ---
+  duration_ms: 0.7649
+  type: 'test'
+  ...
+# Subtest: consecutive knockback groups preserve autonomous motion and settle in the tail
+ok 752 - consecutive knockback groups preserve autonomous motion and settle in the tail
+  ---
+  duration_ms: 0.4353
+  type: 'test'
+  ...
+# Subtest: reverse aiming follows projected direction and status counters become seconds
+ok 753 - reverse aiming follows projected direction and status counters become seconds
+  ---
+  duration_ms: 0.1967
+  type: 'test'
+  ...
+# Subtest: effect reconstruction bounds particles and does not expose mutable event storage
+ok 754 - effect reconstruction bounds particles and does not expose mutable event storage
+  ---
+  duration_ms: 1.6523
+  type: 'test'
+  ...
+# Subtest: 反射回放逐帧推进媒体阶段并在切速和快照恢复后保持相同返程画面
+ok 755 - 反射回放逐帧推进媒体阶段并在切速和快照恢复后保持相同返程画面
+  ---
+  duration_ms: 136.5743
+  type: 'test'
+  ...
+# Subtest: 试玩反射表现停顿按真实帧时长推进且持续追加规则记录
+ok 756 - 试玩反射表现停顿按真实帧时长推进且持续追加规则记录
+  ---
+  duration_ms: 108.9227
+  type: 'test'
+  ...
+# Subtest: 精灵渲染按站立/施法/受击/倒地选帧，并把右方镜像
+ok 757 - 精灵渲染按站立/施法/受击/倒地选帧，并把右方镜像
+  ---
+  duration_ms: 8.8146
+  type: 'test'
+  ...
+# Subtest: 上传单帧立绘与六种守护兽走各自图片，失败仍能画完整场景
+ok 758 - 上传单帧立绘与六种守护兽走各自图片，失败仍能画完整场景
+  ---
+  duration_ms: 8.9563
+  type: 'test'
+  ...
+# Subtest: 预设角色优先高清图集，上传外观仍使用旧单帧，左右镜像保持脚底锚点
+ok 759 - 预设角色优先高清图集，上传外观仍使用旧单帧，左右镜像保持脚底锚点
+  ---
+  duration_ms: 3.1949
+  type: 'test'
+  ...
+# Subtest: 高清炎弹按飞行进度与命中进度绘制，资源失败回退旧特效
+ok 760 - 高清炎弹按飞行进度与命中进度绘制，资源失败回退旧特效
+  ---
+  duration_ms: 7.0501
+  type: 'test'
+  ...
+# Subtest: 左右炎弹都按自身 rangeLeft 得到单调飞行帧，不因方向倒放
+ok 761 - 左右炎弹都按自身 rangeLeft 得到单调飞行帧，不因方向倒放
+  ---
+  duration_ms: 6.835
+  type: 'test'
+  ...
+# Subtest: 试玩与回放真实播放器路径共享炎弹锚点、飞行帧与命中阶段
+ok 762 - 试玩与回放真实播放器路径共享炎弹锚点、飞行帧与命中阶段
+  ---
+  duration_ms: 13.4745
+  type: 'test'
+  ...
+# Subtest: release 事件与同一 engine projectile 只绘制一颗炎弹
+ok 763 - release 事件与同一 engine projectile 只绘制一颗炎弹
+  ---
+  duration_ms: 4.1837
+  type: 'test'
+  ...
+# Subtest: preset 01/02 优先加载 HD，HD 失败回退 legacy；impact 超寿命不再绘制
+ok 764 - preset 01/02 优先加载 HD，HD 失败回退 legacy；impact 超寿命不再绘制
+  ---
+  duration_ms: 8.4814
+  type: 'test'
+  ...
+# Subtest: 石缚中的精灵通过离屏灰度图变灰，不在主画布使用 GPU 滤镜
+ok 765 - 石缚中的精灵通过离屏灰度图变灰，不在主画布使用 GPU 滤镜
+  ---
+  duration_ms: 2.4206
+  type: 'test'
+  ...
+# Subtest: 战斗特效有 96 个上限，过期特效会立即回收
+ok 766 - 战斗特效有 96 个上限，过期特效会立即回收
+  ---
+  duration_ms: 2.999
+  type: 'test'
+  ...
+# Subtest: LAYOUT/ANCHORS 与生成器一致，投影按新原点与地砖尺寸
+ok 767 - LAYOUT/ANCHORS 与生成器一致，投影按新原点与地砖尺寸
+  ---
+  duration_ms: 7.1731
+  type: 'test'
+  ...
+# Subtest: fitCanvas 按显示宽度与 dpr 取整数倍并切换画内 HUD
+ok 768 - fitCanvas 按显示宽度与 dpr 取整数倍并切换画内 HUD
+  ---
+  duration_ms: 2.5857
+  type: 'test'
+  ...
+# Subtest: 每帧只有一次固定 setTransform（k=2 连续 50 帧）
+ok 769 - 每帧只有一次固定 setTransform（k=2 连续 50 帧）
+  ---
+  duration_ms: 7.074
+  type: 'test'
+  ...
+# Subtest: 大厅背景/前景图分别画在最底与角色之后
+ok 770 - 大厅背景/前景图分别画在最底与角色之后
+  ---
+  duration_ms: 3.2332
+  type: 'test'
+  ...
+# Subtest: 横向战场资产为 640×360，背景不透明且前景安全区透明
+ok 771 - 横向战场资产为 640×360，背景不透明且前景安全区透明
+  ---
+  duration_ms: 40.3631
+  type: 'test'
+  ...
+# Subtest: 横向战场长边采样保持水平，前后边缘不出现斜向漂移
+ok 772 - 横向战场长边采样保持水平，前后边缘不出现斜向漂移
+  ---
+  duration_ms: 24.9839
+  type: 'test'
+  ...
+# Subtest: 绘制层序严格为背景、战台、地面特效、阴影、角色/飞弹、命中特效、前景、HUD
+ok 773 - 绘制层序严格为背景、战台、地面特效、阴影、角色/飞弹、命中特效、前景、HUD
+  ---
+  duration_ms: 3.3397
+  type: 'test'
+  ...
+# Subtest: 背景图加载失败仍画出完整大厅（地面回退到画面底部）
+ok 774 - 背景图加载失败仍画出完整大厅（地面回退到画面底部）
+  ---
+  duration_ms: 3.2554
+  type: 'test'
+  ...
+# Subtest: 横向背景失败时 legacy 回退使用旧投影，不混用 WizardVisual.project
+ok 775 - 横向背景失败时 legacy 回退使用旧投影，不混用 WizardVisual.project
+  ---
+  duration_ms: 2.5176
+  type: 'test'
+  ...
+# Subtest: 缺少 WizardVisual 时即使横向背景可用也整体回退 legacy 大厅
+ok 776 - 缺少 WizardVisual 时即使横向背景可用也整体回退 legacy 大厅
+  ---
+  duration_ms: 1.7088
+  type: 'test'
+  ...
+# Subtest: 横向背景成功但新前景失败时回退到旧前景图
+ok 777 - 横向背景成功但新前景失败时回退到旧前景图
+  ---
+  duration_ms: 2.8385
+  type: 'test'
+  ...
+# Subtest: 正式场景四层成功时只绘制正式 PNG，且同一画布锁定 assetMode
+ok 778 - 正式场景四层成功时只绘制正式 PNG，且同一画布锁定 assetMode
+  ---
+  duration_ms: 3.0077
+  type: 'test'
+  ...
+# Subtest: 正式角色使用 formalWizardFrame 的施法/受击/倒地帧
+ok 779 - 正式角色使用 formalWizardFrame 的施法/受击/倒地帧
+  ---
+  duration_ms: 3.1399
+  type: 'test'
+  ...
+# Subtest: 正式炎弹飞行与命中实际绘制正式 atlas、源帧和 pivot
+ok 780 - 正式炎弹飞行与命中实际绘制正式 atlas、源帧和 pivot
+  ---
+  duration_ms: 2.5188
+  type: 'test'
+  ...
+# Subtest: 正式左右角色镜像保持相同脚底锚点和屏幕基准坐标
+ok 781 - 正式左右角色镜像保持相同脚底锚点和屏幕基准坐标
+  ---
+  duration_ms: 2.1117
+  type: 'test'
+  ...
+# Subtest: formalWizardFrame 覆盖正式施法 4/5、受击 6、倒地 7 帧
+ok 782 - formalWizardFrame 覆盖正式施法 4/5、受击 6、倒地 7 帧
+  ---
+  duration_ms: 1.7738
+  type: 'test'
+  ...
+# Subtest: 正式前景实际绘制 hall-formal-front 且交战安全区保持透明
+ok 783 - 正式前景实际绘制 hall-formal-front 且交战安全区保持透明
+  ---
+  duration_ms: 16.3827
+  type: 'test'
+  ...
+# Subtest: 正式资源预加载按场景组原子决定，并暴露回退状态
+ok 784 - 正式资源预加载按场景组原子决定，并暴露回退状态
+  ---
+  duration_ms: 54.7362
+  type: 'test'
+  ...
+# Subtest: asset-check 输出单帧信息
+ok 785 - asset-check 输出单帧信息
+  ---
+  duration_ms: 33.6273
+  type: 'test'
+  ...
+# Subtest: 绘制不读系统时间与随机数（含昏迷星标）
+ok 786 - 绘制不读系统时间与随机数（含昏迷星标）
+  ---
+  duration_ms: 3.8042
+  type: 'test'
+  ...
+# Subtest: 18 咒形状表互不相同，且每咒都能在画面上画出来
+ok 787 - 18 咒形状表互不相同，且每咒都能在画面上画出来
+  ---
+  duration_ms: 6.388
+  type: 'test'
+  ...
+# Subtest: 18 咒形状不只靠颜色：单独绘制时的操作签名两两不同
+ok 788 - 18 咒形状不只靠颜色：单独绘制时的操作签名两两不同
+  ---
+  duration_ms: 42.4277
+  type: 'test'
+  ...
+# Subtest: 命中特效：伤害数字停留 1.2 秒、带状态名，并落在受击者身上
+ok 789 - 命中特效：伤害数字停留 1.2 秒、带状态名，并落在受击者身上
+  ---
+  duration_ms: 1.8314
+  type: 'test'
+  ...
+# Subtest: HUD 只在提供 hud 时绘制，字幕到期后消失
+ok 790 - HUD 只在提供 hud 时绘制，字幕到期后消失
+  ---
+  duration_ms: 2.5529
+  type: 'test'
+  ...
+# Subtest: 画内 HUD 专注菱形分阵营色：左方蓝、右方红
+ok 791 - 画内 HUD 专注菱形分阵营色：左方蓝、右方红
+  ---
+  duration_ms: 4.1186
+  type: 'test'
+  ...
+# Subtest: 命中边缘光只画 2px 色框，不移动画面（setTransform 仍只有一次）
+ok 792 - 命中边缘光只画 2px 色框，不移动画面（setTransform 仍只有一次）
+  ---
+  duration_ms: 2.2095
+  type: 'test'
+  ...
+# Subtest: 回放特效只按真实事件生成：伤害数字条数等于真实伤害事件数
+ok 793 - 回放特效只按真实事件生成：伤害数字条数等于真实伤害事件数
+  ---
+  duration_ms: 549.0163
+  type: 'test'
+  ...
+# Subtest: 播放器公开 quality() 读数：初值跟随窄屏默认，setQuality 后同步更新
+ok 794 - 播放器公开 quality() 读数：初值跟随窄屏默认，setQuality 后同步更新
+  ---
+  duration_ms: 15.6895
+  type: 'test'
+  ...
+# Subtest: onTick 上报的事件每个真实事件只出现一次
+ok 795 - onTick 上报的事件每个真实事件只出现一次
+  ---
+  duration_ms: 547.4864
+  type: 'test'
+  ...
+# Subtest: 智能档整体快于 0.5×、慢于 1×（30 局混合对局）
+ok 796 - 智能档整体快于 0.5×、慢于 1×（30 局混合对局）
+  ---
+  duration_ms: 170.3025
+  type: 'test'
+  ...
+# Subtest: 智能变速只改变演出时间，不改变逻辑 tick 与事件序列
+ok 797 - 智能变速只改变演出时间，不改变逻辑 tick 与事件序列
+  ---
+  duration_ms: 1285.3302
+  type: 'test'
+  ...
+# Subtest: 回放视觉时间相对 RAF 起点稳定，seek/build 会重置视觉时间
+ok 798 - 回放视觉时间相对 RAF 起点稳定，seek/build 会重置视觉时间
+  ---
+  duration_ms: 19.1217
+  type: 'test'
+  ...
+# Subtest: 命中闪白落在受击者：左方出手只闪右方
+ok 799 - 命中闪白落在受击者：左方出手只闪右方
+  ---
+  duration_ms: 145.7125
+  type: 'test'
+  ...
+# Subtest: 智能档顿帧不把巫师往回拉（画面不倒退一格）
+ok 800 - 智能档顿帧不把巫师往回拉（画面不倒退一格）
+  ---
+  duration_ms: 770.8125
+  type: 'test'
+  ...
+# Subtest: 跳转清空停顿与特效，并从该 tick 继续
+ok 801 - 跳转清空停顿与特效，并从该 tick 继续
+  ---
+  duration_ms: 104.1432
+  type: 'test'
+  ...
+# Subtest: 跳到炎弹命中前后不会重复生成同一命中事件
+ok 802 - 跳到炎弹命中前后不会重复生成同一命中事件
+  ---
+  duration_ms: 66.8254
+  type: 'test'
+  ...
+# Subtest: 逐帧按到最后一帧也触发 onEnd，且不与播放循环重复触发
+ok 803 - 逐帧按到最后一帧也触发 onEnd，且不与播放循环重复触发
+  ---
+  duration_ms: 30.5567
+  type: 'test'
+  ...
+# Subtest: 预扫描失败仍能按 1× 播放：无标记、可到终局、完整性判定不变
+ok 804 - 预扫描失败仍能按 1× 播放：无标记、可到终局、完整性判定不变
+  ---
+  duration_ms: 524.9498
+  type: 'test'
+  ...
+# Subtest: 长局特效不累积：每帧不超过 96，低画质不超过 48
+ok 805 - 长局特效不累积：每帧不超过 96，低画质不超过 48
+  ---
+  duration_ms: 1097.6305
+  type: 'test'
+  ...
+# Subtest: endHash 校验不受播放节奏影响；篡改记录判为不一致
+ok 806 - endHash 校验不受播放节奏影响；篡改记录判为不一致
+  ---
+  duration_ms: 1349.7582
+  type: 'test'
+  ...
+# Subtest: 高清资源全部失败时仍能播放到终局并保持 endHash 校验一致
+ok 807 - 高清资源全部失败时仍能播放到终局并保持 endHash 校验一致
+  ---
+  duration_ms: 460.8003
+  type: 'test'
+  ...
+# Subtest: 整局固定镜头：所有 setTransform 参数一致
+ok 808 - 整局固定镜头：所有 setTransform 参数一致
+  ---
+  duration_ms: 302.0505
+  type: 'test'
+  ...
+# Subtest: 切换速度不留残留顿帧
+ok 809 - 切换速度不留残留顿帧
+  ---
+  duration_ms: 14.6487
+  type: 'test'
+  ...
+# Subtest: destroy 断开 ResizeObserver；没有 ResizeObserver 时也能创建播放器
+ok 810 - destroy 断开 ResizeObserver；没有 ResizeObserver 时也能创建播放器
+  ---
+  duration_ms: 14.392
+  type: 'test'
+  ...
+# Subtest: 放出光束按真实瞄准点绘制（未命中的光束不打向对手）
+ok 811 - 放出光束按真实瞄准点绘制（未命中的光束不打向对手）
+  ---
+  duration_ms: 22.7104
+  type: 'test'
+  ...
+# Subtest: 锥形放出按真实瞄准点定向，没有 aim 时才对着对手
+ok 812 - 锥形放出按真实瞄准点定向，没有 aim 时才对着对手
+  ---
+  duration_ms: 2.4681
+  type: 'test'
+  ...
+# Subtest: 巫师脚本清单先载入按需组件再准备资源，导播早于渲染
+ok 813 - 巫师脚本清单先载入按需组件再准备资源，导播早于渲染
+  ---
+  duration_ms: 37.4445
+  type: 'test'
+  ...
+# Subtest: 面板提供剧场、全屏、逐帧、智能变速、标记层与可折叠事件列表
+ok 814 - 面板提供剧场、全屏、逐帧、智能变速、标记层与可折叠事件列表
+  ---
+  duration_ms: 0.8016
+  type: 'test'
+  ...
+# Subtest: 试玩与回放分别提供默认像素美术、手绘范围说明与资源状态
+ok 815 - 试玩与回放分别提供默认像素美术、手绘范围说明与资源状态
+  ---
+  duration_ms: 1.581
+  type: 'test'
+  ...
+# Subtest: 样式去掉 480 限制、16:9 像素画布、全屏与四种标记形状
+ok 816 - 样式去掉 480 限制、16:9 像素画布、全屏与四种标记形状
+  ---
+  duration_ms: 1.1657
+  type: 'test'
+  ...
+# Subtest: 剧场文字在浅色页面用深色，选中速度与窄屏字幕保持可读
+ok 817 - 剧场文字在浅色页面用深色，选中速度与窄屏字幕保持可读
+  ---
+  duration_ms: 1.4279
+  type: 'test'
+  ...
+# Subtest: 全屏小画布仍显示 DOM HUD 叠加条，只有启用画内 HUD 时才隐藏
+ok 818 - 全屏小画布仍显示 DOM HUD 叠加条，只有启用画内 HUD 时才隐藏
+  ---
+  duration_ms: 1.0312
+  type: 'test'
+  ...
+# Subtest: 窄屏媒体块保证控件换行且不横向滚动
+ok 819 - 窄屏媒体块保证控件换行且不横向滚动
+  ---
+  duration_ms: 0.8933
+  type: 'test'
+  ...
+# Subtest: 回放用去重事件、时间轴标记与智能/逐帧/全屏控件
+ok 820 - 回放用去重事件、时间轴标记与智能/逐帧/全屏控件
+  ---
+  duration_ms: 1.2851
+  type: 'test'
+  ...
+# Subtest: 伪全屏可用 Esc 退出，且只在伪全屏生效
+ok 821 - 伪全屏可用 Esc 退出，且只在伪全屏生效
+  ---
+  duration_ms: 0.6744
+  type: 'test'
+  ...
+# Subtest: 记录一场对局后重放：胜者、回合、血量、终局校验码完全一致
+ok 822 - 记录一场对局后重放：胜者、回合、血量、终局校验码完全一致
+  ---
+  duration_ms: 16.0431
+  type: 'test'
+  ...
+# Subtest: 换一个种子记录的对局也能重放一致（左右座位不同）
+ok 823 - 换一个种子记录的对局也能重放一致（左右座位不同）
+  ---
+  duration_ms: 18.579
+  type: 'test'
+  ...
+# Subtest: 篡改任意一条决定，重算结果就会不同（校验码能发现）
+ok 824 - 篡改任意一条决定，重算结果就会不同（校验码能发现）
+  ---
+  duration_ms: 4.9347
+  type: 'test'
+  ...
+# Subtest: 回放数据缺失或版本未知时明确抛错，而不是静默算错
+ok 825 - 回放数据缺失或版本未知时明确抛错，而不是静默算错
+  ---
+  duration_ms: 3.1555
+  type: 'test'
+  ...
+# Subtest: 回放校验拒绝重复或乱序的决定帧
+ok 826 - 回放校验拒绝重复或乱序的决定帧
+  ---
+  duration_ms: 3.1287
+  type: 'test'
+  ...
+# Subtest: 回放校验拒绝超范围帧、非法 move 与过长日志
+ok 827 - 回放校验拒绝超范围帧、非法 move 与过长日志
+  ---
+  duration_ms: 2.9275
+  type: 'test'
+  ...
+# Subtest: 回放校验拒绝未拥有的咒语与非法瞄准点
+ok 828 - 回放校验拒绝未拥有的咒语与非法瞄准点
+  ---
+  duration_ms: 2.6535
+  type: 'test'
+  ...
+# Subtest: v1/v2 自我与召唤施法保留合法 aim 并可回放，旧无 aim 记录结果不变
+ok 829 - v1/v2 自我与召唤施法保留合法 aim 并可回放，旧无 aim 记录结果不变
+  ---
+  duration_ms: 3.6844
+  type: 'test'
+  ...
+# Subtest: v1/v2 自我与召唤施法仅接受格式正确且舞台内的 aim
+ok 830 - v1/v2 自我与召唤施法仅接受格式正确且舞台内的 aim
+  ---
+  duration_ms: 4.3598
+  type: 'test'
+  ...
+# Subtest: 回放校验拒绝超出 0..3 的角力出价
+ok 831 - 回放校验拒绝超出 0..3 的角力出价
+  ---
+  duration_ms: 3.341
+  type: 'test'
+  ...
+# Subtest: 视觉资源模式旁路不参与回放裁定
+ok 832 - 视觉资源模式旁路不参与回放裁定
+  ---
+  duration_ms: 10.2786
+  type: 'test'
+  ...
+# Subtest: compact and standard budgets itemize RGBA and separate extra graphics copies
+ok 833 - compact and standard budgets itemize RGBA and separate extra graphics copies
+  ---
+  duration_ms: 1.109
+  type: 'test'
+  ...
+# Subtest: unknown, negative and oversized components cannot pass even with enough total headroom
+ok 834 - unknown, negative and oversized components cannot pass even with enough total headroom
+  ---
+  duration_ms: 0.9178
+  type: 'test'
+  ...
+# Subtest: compressed bytes are solely input accounting and never substitute for decoded dimensions
+ok 835 - compressed bytes are solely input accounting and never substitute for decoded dimensions
+  ---
+  duration_ms: 0.1361
+  type: 'test'
+  ...
+# Subtest: empty variant cache still reserves its full two MiB plus a graphics copy
+ok 836 - empty variant cache still reserves its full two MiB plus a graphics copy
+  ---
+  duration_ms: 0.1183
+  type: 'test'
+  ...
+# Subtest: runtime codec preserves schema2 geometry/timing/mirror and immutable exact shared substructures
+ok 837 - runtime codec preserves schema2 geometry/timing/mirror and immutable exact shared substructures
+  ---
+  duration_ms: 2.9963
+  type: 'test'
+  ...
+# Subtest: formal runtime build exports only approved handpainted groups and complete pixel groups
+ok 838 - formal runtime build exports only approved handpainted groups and complete pixel groups
+  ---
+  duration_ms: 1.8833
+  type: 'test'
+  ...
+# Subtest: codec rejects malformed/duplicate keys, unreachable cycles, invalid scalars and excessive structures
+ok 839 - codec rejects malformed/duplicate keys, unreachable cycles, invalid scalars and excessive structures
+  ---
+  duration_ms: 0.5113
+  type: 'test'
+  ...
+# Subtest: all formal runtime manifests preserve every source geometry/timing/mirror field and full provenance stays in separate audit
+ok 840 - all formal runtime manifests preserve every source geometry/timing/mirror field and full provenance stays in separate audit
+  ---
+  duration_ms: 462.7723
+  type: 'test'
+  ...
+# Subtest: projection removes only audit-only explanations and cross-group sharing preserves exact frozen values and key order
+ok 841 - projection removes only audit-only explanations and cross-group sharing preserves exact frozen values and key order
+  ---
+  duration_ms: 0.912
+  type: 'test'
+  ...
+# Subtest: registered wizard version/group/PNG work via actual HTTP with no-store and strict path whitelist
+ok 842 - registered wizard version/group/PNG work via actual HTTP with no-store and strict path whitelist
+  ---
+  duration_ms: 360.1684
+  type: 'test'
+  ...
+# Subtest: raw HTTP rejects encoded paths/backslashes/traversal and unregistered otherwise valid files; POST never serves resources
+ok 843 - raw HTTP rejects encoded paths/backslashes/traversal and unregistered otherwise valid files; POST never serves resources
+  ---
+  duration_ms: 343.5504
+  type: 'test'
+  ...
+# Subtest: only registered PNGs from the five handpainted-only versions permit a short private cache
+ok 844 - only registered PNGs from the five handpainted-only versions permit a short private cache
+  ---
+  duration_ms: 528.9995
+  type: 'test'
+  ...
+# Subtest: second handpainted batch has only its three spells and serves the exact registered stages and images
+ok 845 - second handpainted batch has only its three spells and serves the exact registered stages and images
+  ---
+  duration_ms: 1348.78
+  type: 'test'
+  ...
+# Subtest: every formal PNG independently reconstructs exact original RGBA, including hidden RGB and alpha; totals match build report
+ok 846 - every formal PNG independently reconstructs exact original RGBA, including hidden RGB and alpha; totals match build report
+  ---
+  duration_ms: 5166.5862
+  type: 'test'
+  ...
+# Subtest: runtime build requires explicit outputRoot, writes reproducible independent output, refuses conflicting files and symlinks
+ok 847 - runtime build requires explicit outputRoot, writes reproducible independent output, refuses conflicting files and symlinks
+  ---
+  duration_ms: 316.2745
+  type: 'test'
+  ...
+# Subtest: runtime build records structural metadata bounds with every group and small index
+ok 848 - runtime build records structural metadata bounds with every group and small index
+  ---
+  duration_ms: 132.0901
+  type: 'test'
+  ...
+# Subtest: review I4 an authenticated generated index is replaced without rewriting its hard-linked file
+ok 849 - review I4 an authenticated generated index is replaced without rewriting its hard-linked file
+  ---
+  duration_ms: 82.5972
+  type: 'test'
+  ...
+# Subtest: review I4 a linked public parent is refused even when the preexisting index bytes match
+ok 850 - review I4 a linked public parent is refused even when the preexisting index bytes match
+  ---
+  duration_ms: 6.4767
+  type: 'test'
+  ...
+# Subtest: review I4 a linked registered version parent cannot authenticate the prior index file
+ok 851 - review I4 a linked registered version parent cannot authenticate the prior index file
+  ---
+  duration_ms: 7.6441
+  type: 'test'
+  ...
+# Subtest: review I4 a linked small index never writes through to a matching foreign file
+ok 852 - review I4 a linked small index never writes through to a matching foreign file # SKIP File symlinks are unavailable: EPERM
+  ---
+  duration_ms: 6.9904
+  type: 'test'
+  ...
+# Subtest: generated inventory covers every selected-version file and verifies all artifact hashes; source audit hashes remain current
+ok 853 - generated inventory covers every selected-version file and verifies all artifact hashes; source audit hashes remain current
+  ---
+  duration_ms: 456.579
+  type: 'test'
+  ...
+# Subtest: 编译并调用 module.exports 与 exports.onTurn 两种写法
+ok 854 - 编译并调用 module.exports 与 exports.onTurn 两种写法
+  ---
+  duration_ms: 2.881
+  type: 'test'
+  ...
+# Subtest: 编译错误返回 error 而不是抛出
+ok 855 - 编译错误返回 error 而不是抛出
+  ---
+  duration_ms: 10.9261
+  type: 'test'
+  ...
+# Subtest: 超时被标记为 timeout，异常原样抛出
+ok 856 - 超时被标记为 timeout，异常原样抛出
+  ---
+  duration_ms: 34.4649
+  type: 'test'
+  ...
+# Subtest: 返回值原样交给引擎：数字、字符串都返回，由引擎判 illegal
+ok 857 - 返回值原样交给引擎：数字、字符串都返回，由引擎判 illegal
+  ---
+  duration_ms: 1.0884
+  type: 'test'
+  ...
+# Subtest: 本命组合恰好 3375 种，每种每级 2 个、互不重复
+ok 858 - 本命组合恰好 3375 种，每种每级 2 个、互不重复
+  ---
+  duration_ms: 3.9258
+  type: 'test'
+  ...
+# Subtest: 胜率把平局记半场；Wilson 95% 区间包住点估计
+ok 859 - 胜率把平局记半场；Wilson 95% 区间包住点估计
+  ---
+  duration_ms: 0.1964
+  type: 'test'
+  ...
+# Subtest: 三档判定：区间内 / 点估计越界但统计上不显著 / 显著越界
+ok 860 - 三档判定：区间内 / 点估计越界但统计上不显著 / 显著越界
+  ---
+  duration_ms: 0.1039
+  type: 'test'
+  ...
+# Subtest: 判定可指定区间：主人 2026-11-03 定的硬门槛是 30%–70%（不允许必胜 / 必败）
+ok 861 - 判定可指定区间：主人 2026-11-03 定的硬门槛是 30%–70%（不允许必胜 / 必败）
+  ---
+  duration_ms: 0.526
+  type: 'test'
+  ...
+# Subtest: 可复现的伪随机：同种子同序列
+ok 862 - 可复现的伪随机：同种子同序列
+  ---
+  duration_ms: 0.1357
+  type: 'test'
+  ...
+# Subtest: 没有 smokeContext 的游戏：payload 与改动前完全一致
+ok 863 - 没有 smokeContext 的游戏：payload 与改动前完全一致
+  ---
+  duration_ms: 0.9871
+  type: 'test'
+  ...
+# Subtest: 提供 smokeContext 的游戏：合并进 payload，且 code 不被覆盖
+ok 864 - 提供 smokeContext 的游戏：合并进 payload，且 code 不被覆盖
+  ---
+  duration_ms: 0.2044
+  type: 'test'
+  ...
+# Subtest: smokeContext 抛错时退回只有 code（平台不受影响；烟雾测试会因缺少上下文失败）
+ok 865 - smokeContext 抛错时退回只有 code（平台不受影响；烟雾测试会因缺少上下文失败）
+  ---
+  duration_ms: 0.1439
+  type: 'test'
+  ...
+# Subtest: 合法脚本跑完 6 局并通过；失败明细为空
+ok 866 - 合法脚本跑完 6 局并通过；失败明细为空
+  ---
+  duration_ms: 36.2577
+  type: 'test'
+  ...
+# Subtest: 抛异常的脚本在 6 局里都被拦下，明细带对手、座位、种子、原因与时间
+ok 867 - 抛异常的脚本在 6 局里都被拦下，明细带对手、座位、种子、原因与时间
+  ---
+  duration_ms: 5.8187
+  type: 'test'
+  ...
+# Subtest: 返回非对象判 illegal；正常输棋不算失败
+ok 868 - 返回非对象判 illegal；正常输棋不算失败
+  ---
+  duration_ms: 21.8949
+  type: 'test'
+  ...
+# Subtest: 同代码重复跑，结果与失败明细一致（固定种子）
+ok 869 - 同代码重复跑，结果与失败明细一致（固定种子）
+  ---
+  duration_ms: 33.7233
+  type: 'test'
+  ...
+# Subtest: 烟雾测试用的就是传进来的本命六咒
+ok 870 - 烟雾测试用的就是传进来的本命六咒
+  ---
+  duration_ms: 19.4003
+  type: 'test'
+  ...
+# Subtest: 精确重建历史快照，乱序读取跨越检查点，原始输入可以继续被修改
+ok 871 - 精确重建历史快照，乱序读取跨越检查点，原始输入可以继续被修改
+  ---
+  duration_ms: 2.7248
+  type: 'test'
+  ...
+# Subtest: 关闭长回放后，仍持有的播放器只保留最终读数，释放轨迹并忽略迟到的跳转
+ok 872 - 关闭长回放后，仍持有的播放器只保留最终读数，释放轨迹并忽略迟到的跳转
+  ---
+  duration_ms: 525.3104
+  type: 'test'
+  ...
+# Subtest: 紧凑快照 idle900 左席 a 全部画面与原版逐值相同
+ok 873 - 紧凑快照 idle900 左席 a 全部画面与原版逐值相同
+  ---
+  duration_ms: 161.9979
+  type: 'test'
+  ...
+# Subtest: 紧凑快照 knock900 左席 a 全部画面与原版逐值相同
+ok 874 - 紧凑快照 knock900 左席 a 全部画面与原版逐值相同
+  ---
+  duration_ms: 1092.2097
+  type: 'test'
+  ...
+# Subtest: 紧凑快照 dense900 左席 a 全部画面与原版逐值相同
+ok 875 - 紧凑快照 dense900 左席 a 全部画面与原版逐值相同
+  ---
+  duration_ms: 1059.1132
+  type: 'test'
+  ...
+# Subtest: 紧凑快照 idle900 左席 b 全部画面与原版逐值相同
+ok 876 - 紧凑快照 idle900 左席 b 全部画面与原版逐值相同
+  ---
+  duration_ms: 144.0792
+  type: 'test'
+  ...
+# Subtest: 紧凑快照 knock900 左席 b 全部画面与原版逐值相同
+ok 877 - 紧凑快照 knock900 左席 b 全部画面与原版逐值相同
+  ---
+  duration_ms: 879.8644
+  type: 'test'
+  ...
+# Subtest: 紧凑快照 dense900 左席 b 全部画面与原版逐值相同
+ok 878 - 紧凑快照 dense900 左席 b 全部画面与原版逐值相同
+  ---
+  duration_ms: 1024.3586
+  type: 'test'
+  ...
+# Subtest: 痒笑羽丝具有连续粉色羽轴和成对羽枝，裂风飞行只有一条薄刃
+ok 879 - 痒笑羽丝具有连续粉色羽轴和成对羽枝，裂风飞行只有一条薄刃
+  ---
+  duration_ms: 4.8929
+  type: 'test'
+  ...
+# Subtest: 蓝晶护壁覆盖上下完整壳体，金色止咒为纵向全身光幕
+ok 880 - 蓝晶护壁覆盖上下完整壳体，金色止咒为纵向全身光幕
+  ---
+  duration_ms: 5.661
+  type: 'test'
+  ...
+# Subtest: 爆燃命中有白黄爆心和放射火浪，收尾可见灰烟，无影刃具有刀柄护手
+ok 881 - 爆燃命中有白黄爆心和放射火浪，收尾可见灰烟，无影刃具有刀柄护手
+  ---
+  duration_ms: 6.8128
+  type: 'test'
+  ...
+# Subtest: 生成PNG逐帧等于可编辑源，缓存版本随像素更新
+ok 882 - 生成PNG逐帧等于可编辑源，缓存版本随像素更新
+  ---
+  duration_ms: 100.1497
+  type: 'test'
+  ...
+# Subtest: 公开播放器蓝晶壳和金色光幕实际绘制覆盖完整人物包络
+ok 883 - 公开播放器蓝晶壳和金色光幕实际绘制覆盖完整人物包络
+  ---
+  duration_ms: 213.7589
+  type: 'test'
+  ...
+# Subtest: 公开播放器无影刃保留成组飞刀的整帧，沿真实束线移动
+ok 884 - 公开播放器无影刃保留成组飞刀的整帧，沿真实束线移动
+  ---
+  duration_ms: 102.1819
+  type: 'test'
+  ...
+# Subtest: 十八咒去除颜色后，飞行与命中连续轮廓均保留独立形状
+ok 885 - 十八咒去除颜色后，飞行与命中连续轮廓均保留独立形状
+  ---
+  duration_ms: 63.5619
+  type: 'test'
+  ...
+# Subtest: 图集失败时六项返修仍实际绘制各自轮廓，身体光效适配完整人物
+ok 886 - 图集失败时六项返修仍实际绘制各自轮廓，身体光效适配完整人物
+  ---
+  duration_ms: 88.9158
+  type: 'test'
+  ...
+# Subtest: 爆燃附属命中闪光实际绘制小接触点，主爆炸继续使用独立图集
+ok 887 - 爆燃附属命中闪光实际绘制小接触点，主爆炸继续使用独立图集
+  ---
+  duration_ms: 96.9537
+  type: 'test'
+  ...
+# Subtest: 爆燃峰值火团上半部具有连续翻卷火焰轮廓
+ok 888 - 爆燃峰值火团上半部具有连续翻卷火焰轮廓
+  ---
+  duration_ms: 5.3204
+  type: 'test'
+  ...
+# Subtest: 真实爆燃落地爆炸达到人物肩部高度并以落点为根部
+ok 889 - 真实爆燃落地爆炸达到人物肩部高度并以落点为根部
+  ---
+  duration_ms: 96.491
+  type: 'test'
+  ...
+# Subtest: 爆燃图集失效后仍画翻卷火团与上喷火舌
+ok 890 - 爆燃图集失效后仍画翻卷火团与上喷火舌
+  ---
+  duration_ms: 104.1796
+  type: 'test'
+  ...
+# Subtest: 痒笑共享眩晕保留实际技能身份与原施法时钟直到计时结束
+ok 891 - 痒笑共享眩晕保留实际技能身份与原施法时钟直到计时结束
+  ---
+  duration_ms: 15.6068
+  type: 'test'
+  ...
+# Subtest: 裂风只释放一次杖尖平面薄刃，命中反馈独立绑定目标
+ok 892 - 裂风只释放一次杖尖平面薄刃，命中反馈独立绑定目标
+  ---
+  duration_ms: 13.3786
+  type: 'test'
+  ...
+# Subtest: 五种斜向飞弹十二外观双座位全程共线并与人物接触连续，兼容资源回退
+ok 893 - 五种斜向飞弹十二外观双座位全程共线并与人物接触连续，兼容资源回退
+  ---
+  duration_ms: 304.1535
+  type: 'test'
+  ...
+# Subtest: 出生轨迹只取已发生记录，追加未来移动或命中不会改写既有出生帧
+ok 894 - 出生轨迹只取已发生记录，追加未来移动或命中不会改写既有出生帧
+  ---
+  duration_ms: 7.832
+  type: 'test'
+  ...
+# Subtest: 飞弹落空延伸保持直线，反射光束仍保留独立方向和接触几何
+ok 895 - 飞弹落空延伸保持直线，反射光束仍保留独立方向和接触几何
+  ---
+  duration_ms: 9.8076
+  type: 'test'
+  ...
+# Subtest: 十二人物六兽成形护卫拦截与冲撞起点分离且在舞台内，跟随主人移动
+ok 896 - 十二人物六兽成形护卫拦截与冲撞起点分离且在舞台内，跟随主人移动
+  ---
+  duration_ms: 71.5315
+  type: 'test'
+  ...
+# Subtest: 护壁止咒输出实际变换后的完整人物边界与目标身份
+ok 897 - 护壁止咒输出实际变换后的完整人物边界与目标身份
+  ---
+  duration_ms: 6.4168
+  type: 'test'
+  ...
+# Subtest: 守护兽每次真实拦截都与主人像素包络分离，高清与上传回退保留完整边界
+ok 898 - 守护兽每次真实拦截都与主人像素包络分离，高清与上传回退保留完整边界
+  ---
+  duration_ms: 97.411
+  type: 'test'
+  ...
+# Subtest: 爆燃命中同一落点只输出一个主爆炸，伤害接触保留小闪光身份
+ok 899 - 爆燃命中同一落点只输出一个主爆炸，伤害接触保留小闪光身份
+  ---
+  duration_ms: 4.8526
+  type: 'test'
+  ...
+# Subtest: 飞弹对移动中的目标沿固定射线接触，实体朝向与屏幕切线一致
+ok 900 - 飞弹对移动中的目标沿固定射线接触，实体朝向与屏幕切线一致
+  ---
+  duration_ms: 37.7996
+  type: 'test'
+  ...
+# Subtest: 倒悬人物的完整变换像素包络同时提供给护壁
+ok 901 - 倒悬人物的完整变换像素包络同时提供给护壁
+  ---
+  duration_ms: 4.0474
+  type: 'test'
+  ...
+# Subtest: 七类飞弹实际越界消散共用最后射线末点且追加结束记录不改写既有帧
+ok 902 - 七类飞弹实际越界消散共用最后射线末点且追加结束记录不改写既有帧
+  ---
+  duration_ms: 56.4288
+  type: 'test'
+  ...
+# Subtest: 守护兽在双方正常边界及初始反侧坐标都选择舞台内独立位置
+ok 903 - 守护兽在双方正常边界及初始反侧坐标都选择舞台内独立位置
+  ---
+  duration_ms: 80.1364
+  type: 'test'
+  ...
+# Subtest: 爆燃按落点命中者的人物边界确定主火团尺寸
+ok 904 - 爆燃按落点命中者的人物边界确定主火团尺寸
+  ---
+  duration_ms: 2.74
+  type: 'test'
+  ...
+# Subtest: 贴近中线时飞弹从杖尖沿前向直线接触，不因长杖越过目标而倒飞
+ok 905 - 贴近中线时飞弹从杖尖沿前向直线接触，不因长杖越过目标而倒飞
+  ---
+  duration_ms: 37.7648
+  type: 'test'
+  ...
+# Subtest: 规则 v1.0 的 18 个咒语：级别、类型、吟唱、冷却、伤害逐项一致
+ok 906 - 规则 v1.0 的 18 个咒语：级别、类型、吟唱、冷却、伤害逐项一致
+  ---
+  duration_ms: 1.6228
+  type: 'test'
+  ...
+# Subtest: 每级恰好 6 个咒语；所有光束咒吟唱帧数是 3 的倍数
+ok 907 - 每级恰好 6 个咒语；所有光束咒吟唱帧数是 3 的倍数
+  ---
+  duration_ms: 0.1426
+  type: 'test'
+  ...
+# Subtest: 飞弹与区域的关键参数（速度为每帧毫格）
+ok 908 - 飞弹与区域的关键参数（速度为每帧毫格）
+  ---
+  duration_ms: 0.1583
+  type: 'test'
+  ...
+# Subtest: derive：在某一版基础上覆盖部分参数得到试验参数表，原版不变（仅供离线调平衡）
+ok 909 - derive：在某一版基础上覆盖部分参数得到试验参数表，原版不变（仅供离线调平衡）
+  ---
+  duration_ms: 0.3467
+  type: 'test'
+  ...
+# Subtest: 第 2 版（现行）的 18 个咒语：级别、类型、吟唱、冷却、伤害逐项一致
+ok 910 - 第 2 版（现行）的 18 个咒语：级别、类型、吟唱、冷却、伤害逐项一致
+  ---
+  duration_ms: 0.1762
+  type: 'test'
+  ...
+# Subtest: 第 2 版保持原著手感的关键数值：昏雷咒短吟唱带眩晕、痒笑咒是连续小控、守护兽挡两次
+ok 911 - 第 2 版保持原著手感的关键数值：昏雷咒短吟唱带眩晕、痒笑咒是连续小控、守护兽挡两次
+  ---
+  duration_ms: 0.1049
+  type: 'test'
+  ...
+# Subtest: 第 1 版保留可查：旧对局按旧参数重放
+ok 912 - 第 1 版保留可查：旧对局按旧参数重放
+  ---
+  duration_ms: 0.0779
+  type: 'test'
+  ...
+# Subtest: 每个咒语都有自创名；参数表按规则版本号取用，未知版本抛错
+ok 913 - 每个咒语都有自创名；参数表按规则版本号取用，未知版本抛错
+  ---
+  duration_ms: 0.1422
+  type: 'test'
+  ...
+# Subtest: live hand-painted chant lookahead prepares the flight manifest before release
+ok 914 - live hand-painted chant lookahead prepares the flight manifest before release
+  ---
+  duration_ms: 17.9372
+  type: 'test'
+  ...
+# Subtest: blast chant lookahead warms the flight manifest needed by the released zone
+ok 915 - blast chant lookahead warms the flight manifest needed by the released zone
+  ---
+  duration_ms: 10.6063
+  type: 'test'
+  ...
+# Subtest: a hot frame that interrupts a chant cancels its unneeded manifest read
+ok 916 - a hot frame that interrupts a chant cancels its unneeded manifest read
+  ---
+  duration_ms: 10.3265
+  type: 'test'
+  ...
+# Subtest: stage cache defaults to the raised 2 MiB ceiling and rejects one byte more
+ok 917 - stage cache defaults to the raised 2 MiB ceiling and rejects one byte more
+  ---
+  duration_ms: 21.2299
+  type: 'test'
+  ...
+# Subtest: a shared stage is adopted by the foreground and its next stage goes first
+ok 918 - a shared stage is adopted by the foreground and its next stage goes first
+  ---
+  duration_ms: 32.9428
+  type: 'test'
+  ...
+# Subtest: speculation respects stage headroom without fetching or evicting
+ok 919 - speculation respects stage headroom without fetching or evicting
+  ---
+  duration_ms: 17.7679
+  type: 'test'
+  ...
+# Subtest: unrelated speculative stage aborts without publishing and retains its reservation until actual cleanup
+ok 920 - unrelated speculative stage aborts without publishing and retains its reservation until actual cleanup
+  ---
+  duration_ms: 25.5981
+  type: 'test'
+  ...
+# Subtest: a speculative stage failure is silent and a subsequent visible request uses normal fallback
+ok 921 - a speculative stage failure is silent and a subsequent visible request uses normal fallback
+  ---
+  duration_ms: 14.1961
+  type: 'test'
+  ...
+# Subtest: registering deferred spells and guardians does not rebuild the wizard image lookup on opening
+ok 922 - registering deferred spells and guardians does not rebuild the wizard image lookup on opening
+  ---
+  duration_ms: 15.1372
+  type: 'test'
+  ...
+# Subtest: stage candidate opens only actor metadata and atomically resolves every spell and beast stage of the target
+ok 923 - stage candidate opens only actor metadata and atomically resolves every spell and beast stage of the target
+  ---
+  duration_ms: 13.0479
+  type: 'test'
+  ...
+# Subtest: stage cache evicts least recently used data and refuses an oversized visible target before IO
+ok 924 - stage cache evicts least recently used data and refuses an oversized visible target before IO
+  ---
+  duration_ms: 11.7563
+  type: 'test'
+  ...
+# Subtest: a replaced seek releases its pending stage without publishing late metadata or losing its reservation early
+ok 925 - a replaced seek releases its pending stage without publishing late metadata or losing its reservation early
+  ---
+  duration_ms: 31.7858
+  type: 'test'
+  ...
+# Subtest: a real replay warms a stage and its decoded image before reaching that stage
+ok 926 - a real replay warms a stage and its decoded image before reaching that stage
+  ---
+  duration_ms: 236.2987
+  type: 'test'
+  ...
+# Subtest: a real replay shows only the latest jump when stage metadata is late, including a second jump followed by close
+ok 927 - a real replay shows only the latest jump when stage metadata is late, including a second jump followed by close
+  ---
+  duration_ms: 177.4958
+  type: 'test'
+  ...
+# Subtest: guardian charge uses the fallback image and its real origin even when a single bitmap fails after the path was sampled
+ok 928 - guardian charge uses the fallback image and its real origin even when a single bitmap fails after the path was sampled
+  ---
+  duration_ms: 172.054
+  type: 'test'
+  ...
+# Subtest: the real staged replay matches complete-manifest frames at reflection, knockback and guardian event anchors in reverse seek order
+ok 929 - the real staged replay matches complete-manifest frames at reflection, knockback and guardian event anchors in reverse seek order
+  ---
+  duration_ms: 636.4019
+  type: 'test'
+  ...
+# Subtest: all registered spell and guardian stages preserve exactly their timings, logical frames, geometry and original PNG descriptors
+ok 930 - all registered spell and guardian stages preserve exactly their timings, logical frames, geometry and original PNG descriptors
+  ---
+  duration_ms: 38.8789
+  type: 'test'
+  ...
+# Subtest: offline stage build is reproducible, refuses unknown outputs and directory links before writing anything
+ok 931 - offline stage build is reproducible, refuses unknown outputs and directory links before writing anything
+  ---
+  duration_ms: 218.2179
+  type: 'test'
+  ...
+# Subtest: HTTP serves only the registered individual stage bytes, with the declared digest and size
+ok 932 - HTTP serves only the registered individual stage bytes, with the declared digest and size
+  ---
+  duration_ms: 323.1483
+  type: 'test'
+  ...
+# Subtest: prepare selects only two identities/equipped groups, decodes no PNG and frame handoff releases images before lease
+ok 933 - prepare selects only two identities/equipped groups, decodes no PNG and frame handoff releases images before lease
+  ---
+  duration_ms: 34.9235
+  type: 'test'
+  ...
+# Subtest: browser transport exists and rejects wrong PNG header before decode; no-store and late bitmap disposal
+ok 934 - browser transport exists and rejects wrong PNG header before decode; no-store and late bitmap disposal
+  ---
+  duration_ms: 19.117
+  type: 'test'
+  ...
+# Subtest: live lookahead warms the next pose without replacing the visible pose
+ok 935 - live lookahead warms the next pose without replacing the visible pose
+  ---
+  duration_ms: 23.7308
+  type: 'test'
+  ...
+# Subtest: live lookahead loads a guardian’s next pose from the current phase
+ok 936 - live lookahead loads a guardian’s next pose from the current phase
+  ---
+  duration_ms: 13.5103
+  type: 'test'
+  ...
+# Subtest: warm frame handoffs read the image byte counter without copying pool diagnostics
+ok 937 - warm frame handoffs read the image byte counter without copying pool diagnostics
+  ---
+  duration_ms: 17.3153
+  type: 'test'
+  ...
+# Subtest: ready candidate and committed frame retain abort ownership until released; stale commit cannot resurrect
+ok 938 - ready candidate and committed frame retain abort ownership until released; stale commit cannot resurrect
+  ---
+  duration_ms: 19.6307
+  type: 'test'
+  ...
+# Subtest: last frame generation wins and destroy retains pending decode accounting until true late cleanup
+ok 939 - last frame generation wins and destroy retains pending decode accounting until true late cleanup
+  ---
+  duration_ms: 24.9882
+  type: 'test'
+  ...
+# Subtest: failed painted frame changes same identity metadata and returns resample before any image commit
+ok 940 - failed painted frame changes same identity metadata and returns resample before any image commit
+  ---
+  duration_ms: 25.7633
+  type: 'test'
+  ...
+# Subtest: pixel failure falls back to same identity small atlas then procedural without bypassing pool
+ok 941 - pixel failure falls back to same identity small atlas then procedural without bypassing pool
+  ---
+  duration_ms: 19.6049
+  type: 'test'
+  ...
+# Subtest: collects scene/upload/nonmotion beast and exact whole compatibility fireball atlas, including motion-bearing pixel projectile
+ok 942 - collects scene/upload/nonmotion beast and exact whole compatibility fireball atlas, including motion-bearing pixel projectile
+  ---
+  duration_ms: 12.1086
+  type: 'test'
+  ...
+# Subtest: metadata failure falls back visibly; unselected identity and unequipped spell are never requested
+ok 943 - metadata failure falls back visibly; unselected identity and unequipped spell are never requested
+  ---
+  duration_ms: 26.3401
+  type: 'test'
+  ...
+# Subtest: pool capacity failure stops instead of disguising fallback as successful handpainted
+ok 944 - pool capacity failure stops instead of disguising fallback as successful handpainted
+  ---
+  duration_ms: 16.2543
+  type: 'test'
+  ...
+# Subtest: shared pool and transport keep total ownership across selection switch, including cold cache
+ok 945 - shared pool and transport keep total ownership across selection switch, including cold cache
+  ---
+  duration_ms: 37.6076
+  type: 'test'
+  ...
+# Subtest: visible stage JSON preempts an unrelated speculative PNG at the shared input ceiling
+ok 946 - visible stage JSON preempts an unrelated speculative PNG at the shared input ceiling
+  ---
+  duration_ms: 3.3641
+  type: 'test'
+  ...
+# Subtest: opted-in runtime PNGs can use browser cache while retaining input validation
+ok 947 - opted-in runtime PNGs can use browser cache while retaining input validation
+  ---
+  duration_ms: 7.367
+  type: 'test'
+  ...
+# Subtest: high-quality painted live selection marks versioned image requests without copying its manifest pages
+ok 948 - high-quality painted live selection marks versioned image requests without copying its manifest pages
+  ---
+  duration_ms: 9.4777
+  type: 'test'
+  ...
+# Subtest: transport globally gates JSON/PNG together to two concurrent requests and includes copies in 2MiB reservations
+ok 949 - transport globally gates JSON/PNG together to two concurrent requests and includes copies in 2MiB reservations
+  ---
+  duration_ms: 2.179
+  type: 'test'
+  ...
+# Subtest: transport abort/timeout waits for real delayed bitmap close and never returns a late image
+ok 950 - transport abort/timeout waits for real delayed bitmap close and never returns a late image
+  ---
+  duration_ms: 10.4789
+  type: 'test'
+  ...
+# Subtest: transport rejects excess length, wrong digest, invalid UTF8, oversized metadata bound and destroy queued work
+ok 951 - transport rejects excess length, wrong digest, invalid UTF8, oversized metadata bound and destroy queued work
+  ---
+  duration_ms: 2.662
+  type: 'test'
+  ...
+# Subtest: runtime decodes each selected person independently and preserves the full manifest
+ok 952 - runtime decodes each selected person independently and preserves the full manifest
+  ---
+  duration_ms: 44.7048
+  type: 'test'
+  ...
+# Subtest: browser entry with only small index selects new assets without any full manifest globals
+ok 953 - browser entry with only small index selects new assets without any full manifest globals
+  ---
+  duration_ms: 65.6732
+  type: 'test'
+  ...
+# Subtest: plain assets explicit schema1 compatibility path remains independent from new index
+ok 954 - plain assets explicit schema1 compatibility path remains independent from new index
+  ---
+  duration_ms: 29.8537
+  type: 'test'
+  ...
+# Subtest: metadata timeout falls back visibly, user cancellation does not become fallback
+ok 955 - metadata timeout falls back visibly, user cancellation does not become fallback
+  ---
+  duration_ms: 21.5173
+  type: 'test'
+  ...
+# Subtest: image timeout returns resample but keeps late image charged, and next frame waits for confirmed cleanup
+ok 956 - image timeout returns resample but keeps late image charged, and next frame waits for confirmed cleanup
+  ---
+  duration_ms: 57.7028
+  type: 'test'
+  ...
+# Subtest: scene failure walks explicit counted formal/horizontal/legacy/procedural fallback; fireball formal falls back to counted hd atlas
+ok 957 - scene failure walks explicit counted formal/horizontal/legacy/procedural fallback; fireball formal falls back to counted hd atlas
+  ---
+  duration_ms: 18.7794
+  type: 'test'
+  ...
+# Subtest: historical uploaded 128x48 sheet keeps its own first-cell identity after bounded header discovery
+ok 958 - historical uploaded 128x48 sheet keeps its own first-cell identity after bounded header discovery
+  ---
+  duration_ms: 9.7907
+  type: 'test'
+  ...
+# Subtest: streamed default budget tier matches historical standard and explicit compact remains independent of quality
+ok 959 - streamed default budget tier matches historical standard and explicit compact remains independent of quality
+  ---
+  duration_ms: 27.1323
+  type: 'test'
+  ...
+# Subtest: review I1 shared selections use unique private pool generations for pending cancellation
+ok 960 - review I1 shared selections use unique private pool generations for pending cancellation
+  ---
+  duration_ms: 29.0444
+  type: 'test'
+  ...
+# Subtest: review I1 cancellation cannot release another selection candidate lease
+ok 961 - review I1 cancellation cannot release another selection candidate lease
+  ---
+  duration_ms: 30.8957
+  type: 'test'
+  ...
+# Subtest: review I1 cancellation cannot release another selection committed lease
+ok 962 - review I1 cancellation cannot release another selection committed lease
+  ---
+  duration_ms: 27.3563
+  type: 'test'
+  ...
+# Subtest: review I2 cancel during asynchronous fallback leaves identity metadata and revision unchanged
+ok 963 - review I2 cancel during asynchronous fallback leaves identity metadata and revision unchanged
+  ---
+  duration_ms: 14.5798
+  type: 'test'
+  ...
+# Subtest: review I2 fallback stages metadata privately and a newer prepared frame owns the only commit
+ok 964 - review I2 fallback stages metadata privately and a newer prepared frame owns the only commit
+  ---
+  duration_ms: 15.618
+  type: 'test'
+  ...
+# Subtest: review I2 caller abort also cancels fallback group transport and rejects instead of resample
+ok 965 - review I2 caller abort also cancels fallback group transport and rejects instead of resample
+  ---
+  duration_ms: 15.6785
+  type: 'test'
+  ...
+# Subtest: review I3 shared transport 404 triggers same identity fallback
+ok 966 - review I3 shared transport 404 triggers same identity fallback
+  ---
+  duration_ms: 36.7609
+  type: 'test'
+  ...
+# Subtest: review I3 shared transport preserves historical 128px upload identity after resampling
+ok 967 - review I3 shared transport preserves historical 128px upload identity after resampling
+  ---
+  duration_ms: 35.9045
+  type: 'test'
+  ...
+# Subtest: review I3 transport attributes queued aborts, digest and PNG header errors
+ok 968 - review I3 transport attributes queued aborts, digest and PNG header errors
+  ---
+  duration_ms: 4.1129
+  type: 'test'
+  ...
+# Subtest: metadata bounds are read from the index without scanning the retained resource graph
+ok 969 - metadata bounds are read from the index without scanning the retained resource graph
+  ---
+  duration_ms: 26.7135
+  type: 'test'
+  ...
+# Subtest: metadata diagnostics keep the budget unverified when the index has no generated bounds
+ok 970 - metadata diagnostics keep the budget unverified when the index has no generated bounds
+  ---
+  duration_ms: 22.3259
+  type: 'test'
+  ...
+# Subtest: missing construction bounds leave the high-water estimate unknown even after a known fallback
+ok 971 - missing construction bounds leave the high-water estimate unknown even after a known fallback
+  ---
+  duration_ms: 23.247
+  type: 'test'
+  ...
+# Subtest: 正式巫师页面加载按需脚本并用实际清单准备资源
+ok 972 - 正式巫师页面加载按需脚本并用实际清单准备资源
+  ---
+  duration_ms: 731.7292
+  type: 'test'
+  ...
+# Subtest: only committed 1x replay advancement schedules the next media bucket
+ok 973 - only committed 1x replay advancement schedules the next media bucket
+  ---
+  duration_ms: 162.6703
+  type: 'test'
+  ...
+# Subtest: streamed replay draws the entire first target before notifying ready, and defers backing resize
+ok 974 - streamed replay draws the entire first target before notifying ready, and defers backing resize
+  ---
+  duration_ms: 105.3789
+  type: 'test'
+  ...
+# Subtest: streamed replay commits a ready advancing frame immediately and only counts time after that commit
+ok 975 - streamed replay commits a ready advancing frame immediately and only counts time after that commit
+  ---
+  duration_ms: 109.8852
+  type: 'test'
+  ...
+# Subtest: streamed live retains its last frame and held input during a cold target, then resumes from fresh wall time
+ok 976 - streamed live retains its last frame and held input during a cold target, then resumes from fresh wall time
+  ---
+  duration_ms: 205.8593
+  type: 'test'
+  ...
+# Subtest: streamed replay finishes prescanning before fetching metadata
+ok 977 - streamed replay finishes prescanning before fetching metadata
+  ---
+  duration_ms: 137.4252
+  type: 'test'
+  ...
+# Subtest: destroying streamed replay during prescan leaves no started metadata requests
+ok 978 - destroying streamed replay during prescan leaves no started metadata requests
+  ---
+  duration_ms: 34.7249
+  type: 'test'
+  ...
+# Subtest: style replacement keeps the visible backing and starts at the restored media position
+ok 979 - style replacement keeps the visible backing and starts at the restored media position
+  ---
+  duration_ms: 560.2167
+  type: 'test'
+  ...
+# Subtest: replacing a pending seek with a hot target keeps only the last generation
+ok 980 - replacing a pending seek with a hot target keeps only the last generation
+  ---
+  duration_ms: 317.9017
+  type: 'test'
+  ...
+# Subtest: replacing the first cold target waits to reuse its abandoned scene images
+ok 981 - replacing the first cold target waits to reuse its abandoned scene images
+  ---
+  duration_ms: 109.2225
+  type: 'test'
+  ...
+# Subtest: changing speed while the final frame waits still commits the outcome and end once
+ok 982 - changing speed while the final frame waits still commits the outcome and end once
+  ---
+  duration_ms: 106.3033
+  type: 'test'
+  ...
+# Subtest: streamed historical upload keeps its first cell through flash and petrification variants
+ok 983 - streamed historical upload keeps its first cell through flash and petrification variants
+  ---
+  duration_ms: 117.486
+  type: 'test'
+  ...
+# Subtest: 护壁反射在全部速度档共享来程、接触、返程和命中媒体锚点
+ok 984 - 护壁反射在全部速度档共享来程、接触、返程和命中媒体锚点
+  ---
+  duration_ms: 1.9919
+  type: 'test'
+  ...
+# Subtest: 护壁反射停顿中切速、暂停、追加记录和快照迁移保持同一进度
+ok 985 - 护壁反射停顿中切速、暂停、追加记录和快照迁移保持同一进度
+  ---
+  duration_ms: 1.4334
+  type: 'test'
+  ...
+# Subtest: 最后一步反射先完成命中再进入完整1200毫秒终局尾段
+ok 986 - 最后一步反射先完成命中再进入完整1200毫秒终局尾段
+  ---
+  duration_ms: 0.1832
+  type: 'test'
+  ...
+# Subtest: 播放以显式时间推进并在暂停时冻结位置
+ok 987 - 播放以显式时间推进并在暂停时冻结位置
+  ---
+  duration_ms: 0.1775
+  type: 'test'
+  ...
+# Subtest: 五档速度各自推进场景且非法档位不改变安排
+ok 988 - 五档速度各自推进场景且非法档位不改变安排
+  ---
+  duration_ms: 0.4961
+  type: 'test'
+  ...
+# Subtest: 事件在下一状态边界展示并可在顿帧内部定位
+ok 989 - 事件在下一状态边界展示并可在顿帧内部定位
+  ---
+  duration_ms: 0.1248
+  type: 'test'
+  ...
+# Subtest: 重叠慢放和同边界顿帧只合并一次
+ok 990 - 重叠慢放和同边界顿帧只合并一次
+  ---
+  duration_ms: 0.1204
+  type: 'test'
+  ...
+# Subtest: 状态命中与击倒分别触发慢放与停顿
+ok 991 - 状态命中与击倒分别触发慢放与停顿
+  ---
+  duration_ms: 0.0966
+  type: 'test'
+  ...
+# Subtest: 状态跳转覆盖S0和SN并定位到生效后首个完整展示位置
+ok 992 - 状态跳转覆盖S0和SN并定位到生效后首个完整展示位置
+  ---
+  duration_ms: 0.1549
+  type: 'test'
+  ...
+# Subtest: 终局尾段固定场景并完整推进1200毫秒
+ok 993 - 终局尾段固定场景并完整推进1200毫秒
+  ---
+  duration_ms: 0.2776
+  type: 'test'
+  ...
+# Subtest: 超过250毫秒的卡顿自动暂停且保留当前位置
+ok 994 - 超过250毫秒的卡顿自动暂停且保留当前位置
+  ---
+  duration_ms: 0.116
+  type: 'test'
+  ...
+# Subtest: 顿帧内部切档保留过去和事件起点且不重新进入同一顿帧
+ok 995 - 顿帧内部切档保留过去和事件起点且不重新进入同一顿帧
+  ---
+  duration_ms: 0.182
+  type: 'test'
+  ...
+# Subtest: 运动中切档只重建未来并保留已发生事件锚点
+ok 996 - 运动中切档只重建未来并保留已发生事件锚点
+  ---
+  duration_ms: 0.1042
+  type: 'test'
+  ...
+# Subtest: 试玩可延长已展示前缀且只有终局确认才追加尾段
+ok 997 - 试玩可延长已展示前缀且只有终局确认才追加尾段
+  ---
+  duration_ms: 0.1745
+  type: 'test'
+  ...
+# Subtest: 切换尾段速度保留尾段进度并保持总尾长
+ok 998 - 切换尾段速度保留尾段进度并保持总尾长
+  ---
+  duration_ms: 0.0964
+  type: 'test'
+  ...
+# Subtest: 销毁后停止推进且拒绝重新播放
+ok 999 - 销毁后停止推进且拒绝重新播放
+  ---
+  duration_ms: 0.0863
+  type: 'test'
+  ...
+# Subtest: 试玩追加未来记录时继续当前顿帧并保持已看前缀
+ok 1000 - 试玩追加未来记录时继续当前顿帧并保持已看前缀
+  ---
+  duration_ms: 0.0867
+  type: 'test'
+  ...
+# Subtest: 重复追加相同记录保持安排版本和结束时间
+ok 1001 - 重复追加相同记录保持安排版本和结束时间
+  ---
+  duration_ms: 0.0818
+  type: 'test'
+  ...
+# Subtest: 采集的击倒终局事件得到击倒慢放和300毫秒顿帧
+ok 1002 - 采集的击倒终局事件得到击倒慢放和300毫秒顿帧
+  ---
+  duration_ms: 0.0668
+  type: 'test'
+  ...
+# Subtest: 同边界追加更强事件时合并顿帧并扣掉已展示部分
+ok 1003 - 同边界追加更强事件时合并顿帧并扣掉已展示部分
+  ---
+  duration_ms: 0.0839
+  type: 'test'
+  ...
+# Subtest: 播放快照保留智能档改四分之一速之前的媒体前缀与事件锚点
+ok 1004 - 播放快照保留智能档改四分之一速之前的媒体前缀与事件锚点
+  ---
+  duration_ms: 0.1212
+  type: 'test'
+  ...
+# Subtest: 播放快照恢复智能顿帧中段并继续剩余停顿
+ok 1005 - 播放快照恢复智能顿帧中段并继续剩余停顿
+  ---
+  duration_ms: 0.0926
+  type: 'test'
+  ...
+# Subtest: 播放快照恢复终局尾段并在剩余时长结束
+ok 1006 - 播放快照恢复终局尾段并在剩余时长结束
+  ---
+  duration_ms: 0.1387
+  type: 'test'
+  ...
+# Subtest: 播放快照保留事件顺序、暂停原因和终局状态
+ok 1007 - 播放快照保留事件顺序、暂停原因和终局状态
+  ---
+  duration_ms: 0.1078
+  type: 'test'
+  ...
+# Subtest: 快照导出与恢复双向拷贝播放段、锚点及嵌套事件
+ok 1008 - 快照导出与恢复双向拷贝播放段、锚点及嵌套事件
+  ---
+  duration_ms: 0.1768
+  type: 'test'
+  ...
+# Subtest: 试玩快照恢复可延长状态且销毁后拒绝导出与恢复
+ok 1009 - 试玩快照恢复可延长状态且销毁后拒绝导出与恢复
+  ---
+  duration_ms: 0.0994
+  type: 'test'
+  ...
+# Subtest: 巫师页面提供 favicon、专属首页海报和内嵌指南
+ok 1010 - 巫师页面提供 favicon、专属首页海报和内嵌指南
+  ---
+  duration_ms: 12.5278
+  type: 'test'
+  ...
+# Subtest: 全站品牌徽标与 favicon 使用同一套对弈徽章视觉
+ok 1011 - 全站品牌徽标与 favicon 使用同一套对弈徽章视觉
+  ---
+  duration_ms: 1.7519
+  type: 'test'
+  ...
+# Subtest: 试玩面板静态展示 1 到 6 的咒语映射并提供公开详情面板
+ok 1012 - 试玩面板静态展示 1 到 6 的咒语映射并提供公开详情面板
+  ---
+  duration_ms: 1.0153
+  type: 'test'
+  ...
+# Subtest: 巫师前端按本人 id 分流公开详情，且创建流程不再允许跳过外观
+ok 1013 - 巫师前端按本人 id 分流公开详情，且创建流程不再允许跳过外观
+  ---
+  duration_ms: 0.9723
+  type: 'test'
+  ...
+# Subtest: 我的巫师页提供列表与独立详情面板容器
+ok 1014 - 我的巫师页提供列表与独立详情面板容器
+  ---
+  duration_ms: 0.7588
+  type: 'test'
+  ...
+# Subtest: 巫师列表渲染卡片并通过独立路径进入详情
+ok 1015 - 巫师列表渲染卡片并通过独立路径进入详情
+  ---
+  duration_ms: 0.7399
+  type: 'test'
+  ...
+# Subtest: 创建保存先刷新登录态、回到我的巫师列表再渲染列表
+ok 1016 - 创建保存先刷新登录态、回到我的巫师列表再渲染列表
+  ---
+  duration_ms: 1.3986
+  type: 'test'
+  ...
+# Subtest: 天梯榜本人选择回到列表，详情按钮进入独立详情函数
+ok 1017 - 天梯榜本人选择回到列表，详情按钮进入独立详情函数
+  ---
+  duration_ms: 0.9713
+  type: 'test'
+  ...
+# Subtest: 共享天梯渲染器把详情按钮绑定到行 id 回调
+ok 1018 - 共享天梯渲染器把详情按钮绑定到行 id 回调
+  ---
+  duration_ms: 1.0712
+  type: 'test'
+  ...
+# Subtest: 巫师详情渲染包含概览、接入、Hero 咒语与版本战绩分栏
+ok 1019 - 巫师详情渲染包含概览、接入、Hero 咒语与版本战绩分栏
+  ---
+  duration_ms: 1.0586
+  type: 'test'
+  ...
+# Subtest: 巫师详情把状态、段位、分数和排名放入概览，并只在抽中守护兽召唤咒时展示守护兽
+ok 1020 - 巫师详情把状态、段位、分数和排名放入概览，并只在抽中守护兽召唤咒时展示守护兽
+  ---
+  duration_ms: 0.6847
+  type: 'test'
+  ...
+# Subtest: 巫师专属样式包含 Hero/profile、响应式和减少动效规则
+ok 1021 - 巫师专属样式包含 Hero/profile、响应式和减少动效规则
+  ---
+  duration_ms: 1.4216
+  type: 'test'
+  ...
+# Subtest: exports the fixed horizontal arena and clamps/project coordinates
+ok 1022 - exports the fixed horizontal arena and clamps/project coordinates
+  ---
+  duration_ms: 2.7422
+  type: 'test'
+  ...
+# Subtest: projection is monotonic across the logical arena
+ok 1023 - projection is monotonic across the logical arena
+  ---
+  duration_ms: 1.2208
+  type: 'test'
+  ...
+# Subtest: returns stable asset URLs for HD and legacy channels
+ok 1024 - returns stable asset URLs for HD and legacy channels
+  ---
+  duration_ms: 1.6135
+  type: 'test'
+  ...
+# Subtest: selects wizard and legacy frame dimensions with fixed anchors
+ok 1025 - selects wizard and legacy frame dimensions with fixed anchors
+  ---
+  duration_ms: 1.1073
+  type: 'test'
+  ...
+# Subtest: returns eight fireball and six impact frames and rejects invalid stages
+ok 1026 - returns eight fireball and six impact frames and rejects invalid stages
+  ---
+  duration_ms: 1.7621
+  type: 'test'
+  ...
+# Subtest: formal fireball frames use the formal atlases and clamp atlas boundaries
+ok 1027 - formal fireball frames use the formal atlases and clamp atlas boundaries
+  ---
+  duration_ms: 0.9706
+  type: 'test'
+  ...
+# Subtest: returns the fixed eight-layer render order
+ok 1028 - returns the fixed eight-layer render order
+  ---
+  duration_ms: 1.7274
+  type: 'test'
+  ...
+# Subtest: visual module is deterministic and has no runtime randomness or clock access
+ok 1029 - visual module is deterministic and has no runtime randomness or clock access
+  ---
+  duration_ms: 2.3557
+  type: 'test'
+  ...
+# Subtest: 高清垂直切片图集尺寸、帧数与透明脚底契约成立
+ok 1030 - 高清垂直切片图集尺寸、帧数与透明脚底契约成立
+  ---
+  duration_ms: 18.665
+  type: 'test'
+  ...
+# Subtest: 角色帧明确区分高清与上传旧单帧通道
+ok 1031 - 角色帧明确区分高清与上传旧单帧通道
+  ---
+  duration_ms: 1.3306
+  type: 'test'
+  ...
+# Subtest: 巫师对决：建号 → 本命六咒 → 提交（烟雾用本命咒）→ 挑战 → 天梯与公开回放
+ok 1032 - 巫师对决：建号 → 本命六咒 → 提交（烟雾用本命咒）→ 挑战 → 天梯与公开回放
+  ---
+  duration_ms: 1202.3642
+  type: 'test'
+  ...
+1..1032
+# tests 1063
+# suites 0
+# pass 1062
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 269680.9023

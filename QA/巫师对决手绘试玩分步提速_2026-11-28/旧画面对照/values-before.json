@@ -1,0 +1,2996 @@
+{
+  "original": "b4d943b",
+  "candidate": "868dd376",
+  "seats": [
+    {
+      "leftSeat": "a",
+      "ticks": 900,
+      "endHash": "a891200d",
+      "outcome": {
+        "winner": "draw",
+        "reason": "draw"
+      },
+      "events": {
+        "count": 895,
+        "sha256": "26c8a91a881c95030d46bbf18afa652fb951a18cc374824c9539ebd102dca235"
+      },
+      "ruleSha256": "80353bb00c39f3a401bc4528033b5460d05adcae3c0860e6cd908ce2da9a43cb",
+      "decisionSha256": "9b51acd58387f819133bfa7203656338197fd911ac8a245e5efa3f1b7d9151d0",
+      "rngSha256": "60d774cc315f0584dc606af55ed8bde3da27c7a86ed971c026990b573423b42e",
+      "endMediaMs": 99400,
+      "samples": {
+        "append": {
+          "total": 2700,
+          "changed": 799,
+          "first": {
+            "label": {
+              "step": 55,
+              "offset": 0
+            },
+            "position": {
+              "sceneMs": 5500,
+              "mediaMs": 5500,
+              "tailMs": 0
+            },
+            "changes": [
+              {
+                "field": "view.game.zones.0.flightScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              },
+              {
+                "field": "view.game.zones.0.flightGroundScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              },
+              {
+                "field": "view.game.zones.0.progress",
+                "before": 1
+              },
+              {
+                "field": "view.game.zones.0.landsIn",
+                "before": 0
+              },
+              {
+                "field": "view.game.zones.1.flightScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              },
+              {
+                "field": "view.game.zones.1.flightGroundScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              },
+              {
+                "field": "view.game.zones.1.progress",
+                "before": 1
+              },
+              {
+                "field": "view.game.zones.1.landsIn",
+                "before": 0
+              }
+            ]
+          },
+          "fields": {
+            "view.game.zones.0.flightScreen": {
+              "count": 799,
+              "example": {
+                "label": {
+                  "step": 55,
+                  "offset": 0
+                },
+                "position": {
+                  "sceneMs": 5500,
+                  "mediaMs": 5500,
+                  "tailMs": 0
+                },
+                "field": "view.game.zones.0.flightScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              }
+            },
+            "view.game.zones.0.flightGroundScreen": {
+              "count": 799,
+              "example": {
+                "label": {
+                  "step": 55,
+                  "offset": 0
+                },
+                "position": {
+                  "sceneMs": 5500,
+                  "mediaMs": 5500,
+                  "tailMs": 0
+                },
+                "field": "view.game.zones.0.flightGroundScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              }
+            },
+            "view.game.zones.0.progress": {
+              "count": 799,
+              "example": {
+                "label": {
+                  "step": 55,
+                  "offset": 0
+                },
+                "position": {
+                  "sceneMs": 5500,
+                  "mediaMs": 5500,
+                  "tailMs": 0
+                },
+                "field": "view.game.zones.0.progress",
+                "before": 1
+              }
+            },
+            "view.game.zones.0.landsIn": {
+              "count": 799,
+              "example": {
+                "label": {
+                  "step": 55,
+                  "offset": 0
+                },
+                "position": {
+                  "sceneMs": 5500,
+                  "mediaMs": 5500,
+                  "tailMs": 0
+                },
+                "field": "view.game.zones.0.landsIn",
+                "before": 0
+              }
+            },
+            "view.game.zones.1.flightScreen": {
+              "count": 799,
+              "example": {
+                "label": {
+                  "step": 55,
+                  "offset": 0
+                },
+                "position": {
+                  "sceneMs": 5500,
+                  "mediaMs": 5500,
+                  "tailMs": 0
+                },
+                "field": "view.game.zones.1.flightScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              }
+            },
+            "view.game.zones.1.flightGroundScreen": {
+              "count": 799,
+              "example": {
+                "label": {
+                  "step": 55,
+                  "offset": 0
+                },
+                "position": {
+                  "sceneMs": 5500,
+                  "mediaMs": 5500,
+                  "tailMs": 0
+                },
+                "field": "view.game.zones.1.flightGroundScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              }
+            },
+            "view.game.zones.1.progress": {
+              "count": 799,
+              "example": {
+                "label": {
+                  "step": 55,
+                  "offset": 0
+                },
+                "position": {
+                  "sceneMs": 5500,
+                  "mediaMs": 5500,
+                  "tailMs": 0
+                },
+                "field": "view.game.zones.1.progress",
+                "before": 1
+              }
+            },
+            "view.game.zones.1.landsIn": {
+              "count": 799,
+              "example": {
+                "label": {
+                  "step": 55,
+                  "offset": 0
+                },
+                "position": {
+                  "sceneMs": 5500,
+                  "mediaMs": 5500,
+                  "tailMs": 0
+                },
+                "field": "view.game.zones.1.landsIn",
+                "before": 0
+              }
+            },
+            "view.game.zones.0.center.0": {
+              "count": 28,
+              "example": {
+                "label": {
+                  "step": 65,
+                  "offset": -99
+                },
+                "position": {
+                  "sceneMs": 6401,
+                  "mediaMs": 6500,
+                  "tailMs": 0
+                },
+                "field": "view.game.zones.0.center.0",
+                "before": 9.005000000000003,
+                "after": 9
+              }
+            },
+            "view.game.zones.0.screen.0": {
+              "count": 28,
+              "example": {
+                "label": {
+                  "step": 65,
+                  "offset": -99
+                },
+                "position": {
+                  "sceneMs": 6401,
+                  "mediaMs": 6500,
+                  "tailMs": 0
+                },
+                "field": "view.game.zones.0.screen.0",
+                "before": 320.15111111111116,
+                "after": 320
+              }
+            },
+            "view.game.zones.1.center.0": {
+              "count": 30,
+              "example": {
+                "label": {
+                  "step": 65,
+                  "offset": -99
+                },
+                "position": {
+                  "sceneMs": 6401,
+                  "mediaMs": 6500,
+                  "tailMs": 0
+                },
+                "field": "view.game.zones.1.center.0",
+                "before": 8.996469999999997,
+                "after": 9
+              }
+            },
+            "view.game.zones.1.center.1": {
+              "count": 26,
+              "example": {
+                "label": {
+                  "step": 65,
+                  "offset": -99
+                },
+                "position": {
+                  "sceneMs": 6401,
+                  "mediaMs": 6500,
+                  "tailMs": 0
+                },
+                "field": "view.game.zones.1.center.1",
+                "before": 0.4035300000000018,
+                "after": 0.4
+              }
+            },
+            "view.game.zones.1.screen.0": {
+              "count": 30,
+              "example": {
+                "label": {
+                  "step": 65,
+                  "offset": -99
+                },
+                "position": {
+                  "sceneMs": 6401,
+                  "mediaMs": 6500,
+                  "tailMs": 0
+                },
+                "field": "view.game.zones.1.screen.0",
+                "before": 319.89331555555543,
+                "after": 320
+              }
+            },
+            "view.game.zones.1.screen.1": {
+              "count": 26,
+              "example": {
+                "label": {
+                  "step": 65,
+                  "offset": -99
+                },
+                "position": {
+                  "sceneMs": 6401,
+                  "mediaMs": 6500,
+                  "tailMs": 0
+                },
+                "field": "view.game.zones.1.screen.1",
+                "before": 265.50821999999994,
+                "after": 265.6
+              }
+            },
+            "view.game.zones.0.center.1": {
+              "count": 28,
+              "example": {
+                "label": {
+                  "step": 75,
+                  "offset": -99
+                },
+                "position": {
+                  "sceneMs": 7401,
+                  "mediaMs": 7500,
+                  "tailMs": 0
+                },
+                "field": "view.game.zones.0.center.1",
+                "before": 0.4035300000000018,
+                "after": 0.4
+              }
+            },
+            "view.game.zones.0.screen.1": {
+              "count": 28,
+              "example": {
+                "label": {
+                  "step": 75,
+                  "offset": -99
+                },
+                "position": {
+                  "sceneMs": 7401,
+                  "mediaMs": 7500,
+                  "tailMs": 0
+                },
+                "field": "view.game.zones.0.screen.1",
+                "before": 265.50821999999994,
+                "after": 265.6
+              }
+            }
+          }
+        },
+        "media": {
+          "total": 2984,
+          "changed": 925,
+          "first": {
+            "label": null,
+            "position": {
+              "planRevision": 1,
+              "mediaMs": 6033.333333333278,
+              "sceneMs": 5533.333333333278,
+              "tailMs": 0,
+              "phase": "paused",
+              "pauseReason": null
+            },
+            "changes": [
+              {
+                "field": "view.game.zones.0.flightScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              },
+              {
+                "field": "view.game.zones.0.flightGroundScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              },
+              {
+                "field": "view.game.zones.0.progress",
+                "before": 1
+              },
+              {
+                "field": "view.game.zones.0.landsIn",
+                "before": 0
+              },
+              {
+                "field": "view.game.zones.1.flightScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              },
+              {
+                "field": "view.game.zones.1.flightGroundScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              },
+              {
+                "field": "view.game.zones.1.progress",
+                "before": 1
+              },
+              {
+                "field": "view.game.zones.1.landsIn",
+                "before": 0
+              }
+            ]
+          },
+          "fields": {
+            "view.game.zones.0.flightScreen": {
+              "count": 925,
+              "example": {
+                "label": null,
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 6033.333333333278,
+                  "sceneMs": 5533.333333333278,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.0.flightScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              }
+            },
+            "view.game.zones.0.flightGroundScreen": {
+              "count": 925,
+              "example": {
+                "label": null,
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 6033.333333333278,
+                  "sceneMs": 5533.333333333278,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.0.flightGroundScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              }
+            },
+            "view.game.zones.0.progress": {
+              "count": 925,
+              "example": {
+                "label": null,
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 6033.333333333278,
+                  "sceneMs": 5533.333333333278,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.0.progress",
+                "before": 1
+              }
+            },
+            "view.game.zones.0.landsIn": {
+              "count": 925,
+              "example": {
+                "label": null,
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 6033.333333333278,
+                  "sceneMs": 5533.333333333278,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.0.landsIn",
+                "before": 0
+              }
+            },
+            "view.game.zones.1.flightScreen": {
+              "count": 925,
+              "example": {
+                "label": null,
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 6033.333333333278,
+                  "sceneMs": 5533.333333333278,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.1.flightScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              }
+            },
+            "view.game.zones.1.flightGroundScreen": {
+              "count": 925,
+              "example": {
+                "label": null,
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 6033.333333333278,
+                  "sceneMs": 5533.333333333278,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.1.flightGroundScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              }
+            },
+            "view.game.zones.1.progress": {
+              "count": 925,
+              "example": {
+                "label": null,
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 6033.333333333278,
+                  "sceneMs": 5533.333333333278,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.1.progress",
+                "before": 1
+              }
+            },
+            "view.game.zones.1.landsIn": {
+              "count": 925,
+              "example": {
+                "label": null,
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 6033.333333333278,
+                  "sceneMs": 5533.333333333278,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.1.landsIn",
+                "before": 0
+              }
+            },
+            "view.game.zones.0.center.0": {
+              "count": 42,
+              "example": {
+                "label": null,
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 7133.333333333268,
+                  "sceneMs": 6433.333333333268,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.0.center.0",
+                "before": 9.166666666666337,
+                "after": 9
+              }
+            },
+            "view.game.zones.0.screen.0": {
+              "count": 42,
+              "example": {
+                "label": null,
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 7133.333333333268,
+                  "sceneMs": 6433.333333333268,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.0.screen.0",
+                "before": 325.0370370370271,
+                "after": 320
+              }
+            },
+            "view.game.zones.1.center.0": {
+              "count": 45,
+              "example": {
+                "label": null,
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 7133.333333333268,
+                  "sceneMs": 6433.333333333268,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.1.center.0",
+                "before": 8.882333333333564,
+                "after": 9
+              }
+            },
+            "view.game.zones.1.center.1": {
+              "count": 39,
+              "example": {
+                "label": null,
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 7133.333333333268,
+                  "sceneMs": 6433.333333333268,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.1.center.1",
+                "before": 0.5176666666664342,
+                "after": 0.4
+              }
+            },
+            "view.game.zones.1.screen.0": {
+              "count": 45,
+              "example": {
+                "label": null,
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 7133.333333333268,
+                  "sceneMs": 6433.333333333268,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.1.screen.0",
+                "before": 316.4438518518589,
+                "after": 320
+              }
+            },
+            "view.game.zones.1.screen.1": {
+              "count": 39,
+              "example": {
+                "label": null,
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 7133.333333333268,
+                  "sceneMs": 6433.333333333268,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.1.screen.1",
+                "before": 262.54066666667273,
+                "after": 265.6
+              }
+            },
+            "view.game.zones.0.center.1": {
+              "count": 42,
+              "example": {
+                "label": null,
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 8133.333333333258,
+                  "sceneMs": 7433.333333333258,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.0.center.1",
+                "before": 0.5176666666664042,
+                "after": 0.4
+              }
+            },
+            "view.game.zones.0.screen.1": {
+              "count": 42,
+              "example": {
+                "label": null,
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 8133.333333333258,
+                  "sceneMs": 7433.333333333258,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.0.screen.1",
+                "before": 262.5406666666735,
+                "after": 265.6
+              }
+            }
+          }
+        },
+        "event": {
+          "total": 2685,
+          "changed": 947,
+          "first": {
+            "label": {
+              "event": {
+                "type": "release",
+                "seat": "a",
+                "spell": "hellfire",
+                "aim": [
+                  9000,
+                  400
+                ],
+                "seq": 21,
+                "tick": 54,
+                "actorSeat": "a",
+                "castId": 11,
+                "from": [
+                  3000,
+                  3000
+                ],
+                "startTick": 42,
+                "releaseTick": 54,
+                "eventId": 55,
+                "stepTick": 54,
+                "phase": "release",
+                "order": 0,
+                "side": "left",
+                "sceneMs": 5500
+              },
+              "delta": 0
+            },
+            "position": {
+              "planRevision": 1,
+              "mediaMs": 6000,
+              "sceneMs": 5500,
+              "tailMs": 0,
+              "phase": "paused",
+              "pauseReason": null
+            },
+            "changes": [
+              {
+                "field": "view.game.zones.0.flightScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              },
+              {
+                "field": "view.game.zones.0.flightGroundScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              },
+              {
+                "field": "view.game.zones.0.progress",
+                "before": 1
+              },
+              {
+                "field": "view.game.zones.0.landsIn",
+                "before": 0
+              },
+              {
+                "field": "view.game.zones.1.flightScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              },
+              {
+                "field": "view.game.zones.1.flightGroundScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              },
+              {
+                "field": "view.game.zones.1.progress",
+                "before": 1
+              },
+              {
+                "field": "view.game.zones.1.landsIn",
+                "before": 0
+              }
+            ]
+          },
+          "fields": {
+            "view.game.zones.0.flightScreen": {
+              "count": 947,
+              "example": {
+                "label": {
+                  "event": {
+                    "type": "release",
+                    "seat": "a",
+                    "spell": "hellfire",
+                    "aim": [
+                      9000,
+                      400
+                    ],
+                    "seq": 21,
+                    "tick": 54,
+                    "actorSeat": "a",
+                    "castId": 11,
+                    "from": [
+                      3000,
+                      3000
+                    ],
+                    "startTick": 42,
+                    "releaseTick": 54,
+                    "eventId": 55,
+                    "stepTick": 54,
+                    "phase": "release",
+                    "order": 0,
+                    "side": "left",
+                    "sceneMs": 5500
+                  },
+                  "delta": 0
+                },
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 6000,
+                  "sceneMs": 5500,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.0.flightScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              }
+            },
+            "view.game.zones.0.flightGroundScreen": {
+              "count": 947,
+              "example": {
+                "label": {
+                  "event": {
+                    "type": "release",
+                    "seat": "a",
+                    "spell": "hellfire",
+                    "aim": [
+                      9000,
+                      400
+                    ],
+                    "seq": 21,
+                    "tick": 54,
+                    "actorSeat": "a",
+                    "castId": 11,
+                    "from": [
+                      3000,
+                      3000
+                    ],
+                    "startTick": 42,
+                    "releaseTick": 54,
+                    "eventId": 55,
+                    "stepTick": 54,
+                    "phase": "release",
+                    "order": 0,
+                    "side": "left",
+                    "sceneMs": 5500
+                  },
+                  "delta": 0
+                },
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 6000,
+                  "sceneMs": 5500,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.0.flightGroundScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              }
+            },
+            "view.game.zones.0.progress": {
+              "count": 947,
+              "example": {
+                "label": {
+                  "event": {
+                    "type": "release",
+                    "seat": "a",
+                    "spell": "hellfire",
+                    "aim": [
+                      9000,
+                      400
+                    ],
+                    "seq": 21,
+                    "tick": 54,
+                    "actorSeat": "a",
+                    "castId": 11,
+                    "from": [
+                      3000,
+                      3000
+                    ],
+                    "startTick": 42,
+                    "releaseTick": 54,
+                    "eventId": 55,
+                    "stepTick": 54,
+                    "phase": "release",
+                    "order": 0,
+                    "side": "left",
+                    "sceneMs": 5500
+                  },
+                  "delta": 0
+                },
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 6000,
+                  "sceneMs": 5500,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.0.progress",
+                "before": 1
+              }
+            },
+            "view.game.zones.0.landsIn": {
+              "count": 947,
+              "example": {
+                "label": {
+                  "event": {
+                    "type": "release",
+                    "seat": "a",
+                    "spell": "hellfire",
+                    "aim": [
+                      9000,
+                      400
+                    ],
+                    "seq": 21,
+                    "tick": 54,
+                    "actorSeat": "a",
+                    "castId": 11,
+                    "from": [
+                      3000,
+                      3000
+                    ],
+                    "startTick": 42,
+                    "releaseTick": 54,
+                    "eventId": 55,
+                    "stepTick": 54,
+                    "phase": "release",
+                    "order": 0,
+                    "side": "left",
+                    "sceneMs": 5500
+                  },
+                  "delta": 0
+                },
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 6000,
+                  "sceneMs": 5500,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.0.landsIn",
+                "before": 0
+              }
+            },
+            "view.game.zones.1.flightScreen": {
+              "count": 947,
+              "example": {
+                "label": {
+                  "event": {
+                    "type": "release",
+                    "seat": "a",
+                    "spell": "hellfire",
+                    "aim": [
+                      9000,
+                      400
+                    ],
+                    "seq": 21,
+                    "tick": 54,
+                    "actorSeat": "a",
+                    "castId": 11,
+                    "from": [
+                      3000,
+                      3000
+                    ],
+                    "startTick": 42,
+                    "releaseTick": 54,
+                    "eventId": 55,
+                    "stepTick": 54,
+                    "phase": "release",
+                    "order": 0,
+                    "side": "left",
+                    "sceneMs": 5500
+                  },
+                  "delta": 0
+                },
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 6000,
+                  "sceneMs": 5500,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.1.flightScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              }
+            },
+            "view.game.zones.1.flightGroundScreen": {
+              "count": 947,
+              "example": {
+                "label": {
+                  "event": {
+                    "type": "release",
+                    "seat": "a",
+                    "spell": "hellfire",
+                    "aim": [
+                      9000,
+                      400
+                    ],
+                    "seq": 21,
+                    "tick": 54,
+                    "actorSeat": "a",
+                    "castId": 11,
+                    "from": [
+                      3000,
+                      3000
+                    ],
+                    "startTick": 42,
+                    "releaseTick": 54,
+                    "eventId": 55,
+                    "stepTick": 54,
+                    "phase": "release",
+                    "order": 0,
+                    "side": "left",
+                    "sceneMs": 5500
+                  },
+                  "delta": 0
+                },
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 6000,
+                  "sceneMs": 5500,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.1.flightGroundScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              }
+            },
+            "view.game.zones.1.progress": {
+              "count": 947,
+              "example": {
+                "label": {
+                  "event": {
+                    "type": "release",
+                    "seat": "a",
+                    "spell": "hellfire",
+                    "aim": [
+                      9000,
+                      400
+                    ],
+                    "seq": 21,
+                    "tick": 54,
+                    "actorSeat": "a",
+                    "castId": 11,
+                    "from": [
+                      3000,
+                      3000
+                    ],
+                    "startTick": 42,
+                    "releaseTick": 54,
+                    "eventId": 55,
+                    "stepTick": 54,
+                    "phase": "release",
+                    "order": 0,
+                    "side": "left",
+                    "sceneMs": 5500
+                  },
+                  "delta": 0
+                },
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 6000,
+                  "sceneMs": 5500,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.1.progress",
+                "before": 1
+              }
+            },
+            "view.game.zones.1.landsIn": {
+              "count": 947,
+              "example": {
+                "label": {
+                  "event": {
+                    "type": "release",
+                    "seat": "a",
+                    "spell": "hellfire",
+                    "aim": [
+                      9000,
+                      400
+                    ],
+                    "seq": 21,
+                    "tick": 54,
+                    "actorSeat": "a",
+                    "castId": 11,
+                    "from": [
+                      3000,
+                      3000
+                    ],
+                    "startTick": 42,
+                    "releaseTick": 54,
+                    "eventId": 55,
+                    "stepTick": 54,
+                    "phase": "release",
+                    "order": 0,
+                    "side": "left",
+                    "sceneMs": 5500
+                  },
+                  "delta": 0
+                },
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 6000,
+                  "sceneMs": 5500,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.1.landsIn",
+                "before": 0
+              }
+            },
+            "view.game.zones.0.center.0": {
+              "count": 68,
+              "example": {
+                "label": {
+                  "event": {
+                    "type": "entityMove",
+                    "entityKind": "zone",
+                    "entityId": "z3",
+                    "castId": 11,
+                    "actorSeat": "a",
+                    "spell": "hellfire",
+                    "beforePos": [
+                      9000,
+                      400
+                    ],
+                    "afterPos": [
+                      9500,
+                      400
+                    ],
+                    "eventId": 67,
+                    "stepTick": 64,
+                    "phase": "zone",
+                    "order": 0,
+                    "tick": 64,
+                    "side": "left",
+                    "sceneMs": 6500
+                  },
+                  "delta": -1
+                },
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 7199,
+                  "sceneMs": 6499,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.0.center.0",
+                "before": 9.494999999999997,
+                "after": 9
+              }
+            },
+            "view.game.zones.0.screen.0": {
+              "count": 68,
+              "example": {
+                "label": {
+                  "event": {
+                    "type": "entityMove",
+                    "entityKind": "zone",
+                    "entityId": "z3",
+                    "castId": 11,
+                    "actorSeat": "a",
+                    "spell": "hellfire",
+                    "beforePos": [
+                      9000,
+                      400
+                    ],
+                    "afterPos": [
+                      9500,
+                      400
+                    ],
+                    "eventId": 67,
+                    "stepTick": 64,
+                    "phase": "zone",
+                    "order": 0,
+                    "tick": 64,
+                    "side": "left",
+                    "sceneMs": 6500
+                  },
+                  "delta": -1
+                },
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 7199,
+                  "sceneMs": 6499,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.0.screen.0",
+                "before": 334.9599999999999,
+                "after": 320
+              }
+            },
+            "view.game.zones.1.center.0": {
+              "count": 60,
+              "example": {
+                "label": {
+                  "event": {
+                    "type": "entityMove",
+                    "entityKind": "zone",
+                    "entityId": "z3",
+                    "castId": 11,
+                    "actorSeat": "a",
+                    "spell": "hellfire",
+                    "beforePos": [
+                      9000,
+                      400
+                    ],
+                    "afterPos": [
+                      9500,
+                      400
+                    ],
+                    "eventId": 67,
+                    "stepTick": 64,
+                    "phase": "zone",
+                    "order": 0,
+                    "tick": 64,
+                    "side": "left",
+                    "sceneMs": 6500
+                  },
+                  "delta": -1
+                },
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 7199,
+                  "sceneMs": 6499,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.1.center.0",
+                "before": 8.650530000000002,
+                "after": 9
+              }
+            },
+            "view.game.zones.1.center.1": {
+              "count": 56,
+              "example": {
+                "label": {
+                  "event": {
+                    "type": "entityMove",
+                    "entityKind": "zone",
+                    "entityId": "z3",
+                    "castId": 11,
+                    "actorSeat": "a",
+                    "spell": "hellfire",
+                    "beforePos": [
+                      9000,
+                      400
+                    ],
+                    "afterPos": [
+                      9500,
+                      400
+                    ],
+                    "eventId": 67,
+                    "stepTick": 64,
+                    "phase": "zone",
+                    "order": 0,
+                    "tick": 64,
+                    "side": "left",
+                    "sceneMs": 6500
+                  },
+                  "delta": -1
+                },
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 7199,
+                  "sceneMs": 6499,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.1.center.1",
+                "before": 0.7494699999999982,
+                "after": 0.4
+              }
+            },
+            "view.game.zones.1.screen.0": {
+              "count": 60,
+              "example": {
+                "label": {
+                  "event": {
+                    "type": "entityMove",
+                    "entityKind": "zone",
+                    "entityId": "z3",
+                    "castId": 11,
+                    "actorSeat": "a",
+                    "spell": "hellfire",
+                    "beforePos": [
+                      9000,
+                      400
+                    ],
+                    "afterPos": [
+                      9500,
+                      400
+                    ],
+                    "eventId": 67,
+                    "stepTick": 64,
+                    "phase": "zone",
+                    "order": 0,
+                    "tick": 64,
+                    "side": "left",
+                    "sceneMs": 6500
+                  },
+                  "delta": -1
+                },
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 7199,
+                  "sceneMs": 6499,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.1.screen.0",
+                "before": 309.43824000000006,
+                "after": 320
+              }
+            },
+            "view.game.zones.1.screen.1": {
+              "count": 56,
+              "example": {
+                "label": {
+                  "event": {
+                    "type": "entityMove",
+                    "entityKind": "zone",
+                    "entityId": "z3",
+                    "castId": 11,
+                    "actorSeat": "a",
+                    "spell": "hellfire",
+                    "beforePos": [
+                      9000,
+                      400
+                    ],
+                    "afterPos": [
+                      9500,
+                      400
+                    ],
+                    "eventId": 67,
+                    "stepTick": 64,
+                    "phase": "zone",
+                    "order": 0,
+                    "tick": 64,
+                    "side": "left",
+                    "sceneMs": 6500
+                  },
+                  "delta": -1
+                },
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 7199,
+                  "sceneMs": 6499,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.1.screen.1",
+                "before": 256.51378000000005,
+                "after": 265.6
+              }
+            },
+            "view.game.zones.0.center.1": {
+              "count": 56,
+              "example": {
+                "label": {
+                  "event": {
+                    "type": "entityEnd",
+                    "entityKind": "projectile",
+                    "entityId": 5,
+                    "castId": 13,
+                    "actorSeat": "a",
+                    "spell": "fireball",
+                    "contact": [
+                      14728,
+                      459
+                    ],
+                    "radius": 250,
+                    "endReason": "range",
+                    "segment": [
+                      [
+                        14435,
+                        523
+                      ],
+                      [
+                        14728,
+                        459
+                      ]
+                    ],
+                    "eventId": 73,
+                    "stepTick": 74,
+                    "phase": "projectile",
+                    "order": 0,
+                    "tick": 74,
+                    "side": "left",
+                    "sceneMs": 7500
+                  },
+                  "delta": -1
+                },
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 8199,
+                  "sceneMs": 7499,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.0.center.1",
+                "before": 0.7494699999999982,
+                "after": 0.4
+              }
+            },
+            "view.game.zones.0.screen.1": {
+              "count": 56,
+              "example": {
+                "label": {
+                  "event": {
+                    "type": "entityEnd",
+                    "entityKind": "projectile",
+                    "entityId": 5,
+                    "castId": 13,
+                    "actorSeat": "a",
+                    "spell": "fireball",
+                    "contact": [
+                      14728,
+                      459
+                    ],
+                    "radius": 250,
+                    "endReason": "range",
+                    "segment": [
+                      [
+                        14435,
+                        523
+                      ],
+                      [
+                        14728,
+                        459
+                      ]
+                    ],
+                    "eventId": 73,
+                    "stepTick": 74,
+                    "phase": "projectile",
+                    "order": 0,
+                    "tick": 74,
+                    "side": "left",
+                    "sceneMs": 7500
+                  },
+                  "delta": -1
+                },
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 8199,
+                  "sceneMs": 7499,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.0.screen.1",
+                "before": 256.51378000000005,
+                "after": 265.6
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "leftSeat": "b",
+      "ticks": 900,
+      "endHash": "19a1242f",
+      "outcome": {
+        "winner": "draw",
+        "reason": "draw"
+      },
+      "events": {
+        "count": 895,
+        "sha256": "fdf5635751fee9a64b681870d4741109d8c43faac8011a3187ecee6d51957637"
+      },
+      "ruleSha256": "f103d70728ecf86b6085dabfcf6c4494b3cd75ef97e9499d03eefa8556b670f3",
+      "decisionSha256": "4686167577690a60d95c9cb46bc1c3b4804cc23023c4fa3686ebd47ceb98c4a2",
+      "rngSha256": "60d774cc315f0584dc606af55ed8bde3da27c7a86ed971c026990b573423b42e",
+      "endMediaMs": 99400,
+      "samples": {
+        "append": {
+          "total": 2700,
+          "changed": 799,
+          "first": {
+            "label": {
+              "step": 55,
+              "offset": 0
+            },
+            "position": {
+              "sceneMs": 5500,
+              "mediaMs": 5500,
+              "tailMs": 0
+            },
+            "changes": [
+              {
+                "field": "view.game.zones.0.flightScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              },
+              {
+                "field": "view.game.zones.0.flightGroundScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              },
+              {
+                "field": "view.game.zones.0.progress",
+                "before": 1
+              },
+              {
+                "field": "view.game.zones.0.landsIn",
+                "before": 0
+              },
+              {
+                "field": "view.game.zones.1.flightScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              },
+              {
+                "field": "view.game.zones.1.flightGroundScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              },
+              {
+                "field": "view.game.zones.1.progress",
+                "before": 1
+              },
+              {
+                "field": "view.game.zones.1.landsIn",
+                "before": 0
+              }
+            ]
+          },
+          "fields": {
+            "view.game.zones.0.flightScreen": {
+              "count": 799,
+              "example": {
+                "label": {
+                  "step": 55,
+                  "offset": 0
+                },
+                "position": {
+                  "sceneMs": 5500,
+                  "mediaMs": 5500,
+                  "tailMs": 0
+                },
+                "field": "view.game.zones.0.flightScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              }
+            },
+            "view.game.zones.0.flightGroundScreen": {
+              "count": 799,
+              "example": {
+                "label": {
+                  "step": 55,
+                  "offset": 0
+                },
+                "position": {
+                  "sceneMs": 5500,
+                  "mediaMs": 5500,
+                  "tailMs": 0
+                },
+                "field": "view.game.zones.0.flightGroundScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              }
+            },
+            "view.game.zones.0.progress": {
+              "count": 799,
+              "example": {
+                "label": {
+                  "step": 55,
+                  "offset": 0
+                },
+                "position": {
+                  "sceneMs": 5500,
+                  "mediaMs": 5500,
+                  "tailMs": 0
+                },
+                "field": "view.game.zones.0.progress",
+                "before": 1
+              }
+            },
+            "view.game.zones.0.landsIn": {
+              "count": 799,
+              "example": {
+                "label": {
+                  "step": 55,
+                  "offset": 0
+                },
+                "position": {
+                  "sceneMs": 5500,
+                  "mediaMs": 5500,
+                  "tailMs": 0
+                },
+                "field": "view.game.zones.0.landsIn",
+                "before": 0
+              }
+            },
+            "view.game.zones.1.flightScreen": {
+              "count": 799,
+              "example": {
+                "label": {
+                  "step": 55,
+                  "offset": 0
+                },
+                "position": {
+                  "sceneMs": 5500,
+                  "mediaMs": 5500,
+                  "tailMs": 0
+                },
+                "field": "view.game.zones.1.flightScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              }
+            },
+            "view.game.zones.1.flightGroundScreen": {
+              "count": 799,
+              "example": {
+                "label": {
+                  "step": 55,
+                  "offset": 0
+                },
+                "position": {
+                  "sceneMs": 5500,
+                  "mediaMs": 5500,
+                  "tailMs": 0
+                },
+                "field": "view.game.zones.1.flightGroundScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              }
+            },
+            "view.game.zones.1.progress": {
+              "count": 799,
+              "example": {
+                "label": {
+                  "step": 55,
+                  "offset": 0
+                },
+                "position": {
+                  "sceneMs": 5500,
+                  "mediaMs": 5500,
+                  "tailMs": 0
+                },
+                "field": "view.game.zones.1.progress",
+                "before": 1
+              }
+            },
+            "view.game.zones.1.landsIn": {
+              "count": 799,
+              "example": {
+                "label": {
+                  "step": 55,
+                  "offset": 0
+                },
+                "position": {
+                  "sceneMs": 5500,
+                  "mediaMs": 5500,
+                  "tailMs": 0
+                },
+                "field": "view.game.zones.1.landsIn",
+                "before": 0
+              }
+            },
+            "view.game.zones.0.center.0": {
+              "count": 28,
+              "example": {
+                "label": {
+                  "step": 65,
+                  "offset": -99
+                },
+                "position": {
+                  "sceneMs": 6401,
+                  "mediaMs": 6500,
+                  "tailMs": 0
+                },
+                "field": "view.game.zones.0.center.0",
+                "before": 9.005000000000003,
+                "after": 9
+              }
+            },
+            "view.game.zones.0.screen.0": {
+              "count": 28,
+              "example": {
+                "label": {
+                  "step": 65,
+                  "offset": -99
+                },
+                "position": {
+                  "sceneMs": 6401,
+                  "mediaMs": 6500,
+                  "tailMs": 0
+                },
+                "field": "view.game.zones.0.screen.0",
+                "before": 320.15111111111116,
+                "after": 320
+              }
+            },
+            "view.game.zones.1.center.0": {
+              "count": 30,
+              "example": {
+                "label": {
+                  "step": 65,
+                  "offset": -99
+                },
+                "position": {
+                  "sceneMs": 6401,
+                  "mediaMs": 6500,
+                  "tailMs": 0
+                },
+                "field": "view.game.zones.1.center.0",
+                "before": 8.996469999999997,
+                "after": 9
+              }
+            },
+            "view.game.zones.1.center.1": {
+              "count": 26,
+              "example": {
+                "label": {
+                  "step": 65,
+                  "offset": -99
+                },
+                "position": {
+                  "sceneMs": 6401,
+                  "mediaMs": 6500,
+                  "tailMs": 0
+                },
+                "field": "view.game.zones.1.center.1",
+                "before": 0.4035300000000018,
+                "after": 0.4
+              }
+            },
+            "view.game.zones.1.screen.0": {
+              "count": 30,
+              "example": {
+                "label": {
+                  "step": 65,
+                  "offset": -99
+                },
+                "position": {
+                  "sceneMs": 6401,
+                  "mediaMs": 6500,
+                  "tailMs": 0
+                },
+                "field": "view.game.zones.1.screen.0",
+                "before": 319.89331555555543,
+                "after": 320
+              }
+            },
+            "view.game.zones.1.screen.1": {
+              "count": 26,
+              "example": {
+                "label": {
+                  "step": 65,
+                  "offset": -99
+                },
+                "position": {
+                  "sceneMs": 6401,
+                  "mediaMs": 6500,
+                  "tailMs": 0
+                },
+                "field": "view.game.zones.1.screen.1",
+                "before": 265.50821999999994,
+                "after": 265.6
+              }
+            },
+            "view.game.zones.0.center.1": {
+              "count": 28,
+              "example": {
+                "label": {
+                  "step": 75,
+                  "offset": -99
+                },
+                "position": {
+                  "sceneMs": 7401,
+                  "mediaMs": 7500,
+                  "tailMs": 0
+                },
+                "field": "view.game.zones.0.center.1",
+                "before": 0.4035300000000018,
+                "after": 0.4
+              }
+            },
+            "view.game.zones.0.screen.1": {
+              "count": 28,
+              "example": {
+                "label": {
+                  "step": 75,
+                  "offset": -99
+                },
+                "position": {
+                  "sceneMs": 7401,
+                  "mediaMs": 7500,
+                  "tailMs": 0
+                },
+                "field": "view.game.zones.0.screen.1",
+                "before": 265.50821999999994,
+                "after": 265.6
+              }
+            }
+          }
+        },
+        "media": {
+          "total": 2984,
+          "changed": 925,
+          "first": {
+            "label": null,
+            "position": {
+              "planRevision": 1,
+              "mediaMs": 6033.333333333278,
+              "sceneMs": 5533.333333333278,
+              "tailMs": 0,
+              "phase": "paused",
+              "pauseReason": null
+            },
+            "changes": [
+              {
+                "field": "view.game.zones.0.flightScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              },
+              {
+                "field": "view.game.zones.0.flightGroundScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              },
+              {
+                "field": "view.game.zones.0.progress",
+                "before": 1
+              },
+              {
+                "field": "view.game.zones.0.landsIn",
+                "before": 0
+              },
+              {
+                "field": "view.game.zones.1.flightScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              },
+              {
+                "field": "view.game.zones.1.flightGroundScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              },
+              {
+                "field": "view.game.zones.1.progress",
+                "before": 1
+              },
+              {
+                "field": "view.game.zones.1.landsIn",
+                "before": 0
+              }
+            ]
+          },
+          "fields": {
+            "view.game.zones.0.flightScreen": {
+              "count": 925,
+              "example": {
+                "label": null,
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 6033.333333333278,
+                  "sceneMs": 5533.333333333278,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.0.flightScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              }
+            },
+            "view.game.zones.0.flightGroundScreen": {
+              "count": 925,
+              "example": {
+                "label": null,
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 6033.333333333278,
+                  "sceneMs": 5533.333333333278,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.0.flightGroundScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              }
+            },
+            "view.game.zones.0.progress": {
+              "count": 925,
+              "example": {
+                "label": null,
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 6033.333333333278,
+                  "sceneMs": 5533.333333333278,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.0.progress",
+                "before": 1
+              }
+            },
+            "view.game.zones.0.landsIn": {
+              "count": 925,
+              "example": {
+                "label": null,
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 6033.333333333278,
+                  "sceneMs": 5533.333333333278,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.0.landsIn",
+                "before": 0
+              }
+            },
+            "view.game.zones.1.flightScreen": {
+              "count": 925,
+              "example": {
+                "label": null,
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 6033.333333333278,
+                  "sceneMs": 5533.333333333278,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.1.flightScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              }
+            },
+            "view.game.zones.1.flightGroundScreen": {
+              "count": 925,
+              "example": {
+                "label": null,
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 6033.333333333278,
+                  "sceneMs": 5533.333333333278,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.1.flightGroundScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              }
+            },
+            "view.game.zones.1.progress": {
+              "count": 925,
+              "example": {
+                "label": null,
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 6033.333333333278,
+                  "sceneMs": 5533.333333333278,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.1.progress",
+                "before": 1
+              }
+            },
+            "view.game.zones.1.landsIn": {
+              "count": 925,
+              "example": {
+                "label": null,
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 6033.333333333278,
+                  "sceneMs": 5533.333333333278,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.1.landsIn",
+                "before": 0
+              }
+            },
+            "view.game.zones.0.center.0": {
+              "count": 42,
+              "example": {
+                "label": null,
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 7133.333333333268,
+                  "sceneMs": 6433.333333333268,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.0.center.0",
+                "before": 9.166666666666337,
+                "after": 9
+              }
+            },
+            "view.game.zones.0.screen.0": {
+              "count": 42,
+              "example": {
+                "label": null,
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 7133.333333333268,
+                  "sceneMs": 6433.333333333268,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.0.screen.0",
+                "before": 325.0370370370271,
+                "after": 320
+              }
+            },
+            "view.game.zones.1.center.0": {
+              "count": 45,
+              "example": {
+                "label": null,
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 7133.333333333268,
+                  "sceneMs": 6433.333333333268,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.1.center.0",
+                "before": 8.882333333333564,
+                "after": 9
+              }
+            },
+            "view.game.zones.1.center.1": {
+              "count": 39,
+              "example": {
+                "label": null,
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 7133.333333333268,
+                  "sceneMs": 6433.333333333268,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.1.center.1",
+                "before": 0.5176666666664342,
+                "after": 0.4
+              }
+            },
+            "view.game.zones.1.screen.0": {
+              "count": 45,
+              "example": {
+                "label": null,
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 7133.333333333268,
+                  "sceneMs": 6433.333333333268,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.1.screen.0",
+                "before": 316.4438518518589,
+                "after": 320
+              }
+            },
+            "view.game.zones.1.screen.1": {
+              "count": 39,
+              "example": {
+                "label": null,
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 7133.333333333268,
+                  "sceneMs": 6433.333333333268,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.1.screen.1",
+                "before": 262.54066666667273,
+                "after": 265.6
+              }
+            },
+            "view.game.zones.0.center.1": {
+              "count": 42,
+              "example": {
+                "label": null,
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 8133.333333333258,
+                  "sceneMs": 7433.333333333258,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.0.center.1",
+                "before": 0.5176666666664042,
+                "after": 0.4
+              }
+            },
+            "view.game.zones.0.screen.1": {
+              "count": 42,
+              "example": {
+                "label": null,
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 8133.333333333258,
+                  "sceneMs": 7433.333333333258,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.0.screen.1",
+                "before": 262.5406666666735,
+                "after": 265.6
+              }
+            }
+          }
+        },
+        "event": {
+          "total": 2685,
+          "changed": 947,
+          "first": {
+            "label": {
+              "event": {
+                "type": "release",
+                "seat": "a",
+                "spell": "hellfire",
+                "aim": [
+                  9000,
+                  400
+                ],
+                "seq": 21,
+                "tick": 54,
+                "actorSeat": "a",
+                "castId": 11,
+                "from": [
+                  15000,
+                  3000
+                ],
+                "startTick": 42,
+                "releaseTick": 54,
+                "eventId": 55,
+                "stepTick": 54,
+                "phase": "release",
+                "order": 0,
+                "side": "right",
+                "sceneMs": 5500
+              },
+              "delta": 0
+            },
+            "position": {
+              "planRevision": 1,
+              "mediaMs": 6000,
+              "sceneMs": 5500,
+              "tailMs": 0,
+              "phase": "paused",
+              "pauseReason": null
+            },
+            "changes": [
+              {
+                "field": "view.game.zones.0.flightScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              },
+              {
+                "field": "view.game.zones.0.flightGroundScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              },
+              {
+                "field": "view.game.zones.0.progress",
+                "before": 1
+              },
+              {
+                "field": "view.game.zones.0.landsIn",
+                "before": 0
+              },
+              {
+                "field": "view.game.zones.1.flightScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              },
+              {
+                "field": "view.game.zones.1.flightGroundScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              },
+              {
+                "field": "view.game.zones.1.progress",
+                "before": 1
+              },
+              {
+                "field": "view.game.zones.1.landsIn",
+                "before": 0
+              }
+            ]
+          },
+          "fields": {
+            "view.game.zones.0.flightScreen": {
+              "count": 947,
+              "example": {
+                "label": {
+                  "event": {
+                    "type": "release",
+                    "seat": "a",
+                    "spell": "hellfire",
+                    "aim": [
+                      9000,
+                      400
+                    ],
+                    "seq": 21,
+                    "tick": 54,
+                    "actorSeat": "a",
+                    "castId": 11,
+                    "from": [
+                      15000,
+                      3000
+                    ],
+                    "startTick": 42,
+                    "releaseTick": 54,
+                    "eventId": 55,
+                    "stepTick": 54,
+                    "phase": "release",
+                    "order": 0,
+                    "side": "right",
+                    "sceneMs": 5500
+                  },
+                  "delta": 0
+                },
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 6000,
+                  "sceneMs": 5500,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.0.flightScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              }
+            },
+            "view.game.zones.0.flightGroundScreen": {
+              "count": 947,
+              "example": {
+                "label": {
+                  "event": {
+                    "type": "release",
+                    "seat": "a",
+                    "spell": "hellfire",
+                    "aim": [
+                      9000,
+                      400
+                    ],
+                    "seq": 21,
+                    "tick": 54,
+                    "actorSeat": "a",
+                    "castId": 11,
+                    "from": [
+                      15000,
+                      3000
+                    ],
+                    "startTick": 42,
+                    "releaseTick": 54,
+                    "eventId": 55,
+                    "stepTick": 54,
+                    "phase": "release",
+                    "order": 0,
+                    "side": "right",
+                    "sceneMs": 5500
+                  },
+                  "delta": 0
+                },
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 6000,
+                  "sceneMs": 5500,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.0.flightGroundScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              }
+            },
+            "view.game.zones.0.progress": {
+              "count": 947,
+              "example": {
+                "label": {
+                  "event": {
+                    "type": "release",
+                    "seat": "a",
+                    "spell": "hellfire",
+                    "aim": [
+                      9000,
+                      400
+                    ],
+                    "seq": 21,
+                    "tick": 54,
+                    "actorSeat": "a",
+                    "castId": 11,
+                    "from": [
+                      15000,
+                      3000
+                    ],
+                    "startTick": 42,
+                    "releaseTick": 54,
+                    "eventId": 55,
+                    "stepTick": 54,
+                    "phase": "release",
+                    "order": 0,
+                    "side": "right",
+                    "sceneMs": 5500
+                  },
+                  "delta": 0
+                },
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 6000,
+                  "sceneMs": 5500,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.0.progress",
+                "before": 1
+              }
+            },
+            "view.game.zones.0.landsIn": {
+              "count": 947,
+              "example": {
+                "label": {
+                  "event": {
+                    "type": "release",
+                    "seat": "a",
+                    "spell": "hellfire",
+                    "aim": [
+                      9000,
+                      400
+                    ],
+                    "seq": 21,
+                    "tick": 54,
+                    "actorSeat": "a",
+                    "castId": 11,
+                    "from": [
+                      15000,
+                      3000
+                    ],
+                    "startTick": 42,
+                    "releaseTick": 54,
+                    "eventId": 55,
+                    "stepTick": 54,
+                    "phase": "release",
+                    "order": 0,
+                    "side": "right",
+                    "sceneMs": 5500
+                  },
+                  "delta": 0
+                },
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 6000,
+                  "sceneMs": 5500,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.0.landsIn",
+                "before": 0
+              }
+            },
+            "view.game.zones.1.flightScreen": {
+              "count": 947,
+              "example": {
+                "label": {
+                  "event": {
+                    "type": "release",
+                    "seat": "a",
+                    "spell": "hellfire",
+                    "aim": [
+                      9000,
+                      400
+                    ],
+                    "seq": 21,
+                    "tick": 54,
+                    "actorSeat": "a",
+                    "castId": 11,
+                    "from": [
+                      15000,
+                      3000
+                    ],
+                    "startTick": 42,
+                    "releaseTick": 54,
+                    "eventId": 55,
+                    "stepTick": 54,
+                    "phase": "release",
+                    "order": 0,
+                    "side": "right",
+                    "sceneMs": 5500
+                  },
+                  "delta": 0
+                },
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 6000,
+                  "sceneMs": 5500,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.1.flightScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              }
+            },
+            "view.game.zones.1.flightGroundScreen": {
+              "count": 947,
+              "example": {
+                "label": {
+                  "event": {
+                    "type": "release",
+                    "seat": "a",
+                    "spell": "hellfire",
+                    "aim": [
+                      9000,
+                      400
+                    ],
+                    "seq": 21,
+                    "tick": 54,
+                    "actorSeat": "a",
+                    "castId": 11,
+                    "from": [
+                      15000,
+                      3000
+                    ],
+                    "startTick": 42,
+                    "releaseTick": 54,
+                    "eventId": 55,
+                    "stepTick": 54,
+                    "phase": "release",
+                    "order": 0,
+                    "side": "right",
+                    "sceneMs": 5500
+                  },
+                  "delta": 0
+                },
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 6000,
+                  "sceneMs": 5500,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.1.flightGroundScreen",
+                "before": [
+                  320,
+                  265.6
+                ]
+              }
+            },
+            "view.game.zones.1.progress": {
+              "count": 947,
+              "example": {
+                "label": {
+                  "event": {
+                    "type": "release",
+                    "seat": "a",
+                    "spell": "hellfire",
+                    "aim": [
+                      9000,
+                      400
+                    ],
+                    "seq": 21,
+                    "tick": 54,
+                    "actorSeat": "a",
+                    "castId": 11,
+                    "from": [
+                      15000,
+                      3000
+                    ],
+                    "startTick": 42,
+                    "releaseTick": 54,
+                    "eventId": 55,
+                    "stepTick": 54,
+                    "phase": "release",
+                    "order": 0,
+                    "side": "right",
+                    "sceneMs": 5500
+                  },
+                  "delta": 0
+                },
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 6000,
+                  "sceneMs": 5500,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.1.progress",
+                "before": 1
+              }
+            },
+            "view.game.zones.1.landsIn": {
+              "count": 947,
+              "example": {
+                "label": {
+                  "event": {
+                    "type": "release",
+                    "seat": "a",
+                    "spell": "hellfire",
+                    "aim": [
+                      9000,
+                      400
+                    ],
+                    "seq": 21,
+                    "tick": 54,
+                    "actorSeat": "a",
+                    "castId": 11,
+                    "from": [
+                      15000,
+                      3000
+                    ],
+                    "startTick": 42,
+                    "releaseTick": 54,
+                    "eventId": 55,
+                    "stepTick": 54,
+                    "phase": "release",
+                    "order": 0,
+                    "side": "right",
+                    "sceneMs": 5500
+                  },
+                  "delta": 0
+                },
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 6000,
+                  "sceneMs": 5500,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.1.landsIn",
+                "before": 0
+              }
+            },
+            "view.game.zones.0.center.0": {
+              "count": 68,
+              "example": {
+                "label": {
+                  "event": {
+                    "type": "entityMove",
+                    "entityKind": "zone",
+                    "entityId": "z3",
+                    "castId": 11,
+                    "actorSeat": "a",
+                    "spell": "hellfire",
+                    "beforePos": [
+                      9000,
+                      400
+                    ],
+                    "afterPos": [
+                      9500,
+                      400
+                    ],
+                    "eventId": 67,
+                    "stepTick": 64,
+                    "phase": "zone",
+                    "order": 0,
+                    "tick": 64,
+                    "side": "right",
+                    "sceneMs": 6500
+                  },
+                  "delta": -1
+                },
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 7199,
+                  "sceneMs": 6499,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.0.center.0",
+                "before": 9.494999999999997,
+                "after": 9
+              }
+            },
+            "view.game.zones.0.screen.0": {
+              "count": 68,
+              "example": {
+                "label": {
+                  "event": {
+                    "type": "entityMove",
+                    "entityKind": "zone",
+                    "entityId": "z3",
+                    "castId": 11,
+                    "actorSeat": "a",
+                    "spell": "hellfire",
+                    "beforePos": [
+                      9000,
+                      400
+                    ],
+                    "afterPos": [
+                      9500,
+                      400
+                    ],
+                    "eventId": 67,
+                    "stepTick": 64,
+                    "phase": "zone",
+                    "order": 0,
+                    "tick": 64,
+                    "side": "right",
+                    "sceneMs": 6500
+                  },
+                  "delta": -1
+                },
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 7199,
+                  "sceneMs": 6499,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.0.screen.0",
+                "before": 334.9599999999999,
+                "after": 320
+              }
+            },
+            "view.game.zones.1.center.0": {
+              "count": 60,
+              "example": {
+                "label": {
+                  "event": {
+                    "type": "entityMove",
+                    "entityKind": "zone",
+                    "entityId": "z3",
+                    "castId": 11,
+                    "actorSeat": "a",
+                    "spell": "hellfire",
+                    "beforePos": [
+                      9000,
+                      400
+                    ],
+                    "afterPos": [
+                      9500,
+                      400
+                    ],
+                    "eventId": 67,
+                    "stepTick": 64,
+                    "phase": "zone",
+                    "order": 0,
+                    "tick": 64,
+                    "side": "right",
+                    "sceneMs": 6500
+                  },
+                  "delta": -1
+                },
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 7199,
+                  "sceneMs": 6499,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.1.center.0",
+                "before": 8.650530000000002,
+                "after": 9
+              }
+            },
+            "view.game.zones.1.center.1": {
+              "count": 56,
+              "example": {
+                "label": {
+                  "event": {
+                    "type": "entityMove",
+                    "entityKind": "zone",
+                    "entityId": "z3",
+                    "castId": 11,
+                    "actorSeat": "a",
+                    "spell": "hellfire",
+                    "beforePos": [
+                      9000,
+                      400
+                    ],
+                    "afterPos": [
+                      9500,
+                      400
+                    ],
+                    "eventId": 67,
+                    "stepTick": 64,
+                    "phase": "zone",
+                    "order": 0,
+                    "tick": 64,
+                    "side": "right",
+                    "sceneMs": 6500
+                  },
+                  "delta": -1
+                },
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 7199,
+                  "sceneMs": 6499,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.1.center.1",
+                "before": 0.7494699999999982,
+                "after": 0.4
+              }
+            },
+            "view.game.zones.1.screen.0": {
+              "count": 60,
+              "example": {
+                "label": {
+                  "event": {
+                    "type": "entityMove",
+                    "entityKind": "zone",
+                    "entityId": "z3",
+                    "castId": 11,
+                    "actorSeat": "a",
+                    "spell": "hellfire",
+                    "beforePos": [
+                      9000,
+                      400
+                    ],
+                    "afterPos": [
+                      9500,
+                      400
+                    ],
+                    "eventId": 67,
+                    "stepTick": 64,
+                    "phase": "zone",
+                    "order": 0,
+                    "tick": 64,
+                    "side": "right",
+                    "sceneMs": 6500
+                  },
+                  "delta": -1
+                },
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 7199,
+                  "sceneMs": 6499,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.1.screen.0",
+                "before": 309.43824000000006,
+                "after": 320
+              }
+            },
+            "view.game.zones.1.screen.1": {
+              "count": 56,
+              "example": {
+                "label": {
+                  "event": {
+                    "type": "entityMove",
+                    "entityKind": "zone",
+                    "entityId": "z3",
+                    "castId": 11,
+                    "actorSeat": "a",
+                    "spell": "hellfire",
+                    "beforePos": [
+                      9000,
+                      400
+                    ],
+                    "afterPos": [
+                      9500,
+                      400
+                    ],
+                    "eventId": 67,
+                    "stepTick": 64,
+                    "phase": "zone",
+                    "order": 0,
+                    "tick": 64,
+                    "side": "right",
+                    "sceneMs": 6500
+                  },
+                  "delta": -1
+                },
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 7199,
+                  "sceneMs": 6499,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.1.screen.1",
+                "before": 256.51378000000005,
+                "after": 265.6
+              }
+            },
+            "view.game.zones.0.center.1": {
+              "count": 56,
+              "example": {
+                "label": {
+                  "event": {
+                    "type": "entityEnd",
+                    "entityKind": "projectile",
+                    "entityId": 5,
+                    "castId": 13,
+                    "actorSeat": "a",
+                    "spell": "fireball",
+                    "contact": [
+                      3272,
+                      459
+                    ],
+                    "radius": 250,
+                    "endReason": "range",
+                    "segment": [
+                      [
+                        3565,
+                        523
+                      ],
+                      [
+                        3272,
+                        459
+                      ]
+                    ],
+                    "eventId": 73,
+                    "stepTick": 74,
+                    "phase": "projectile",
+                    "order": 0,
+                    "tick": 74,
+                    "side": "right",
+                    "sceneMs": 7500
+                  },
+                  "delta": -1
+                },
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 8199,
+                  "sceneMs": 7499,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.0.center.1",
+                "before": 0.7494699999999982,
+                "after": 0.4
+              }
+            },
+            "view.game.zones.0.screen.1": {
+              "count": 56,
+              "example": {
+                "label": {
+                  "event": {
+                    "type": "entityEnd",
+                    "entityKind": "projectile",
+                    "entityId": 5,
+                    "castId": 13,
+                    "actorSeat": "a",
+                    "spell": "fireball",
+                    "contact": [
+                      3272,
+                      459
+                    ],
+                    "radius": 250,
+                    "endReason": "range",
+                    "segment": [
+                      [
+                        3565,
+                        523
+                      ],
+                      [
+                        3272,
+                        459
+                      ]
+                    ],
+                    "eventId": 73,
+                    "stepTick": 74,
+                    "phase": "projectile",
+                    "order": 0,
+                    "tick": 74,
+                    "side": "right",
+                    "sceneMs": 7500
+                  },
+                  "delta": -1
+                },
+                "position": {
+                  "planRevision": 1,
+                  "mediaMs": 8199,
+                  "sceneMs": 7499,
+                  "tailMs": 0,
+                  "phase": "paused",
+                  "pauseReason": null
+                },
+                "field": "view.game.zones.0.screen.1",
+                "before": 256.51378000000005,
+                "after": 265.6
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

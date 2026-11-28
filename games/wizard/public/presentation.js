@@ -1054,8 +1054,9 @@
       const zones = (snapshot.zones || []).map(zone => {
         const spawn = allEvents.find(event => event.type === 'entitySpawn' && event.entityId === zone.id);
         const ageMs = Math.max(0, sceneMs - (spawn?.sceneMs || 0));
-        if (zone.spell === 'hellfire') {
-          const manifest = manifestOf(assetSelection?.spells?.hellfire, 'status');
+        // Hand-painted fire changes center at the spread event. Pixel fire blends between rule steps.
+        if (zone.spell === 'hellfire' && assetSelection?.artStyle === 'handpainted') {
+          const manifest = manifestOf(assetSelection.spells?.hellfire, 'status');
           return { ...clone(zone), ownerSeat: zone.owner, owner: zone.owner === display.left ? 'me' : 'opponent',
             center: grid(zone.center), screen: project(zone.center), radius: finite(zone.radius) / 1000, ageMs,
             motion: manifest?.clips?.status ? Visual.sampleMotionFrame(manifest, 'status', ageMs) : null,

@@ -1,0 +1,160 @@
+TAP version 13
+# Subtest: 裂风依据规则释放事件覆盖同一扇形，左右朝向均从杖尖伸到真实范围
+ok 1 - 裂风依据规则释放事件覆盖同一扇形，左右朝向均从杖尖伸到真实范围
+  ---
+  duration_ms: 76.2125
+  type: 'test'
+  ...
+# Subtest: 石缚的贴身石层和碎落分别绑定真实生效与清除事件
+ok 2 - 石缚的贴身石层和碎落分别绑定真实生效与清除事件
+  ---
+  duration_ms: 21.6341
+  type: 'test'
+  ...
+# Subtest: 止咒令用真实释放绘一张贴身光幕，噤声随真实状态清除事件消失
+ok 3 - 止咒令用真实释放绘一张贴身光幕，噤声随真实状态清除事件消失
+  ---
+  duration_ms: 20.7751
+  type: 'test'
+  ...
+# Subtest: 没有阶段索引时仍用完整组清单里的止咒令贴身光幕
+ok 4 - 没有阶段索引时仍用完整组清单里的止咒令贴身光幕
+  ---
+  duration_ms: 21.7983
+  type: 'test'
+  ...
+# Subtest: 一片魔焰按实际蔓延事件换中心，持续、跳伤与熄灭画在各自落点
+ok 5 - 一片魔焰按实际蔓延事件换中心，持续、跳伤与熄灭画在各自落点
+  ---
+  duration_ms: 57.3309
+  type: 'test'
+  ...
+# Subtest: 真实昏雷打断魔焰吟唱时不会画出魔焰火区
+ok 6 - 真实昏雷打断魔焰吟唱时不会画出魔焰火区
+  ---
+  duration_ms: 21.1349
+  type: 'test'
+  ...
+# Subtest: 霜冻以冰锥尖端对准轨迹并以角色身体包络保持和解除冰霜
+ok 7 - 霜冻以冰锥尖端对准轨迹并以角色身体包络保持和解除冰霜
+  ---
+  duration_ms: 47.1931
+  type: 'test'
+  ...
+# Subtest: 双向昏雷反射用原画束线挂点，护壁接触前无反弹、返程结束前无命中
+ok 8 - 双向昏雷反射用原画束线挂点，护壁接触前无反弹、返程结束前无命中
+  ---
+  duration_ms: 59.6537
+  type: 'test'
+  ...
+# Subtest: 真实密集900步轨迹和Director的隔离Node持有辅助堆不超过6MiB（非Chrome最终门槛）
+ok 9 - 真实密集900步轨迹和Director的隔离Node持有辅助堆不超过6MiB（非Chrome最终门槛）
+  ---
+  duration_ms: 238.1389
+  type: 'test'
+  ...
+# Subtest: idle900 leftSeat=a逐追加/智能媒体/事件±1ms全部JSON值保持原版
+ok 10 - idle900 leftSeat=a逐追加/智能媒体/事件±1ms全部JSON值保持原版
+  ---
+  duration_ms: 210.7685
+  type: 'test'
+  ...
+# Subtest: knock900 leftSeat=a逐追加/智能媒体/事件±1ms全部JSON值保持原版
+ok 11 - knock900 leftSeat=a逐追加/智能媒体/事件±1ms全部JSON值保持原版
+  ---
+  duration_ms: 1234.3537
+  type: 'test'
+  ...
+# Subtest: dense900 leftSeat=a逐追加/智能媒体/事件±1ms全部JSON值保持原版
+ok 12 - dense900 leftSeat=a逐追加/智能媒体/事件±1ms全部JSON值保持原版
+  ---
+  duration_ms: 1291.7399
+  type: 'test'
+  ...
+# Subtest: idle900 leftSeat=b逐追加/智能媒体/事件±1ms全部JSON值保持原版
+ok 13 - idle900 leftSeat=b逐追加/智能媒体/事件±1ms全部JSON值保持原版
+  ---
+  duration_ms: 156.0948
+  type: 'test'
+  ...
+# Subtest: knock900 leftSeat=b逐追加/智能媒体/事件±1ms全部JSON值保持原版
+ok 14 - knock900 leftSeat=b逐追加/智能媒体/事件±1ms全部JSON值保持原版
+  ---
+  duration_ms: 1163.4898
+  type: 'test'
+  ...
+# Subtest: dense900 leftSeat=b逐追加/智能媒体/事件±1ms全部JSON值保持原版
+ok 15 - dense900 leftSeat=b逐追加/智能媒体/事件±1ms全部JSON值保持原版
+  ---
+  duration_ms: 1148.4443
+  type: 'test'
+  ...
+# Subtest: leftSeat=a输入/输出隔离且未来append不修改已返回画面
+ok 16 - leftSeat=a输入/输出隔离且未来append不修改已返回画面
+  ---
+  duration_ms: 4243.5726
+  type: 'test'
+  ...
+# Subtest: leftSeat=b输入/输出隔离且未来append不修改已返回画面
+ok 17 - leftSeat=b输入/输出隔离且未来append不修改已返回画面
+  ---
+  duration_ms: 3551.0551
+  type: 'test'
+  ...
+# Subtest: 精确重建历史快照，乱序读取跨越检查点，原始输入可以继续被修改
+ok 18 - 精确重建历史快照，乱序读取跨越检查点，原始输入可以继续被修改
+  ---
+  duration_ms: 2.9986
+  type: 'test'
+  ...
+# Subtest: 关闭长回放后，仍持有的播放器只保留最终读数，释放轨迹并忽略迟到的跳转
+ok 19 - 关闭长回放后，仍持有的播放器只保留最终读数，释放轨迹并忽略迟到的跳转
+  ---
+  duration_ms: 522.6413
+  type: 'test'
+  ...
+# Subtest: 紧凑快照 idle900 左席 a 全部画面与原版逐值相同
+ok 20 - 紧凑快照 idle900 左席 a 全部画面与原版逐值相同
+  ---
+  duration_ms: 169.178
+  type: 'test'
+  ...
+# Subtest: 紧凑快照 knock900 左席 a 全部画面与原版逐值相同
+ok 21 - 紧凑快照 knock900 左席 a 全部画面与原版逐值相同
+  ---
+  duration_ms: 1077.3649
+  type: 'test'
+  ...
+# Subtest: 紧凑快照 dense900 左席 a 全部画面与原版逐值相同
+ok 22 - 紧凑快照 dense900 左席 a 全部画面与原版逐值相同
+  ---
+  duration_ms: 1148.7756
+  type: 'test'
+  ...
+# Subtest: 紧凑快照 idle900 左席 b 全部画面与原版逐值相同
+ok 23 - 紧凑快照 idle900 左席 b 全部画面与原版逐值相同
+  ---
+  duration_ms: 144.2217
+  type: 'test'
+  ...
+# Subtest: 紧凑快照 knock900 左席 b 全部画面与原版逐值相同
+ok 24 - 紧凑快照 knock900 左席 b 全部画面与原版逐值相同
+  ---
+  duration_ms: 971.4796
+  type: 'test'
+  ...
+# Subtest: 紧凑快照 dense900 左席 b 全部画面与原版逐值相同
+ok 25 - 紧凑快照 dense900 左席 b 全部画面与原版逐值相同
+  ---
+  duration_ms: 1054.7623
+  type: 'test'
+  ...
+1..25
+# tests 25
+# suites 0
+# pass 25
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19038.7413

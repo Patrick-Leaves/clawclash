@@ -1,0 +1,80 @@
+{
+  "original": "b4d943b",
+  "candidate": "working",
+  "seats": [
+    {
+      "leftSeat": "a",
+      "ticks": 900,
+      "endHash": "a891200d",
+      "outcome": {
+        "winner": "draw",
+        "reason": "draw"
+      },
+      "events": {
+        "count": 895,
+        "sha256": "26c8a91a881c95030d46bbf18afa652fb951a18cc374824c9539ebd102dca235"
+      },
+      "ruleSha256": "80353bb00c39f3a401bc4528033b5460d05adcae3c0860e6cd908ce2da9a43cb",
+      "decisionSha256": "9b51acd58387f819133bfa7203656338197fd911ac8a245e5efa3f1b7d9151d0",
+      "rngSha256": "60d774cc315f0584dc606af55ed8bde3da27c7a86ed971c026990b573423b42e",
+      "endMediaMs": 99400,
+      "samples": {
+        "append": {
+          "total": 2700,
+          "changed": 0,
+          "first": null,
+          "fields": {}
+        },
+        "media": {
+          "total": 2984,
+          "changed": 0,
+          "first": null,
+          "fields": {}
+        },
+        "event": {
+          "total": 2685,
+          "changed": 0,
+          "first": null,
+          "fields": {}
+        }
+      }
+    },
+    {
+      "leftSeat": "b",
+      "ticks": 900,
+      "endHash": "19a1242f",
+      "outcome": {
+        "winner": "draw",
+        "reason": "draw"
+      },
+      "events": {
+        "count": 895,
+        "sha256": "fdf5635751fee9a64b681870d4741109d8c43faac8011a3187ecee6d51957637"
+      },
+      "ruleSha256": "f103d70728ecf86b6085dabfcf6c4494b3cd75ef97e9499d03eefa8556b670f3",
+      "decisionSha256": "4686167577690a60d95c9cb46bc1c3b4804cc23023c4fa3686ebd47ceb98c4a2",
+      "rngSha256": "60d774cc315f0584dc606af55ed8bde3da27c7a86ed971c026990b573423b42e",
+      "endMediaMs": 99400,
+      "samples": {
+        "append": {
+          "total": 2700,
+          "changed": 0,
+          "first": null,
+          "fields": {}
+        },
+        "media": {
+          "total": 2984,
+          "changed": 0,
+          "first": null,
+          "fields": {}
+        },
+        "event": {
+          "total": 2685,
+          "changed": 0,
+          "first": null,
+          "fields": {}
+        }
+      }
+    }
+  ]
+}

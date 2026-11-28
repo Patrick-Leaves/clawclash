@@ -1,0 +1,388 @@
+TAP version 13
+# Subtest: 真实密集900步轨迹和Director的隔离Node持有辅助堆不超过6MiB（非Chrome最终门槛）
+ok 1 - 真实密集900步轨迹和Director的隔离Node持有辅助堆不超过6MiB（非Chrome最终门槛）
+  ---
+  duration_ms: 586.7736
+  type: 'test'
+  ...
+# Subtest: idle900 leftSeat=a逐追加/智能媒体/事件±1ms全部JSON值保持原版
+ok 2 - idle900 leftSeat=a逐追加/智能媒体/事件±1ms全部JSON值保持原版
+  ---
+  duration_ms: 302.4577
+  type: 'test'
+  ...
+# Subtest: knock900 leftSeat=a逐追加/智能媒体/事件±1ms全部JSON值保持原版
+ok 3 - knock900 leftSeat=a逐追加/智能媒体/事件±1ms全部JSON值保持原版
+  ---
+  duration_ms: 2603.8744
+  type: 'test'
+  ...
+# Subtest: dense900 leftSeat=a逐追加/智能媒体/事件±1ms全部JSON值保持原版
+not ok 4 - dense900 leftSeat=a逐追加/智能媒体/事件±1ms全部JSON值保持原版
+  ---
+  duration_ms: 2518.2947
+  type: 'test'
+  location: 'E:\\github\\clawclash\\test\\wizard-presentation-storage.test.js:33:44'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+      {
+        appendSamples: 2700,
+    +   digest: 'd3d631d829e28c1c6ea36a702104c0a5b13b1cff631318f490b0a7a6cf11917d',
+    -   digest: 'b28386e5d6320b1414b74c5e1f5fa3deb74919bd656ae21cbbc878924c75bdd1',
+        endMediaMs: 99400,
+        eventSamples: 2685,
+        events: {
+          chant: 164,
+          entityEnd: 142,
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    name: 'dense900'
+    leftSeat: 'a'
+    digest: 'b28386e5d6320b1414b74c5e1f5fa3deb74919bd656ae21cbbc878924c75bdd1'
+    ticks: 900
+    appendSamples: 2700
+    mediaSamples: 2984
+    eventSamples: 2685
+    endMediaMs: 99400
+    outcome:
+      winner: 'draw'
+      reason: 'draw'
+    events:
+      chant: 164
+      release: 184
+      entitySpawn: 144
+      statusChanged: 220
+      entityEnd: 142
+      entityMove: 40
+      outcome: 1
+    knockbackHits: 0
+  actual:
+    name: 'dense900'
+    leftSeat: 'a'
+    digest: 'd3d631d829e28c1c6ea36a702104c0a5b13b1cff631318f490b0a7a6cf11917d'
+    ticks: 900
+    appendSamples: 2700
+    mediaSamples: 2984
+    eventSamples: 2685
+    endMediaMs: 99400
+    outcome:
+      winner: 'draw'
+      reason: 'draw'
+    events:
+      chant: 164
+      release: 184
+      entitySpawn: 144
+      statusChanged: 220
+      entityEnd: 142
+      entityMove: 40
+      outcome: 1
+    knockbackHits: 0
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (E:\github\clawclash\test\wizard-presentation-storage.test.js:36:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: idle900 leftSeat=b逐追加/智能媒体/事件±1ms全部JSON值保持原版
+ok 5 - idle900 leftSeat=b逐追加/智能媒体/事件±1ms全部JSON值保持原版
+  ---
+  duration_ms: 327.4753
+  type: 'test'
+  ...
+# Subtest: knock900 leftSeat=b逐追加/智能媒体/事件±1ms全部JSON值保持原版
+ok 6 - knock900 leftSeat=b逐追加/智能媒体/事件±1ms全部JSON值保持原版
+  ---
+  duration_ms: 2201.6784
+  type: 'test'
+  ...
+# Subtest: dense900 leftSeat=b逐追加/智能媒体/事件±1ms全部JSON值保持原版
+not ok 7 - dense900 leftSeat=b逐追加/智能媒体/事件±1ms全部JSON值保持原版
+  ---
+  duration_ms: 2388.2092
+  type: 'test'
+  location: 'E:\\github\\clawclash\\test\\wizard-presentation-storage.test.js:33:44'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+      {
+        appendSamples: 2700,
+    +   digest: '6db7f5af21263f853abc72bf595dbd6cc86e590eabe3489b299c0e076a20bf7a',
+    -   digest: '51324b443a58639d9a737386e17de2aedf0e946b74efae1f92538c3e0fa9adc9',
+        endMediaMs: 99400,
+        eventSamples: 2685,
+        events: {
+          chant: 164,
+          entityEnd: 142,
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    name: 'dense900'
+    leftSeat: 'b'
+    digest: '51324b443a58639d9a737386e17de2aedf0e946b74efae1f92538c3e0fa9adc9'
+    ticks: 900
+    appendSamples: 2700
+    mediaSamples: 2984
+    eventSamples: 2685
+    endMediaMs: 99400
+    outcome:
+      winner: 'draw'
+      reason: 'draw'
+    events:
+      chant: 164
+      release: 184
+      entitySpawn: 144
+      statusChanged: 220
+      entityEnd: 142
+      entityMove: 40
+      outcome: 1
+    knockbackHits: 0
+  actual:
+    name: 'dense900'
+    leftSeat: 'b'
+    digest: '6db7f5af21263f853abc72bf595dbd6cc86e590eabe3489b299c0e076a20bf7a'
+    ticks: 900
+    appendSamples: 2700
+    mediaSamples: 2984
+    eventSamples: 2685
+    endMediaMs: 99400
+    outcome:
+      winner: 'draw'
+      reason: 'draw'
+    events:
+      chant: 164
+      release: 184
+      entitySpawn: 144
+      statusChanged: 220
+      entityEnd: 142
+      entityMove: 40
+      outcome: 1
+    knockbackHits: 0
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (E:\github\clawclash\test\wizard-presentation-storage.test.js:36:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: leftSeat=a输入/输出隔离且未来append不修改已返回画面
+ok 8 - leftSeat=a输入/输出隔离且未来append不修改已返回画面
+  ---
+  duration_ms: 7024.8351
+  type: 'test'
+  ...
+# Subtest: leftSeat=b输入/输出隔离且未来append不修改已返回画面
+ok 9 - leftSeat=b输入/输出隔离且未来append不修改已返回画面
+  ---
+  duration_ms: 6109.0649
+  type: 'test'
+  ...
+# Subtest: 精确重建历史快照，乱序读取跨越检查点，原始输入可以继续被修改
+ok 10 - 精确重建历史快照，乱序读取跨越检查点，原始输入可以继续被修改
+  ---
+  duration_ms: 9.3891
+  type: 'test'
+  ...
+# Subtest: 关闭长回放后，仍持有的播放器只保留最终读数，释放轨迹并忽略迟到的跳转
+ok 11 - 关闭长回放后，仍持有的播放器只保留最终读数，释放轨迹并忽略迟到的跳转
+  ---
+  duration_ms: 663.32
+  type: 'test'
+  ...
+# Subtest: 紧凑快照 idle900 左席 a 全部画面与原版逐值相同
+ok 12 - 紧凑快照 idle900 左席 a 全部画面与原版逐值相同
+  ---
+  duration_ms: 296.5433
+  type: 'test'
+  ...
+# Subtest: 紧凑快照 knock900 左席 a 全部画面与原版逐值相同
+ok 13 - 紧凑快照 knock900 左席 a 全部画面与原版逐值相同
+  ---
+  duration_ms: 2115.6282
+  type: 'test'
+  ...
+# Subtest: 紧凑快照 dense900 左席 a 全部画面与原版逐值相同
+not ok 14 - 紧凑快照 dense900 左席 a 全部画面与原版逐值相同
+  ---
+  duration_ms: 2148.6622
+  type: 'test'
+  location: 'E:\\github\\clawclash\\test\\wizard-snapshot-history.test.js:57:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+      {
+        appendSamples: 2700,
+    +   digest: 'd3d631d829e28c1c6ea36a702104c0a5b13b1cff631318f490b0a7a6cf11917d',
+    -   digest: 'b28386e5d6320b1414b74c5e1f5fa3deb74919bd656ae21cbbc878924c75bdd1',
+        endMediaMs: 99400,
+        eventSamples: 2685,
+        events: {
+          chant: 164,
+          entityEnd: 142,
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    name: 'dense900'
+    leftSeat: 'a'
+    digest: 'b28386e5d6320b1414b74c5e1f5fa3deb74919bd656ae21cbbc878924c75bdd1'
+    ticks: 900
+    appendSamples: 2700
+    mediaSamples: 2984
+    eventSamples: 2685
+    endMediaMs: 99400
+    outcome:
+      winner: 'draw'
+      reason: 'draw'
+    events:
+      chant: 164
+      release: 184
+      entitySpawn: 144
+      statusChanged: 220
+      entityEnd: 142
+      entityMove: 40
+      outcome: 1
+    knockbackHits: 0
+  actual:
+    name: 'dense900'
+    leftSeat: 'a'
+    digest: 'd3d631d829e28c1c6ea36a702104c0a5b13b1cff631318f490b0a7a6cf11917d'
+    ticks: 900
+    appendSamples: 2700
+    mediaSamples: 2984
+    eventSamples: 2685
+    endMediaMs: 99400
+    outcome:
+      winner: 'draw'
+      reason: 'draw'
+    events:
+      chant: 164
+      release: 184
+      entitySpawn: 144
+      statusChanged: 220
+      entityEnd: 142
+      entityMove: 40
+      outcome: 1
+    knockbackHits: 0
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (E:\github\clawclash\test\wizard-snapshot-history.test.js:65:12)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: 紧凑快照 idle900 左席 b 全部画面与原版逐值相同
+ok 15 - 紧凑快照 idle900 左席 b 全部画面与原版逐值相同
+  ---
+  duration_ms: 272.4853
+  type: 'test'
+  ...
+# Subtest: 紧凑快照 knock900 左席 b 全部画面与原版逐值相同
+ok 16 - 紧凑快照 knock900 左席 b 全部画面与原版逐值相同
+  ---
+  duration_ms: 1861.8586
+  type: 'test'
+  ...
+# Subtest: 紧凑快照 dense900 左席 b 全部画面与原版逐值相同
+not ok 17 - 紧凑快照 dense900 左席 b 全部画面与原版逐值相同
+  ---
+  duration_ms: 2426.952
+  type: 'test'
+  location: 'E:\\github\\clawclash\\test\\wizard-snapshot-history.test.js:57:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+      {
+        appendSamples: 2700,
+    +   digest: '6db7f5af21263f853abc72bf595dbd6cc86e590eabe3489b299c0e076a20bf7a',
+    -   digest: '51324b443a58639d9a737386e17de2aedf0e946b74efae1f92538c3e0fa9adc9',
+        endMediaMs: 99400,
+        eventSamples: 2685,
+        events: {
+          chant: 164,
+          entityEnd: 142,
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    name: 'dense900'
+    leftSeat: 'b'
+    digest: '51324b443a58639d9a737386e17de2aedf0e946b74efae1f92538c3e0fa9adc9'
+    ticks: 900
+    appendSamples: 2700
+    mediaSamples: 2984
+    eventSamples: 2685
+    endMediaMs: 99400
+    outcome:
+      winner: 'draw'
+      reason: 'draw'
+    events:
+      chant: 164
+      release: 184
+      entitySpawn: 144
+      statusChanged: 220
+      entityEnd: 142
+      entityMove: 40
+      outcome: 1
+    knockbackHits: 0
+  actual:
+    name: 'dense900'
+    leftSeat: 'b'
+    digest: '6db7f5af21263f853abc72bf595dbd6cc86e590eabe3489b299c0e076a20bf7a'
+    ticks: 900
+    appendSamples: 2700
+    mediaSamples: 2984
+    eventSamples: 2685
+    endMediaMs: 99400
+    outcome:
+      winner: 'draw'
+      reason: 'draw'
+    events:
+      chant: 164
+      release: 184
+      entitySpawn: 144
+      statusChanged: 220
+      entityEnd: 142
+      entityMove: 40
+      outcome: 1
+    knockbackHits: 0
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (E:\github\clawclash\test\wizard-snapshot-history.test.js:65:12)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 13
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34275.4373
