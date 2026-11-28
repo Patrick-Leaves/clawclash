@@ -7,7 +7,9 @@ const path = require('node:path');
 const { setTimeout: delay } = require('node:timers/promises');
 const { gzipSync } = require('node:zlib');
 const { chromium } = require(process.env.WIZARD_PLAYWRIGHT || 'C:/Users/Patri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
-const { startApp } = require('../../../test/helpers/app');
+const completion = process.argv.includes('--completion-full-art');
+const completionDir = '../../巫师对决全量手绘_2026-11-26/';
+const startApp = completion ? require(completionDir + 'performance-service.cjs').startLoopbackApp : require('../../../test/helpers/app').startApp;
 const { install, openPage, setDenseOpponent, snapshotLive, verifyRelease, report, liveActions, liveSpells, liveOpponentSpells } =
   require('../../巫师对决资源返修_2026-11-17/chrome-streamed-player.cjs');
 const { attachLiveFixture } = require('./fixture.cjs');
@@ -94,7 +96,7 @@ async function playGame(page, row) {
   await page.evaluate(() => document.activeElement?.blur());
   await waitFor(page, () => Boolean(window.__resourceQa.first || window.__resourceQa.error), Boolean, 60_000);
   game.groups = await page.evaluate(() => window.__resourceQa.live._debug().residency.metadata.groups);
-  assert.equal(game.groups.some(key => key.startsWith('pixel-wizard-')), !secondSpells);
+  assert.equal(game.groups.some(key => key.startsWith('pixel-wizard-')), !secondSpells && !completion);
   assert.equal(game.groups.some(key => key.startsWith('handpainted-wizard-')), row.style === 'handpainted');
   await waitFor(page, () => {
     const q = window.__resourceQa;
@@ -219,13 +221,20 @@ async function main(out = path.join(__dirname, 'raw', 'heap')) {
     firstFrameColumns: ['epochMs', 'usedSize', 'sampleRequestDurationMs'],
     workload: { actions: liveActions, spells: liveSpells, opponentSpells: liveOpponentSpells, movement: false },
   };
+  if (completion) {
+    series.workload.appearances = require(completionDir + 'performance-live.cjs').liveAppearances;
+    series.artworkVersions = report.artworkVersions;
+  }
   if (report.sampleResourceVersion) series.sampleResourceVersion = report.sampleResourceVersion;
   const cleanup = [];
   let service, browser, chromePids = [];
   try {
     service = await startApp({ after: fn => cleanup.push(fn) });
-    assert.equal(path.dirname(path.resolve(service.dir)), path.resolve(os.tmpdir()));
-    assert.match(path.basename(service.dir), /^claw-retirement-/);
+    if (completion) assert.ok(service.inMemory && service.base.startsWith('http://127.0.0.1:'));
+    else {
+      assert.equal(path.dirname(path.resolve(service.dir)), path.resolve(os.tmpdir()));
+      assert.match(path.basename(service.dir), /^claw-retirement-/);
+    }
     browser = await chromium.launch({ executablePath: process.env.WIZARD_CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe',
       headless: true, args: ['--enable-precise-memory-info'] });
     series.chrome = browser.version();
@@ -254,7 +263,7 @@ async function main(out = path.join(__dirname, 'raw', 'heap')) {
       catch (error) { if (error.code === 'ESRCH') return true; throw error; }
     }
     if (service) series.cleanup = {
-      serverExited: exited(service.pid), databaseRemoved: !fs.existsSync(service.dir),
+      serverExited: exited(service.pid), databaseRemoved: service.inMemory || !fs.existsSync(service.dir),
       chromeExited: chromePids.length > 0 && chromePids.every(exited),
     };
     const output = path.join(out, (only ?? 'both') + '-' + Date.now() + '.json.gz');

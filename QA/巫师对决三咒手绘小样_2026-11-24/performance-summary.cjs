@@ -16,12 +16,16 @@ const { makeSampleReplay } = require('./performance-workload.cjs');
 
 const archiveDir = path.join(__dirname, 'raw', 'performance');
 const publicDir = path.resolve(__dirname, '../../games/wizard/public');
-const expectedScripts = require('../../games/wizard').client.scripts;
+const archivedScripts = ['/wizard-engine.js', ...[
+  'visual', 'resource-codec', 'frame-residency', 'bounded-transport', 'resource-index', 'stage-index',
+  'handpainted-samples-index', 'handpainted-expansion-index', 'streamed-assets', 'assets', 'snapshot-history',
+  'presentation', 'director', 'render', 'pixelate', 'app',
+].map(name => '/games/wizard/' + name + '.js')];
 const originalThreeSpellCommits = new Set([
   'ebb8735ce5fce507b346d1b70563f1b224cb8fb5',
   'f372f3c0aa98dcd1a82d885f6d5fe04b124fb935',
 ]);
-const originalThreeSpellScripts = expectedScripts.filter(url => url !== '/games/wizard/handpainted-expansion-index.js');
+const originalThreeSpellScripts = archivedScripts.filter(url => url !== '/games/wizard/handpainted-expansion-index.js');
 const firstGroup = {
   baseDir: __dirname,
   art: { index: sampleIndex, phases: { stun: 'flight', frost: 'flight', hellfire: 'status' } },
@@ -54,8 +58,8 @@ function artifact(read, summarize, baseDir) {
   } catch (error) { return { passed: false, error: error.message }; }
 }
 
-function ordinary(native, commit) {
-  const scripts = originalThreeSpellCommits.has(commit) ? originalThreeSpellScripts : expectedScripts;
+function ordinary(native, commit, expectedScripts) {
+  const scripts = expectedScripts ?? (originalThreeSpellCommits.has(commit) ? originalThreeSpellScripts : archivedScripts);
   return native?.visibility === 'visible' && native.oldGlobals === false &&
     same(native.scripts, scripts) && same(native.limits, LIMITS) &&
     sha(native.htmlSha256) && scripts.every(url => sha(native.sha256?.[url]));
@@ -188,6 +192,7 @@ function timing(mode, row, sample, checks) {
   check(checks, 'heapLowGrowth', growth.growthPass);
   return { wallMs, speed, frames, cpuP95Ms, paintGapP95Ms, heapWindows: windows?.full.length ?? 0,
     coldFrames: live ? sample.coldFrames : sample.coldSteps, coldWaitTotalMs: sample.waits?.reduce((sum, wait) => sum + wait, 0),
+    ...(live ? { coldWaitAfterOpeningMs: sample.waits?.slice(1).reduce((sum, wait) => sum + wait, 0) } : {}),
     coldWaitP95Ms: p95(sample.waits), fetches: sample.fetches,
     heapSampleDurationMs: duration, maxHeapSampleGapMs: maxGap, firstLowMiB: mib(windows?.firstLow),
     lastLowMiB: mib(windows?.lastLow), growthMiB: mib(windows?.growth), ...growth,
@@ -198,7 +203,7 @@ function summarizeLong(report, mode, profile) {
   const live = mode === 'live';
   const row = report.cases?.[0];
   const checks = {};
-  check(checks, 'ordinaryHandpaintedDesktop', ordinary(row?.native, report.native?.commit) && same(row.viewport, viewport) &&
+  check(checks, 'ordinaryHandpaintedDesktop', ordinary(row?.native, report.native?.commit, profile.expectedScripts) && same(row.viewport, viewport) &&
     row.deviceScaleFactor === 1 && row.id === (live ? 'live-handpainted-desktop' : 'handpainted-desktop') &&
     report.cases.length === 1 && row.native.version === report.resourceVersion &&
     report.native?.mode === 'ordinary-entry' && report.native.htmlOverride === false &&
@@ -215,8 +220,9 @@ function summarizeLong(report, mode, profile) {
   if (!sample) return { ...answer, passed: false };
 
   const releases = live ? sample.releases : row.fixture?.releases;
-  check(checks, 'threeSpellsReleased', Object.keys(profile.art.phases).every(spell => releases?.includes(spell)));
-  const draws = paintedDraws(row, report, checks, profile);
+  const required = profile.requiredReleases ?? Object.keys(profile.art.phases);
+  check(checks, profile.requiredReleases ? 'requiredSpellsReleased' : 'threeSpellsReleased', required.every(spell => releases?.includes(spell)));
+  const draws = profile.drawEvidence ? profile.drawEvidence(row, report, checks, mode) : paintedDraws(row, report, checks, profile);
   if (profile.paintedLineup) check(checks, 'paintedLineup', profile.paintedLineup(row, mode));
   let plannedReplayMs;
   if (live) {
@@ -261,11 +267,11 @@ function lowForWindow(timeline, start) {
   return values.length >= 50 && values.every(bytes => within(bytes, Infinity)) ? Math.min(...values) : null;
 }
 
-function summarizeRepeated(run, live) {
+function summarizeRepeated(run, live, profile) {
   const row = run.rows?.[0];
   const checks = {};
   const games = row?.games ?? [];
-  check(checks, 'sameHandpaintedPage', run.rows?.length === 1 && row.style === 'handpainted' && ordinary(row.native, run.commit) &&
+  check(checks, 'sameHandpaintedPage', run.rows?.length === 1 && row.style === 'handpainted' && ordinary(row.native, run.commit, profile.expectedScripts) &&
     same(run.browserContext, { viewport, deviceScaleFactor: 1 }) && same(row.native.sha256, live.scripts) &&
     run.commit === live.commit && run.chrome === live.chrome && row.native.version === live.resourceVersion &&
     run.sampleResourceVersion === live.sampleResourceVersion && same(row.navigations, ['local/g/wizard',
@@ -300,6 +306,7 @@ function summarizeRepeated(run, live) {
   const complete = lows.length === 3 && lows.every(Number.isFinite);
   const closedRisesEveryRound = complete ? lows[0] < lows[1] && lows[1] < lows[2] : null;
   check(checks, 'noObservedSequentialAccumulation', complete && !closedRisesEveryRound);
+  if (profile.repeatedEvidence) profile.repeatedEvidence(run, checks);
   return { passed: all(checks), checks, observations, closedRisesEveryRound, startEpochMs: games[0]?.driverStart,
     closedSpreadMiB: complete ? Math.max(...lows) - Math.min(...lows) : null,
     closedLastMinusFirstMiB: complete ? lows[2] - lows[0] : null, errors: [run.failure, row?.failure].filter(Boolean) };
@@ -316,7 +323,7 @@ function repeatedFile(dir, explicit) {
 function summarize(dir = archiveDir, repeatedRecord, profile = firstGroup) {
   const live = artifact(() => evidenceFile(dir, 'live-long'), raw => summarizeLong(raw, 'live', profile), profile.baseDir);
   const replay = artifact(() => evidenceFile(dir, 'replay-long'), raw => summarizeLong(raw, 'replay', profile), profile.baseDir);
-  const repeated = artifact(() => repeatedFile(dir, repeatedRecord), raw => summarizeRepeated(raw, live), profile.baseDir);
+  const repeated = artifact(() => repeatedFile(dir, repeatedRecord), raw => summarizeRepeated(raw, live, profile), profile.baseDir);
   const sameRun = Boolean(live.scripts && live.commit && live.chrome && live.graphics && live.sampleResourceVersion &&
     same(live.scripts, replay.scripts) && same(live.graphics, replay.graphics) &&
     live.commit === replay.commit && live.chrome === replay.chrome && live.resourceVersion === replay.resourceVersion &&
@@ -327,7 +334,7 @@ function summarize(dir = archiveDir, repeatedRecord, profile = firstGroup) {
     baseline: summarizeAcceptance(), live, replay, repeated };
 }
 
-module.exports = { summarize };
+module.exports = { summarize, archivedScripts };
 if (require.main === module) {
   const archiveArgument = process.argv.slice(2).find(argument => argument.startsWith('--archive='));
   const archive = archiveArgument?.slice(10) ?? 'performance';
