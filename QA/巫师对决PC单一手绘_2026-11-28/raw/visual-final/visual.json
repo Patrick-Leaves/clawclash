@@ -1,0 +1,1438 @@
+{
+  "chrome": "158.0.8127.38",
+  "live": {
+    "screenshot": {
+      "width": 992,
+      "height": 558,
+      "sceneMs": 0,
+      "mediaMs": 0,
+      "identities": {
+        "a": {
+          "pos": [
+            3,
+            3
+          ],
+          "screen": [
+            138.66666666666669,
+            198
+          ],
+          "artStyle": "handpainted",
+          "sourceSize": [
+            512,
+            320
+          ]
+        },
+        "b": {
+          "pos": [
+            15,
+            3
+          ],
+          "screen": [
+            501.3333333333333,
+            198
+          ],
+          "artStyle": "handpainted",
+          "sourceSize": [
+            512,
+            320
+          ]
+        }
+      },
+      "background": [
+        {
+          "url": "/games/wizard/sprites/hall-handpainted-0.png",
+          "args": [
+            0,
+            0,
+            320,
+            180
+          ],
+          "smooth": true
+        },
+        {
+          "url": "/games/wizard/sprites/hall-handpainted-1.png",
+          "args": [
+            320,
+            0,
+            320,
+            180
+          ],
+          "smooth": true
+        },
+        {
+          "url": "/games/wizard/sprites/hall-handpainted-2.png",
+          "args": [
+            0,
+            180,
+            320,
+            180
+          ],
+          "smooth": true
+        },
+        {
+          "url": "/games/wizard/sprites/hall-handpainted-3.png",
+          "args": [
+            320,
+            180,
+            320,
+            180
+          ],
+          "smooth": true
+        }
+      ],
+      "guardians": [],
+      "file": "live-canvas.png",
+      "sha256": "199a3e31134232780603548570d4f27542d69bec03261f34fb325200c88945cd"
+    },
+    "exited": {
+      "status": "destroyed",
+      "sharedPool": {
+        "destroyed": false,
+        "imageBytes": 0,
+        "readyBytes": 0,
+        "pendingBytes": 0,
+        "coldBytes": 0,
+        "leasedBytes": 0,
+        "responseBytes": 0,
+        "activeLoads": 0,
+        "leaseCount": 0,
+        "requestCount": 0,
+        "peakImageBytes": 3846240,
+        "peakResponseBytes": 1898363,
+        "maxBytes": 25165824,
+        "maxConcurrent": 2,
+        "maxResponseBytes": 2097152,
+        "images": []
+      },
+      "debug": {
+        "elapsedMs": 144.5,
+        "simulationTick": 1,
+        "visualTimeMs": 100,
+        "quality": "high",
+        "resource": {
+          "pending": false,
+          "ready": true,
+          "generation": 9,
+          "requested": {
+            "planRevision": 2,
+            "mediaMs": 100,
+            "sceneMs": 100,
+            "tailMs": 0,
+            "phase": "playing",
+            "pauseReason": null
+          },
+          "committed": {
+            "planRevision": 2,
+            "mediaMs": 100,
+            "sceneMs": 100,
+            "tailMs": 0,
+            "phase": "playing",
+            "pauseReason": null
+          },
+          "error": null
+        },
+        "residency": {
+          "destroyed": true,
+          "revision": 1,
+          "pool": {
+            "destroyed": false,
+            "imageBytes": 0,
+            "readyBytes": 0,
+            "pendingBytes": 0,
+            "coldBytes": 0,
+            "leasedBytes": 0,
+            "responseBytes": 0,
+            "activeLoads": 0,
+            "leaseCount": 0,
+            "requestCount": 0,
+            "peakImageBytes": 3846240,
+            "peakResponseBytes": 1898363,
+            "maxBytes": 25165824,
+            "maxConcurrent": 2,
+            "maxResponseBytes": 2097152,
+            "images": []
+          },
+          "transport": {
+            "destroyed": false,
+            "inputBytes": 0,
+            "peakInputBytes": 1898363,
+            "activeLoads": 0,
+            "peakActive": 2,
+            "queued": 0,
+            "receivedBytes": 2618486,
+            "overruns": 0,
+            "maxInputBytes": 2097152,
+            "maxConcurrent": 2
+          },
+          "metadata": {
+            "serializedBytes": 0,
+            "estimatedHeapBytes": 394628,
+            "peakEstimatedHeapBytes": 4210688,
+            "groupCount": 0,
+            "groups": [],
+            "stageCache": {
+              "limitBytes": 2097152,
+              "retainedBytes": 0,
+              "constructingBytes": 0,
+              "peakBytes": 0,
+              "evictions": 0,
+              "keys": []
+            },
+            "retainedOnlyWithin6MiB": true,
+            "estimate": "build-time structural estimates without cross-group sharing discounts; Chrome heap and track/helper overhead required separately"
+          },
+          "variantBytes": 0,
+          "faults": []
+        },
+        "canvas": {
+          "width": 0,
+          "height": 0,
+          "bytes": 0,
+          "budgetTier": "standard",
+          "requestedBudgetTier": "standard"
+        },
+        "variants": {
+          "bytes": 0,
+          "auxPeakBytes": 0
+        },
+        "cpuMs": 1.7000000029802322,
+        "waitMs": 0
+      },
+      "canvas": {
+        "width": 0,
+        "height": 0,
+        "cssWidth": 0,
+        "cssHeight": 0
+      }
+    },
+    "native": {
+      "scripts": [
+        "/wizard-engine.js",
+        "/games/wizard/visual.js",
+        "/games/wizard/resource-codec.js",
+        "/games/wizard/frame-residency.js",
+        "/games/wizard/bounded-transport.js",
+        "/games/wizard/resource-index.js",
+        "/games/wizard/stage-index.js",
+        "/games/wizard/handpainted-samples-index.js",
+        "/games/wizard/handpainted-expansion-index.js",
+        "/games/wizard/handpainted-completion-spells-index.js",
+        "/games/wizard/handpainted-completion-guardians-index.js",
+        "/games/wizard/handpainted-completion-presets-index.js",
+        "/games/wizard/streamed-assets.js",
+        "/games/wizard/assets.js",
+        "/games/wizard/snapshot-history.js",
+        "/games/wizard/presentation.js",
+        "/games/wizard/director.js",
+        "/games/wizard/render.js",
+        "/games/wizard/appearance-presets.js",
+        "/games/wizard/app.js"
+      ],
+      "oldGlobals": false,
+      "limits": {
+        "imageBytes": 25165824,
+        "variantBytes": 2097152,
+        "responseBytes": 2097152,
+        "auxiliaryJsBytes": 50331648,
+        "totalBytes": 201326592
+      },
+      "version": "runtime-v1-93908432f7a14b37bd97d0bcb4e58763a053456aa069a2137db3a40b0ac629c1",
+      "visibility": "visible",
+      "art": {
+        "controls": 0,
+        "resourceGroups": [
+          "handpainted-wizard-1",
+          "handpainted-guardian-deer",
+          "handpainted-spell-fireball",
+          "handpainted-spell-shield",
+          "handpainted-spell-blast",
+          "handpainted-spell-stun",
+          "handpainted-spell-frost",
+          "handpainted-spell-hellfire",
+          "handpainted-spell-cleave",
+          "handpainted-spell-petrify",
+          "handpainted-spell-dispel",
+          "handpainted-spell-disarm",
+          "handpainted-spell-tickle",
+          "handpainted-spell-impede",
+          "handpainted-spell-silence",
+          "handpainted-spell-dance",
+          "handpainted-spell-shatter",
+          "handpainted-spell-shadowblade",
+          "handpainted-spell-hang",
+          "handpainted-guardian-wolf",
+          "handpainted-guardian-fox",
+          "handpainted-guardian-owl",
+          "handpainted-guardian-hare",
+          "handpainted-guardian-otter",
+          "handpainted-wizard-2",
+          "handpainted-wizard-3",
+          "handpainted-wizard-4",
+          "handpainted-wizard-5",
+          "handpainted-wizard-6",
+          "handpainted-wizard-7",
+          "handpainted-wizard-8",
+          "handpainted-wizard-9",
+          "handpainted-wizard-10",
+          "handpainted-wizard-11",
+          "handpainted-wizard-12"
+        ],
+        "stageGroups": [
+          "handpainted-guardian-deer",
+          "handpainted-spell-fireball",
+          "handpainted-spell-shield",
+          "handpainted-spell-blast",
+          "handpainted-spell-stun",
+          "handpainted-spell-frost",
+          "handpainted-spell-hellfire",
+          "handpainted-spell-cleave",
+          "handpainted-spell-petrify",
+          "handpainted-spell-dispel",
+          "handpainted-spell-disarm",
+          "handpainted-spell-tickle",
+          "handpainted-spell-impede",
+          "handpainted-spell-silence",
+          "handpainted-spell-dance",
+          "handpainted-spell-shatter",
+          "handpainted-spell-shadowblade",
+          "handpainted-spell-hang",
+          "handpainted-guardian-wolf",
+          "handpainted-guardian-fox",
+          "handpainted-guardian-owl",
+          "handpainted-guardian-hare",
+          "handpainted-guardian-otter"
+        ],
+        "legacyEditor": "undefined",
+        "legacyRequests": []
+      },
+      "htmlSha256": "0b8cd899720e712571c0b942f3ec3b90f1a9a2d9a3d9bbc5d5d094c933149057",
+      "sha256": {
+        "/wizard-engine.js": "4380d1b0ee7f75d41b231115741e840a490a713de449571752c4b9008314efe1",
+        "/games/wizard/visual.js": "8016cb9504f8e12e6e7b5efcc4865d261c4540d576b05f3d3cc5a74b7f13bac0",
+        "/games/wizard/resource-codec.js": "f9138577b5d92a9fbb4887b3992016f03674604a9852b19613c4e3ed49a3cb12",
+        "/games/wizard/frame-residency.js": "7466bcccf4a90598abe42d3d46fb0c023698cb20b74bfb9b4b86ffdf2ff07630",
+        "/games/wizard/bounded-transport.js": "fccbdaf2920c8cbd35b308ebac633842f183e6be39ff783a9432e54cbb53d306",
+        "/games/wizard/resource-index.js": "cbd03a7bdeae5071422b3fc72a57cd9d30fc150249faa7403f6c0a69ee3e8ac3",
+        "/games/wizard/stage-index.js": "1c5f253640e4c83021179585f689873fa502beaf17f019ce40f2e5a128460ad4",
+        "/games/wizard/handpainted-samples-index.js": "bc4bd2e4f451880e7776941fcccc4eedf3b3bc92179bb98222e117b2bd452790",
+        "/games/wizard/handpainted-expansion-index.js": "e8dc9e566e0cc5cb951a82eb66b2a4f852e64784fc055663575aed60921314d8",
+        "/games/wizard/handpainted-completion-spells-index.js": "6e6066df0c13ee8582f150e745e8075371802fa534f6cc2ebe73a493a14cf44b",
+        "/games/wizard/handpainted-completion-guardians-index.js": "26faf8b8db0946c1fdf4ea74172d05dc9e8b602b284ef78c906fca0470bb5338",
+        "/games/wizard/handpainted-completion-presets-index.js": "eefc910dc5814b08766fe5dc5c2a2730b7f3d6dbf8ae65e6cfd5c2e8ca327105",
+        "/games/wizard/streamed-assets.js": "b9e630425eb507a34f9f5b05de2f0ea9d4b7c9d53c9624ae0249e9af3ba70295",
+        "/games/wizard/assets.js": "35f50c849429d6252ea1bfd989483b570062d5dc31325665ffcd5852c6771a47",
+        "/games/wizard/snapshot-history.js": "1b6d7dc9454f0c27468c16149abb0b7c610797de37d40d67c64a08d732bf1a99",
+        "/games/wizard/presentation.js": "98b588cb909d8fe69dbbc21e991e7c4e1111d6a9f2cf5c6450ac136c66956b78",
+        "/games/wizard/director.js": "8b831a7fc52c678f94d8c4f4096e94185c55ad8f9f7fc17c236f737f67e38b75",
+        "/games/wizard/render.js": "dcb967daf27b899c07b8be531c63118d850907621293100f5cad3bb3c1b07147",
+        "/games/wizard/appearance-presets.js": "7b519f8f01c8d4d9d1d87c968181239e854b81b1fc3bdb967453d85786c1eb7b",
+        "/games/wizard/app.js": "5a8d86fa7b2f8e97949794622ce76f72aa8e188bb869c3a43c8b65a3c7b196c2"
+      },
+      "apiFixtureTransport": "loopback-server",
+      "browserRouting": false,
+      "resourceRoutesSha256": "c7b3b5d2e5f87e2c67c75431ef61c4d06666e29cec175e05290b4d6432f32ffe"
+    }
+  },
+  "replay": {
+    "faultUrl": "/games/wizard/sprites/hall-handpainted-0.png",
+    "failure": {
+      "message": "画面准备失败，可以重试回放。",
+      "frames": 0,
+      "firstFrameMs": null,
+      "position": null,
+      "resources": {
+        "pending": false,
+        "ready": false,
+        "requested": {
+          "planRevision": 1,
+          "mediaMs": 0,
+          "sceneMs": 0,
+          "tailMs": 0,
+          "phase": "playing",
+          "pauseReason": null
+        },
+        "committed": null
+      },
+      "openingPhases": {
+        "playerCreation": {
+          "time": 417.6000000089407,
+          "wallMs": 1795858842985,
+          "usedJSHeapSize": 4234962
+        },
+        "trackCompleteBeforeAssets": {
+          "time": 455.29999999701977,
+          "wallMs": 1795858843023,
+          "usedJSHeapSize": 4234962
+        },
+        "firstMetadataFetch": {
+          "time": 456.20000000298023,
+          "wallMs": 1795858843023,
+          "usedJSHeapSize": 4234962
+        },
+        "firstImageFetch": {
+          "time": 479.5,
+          "wallMs": 1795858843047,
+          "usedJSHeapSize": 8216215
+        }
+      },
+      "debug": {
+        "fx": 0,
+        "captions": 0,
+        "damageTexts": 0,
+        "quality": "high",
+        "speed": "smart",
+        "visualTimeMs": 0,
+        "holding": true,
+        "snapshotStorage": {
+          "rows": 246,
+          "cacheEntries": 4,
+          "archiveBytes": 79594,
+          "maxSnapshotBytes": 1852,
+          "maxAppliedDeltas": 1,
+          "lastInputExtraBytes": 1216,
+          "reconstructionBufferBytes": 3704
+        },
+        "resource": {
+          "pending": false,
+          "ready": false,
+          "generation": 1,
+          "requested": {
+            "planRevision": 1,
+            "mediaMs": 0,
+            "sceneMs": 0,
+            "tailMs": 0,
+            "phase": "playing",
+            "pauseReason": null
+          },
+          "committed": null,
+          "error": {
+            "name": "Error"
+          }
+        },
+        "residency": {
+          "destroyed": true,
+          "revision": 1,
+          "pool": {
+            "destroyed": false,
+            "imageBytes": 159840,
+            "readyBytes": 159840,
+            "pendingBytes": 0,
+            "coldBytes": 159840,
+            "leasedBytes": 0,
+            "responseBytes": 0,
+            "activeLoads": 0,
+            "leaseCount": 0,
+            "requestCount": 0,
+            "peakImageBytes": 3846240,
+            "peakResponseBytes": 1926875,
+            "maxBytes": 25165824,
+            "maxConcurrent": 2,
+            "maxResponseBytes": 2097152,
+            "images": [
+              {
+                "url": "/games/wizard/resources/runtime-v1-b8008031b4ebc8d976184f67691075bbde2caf82ba8361d75f82380def003df6/frames/f-120x180-43ebca656d96d1fbe77d6fd3339f38ea8c9677f511ec5ff6fab538aa209192d9.png",
+                "size": [
+                  120,
+                  180
+                ],
+                "decodedBytes": 86400,
+                "compressedBytes": 192145,
+                "status": "ready",
+                "abandoned": false,
+                "leaseCount": 0,
+                "waiterCount": 0
+              },
+              {
+                "url": "/games/wizard/resources/runtime-v1-b8008031b4ebc8d976184f67691075bbde2caf82ba8361d75f82380def003df6/frames/f-108x170-8a881d14a536972a0b30e09b4d06e15bc42a45c8afb5ac87d83c880a033edc23.png",
+                "size": [
+                  108,
+                  170
+                ],
+                "decodedBytes": 73440,
+                "compressedBytes": 163633,
+                "status": "ready",
+                "abandoned": false,
+                "leaseCount": 0,
+                "waiterCount": 0
+              }
+            ]
+          },
+          "transport": {
+            "destroyed": false,
+            "inputBytes": 0,
+            "peakInputBytes": 1926875,
+            "activeLoads": 0,
+            "peakActive": 2,
+            "queued": 0,
+            "receivedBytes": 433774,
+            "overruns": 0,
+            "maxInputBytes": 2097152,
+            "maxConcurrent": 2
+          },
+          "metadata": {
+            "serializedBytes": 0,
+            "estimatedHeapBytes": 394628,
+            "peakEstimatedHeapBytes": 4210688,
+            "groupCount": 0,
+            "groups": [],
+            "stageCache": {
+              "limitBytes": 2097152,
+              "retainedBytes": 0,
+              "constructingBytes": 0,
+              "peakBytes": 0,
+              "evictions": 0,
+              "keys": []
+            },
+            "retainedOnlyWithin6MiB": true,
+            "estimate": "build-time structural estimates without cross-group sharing discounts; Chrome heap and track/helper overhead required separately"
+          },
+          "variantBytes": 0,
+          "faults": []
+        },
+        "canvas": {
+          "width": 640,
+          "height": 360,
+          "bytes": 921600,
+          "budgetTier": "standard",
+          "requestedBudgetTier": "standard"
+        },
+        "variants": {
+          "bytes": 0,
+          "auxPeakBytes": 0
+        },
+        "cpuMs": 0,
+        "waitMs": 0
+      },
+      "status": "error",
+      "errors": [
+        "Resource HTTP 503: /games/wizard/sprites/hall-handpainted-0.png"
+      ],
+      "sharedPool": {
+        "destroyed": false,
+        "imageBytes": 159840,
+        "readyBytes": 159840,
+        "pendingBytes": 0,
+        "coldBytes": 159840,
+        "leasedBytes": 0,
+        "responseBytes": 0,
+        "activeLoads": 0,
+        "leaseCount": 0,
+        "requestCount": 0,
+        "peakImageBytes": 3846240,
+        "peakResponseBytes": 1926875,
+        "maxBytes": 25165824,
+        "maxConcurrent": 2,
+        "maxResponseBytes": 2097152,
+        "images": [
+          {
+            "url": "/games/wizard/resources/runtime-v1-b8008031b4ebc8d976184f67691075bbde2caf82ba8361d75f82380def003df6/frames/f-120x180-43ebca656d96d1fbe77d6fd3339f38ea8c9677f511ec5ff6fab538aa209192d9.png",
+            "size": [
+              120,
+              180
+            ],
+            "decodedBytes": 86400,
+            "compressedBytes": 192145,
+            "status": "ready",
+            "abandoned": false,
+            "leaseCount": 0,
+            "waiterCount": 0
+          },
+          {
+            "url": "/games/wizard/resources/runtime-v1-b8008031b4ebc8d976184f67691075bbde2caf82ba8361d75f82380def003df6/frames/f-108x170-8a881d14a536972a0b30e09b4d06e15bc42a45c8afb5ac87d83c880a033edc23.png",
+            "size": [
+              108,
+              170
+            ],
+            "decodedBytes": 73440,
+            "compressedBytes": 163633,
+            "status": "ready",
+            "abandoned": false,
+            "leaseCount": 0,
+            "waiterCount": 0
+          }
+        ]
+      },
+      "canvas": {
+        "width": 640,
+        "height": 360,
+        "cssWidth": 992,
+        "cssHeight": 557
+      },
+      "names": [
+        "本机巫师甲",
+        "本机巫师乙"
+      ]
+    },
+    "recovered": {
+      "frames": 4,
+      "firstFrameMs": 102.5,
+      "position": {
+        "planRevision": 1,
+        "mediaMs": 14540,
+        "sceneMs": 11590,
+        "tailMs": 0,
+        "phase": "paused",
+        "pauseReason": null
+      },
+      "resources": {
+        "pending": false,
+        "ready": true,
+        "requested": {
+          "planRevision": 1,
+          "mediaMs": 14540,
+          "sceneMs": 11590,
+          "tailMs": 0,
+          "phase": "paused",
+          "pauseReason": null
+        },
+        "committed": {
+          "planRevision": 1,
+          "mediaMs": 14540,
+          "sceneMs": 11590,
+          "tailMs": 0,
+          "phase": "paused",
+          "pauseReason": null
+        }
+      },
+      "openingPhases": {
+        "playerCreation": {
+          "time": 623.6000000089407,
+          "wallMs": 1795858843191,
+          "usedJSHeapSize": 9387611
+        },
+        "trackCompleteBeforeAssets": {
+          "time": 654.7000000029802,
+          "wallMs": 1795858843222,
+          "usedJSHeapSize": 9387611
+        },
+        "firstMetadataFetch": {
+          "time": 654.9000000059605,
+          "wallMs": 1795858843222,
+          "usedJSHeapSize": 9387611
+        },
+        "firstImageFetch": {
+          "time": 669.9000000059605,
+          "wallMs": 1795858843237,
+          "usedJSHeapSize": 9387611
+        },
+        "firstCommittedFrame": {
+          "time": 726.2999999970198,
+          "wallMs": 1795858843294,
+          "usedJSHeapSize": 17604578
+        }
+      },
+      "debug": {
+        "fx": 0,
+        "captions": 1,
+        "damageTexts": 0,
+        "quality": "high",
+        "speed": "smart",
+        "visualTimeMs": 14540,
+        "holding": true,
+        "snapshotStorage": {
+          "rows": 246,
+          "cacheEntries": 4,
+          "archiveBytes": 79594,
+          "maxSnapshotBytes": 1852,
+          "maxAppliedDeltas": 12,
+          "lastInputExtraBytes": 1216,
+          "reconstructionBufferBytes": 3704
+        },
+        "resource": {
+          "pending": false,
+          "ready": true,
+          "generation": 4,
+          "requested": {
+            "planRevision": 1,
+            "mediaMs": 14540,
+            "sceneMs": 11590,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "committed": {
+            "planRevision": 1,
+            "mediaMs": 14540,
+            "sceneMs": 11590,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "error": null
+        },
+        "residency": {
+          "destroyed": false,
+          "revision": 2,
+          "pool": {
+            "destroyed": false,
+            "imageBytes": 4634468,
+            "readyBytes": 4634468,
+            "pendingBytes": 0,
+            "coldBytes": 159840,
+            "leasedBytes": 4474628,
+            "responseBytes": 0,
+            "activeLoads": 0,
+            "leaseCount": 1,
+            "requestCount": 0,
+            "peakImageBytes": 4634468,
+            "peakResponseBytes": 1926875,
+            "maxBytes": 25165824,
+            "maxConcurrent": 2,
+            "maxResponseBytes": 2097152,
+            "images": [
+              {
+                "url": "/games/wizard/resources/runtime-v1-b8008031b4ebc8d976184f67691075bbde2caf82ba8361d75f82380def003df6/frames/f-120x180-43ebca656d96d1fbe77d6fd3339f38ea8c9677f511ec5ff6fab538aa209192d9.png",
+                "size": [
+                  120,
+                  180
+                ],
+                "decodedBytes": 86400,
+                "compressedBytes": 192145,
+                "status": "ready",
+                "abandoned": false,
+                "leaseCount": 0,
+                "waiterCount": 0
+              },
+              {
+                "url": "/games/wizard/resources/runtime-v1-b8008031b4ebc8d976184f67691075bbde2caf82ba8361d75f82380def003df6/frames/f-108x170-8a881d14a536972a0b30e09b4d06e15bc42a45c8afb5ac87d83c880a033edc23.png",
+                "size": [
+                  108,
+                  170
+                ],
+                "decodedBytes": 73440,
+                "compressedBytes": 163633,
+                "status": "ready",
+                "abandoned": false,
+                "leaseCount": 0,
+                "waiterCount": 0
+              },
+              {
+                "url": "/games/wizard/sprites/hall-handpainted-0.png",
+                "size": [
+                  640,
+                  360
+                ],
+                "decodedBytes": 921600,
+                "compressedBytes": 1734730,
+                "status": "ready",
+                "abandoned": false,
+                "leaseCount": 1,
+                "waiterCount": 0
+              },
+              {
+                "url": "/games/wizard/sprites/hall-handpainted-1.png",
+                "size": [
+                  640,
+                  360
+                ],
+                "decodedBytes": 921600,
+                "compressedBytes": 1746970,
+                "status": "ready",
+                "abandoned": false,
+                "leaseCount": 1,
+                "waiterCount": 0
+              },
+              {
+                "url": "/games/wizard/sprites/hall-handpainted-2.png",
+                "size": [
+                  640,
+                  360
+                ],
+                "decodedBytes": 921600,
+                "compressedBytes": 1662562,
+                "status": "ready",
+                "abandoned": false,
+                "leaseCount": 1,
+                "waiterCount": 0
+              },
+              {
+                "url": "/games/wizard/sprites/hall-handpainted-3.png",
+                "size": [
+                  640,
+                  360
+                ],
+                "decodedBytes": 921600,
+                "compressedBytes": 1672018,
+                "status": "ready",
+                "abandoned": false,
+                "leaseCount": 1,
+                "waiterCount": 0
+              },
+              {
+                "url": "/games/wizard/resources/runtime-v1-b8008031b4ebc8d976184f67691075bbde2caf82ba8361d75f82380def003df6/frames/f-122x181-9e799004bef23807fb6383391ea1f91df334d9d55dcf4658f30b59bdad3933d8.png",
+                "size": [
+                  122,
+                  181
+                ],
+                "decodedBytes": 88328,
+                "compressedBytes": 193171,
+                "status": "ready",
+                "abandoned": false,
+                "leaseCount": 1,
+                "waiterCount": 0
+              },
+              {
+                "url": "/games/wizard/resources/runtime-v1-b8008031b4ebc8d976184f67691075bbde2caf82ba8361d75f82380def003df6/frames/f-148x168-e4dbc757fa43a3128b62c7deb203c5e381027577460541864c0d420f28940b3f.png",
+                "size": [
+                  148,
+                  168
+                ],
+                "decodedBytes": 99456,
+                "compressedBytes": 183073,
+                "status": "ready",
+                "abandoned": false,
+                "leaseCount": 1,
+                "waiterCount": 0
+              },
+              {
+                "url": "/games/wizard/resources/runtime-v1-f43e4cc1d1cb282048e67110b5c577f519892af1691984354edc45e404c06b93/frames/f-395x273-5bc3169f05e150b579690bdd98cbac8486449dbd13b47580151fc4812c730313.png",
+                "size": [
+                  395,
+                  273
+                ],
+                "decodedBytes": 431340,
+                "compressedBytes": 856189,
+                "status": "ready",
+                "abandoned": false,
+                "leaseCount": 1,
+                "waiterCount": 0
+              },
+              {
+                "url": "/games/wizard/resources/runtime-v1-6d1691b94cce59b01c9b7ea786dc35a6897a3fb3075033b936d44af25ed8993c/frames/f-271x156-c929f88728b22f2f71001e618ff75dc09ecd0648f6c638881bfba6aa5ee27e32.png",
+                "size": [
+                  271,
+                  156
+                ],
+                "decodedBytes": 169104,
+                "compressedBytes": 341566,
+                "status": "ready",
+                "abandoned": false,
+                "leaseCount": 1,
+                "waiterCount": 0
+              }
+            ]
+          },
+          "transport": {
+            "destroyed": false,
+            "inputBytes": 0,
+            "peakInputBytes": 1926875,
+            "activeLoads": 0,
+            "peakActive": 2,
+            "queued": 0,
+            "receivedBytes": 3500079,
+            "overruns": 0,
+            "maxInputBytes": 2097152,
+            "maxConcurrent": 2
+          },
+          "metadata": {
+            "serializedBytes": 369406,
+            "estimatedHeapBytes": 2460220,
+            "peakEstimatedHeapBytes": 4210688,
+            "groupCount": 2,
+            "groups": [
+              "handpainted-wizard-8",
+              "handpainted-wizard-11"
+            ],
+            "stageCache": {
+              "limitBytes": 2097152,
+              "retainedBytes": 53240,
+              "constructingBytes": 0,
+              "peakBytes": 104398,
+              "evictions": 0,
+              "keys": [
+                "handpainted-spell-shatter/flight",
+                "handpainted-guardian-owl/form"
+              ]
+            },
+            "retainedOnlyWithin6MiB": true,
+            "estimate": "build-time structural estimates without cross-group sharing discounts; Chrome heap and track/helper overhead required separately"
+          },
+          "variantBytes": 0,
+          "faults": []
+        },
+        "canvas": {
+          "width": 992,
+          "height": 558,
+          "bytes": 2214144,
+          "budgetTier": "standard",
+          "requestedBudgetTier": "standard"
+        },
+        "variants": {
+          "bytes": 0,
+          "auxPeakBytes": 0
+        },
+        "cpuMs": 5.600000008940697,
+        "waitMs": 21.700000002980232
+      },
+      "status": "paused",
+      "errors": [
+        "Resource HTTP 503: /games/wizard/sprites/hall-handpainted-0.png"
+      ],
+      "sharedPool": {
+        "destroyed": false,
+        "imageBytes": 4634468,
+        "readyBytes": 4634468,
+        "pendingBytes": 0,
+        "coldBytes": 159840,
+        "leasedBytes": 4474628,
+        "responseBytes": 0,
+        "activeLoads": 0,
+        "leaseCount": 1,
+        "requestCount": 0,
+        "peakImageBytes": 4634468,
+        "peakResponseBytes": 1926875,
+        "maxBytes": 25165824,
+        "maxConcurrent": 2,
+        "maxResponseBytes": 2097152,
+        "images": [
+          {
+            "url": "/games/wizard/resources/runtime-v1-b8008031b4ebc8d976184f67691075bbde2caf82ba8361d75f82380def003df6/frames/f-120x180-43ebca656d96d1fbe77d6fd3339f38ea8c9677f511ec5ff6fab538aa209192d9.png",
+            "size": [
+              120,
+              180
+            ],
+            "decodedBytes": 86400,
+            "compressedBytes": 192145,
+            "status": "ready",
+            "abandoned": false,
+            "leaseCount": 0,
+            "waiterCount": 0
+          },
+          {
+            "url": "/games/wizard/resources/runtime-v1-b8008031b4ebc8d976184f67691075bbde2caf82ba8361d75f82380def003df6/frames/f-108x170-8a881d14a536972a0b30e09b4d06e15bc42a45c8afb5ac87d83c880a033edc23.png",
+            "size": [
+              108,
+              170
+            ],
+            "decodedBytes": 73440,
+            "compressedBytes": 163633,
+            "status": "ready",
+            "abandoned": false,
+            "leaseCount": 0,
+            "waiterCount": 0
+          },
+          {
+            "url": "/games/wizard/sprites/hall-handpainted-0.png",
+            "size": [
+              640,
+              360
+            ],
+            "decodedBytes": 921600,
+            "compressedBytes": 1734730,
+            "status": "ready",
+            "abandoned": false,
+            "leaseCount": 1,
+            "waiterCount": 0
+          },
+          {
+            "url": "/games/wizard/sprites/hall-handpainted-1.png",
+            "size": [
+              640,
+              360
+            ],
+            "decodedBytes": 921600,
+            "compressedBytes": 1746970,
+            "status": "ready",
+            "abandoned": false,
+            "leaseCount": 1,
+            "waiterCount": 0
+          },
+          {
+            "url": "/games/wizard/sprites/hall-handpainted-2.png",
+            "size": [
+              640,
+              360
+            ],
+            "decodedBytes": 921600,
+            "compressedBytes": 1662562,
+            "status": "ready",
+            "abandoned": false,
+            "leaseCount": 1,
+            "waiterCount": 0
+          },
+          {
+            "url": "/games/wizard/sprites/hall-handpainted-3.png",
+            "size": [
+              640,
+              360
+            ],
+            "decodedBytes": 921600,
+            "compressedBytes": 1672018,
+            "status": "ready",
+            "abandoned": false,
+            "leaseCount": 1,
+            "waiterCount": 0
+          },
+          {
+            "url": "/games/wizard/resources/runtime-v1-b8008031b4ebc8d976184f67691075bbde2caf82ba8361d75f82380def003df6/frames/f-122x181-9e799004bef23807fb6383391ea1f91df334d9d55dcf4658f30b59bdad3933d8.png",
+            "size": [
+              122,
+              181
+            ],
+            "decodedBytes": 88328,
+            "compressedBytes": 193171,
+            "status": "ready",
+            "abandoned": false,
+            "leaseCount": 1,
+            "waiterCount": 0
+          },
+          {
+            "url": "/games/wizard/resources/runtime-v1-b8008031b4ebc8d976184f67691075bbde2caf82ba8361d75f82380def003df6/frames/f-148x168-e4dbc757fa43a3128b62c7deb203c5e381027577460541864c0d420f28940b3f.png",
+            "size": [
+              148,
+              168
+            ],
+            "decodedBytes": 99456,
+            "compressedBytes": 183073,
+            "status": "ready",
+            "abandoned": false,
+            "leaseCount": 1,
+            "waiterCount": 0
+          },
+          {
+            "url": "/games/wizard/resources/runtime-v1-f43e4cc1d1cb282048e67110b5c577f519892af1691984354edc45e404c06b93/frames/f-395x273-5bc3169f05e150b579690bdd98cbac8486449dbd13b47580151fc4812c730313.png",
+            "size": [
+              395,
+              273
+            ],
+            "decodedBytes": 431340,
+            "compressedBytes": 856189,
+            "status": "ready",
+            "abandoned": false,
+            "leaseCount": 1,
+            "waiterCount": 0
+          },
+          {
+            "url": "/games/wizard/resources/runtime-v1-6d1691b94cce59b01c9b7ea786dc35a6897a3fb3075033b936d44af25ed8993c/frames/f-271x156-c929f88728b22f2f71001e618ff75dc09ecd0648f6c638881bfba6aa5ee27e32.png",
+            "size": [
+              271,
+              156
+            ],
+            "decodedBytes": 169104,
+            "compressedBytes": 341566,
+            "status": "ready",
+            "abandoned": false,
+            "leaseCount": 1,
+            "waiterCount": 0
+          }
+        ]
+      },
+      "canvas": {
+        "width": 992,
+        "height": 558,
+        "cssWidth": 992,
+        "cssHeight": 557
+      },
+      "names": [
+        "本机巫师甲",
+        "本机巫师乙"
+      ]
+    },
+    "screenshot": {
+      "width": 992,
+      "height": 558,
+      "sceneMs": 11590,
+      "mediaMs": 14540,
+      "identities": {
+        "a": {
+          "pos": [
+            3,
+            3
+          ],
+          "screen": [
+            138.66666666666669,
+            198
+          ],
+          "artStyle": "handpainted",
+          "sourceSize": [
+            512,
+            320
+          ]
+        },
+        "b": {
+          "pos": [
+            16.536,
+            0.792
+          ],
+          "screen": [
+            547.7546666666667,
+            255.408
+          ],
+          "artStyle": "handpainted",
+          "sourceSize": [
+            512,
+            320
+          ]
+        }
+      },
+      "background": [
+        {
+          "url": "/games/wizard/sprites/hall-handpainted-0.png",
+          "args": [
+            0,
+            0,
+            320,
+            180
+          ],
+          "smooth": true
+        },
+        {
+          "url": "/games/wizard/sprites/hall-handpainted-1.png",
+          "args": [
+            320,
+            0,
+            320,
+            180
+          ],
+          "smooth": true
+        },
+        {
+          "url": "/games/wizard/sprites/hall-handpainted-2.png",
+          "args": [
+            0,
+            180,
+            320,
+            180
+          ],
+          "smooth": true
+        },
+        {
+          "url": "/games/wizard/sprites/hall-handpainted-3.png",
+          "args": [
+            320,
+            180,
+            320,
+            180
+          ],
+          "smooth": true
+        }
+      ],
+      "guardians": [
+        {
+          "id": "owl",
+          "state": "form",
+          "castId": 11,
+          "artStyle": "handpainted"
+        }
+      ],
+      "file": "replay-canvas.png",
+      "sha256": "a09c28f518a9908ba914710d4e9fb3ac699a0c40ffeb07dd328c0c3ff633f63a"
+    },
+    "exited": {
+      "frames": 4,
+      "firstFrameMs": 102.5,
+      "position": {
+        "planRevision": 1,
+        "mediaMs": 14540,
+        "sceneMs": 11590,
+        "tailMs": 0,
+        "phase": "paused",
+        "pauseReason": null
+      },
+      "resources": {
+        "pending": false,
+        "ready": true,
+        "requested": {
+          "planRevision": 1,
+          "mediaMs": 14540,
+          "sceneMs": 11590,
+          "tailMs": 0,
+          "phase": "paused",
+          "pauseReason": null
+        },
+        "committed": {
+          "planRevision": 1,
+          "mediaMs": 14540,
+          "sceneMs": 11590,
+          "tailMs": 0,
+          "phase": "paused",
+          "pauseReason": null
+        }
+      },
+      "openingPhases": {
+        "playerCreation": {
+          "time": 623.6000000089407,
+          "wallMs": 1795858843191,
+          "usedJSHeapSize": 9387611
+        },
+        "trackCompleteBeforeAssets": {
+          "time": 654.7000000029802,
+          "wallMs": 1795858843222,
+          "usedJSHeapSize": 9387611
+        },
+        "firstMetadataFetch": {
+          "time": 654.9000000059605,
+          "wallMs": 1795858843222,
+          "usedJSHeapSize": 9387611
+        },
+        "firstImageFetch": {
+          "time": 669.9000000059605,
+          "wallMs": 1795858843237,
+          "usedJSHeapSize": 9387611
+        },
+        "firstCommittedFrame": {
+          "time": 726.2999999970198,
+          "wallMs": 1795858843294,
+          "usedJSHeapSize": 17604578
+        }
+      },
+      "debug": {
+        "fx": 0,
+        "captions": 0,
+        "damageTexts": 0,
+        "quality": "high",
+        "speed": "smart",
+        "visualTimeMs": 14540,
+        "holding": true,
+        "snapshotStorage": null,
+        "resource": {
+          "pending": false,
+          "ready": true,
+          "generation": 5,
+          "requested": {
+            "planRevision": 1,
+            "mediaMs": 14540,
+            "sceneMs": 11590,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "committed": {
+            "planRevision": 1,
+            "mediaMs": 14540,
+            "sceneMs": 11590,
+            "tailMs": 0,
+            "phase": "paused",
+            "pauseReason": null
+          },
+          "error": null
+        },
+        "residency": {
+          "destroyed": true,
+          "revision": 2,
+          "pool": {
+            "destroyed": false,
+            "imageBytes": 0,
+            "readyBytes": 0,
+            "pendingBytes": 0,
+            "coldBytes": 0,
+            "leasedBytes": 0,
+            "responseBytes": 0,
+            "activeLoads": 0,
+            "leaseCount": 0,
+            "requestCount": 0,
+            "peakImageBytes": 4634468,
+            "peakResponseBytes": 1926875,
+            "maxBytes": 25165824,
+            "maxConcurrent": 2,
+            "maxResponseBytes": 2097152,
+            "images": []
+          },
+          "transport": {
+            "destroyed": false,
+            "inputBytes": 0,
+            "peakInputBytes": 1926875,
+            "activeLoads": 0,
+            "peakActive": 2,
+            "queued": 0,
+            "receivedBytes": 3500079,
+            "overruns": 0,
+            "maxInputBytes": 2097152,
+            "maxConcurrent": 2
+          },
+          "metadata": {
+            "serializedBytes": 0,
+            "estimatedHeapBytes": 394628,
+            "peakEstimatedHeapBytes": 4210688,
+            "groupCount": 0,
+            "groups": [],
+            "stageCache": {
+              "limitBytes": 2097152,
+              "retainedBytes": 0,
+              "constructingBytes": 0,
+              "peakBytes": 104398,
+              "evictions": 0,
+              "keys": []
+            },
+            "retainedOnlyWithin6MiB": true,
+            "estimate": "build-time structural estimates without cross-group sharing discounts; Chrome heap and track/helper overhead required separately"
+          },
+          "variantBytes": 0,
+          "faults": []
+        },
+        "canvas": {
+          "width": 0,
+          "height": 0,
+          "bytes": 0,
+          "budgetTier": "standard",
+          "requestedBudgetTier": "standard"
+        },
+        "variants": {
+          "bytes": 0,
+          "auxPeakBytes": 0
+        },
+        "cpuMs": 5.600000008940697,
+        "waitMs": 21.700000002980232
+      },
+      "status": "destroyed",
+      "errors": [
+        "Resource HTTP 503: /games/wizard/sprites/hall-handpainted-0.png"
+      ],
+      "sharedPool": {
+        "destroyed": false,
+        "imageBytes": 0,
+        "readyBytes": 0,
+        "pendingBytes": 0,
+        "coldBytes": 0,
+        "leasedBytes": 0,
+        "responseBytes": 0,
+        "activeLoads": 0,
+        "leaseCount": 0,
+        "requestCount": 0,
+        "peakImageBytes": 4634468,
+        "peakResponseBytes": 1926875,
+        "maxBytes": 25165824,
+        "maxConcurrent": 2,
+        "maxResponseBytes": 2097152,
+        "images": []
+      },
+      "canvas": {
+        "width": 0,
+        "height": 0,
+        "cssWidth": 0,
+        "cssHeight": 0
+      },
+      "names": [
+        "本机巫师甲",
+        "本机巫师乙"
+      ]
+    },
+    "native": {
+      "scripts": [
+        "/wizard-engine.js",
+        "/games/wizard/visual.js",
+        "/games/wizard/resource-codec.js",
+        "/games/wizard/frame-residency.js",
+        "/games/wizard/bounded-transport.js",
+        "/games/wizard/resource-index.js",
+        "/games/wizard/stage-index.js",
+        "/games/wizard/handpainted-samples-index.js",
+        "/games/wizard/handpainted-expansion-index.js",
+        "/games/wizard/handpainted-completion-spells-index.js",
+        "/games/wizard/handpainted-completion-guardians-index.js",
+        "/games/wizard/handpainted-completion-presets-index.js",
+        "/games/wizard/streamed-assets.js",
+        "/games/wizard/assets.js",
+        "/games/wizard/snapshot-history.js",
+        "/games/wizard/presentation.js",
+        "/games/wizard/director.js",
+        "/games/wizard/render.js",
+        "/games/wizard/appearance-presets.js",
+        "/games/wizard/app.js"
+      ],
+      "oldGlobals": false,
+      "limits": {
+        "imageBytes": 25165824,
+        "variantBytes": 2097152,
+        "responseBytes": 2097152,
+        "auxiliaryJsBytes": 50331648,
+        "totalBytes": 201326592
+      },
+      "version": "runtime-v1-93908432f7a14b37bd97d0bcb4e58763a053456aa069a2137db3a40b0ac629c1",
+      "visibility": "visible",
+      "art": {
+        "controls": 0,
+        "resourceGroups": [
+          "handpainted-wizard-1",
+          "handpainted-guardian-deer",
+          "handpainted-spell-fireball",
+          "handpainted-spell-shield",
+          "handpainted-spell-blast",
+          "handpainted-spell-stun",
+          "handpainted-spell-frost",
+          "handpainted-spell-hellfire",
+          "handpainted-spell-cleave",
+          "handpainted-spell-petrify",
+          "handpainted-spell-dispel",
+          "handpainted-spell-disarm",
+          "handpainted-spell-tickle",
+          "handpainted-spell-impede",
+          "handpainted-spell-silence",
+          "handpainted-spell-dance",
+          "handpainted-spell-shatter",
+          "handpainted-spell-shadowblade",
+          "handpainted-spell-hang",
+          "handpainted-guardian-wolf",
+          "handpainted-guardian-fox",
+          "handpainted-guardian-owl",
+          "handpainted-guardian-hare",
+          "handpainted-guardian-otter",
+          "handpainted-wizard-2",
+          "handpainted-wizard-3",
+          "handpainted-wizard-4",
+          "handpainted-wizard-5",
+          "handpainted-wizard-6",
+          "handpainted-wizard-7",
+          "handpainted-wizard-8",
+          "handpainted-wizard-9",
+          "handpainted-wizard-10",
+          "handpainted-wizard-11",
+          "handpainted-wizard-12"
+        ],
+        "stageGroups": [
+          "handpainted-guardian-deer",
+          "handpainted-spell-fireball",
+          "handpainted-spell-shield",
+          "handpainted-spell-blast",
+          "handpainted-spell-stun",
+          "handpainted-spell-frost",
+          "handpainted-spell-hellfire",
+          "handpainted-spell-cleave",
+          "handpainted-spell-petrify",
+          "handpainted-spell-dispel",
+          "handpainted-spell-disarm",
+          "handpainted-spell-tickle",
+          "handpainted-spell-impede",
+          "handpainted-spell-silence",
+          "handpainted-spell-dance",
+          "handpainted-spell-shatter",
+          "handpainted-spell-shadowblade",
+          "handpainted-spell-hang",
+          "handpainted-guardian-wolf",
+          "handpainted-guardian-fox",
+          "handpainted-guardian-owl",
+          "handpainted-guardian-hare",
+          "handpainted-guardian-otter"
+        ],
+        "legacyEditor": "undefined",
+        "legacyRequests": []
+      },
+      "htmlSha256": "0b8cd899720e712571c0b942f3ec3b90f1a9a2d9a3d9bbc5d5d094c933149057",
+      "sha256": {
+        "/wizard-engine.js": "4380d1b0ee7f75d41b231115741e840a490a713de449571752c4b9008314efe1",
+        "/games/wizard/visual.js": "8016cb9504f8e12e6e7b5efcc4865d261c4540d576b05f3d3cc5a74b7f13bac0",
+        "/games/wizard/resource-codec.js": "f9138577b5d92a9fbb4887b3992016f03674604a9852b19613c4e3ed49a3cb12",
+        "/games/wizard/frame-residency.js": "7466bcccf4a90598abe42d3d46fb0c023698cb20b74bfb9b4b86ffdf2ff07630",
+        "/games/wizard/bounded-transport.js": "fccbdaf2920c8cbd35b308ebac633842f183e6be39ff783a9432e54cbb53d306",
+        "/games/wizard/resource-index.js": "cbd03a7bdeae5071422b3fc72a57cd9d30fc150249faa7403f6c0a69ee3e8ac3",
+        "/games/wizard/stage-index.js": "1c5f253640e4c83021179585f689873fa502beaf17f019ce40f2e5a128460ad4",
+        "/games/wizard/handpainted-samples-index.js": "bc4bd2e4f451880e7776941fcccc4eedf3b3bc92179bb98222e117b2bd452790",
+        "/games/wizard/handpainted-expansion-index.js": "e8dc9e566e0cc5cb951a82eb66b2a4f852e64784fc055663575aed60921314d8",
+        "/games/wizard/handpainted-completion-spells-index.js": "6e6066df0c13ee8582f150e745e8075371802fa534f6cc2ebe73a493a14cf44b",
+        "/games/wizard/handpainted-completion-guardians-index.js": "26faf8b8db0946c1fdf4ea74172d05dc9e8b602b284ef78c906fca0470bb5338",
+        "/games/wizard/handpainted-completion-presets-index.js": "eefc910dc5814b08766fe5dc5c2a2730b7f3d6dbf8ae65e6cfd5c2e8ca327105",
+        "/games/wizard/streamed-assets.js": "b9e630425eb507a34f9f5b05de2f0ea9d4b7c9d53c9624ae0249e9af3ba70295",
+        "/games/wizard/assets.js": "35f50c849429d6252ea1bfd989483b570062d5dc31325665ffcd5852c6771a47",
+        "/games/wizard/snapshot-history.js": "1b6d7dc9454f0c27468c16149abb0b7c610797de37d40d67c64a08d732bf1a99",
+        "/games/wizard/presentation.js": "98b588cb909d8fe69dbbc21e991e7c4e1111d6a9f2cf5c6450ac136c66956b78",
+        "/games/wizard/director.js": "8b831a7fc52c678f94d8c4f4096e94185c55ad8f9f7fc17c236f737f67e38b75",
+        "/games/wizard/render.js": "dcb967daf27b899c07b8be531c63118d850907621293100f5cad3bb3c1b07147",
+        "/games/wizard/appearance-presets.js": "7b519f8f01c8d4d9d1d87c968181239e854b81b1fc3bdb967453d85786c1eb7b",
+        "/games/wizard/app.js": "5a8d86fa7b2f8e97949794622ce76f72aa8e188bb869c3a43c8b65a3c7b196c2"
+      },
+      "apiFixtureTransport": "loopback-server",
+      "browserRouting": false,
+      "resourceRoutesSha256": "c7b3b5d2e5f87e2c67c75431ef61c4d06666e29cec175e05290b4d6432f32ffe"
+    }
+  }
+}

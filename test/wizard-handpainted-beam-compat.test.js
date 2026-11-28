@@ -69,8 +69,22 @@ for (const spell of ['stun', 'petrify', 'silence', 'hang', 'disarm']) {
   });
 }
 
-test('pixel beam keeps its original central strip and endpoint mapping', async () => {
+test('synthetic legacy beam keeps its original central strip and endpoint mapping', async () => {
   const h = playerHarness();
+  const url = '/fixture/legacy-beam.png';
+  const manifest = {
+    schemaVersion: 1, assetRevision: 'legacy-beam-fixture', sourceSize: [64, 64], rootAnchor: [32, 32], pixelsPerUnit: 1,
+    pages: [{ id: 'beam', url, size: [72, 70] }],
+    frames: { flight: { page: 'beam', rect: [4, 3, 64, 64], trim: [0, 0, 64, 64], sockets: {} } },
+    clips: { flight: { loop: false, frames: [{ id: 'flight', durationMs: 180 }] } },
+  };
+  const assets = h.sandbox.WizardAssets;
+  h.sandbox.WizardAssets = { ...assets, async prepare(...args) {
+    const selection = await assets.prepare(...args);
+    selection.spells.stun = { manifest };
+    selection.images.set(url, { image: { url, width: 72, height: 70 } });
+    return selection;
+  } };
   const replay = beamReplay('stun', 'a', 'a');
   const release = captureReplay(replay).events.find(event => event.type === 'release');
   let latest;
@@ -79,7 +93,8 @@ test('pixel beam keeps its original central strip and endpoint mapping', async (
   h.draws.length = 0;
   player.seek(release.stepTick + 1);
   const beam = latest.fx.find(effect => effect.type === 'beam');
-  const draw = h.draws.find(args => args[0].url === beam.motion.url && args[3] === 48 && args[4] === 24);
+  assert.equal(beam.motion.url, url);
+  const draw = h.draws.find(args => args[0].url === url && args[3] === 48 && args[4] === 24);
   assert.ok(draw);
   assert.deepEqual(draw.slice(1, 7), [beam.motion.rect[0] + 8, beam.motion.rect[1] + 20, 48, 24, 0, -9]);
   assert.equal(draw[7], Math.max(1, Math.hypot(beam.toScreen[0] - beam.fromScreen[0], beam.toScreen[1] - beam.fromScreen[1])));

@@ -30,8 +30,8 @@ test('every formal PNG independently reconstructs exact original RGBA, including
 });
 test('runtime build requires explicit outputRoot, writes reproducible independent output, refuses conflicting files and symlinks',async t=>{
  await assert.rejects(build(),/outputRoot/);const outputRoot=fs.mkdtempSync(path.join(os.tmpdir(),'wizard-runtime-build-'));t.after(()=>fs.rmSync(outputRoot,{recursive:true,force:true}));
- const group=approvedGroups().find(x=>x.id==='pixel-spell-stun'),first=await build({outputRoot,groups:[group]}),second=await build({outputRoot,groups:[group]});assert.deepEqual(first.index,second.index);assert.equal(first.files.length,second.files.length);
- const file=first.files.find(x=>x.endsWith(path.join('groups','pixel-spell-stun.json')));fs.writeFileSync(file,'unknown sentinel');await assert.rejects(build({outputRoot,groups:[group]}),/conflict/);assert.equal(fs.readFileSync(file,'utf8'),'unknown sentinel');
+ const group=approvedGroups().find(x=>x.id==='handpainted-spell-fireball'),first=await build({outputRoot,groups:[group]}),second=await build({outputRoot,groups:[group]});assert.deepEqual(first.index,second.index);assert.equal(first.files.length,second.files.length);
+ const file=first.files.find(x=>x.endsWith(path.join('groups','handpainted-spell-fireball.json')));fs.writeFileSync(file,'unknown sentinel');await assert.rejects(build({outputRoot,groups:[group]}),/conflict/);assert.equal(fs.readFileSync(file,'utf8'),'unknown sentinel');
  const target=path.join(outputRoot,'safe'),link=path.join(outputRoot,'junction');fs.mkdirSync(target);fs.symlinkSync(target,link,'junction');await assert.rejects(build({outputRoot:link,groups:[group]}),/Unsafe/);
  const duplicate=[group,group];await assert.rejects(build({outputRoot,groups:duplicate}),/duplicate/i);
 });
@@ -39,7 +39,7 @@ test('runtime build requires explicit outputRoot, writes reproducible independen
 test('runtime build records structural metadata bounds with every group and small index', async t => {
  const outputRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'wizard-metadata-bounds-'));
  t.after(() => fs.rmSync(outputRoot, { recursive: true, force: true }));
- const group = approvedGroups().find(g => g.id === 'pixel-spell-stun');
+ const group = approvedGroups().find(g => g.id === 'handpainted-spell-fireball');
  const { index } = await build({ outputRoot, groups: [group] });
  const written = JSON.parse(fs.readFileSync(path.join(outputRoot, index.version, 'index.json')));
  assert.deepEqual(written, index);
@@ -119,5 +119,5 @@ test('generated inventory covers every selected-version file and verifies all ar
  const listed=new Set(inventory.files.map(file=>file.name));for(const file of inventory.files){const bytes=fs.readFileSync(path.join(versionRoot,file.name));assert.equal(bytes.length,file.fileBytes,file.name);assert.equal(digest(bytes),file.sha256,file.name);}
  function walk(dir,relative=''){for(const name of fs.readdirSync(dir)){const rel=relative?relative+'/'+name:name,absolute=path.join(dir,name);if(fs.statSync(absolute).isDirectory())walk(absolute,rel);else assert.ok(listed.has(rel)||rel==='artifact-inventory.json',rel);}}walk(versionRoot);
  for(const group of report.sourceAudit)for(const page of group.pages){const bytes=fs.readFileSync(path.join(__dirname,'../games/wizard/public/sprites',path.basename(page.url.split('?')[0])));assert.equal(digest(bytes),page.pngSha256);}
- assert.equal(report.selectionExamples.length,2);for(const sample of report.selectionExamples){assert.equal(sample.decodedImagesCreated,0);assert.equal(sample.appearances.a.preset,1);assert.equal(sample.appearances.b.preset,2);assert.equal(sample.metadata.groupCount,15);assert.equal(sample.metadata.retainedOnlyWithin6MiB,sample.metadata.estimatedHeapBytes<=6291456);}
+ assert.equal(index.handpaintedOnly,true);assert.ok(Object.keys(index.groups).every(id=>id.startsWith("handpainted-")));
 });

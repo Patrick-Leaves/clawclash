@@ -1,10 +1,12 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {resourceIndex: artIndex, stageIndex, indexScripts, readResource} = require('./helpers/wizard-art-catalog');
+const {png} = require('./helpers/wizard-png');
 function api(){const p=path.join(__dirname,'../games/wizard/public/streamed-assets.js');assert.ok(fs.existsSync(p),'streamed assets must exist');return require(p);}
 const request={appearances:{a:{kind:'preset',preset:1,guardian:'deer'},b:{kind:'preset',preset:12,guardian:'wolf'}},spells:{a:['fireball','frost','shield','dispel','blast','guardian'],b:['fireball','frost','shield','dispel','blast','guardian']},artStyle:'handpainted'};
-function disk(){const urls=[];return {urls,async loadJson(spec){urls.push(spec.url);return JSON.parse(fs.readFileSync(path.join(__dirname,'../games/wizard/public/resources',spec.url.split('/resources/')[1]),'utf8'));}};}
+function disk(){const urls=[];return {urls,async loadJson(spec){urls.push(spec.url);return JSON.parse(readResource(spec.url));}};}
 test('prepare selects only two identities/equipped groups, decodes no PNG and frame handoff releases images before lease',async()=>{
- const a=api(),d=disk(),loaded=[];const s=await a.prepare({...request,resourceIndex:require('../games/wizard/public/resource-index')},{...d,loadImage:async spec=>{loaded.push(spec.url);return {width:spec.size[0],height:spec.size[1],close(){}};}});
+ const a=api(),d=disk(),loaded=[];const s=await a.prepare(indexed(),{...d,loadImage:async spec=>{loaded.push(spec.url);return image(spec);}});
  assert.equal(loaded.length,0);assert.equal(s.images.size,0);assert.equal(s.actors.b.preset,12);assert.ok(!d.urls.some(x=>x.includes('wizard-2.json')));
  const visual=require('../games/wizard/public/visual');const actor=s.actors.a.manifest;const clip=Object.keys(actor.clips)[0];
  const f={actors:{a:{motion:visual.sampleMotionFrame(actor,clip,0)},b:{motion:visual.sampleMotionFrame(s.actors.b.manifest,Object.keys(s.actors.b.manifest.clips)[0],0)}}};
@@ -23,12 +25,12 @@ const visual=require('../games/wizard/public/visual');
 function sample(s,t=0){return {actors:Object.fromEntries(['a','b'].map(seat=>[seat,s.actors[seat]?.manifest?{motion:visual.sampleMotionFrame(s.actors[seat].manifest,Object.keys(s.actors[seat].manifest.clips)[0],t)}:{}])),view:{game:{projectiles:[],guardians:[],zones:[]}},fx:[]};}
 const turn=()=>new Promise(r=>setImmediate(r));
 const image=spec=>({width:spec.size[0],height:spec.size[1],closed:0,close(){this.closed++;}});
-const indexed=()=>({...structuredClone(request),resourceIndex:require('../games/wizard/public/resource-index')});
+const indexed=()=>({...structuredClone(request),resourceIndex:artIndex});
 
 test('live lookahead warms the next pose without replacing the visible pose', async t => {
   const loads = [];
   const selection = await api().prepare(indexed(), {
-    ...disk(), stageIndex: require('../games/wizard/public/stage-index'),
+    ...disk(), stageIndex,
     loadImage: async spec => { loads.push(spec.url); return image(spec); },
   });
   t.after(() => selection.destroy());
@@ -54,12 +56,9 @@ test('live lookahead warms the next pose without replacing the visible pose', as
 
 test('live lookahead loads a guardian’s next pose from the current phase', async t => {
   const loads = [];
-  const stageIndex = require('../games/wizard/public/stage-index');
-  const { loadJson } = disk();
-  const pack = fs.readFileSync(path.join(__dirname, '../games/wizard/public/resources', stageIndex.pack));
   const selection = await api().prepare(indexed(), {
     stageIndex,
-    loadJson: spec => spec.offset == null ? loadJson(spec) : JSON.parse(pack.subarray(spec.offset, spec.offset + spec.fileBytes)),
+    ...disk(),
     loadImage: async spec => { loads.push(spec.url); return image(spec); },
   });
   t.after(() => selection.destroy());
@@ -127,26 +126,52 @@ test('last frame generation wins and destroy retains pending decode accounting u
  const f=sample(s);const manifest=s.actors.a.manifest;const first=f.actors.a.motion.url;const id=Object.keys(manifest.frames).find(id=>manifest.pages.find(p=>p.id===manifest.frames[id].page).url!==first);const page=manifest.pages.find(p=>p.id===manifest.frames[id].page);f.actors.a.motion={url:page.url};
  const pending=s.prepareFrame(f,{generation:7});const rejected=assert.rejects(pending,e=>e.name==='AbortError');await turn();assert.equal(s.images.size,0);s.destroy();assert.ok(s.snapshot().pool.pendingBytes>0);const outputs=late.map(done=>done());await rejected;await turn();assert.ok(outputs.every(out=>out.closed===1));assert.equal(s.snapshot().pool.imageBytes,0);assert.equal(s.snapshot().metadata.groupCount,0);
 });
-test('failed painted frame changes same identity metadata and returns resample before any image commit',async()=>{
- const a=api(),d=disk();let badUrl;const s=await a.prepare(indexed(),{...d,loadImage:async spec=>{if(spec.url===badUrl)throw Error('injected missing painted PNG');return image(spec);}});
- const old=sample(s);badUrl=old.actors.a.motion.url;const result=await s.prepareFrame(old,{generation:1});assert.equal(result.status,'resample');assert.equal(s.images.size,0);assert.equal(s.actors.a.preset,1);assert.equal(s.actors.a.manifest.audit.group,'pixel-wizard-1');assert.ok(s.handpainted.fallback.includes('wizard:1'));assert.ok(s.faults.length);
- assert.throws(()=>s.collectFrameImages(old),/missing image metadata/);const next=await s.prepareFrame(sample(s),{generation:2});assert.equal(next.status,'ready');s.commitFrame(next);assert.ok(s.images.size);s.destroy();
+test('a failed painted frame preserves identity metadata and can retry the same images', async t => {
+ const d = disk(); let badUrl;
+ const s = await api().prepare(indexed(), {...d, loadImage: async spec => {
+  if (spec.url === badUrl) throw Error('injected missing painted PNG');
+  return image(spec);
+ }});
+ t.after(() => s.destroy());
+ const frame = sample(s), manifest = s.actors.a.manifest, revision = s.revision;
+ badUrl = frame.actors.a.motion.url;
+ await assert.rejects(s.prepareFrame(frame, {generation: 1}), /injected missing painted PNG/);
+ assert.equal(s.images.size, 0);
+ assert.equal(s.actors.a.manifest, manifest);
+ assert.equal(s.revision, revision);
+ assert.ok(d.urls.every(url => !url.includes('/pixel-')));
+ badUrl = undefined;
+ assert.ok(s.commitFrame(await s.prepareFrame(frame, {generation: 2})));
+ assert.ok(s.images.has(frame.actors.a.motion.url));
 });
-test('pixel failure falls back to same identity small atlas then procedural without bypassing pool',async()=>{
- const a=api(),d=disk(),r=indexed();r.artStyle='pixel';const failed=new Set();const calls=[];const s=await a.prepare(r,{...d,loadImage:async spec=>{calls.push(spec.url);if(failed.has(spec.url))throw Error('missing identity image');return image(spec);}});
- failed.add(sample(s).actors.b.motion.url);let f=sample(s);assert.equal((await s.prepareFrame(f)).status,'resample');assert.equal(s.actors.b.preset,12);assert.match(s.actors.b.url,/wizard-12.png$/);
- failed.add(s.actors.b.url);f=sample(s);assert.equal((await s.prepareFrame(f)).status,'resample');assert.equal(s.actors.b.kind,'procedural');const ready=await s.prepareFrame(sample(s));s.commitFrame(ready);assert.ok(!s.images.has('/games/wizard/sprites/wizard-12.png'));s.destroy();
+test('one frame collects only its painted battlefield, actors, spell and beast images', async t => {
+ const s = await api().prepare(indexed(), {...disk(), loadImage: async spec => image(spec)});
+ t.after(() => s.destroy());
+ const frame = sample(s);
+ const flight = visual.sampleMotionFrame(s.spells.fireball.manifest, 'flight', 0);
+ const impact = visual.sampleMotionFrame(s.spells.fireball.manifest, 'impact', 0);
+ const beast = visual.sampleMotionFrame(s.guardians.deer.manifest, 'guard', 0);
+ frame.view.game.projectiles = [{spell: 'fireball', motion: flight}];
+ frame.view.game.guardians = [{guardianId: 'deer', motion: beast}];
+ frame.fx = [{type: 'spell-phase', spell: 'fireball', stage: 'impact', motion: impact}];
+ const expected = new Set([...visual.HANDPAINTED_HALL, flight.url, impact.url, beast.url,
+  ...Object.values(frame.actors).map(actor => actor.motion.url)]);
+ assert.deepEqual(new Set(s.collectFrameImages(frame).map(spec => spec.url)), expected);
+ assert.ok(s.commitFrame(await s.prepareFrame(frame)));
+ assert.deepEqual(new Set(s.images.keys()), expected);
 });
-test('collects scene/upload/nonmotion beast and exact whole compatibility fireball atlas, including motion-bearing pixel projectile',async()=>{
- const a=api(),d=disk(),r=indexed();r.artStyle='pixel';r.appearances.a={kind:'upload',spriteUrl:'/api/games/wizard/players/123/sprite?v=test',guardian:'deer'};
- const s=await a.prepare(r,{...d,loadImage:async spec=>image(spec)});const f=sample(s);const spell=s.spells.fireball.manifest;f.view.game.projectiles=[{spell:'fireball',motion:visual.sampleMotionFrame(spell,Object.keys(spell.clips)[0],0)}];f.view.game.guardians=[{guardianId:'deer'}];f.fx=[{type:'spell-phase',spell:'fireball',stage:'impact'}];
- const specs=s.collectFrameImages(f);assert.equal(specs.filter(x=>x.url.includes('hall-formal-')).length,4);const upload=specs.find(x=>x.url.includes('/api/'));assert.deepEqual(upload.size,[32,48]);assert.equal(upload.compressedBytes,372736);assert.ok(specs.some(x=>x.url.endsWith('guardian-deer.png')));assert.ok(specs.some(x=>x.url.endsWith('spell-fireball-formal.png')&&x.decodedBytes===512*64*4));assert.ok(specs.some(x=>x.url.endsWith('impact-fireball-formal.png')&&x.decodedBytes===576*96*4));
- const ready=await s.prepareFrame(f);s.commitFrame(ready);assert.ok(s.images.has(upload.url));assert.ok(s.snapshot().pool.imageBytes<=8388608);s.destroy();
-});
-test('metadata failure falls back visibly; unselected identity and unequipped spell are never requested',async()=>{
- const a=api(),d=disk(),json=async spec=>{if(spec.url.includes('handpainted-wizard-1.json'))throw Error('metadata unavailable');return d.loadJson(spec);};const r=indexed();r.spells.b=['stun','cleave','petrify','dance','shadowblade','guardian'];
- const s=await a.prepare(r,{loadJson:json,loadImage:async spec=>image(spec)});const book=require('../games/wizard/engine/spellbook').book(2);for(const ids of Object.values(r.spells))for(const level of [1,2,3])assert.equal(ids.filter(id=>book[id].level===level).length,2);
- assert.ok(s.handpainted.fallback.includes('wizard:1'));assert.ok(!d.urls.some(url=>/wizard-(?:2|3|4|5|6|7|8|9|10|11)\.json$/.test(url)));assert.ok(!d.urls.some(url=>url.includes('hellfire')));assert.equal(s.actors.b.preset,12);s.destroy();
+test('requests only selected painted identities and equipped spells', async t => {
+ const d = disk(), request = indexed();
+ request.spells.b = ['stun','cleave','petrify','dance','shadowblade','guardian'];
+ const s = await api().prepare(request, d);
+ t.after(() => s.destroy());
+ const book = require('../games/wizard/engine/spellbook').book(2);
+ for (const ids of Object.values(request.spells)) for (const level of [1,2,3]) {
+  assert.equal(ids.filter(id => book[id].level === level).length, 2);
+ }
+ assert.ok(d.urls.every(url => !/\/groups\/(?:pixel-|handpainted-wizard-(?:[2-9]|1[01])\.json|handpainted-spell-(?:hellfire|guardian)\.json)/.test(url)));
+ assert.equal(s.actors.b.preset, 12);
+ assert.equal(s.spells.guardian, undefined);
 });
 test('pool capacity failure stops instead of disguising fallback as successful handpainted',async()=>{
  const a=api(),s=await a.prepare(indexed(),{...disk(),poolOptions:{maxBytes:4},loadImage:async spec=>image(spec)});await assert.rejects(s.prepareFrame(sample(s)),/capacity/);assert.equal(s.faults.length,0);assert.equal(s.images.size,0);s.destroy();
@@ -154,7 +179,7 @@ test('pool capacity failure stops instead of disguising fallback as successful h
 test('shared pool and transport keep total ownership across selection switch, including cold cache',async()=>{
  const a=api(),transport=require('../games/wizard/public/bounded-transport').createTransport(),pool=require('../games/wizard/public/frame-residency').createPool({loadImage:async spec=>image(spec)});
  const first=await a.prepare(indexed(),{...disk(),pool,transport}),ready=await first.prepareFrame(sample(first));first.commitFrame(ready);first.destroy();assert.ok(pool.snapshot().coldBytes>0);
- const r=indexed();r.artStyle='pixel';const second=await a.prepare(r,{...disk(),pool,transport});second.commitFrame(await second.prepareFrame(sample(second)));assert.ok(pool.snapshot().imageBytes<=8388608);second.destroy();pool.destroy();transport.destroy();assert.equal(pool.snapshot().imageBytes,0);
+ const r=indexed();r.appearances.a.preset=2;const second=await a.prepare(r,{...disk(),pool,transport});second.commitFrame(await second.prepareFrame(sample(second)));assert.ok(pool.snapshot().imageBytes<=8388608);second.destroy();pool.destroy();transport.destroy();assert.equal(pool.snapshot().imageBytes,0);
 });
 
 const {createTransport}=require('../games/wizard/public/bounded-transport');
@@ -191,7 +216,7 @@ test('visible stage JSON preempts an unrelated speculative PNG at the shared inp
   assert.equal(await warm, false);
   assert.deepEqual(requests.map(job => job.url), ['/ahead', '/stage']);
 });
-const pngBytes=()=>new Uint8Array(fs.readFileSync(path.join(__dirname,'../games/wizard/public/sprites/wizard-01.png')));
+const pngBytes=()=>new Uint8Array(png(128, 48));
 function descriptor(bytes,id='/png'){return {url:id,size:[128,48],fileBytes:bytes.length,compressedBytes:bytes.length*3+65536};}
 test('opted-in runtime PNGs can use browser cache while retaining input validation', async t => {
   const bytes = pngBytes();
@@ -214,7 +239,7 @@ test('opted-in runtime PNGs can use browser cache while retaining input validati
   const spec = { ...descriptor(bytes, url), sha256, cacheValidatedPng: true };
   await transport.loadImage(spec);
   await transport.loadImage({ ...spec, cacheValidatedPng: false });
-  await transport.loadImage({ ...spec, url: '/games/wizard/sprites/wizard-01.png' });
+  await transport.loadImage({ ...spec, url: visual.HANDPAINTED_HALL[0] });
   await transport.loadImage({ ...spec, sha256: undefined });
   await transport.loadJson({ url: '/phase.json', fileBytes: 2, inputBound: 65542, cacheValidatedPng: true });
   corrupt = true;
@@ -224,11 +249,9 @@ test('opted-in runtime PNGs can use browser cache while retaining input validati
 });
 
 test('high-quality painted live selection marks versioned image requests without copying its manifest pages', async t => {
-  const base = require('../games/wizard/public/resource-index');
   const { resources } = require('../games/wizard/public/handpainted-completion-presets-index');
   const live = indexed();
   live.appearances.a.preset = 8;
-  live.resourceIndex = { ...base, groups: { ...base.groups, ...resources.groups } };
   const loaded = [];
   const selection = await api().prepare(live, {
     ...disk(), reusePaintedPng: true,
@@ -242,7 +265,7 @@ test('high-quality painted live selection marks versioned image requests without
   const painted = loaded.filter(spec => spec.url.includes(resources.version));
   assert.ok(painted.length > 0);
   assert.ok(painted.every(spec => spec.cacheValidatedPng === true));
-  assert.ok(loaded.filter(spec => !spec.url.includes(resources.version)).every(spec => !spec.cacheValidatedPng));
+  assert.ok(loaded.filter(spec => spec.url.includes('/sprites/')).every(spec => !spec.cacheValidatedPng));
 });
 
 test('transport globally gates JSON/PNG together to two concurrent requests and includes copies in 2MiB reservations',async()=>{
@@ -273,12 +296,11 @@ test('runtime decodes each selected person independently and preserves the full 
  const loader = path.join(__dirname, '../games/wizard/public/streamed-assets.js');
  vm.runInContext(fs.readFileSync(loader, 'utf8'), context, { filename: loader });
  const request = indexed();
- request.artStyle = 'pixel';
  const source = disk();
  const selection = await context.WizardStreamedAssets.prepare(request, source);
  try {
   for (const [seat, preset] of [['a', 1], ['b', 12]]) {
-   const packed = await source.loadJson(request.resourceIndex.groups['pixel-wizard-' + preset]);
+   const packed = await source.loadJson(request.resourceIndex.groups['handpainted-wizard-' + preset]);
    assert.deepEqual(selection.actors[seat].manifest, codec.decode(packed));
   }
   assert.equal(crossGroupCopies, 0);
@@ -290,7 +312,7 @@ test('browser entry with only small index selects new assets without any full ma
  const context=vm.createContext({AbortController,Map,Set,WeakMap,Uint8Array,DataView,TextDecoder,Blob,Response,crypto:globalThis.crypto,setTimeout,clearTimeout,
   fetch:async url=>{const filename=path.join(__dirname,'../games/wizard/public',url.startsWith('/games/wizard/resources/')?'resources/'+url.split('/resources/')[1]:'sprites/'+url.split('/sprites/')[1]);return new Response(fs.readFileSync(filename));},
   createImageBitmap:async blob=>{const bytes=new Uint8Array(await blob.arrayBuffer()),data=new DataView(bytes.buffer);return {width:data.getUint32(16),height:data.getUint32(20),close(){}};}});
- for(const name of ['visual','frame-residency','resource-codec','resource-index','bounded-transport','streamed-assets','assets'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../games/wizard/public',name+'.js'),'utf8'),context,{filename:name+'.js'});
+ for(const name of ['visual','frame-residency','resource-codec',...indexScripts,'bounded-transport','streamed-assets','assets'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../games/wizard/public',name+'.js'),'utf8'),context,{filename:name+'.js'});
  assert.equal(context.WizardMotion,undefined);assert.equal(context.WizardHandPainted,undefined);assert.equal(context.WizardSpellEffects,undefined);
  const s=await context.WizardAssets.prepare(structuredClone(request));assert.equal(s.images.size,0);assert.ok(s.actors.a.manifest);const f=sample(s),p=await s.prepareFrame(f);assert.equal(p.status,'ready');s.commitFrame(p);assert.ok(s.images.size>=6);assert.ok(s.snapshot().transport.peakActive<=2);s.destroy();await turn();assert.equal(s.snapshot().pool.imageBytes,0);
 });
@@ -298,25 +320,57 @@ test('plain assets explicit schema1 compatibility path remains independent from 
  const assets=require('../games/wizard/public/assets');let loaded=0;class Image{set src(url){if(!url)return;loaded++;this.width=url.includes('wizard')?128:640;this.height=url.includes('wizard')?48:360;queueMicrotask(()=>this.onerror?.());}}
  const s=await assets.prepare({motionManifest:require('../games/wizard/public/motion'),spells:{a:[],b:[]}}, {ImageCtor:Image,drawProbe(){}});assert.ok(loaded>0);assert.equal(s.prepareFrame,undefined);s.release();
 });
-test('metadata timeout falls back visibly, user cancellation does not become fallback',async()=>{
- const d=disk(),s=await api().prepare(indexed(),{loadJson:async spec=>{if(spec.url.includes('handpainted-wizard-1.json'))throw Object.assign(Error('metadata timed out'),{name:'AbortError'});return d.loadJson(spec);},loadImage:async spec=>image(spec)});assert.ok(s.handpainted.fallback.includes('wizard:1'));assert.ok(s.faults.some(f=>f.message.includes('timed out')));s.destroy();
- const control=new AbortController();control.abort();await assert.rejects(api().prepare(indexed(),{signal:control.signal,...disk(),loadImage:async spec=>image(spec)}),e=>e.name==='AbortError');
+test('metadata timeout and user cancellation reject without loading another identity', async () => {
+ const d = disk(), attempts = [];
+ await assert.rejects(api().prepare(indexed(), {loadJson: async spec => {
+  attempts.push(spec.url);
+  throw Object.assign(Error('metadata timed out'), {name: 'AbortError'});
+ }}), /metadata timed out/);
+ assert.equal(attempts.length, 1);
+ assert.match(attempts[0], /handpainted-wizard-1\.json$/);
+ const control = new AbortController();
+ control.abort();
+ await assert.rejects(api().prepare(indexed(), {signal: control.signal, ...d}), {name: 'AbortError'});
+ assert.deepEqual(d.urls, []);
 });
-test('image timeout returns resample but keeps late image charged, and next frame waits for confirmed cleanup',async()=>{
- let delayed,late,slowUrl;const s=await api().prepare(indexed(),{...disk(),timeoutMs:10,loadImage:spec=>{const out=image(spec);if(spec.url!==slowUrl)return Promise.resolve(out);late=out;return new Promise(r=>delayed=()=>r(out));}});const first=sample(s);slowUrl=first.actors.a.motion.url;
- const failed=await s.prepareFrame(first);assert.equal(failed.status,'resample');assert.ok(s.snapshot().pool.pendingBytes>0);const next=s.prepareFrame(sample(s));let settled=false;next.then(()=>settled=true);await turn();assert.equal(settled,false);delayed();const ready=await next;assert.equal(ready.status,'ready');assert.equal(late.closed,1);s.commitFrame(ready);s.destroy();await s.waitForIdle();assert.equal(s.snapshot().pool.imageBytes,0);
+test('painted image timeout keeps a late decode charged until retry can safely use the same image', async t => {
+ let delayed, late, slowUrl;
+ const s = await api().prepare(indexed(), {...disk(), timeoutMs: 10, loadImage(spec) {
+  const out = image(spec);
+  if (spec.url !== slowUrl) return Promise.resolve(out);
+  late = out;
+  return new Promise(resolve => { delayed = () => resolve(out); });
+ }});
+ t.after(() => { delayed?.(); s.destroy(); });
+ const frame = sample(s);
+ slowUrl = frame.actors.a.motion.url;
+ await assert.rejects(s.prepareFrame(frame), /timeout/);
+ assert.ok(s.snapshot().pool.pendingBytes > 0);
+ slowUrl = undefined;
+ let settled = false;
+ const retry = s.prepareFrame(frame).finally(() => { settled = true; });
+ retry.catch(() => {});
+ await turn();
+ assert.equal(settled, false);
+ delayed();
+ assert.ok(s.commitFrame(await retry));
+ assert.equal(late.closed, 1);
+ s.destroy();
+ await s.waitForIdle();
+ assert.equal(s.snapshot().pool.imageBytes, 0);
 });
-test('scene failure walks explicit counted formal/horizontal/legacy/procedural fallback; fireball formal falls back to counted hd atlas',async()=>{
- const failed=new Set(['/games/wizard/sprites/hall-formal-back.png','/games/wizard/sprites/hall-horizontal-back.png','/games/wizard/sprites/hall-back.png']);
- const r=indexed();r.artStyle='pixel';const s=await api().prepare(r,{...disk(),loadImage:async spec=>{if(failed.has(spec.url))throw Error('static asset missing');return image(spec);}});
- for(const mode of ['horizontal','legacy','procedural']){const result=await s.prepareFrame(sample(s));assert.equal(result.status,'resample');assert.equal(s.assetMode.scene,mode);await s.waitForIdle();}
- const f=sample(s);f.view.game.projectiles=[{spell:'fireball'}];failed.add('/games/wizard/sprites/spell-fireball-formal.png');assert.equal((await s.prepareFrame(f)).status,'resample');assert.equal(s.assetMode.fireball,'hd');await s.waitForIdle();const p=await s.prepareFrame(f);s.commitFrame(p);assert.ok(s.images.has('/games/wizard/sprites/spell-fireball-hd.png'));s.destroy();
-});
-test('historical uploaded 128x48 sheet keeps its own first-cell identity after bounded header discovery',async()=>{
- const r=indexed();r.appearances.a={kind:'upload',spriteUrl:'/api/games/wizard/players/123/sprite?v=old'};const sizes=[];
- const s=await api().prepare(r,{...disk(),loadImage:async spec=>{if(spec.url.includes('/api/')){sizes.push(spec.size);if(spec.size[0]!==128)throw Object.assign(Error('PNG dimensions differ before decode'),{imageSize:[128,48]});}return image(spec);}});
- assert.equal((await s.prepareFrame(sample(s))).status,'resample');assert.equal(s.actors.a.kind,'single');assert.equal(s.actors.a.url,r.appearances.a.spriteUrl);assert.deepEqual(s.actors.a.sourceSize,[32,48]);assert.deepEqual(s.actors.a.descriptor.size,[128,48]);
- const prepared=await s.prepareFrame(sample(s));s.commitFrame(prepared);assert.ok(s.images.has(r.appearances.a.spriteUrl));assert.deepEqual(sizes,[[32,48],[128,48]]);s.destroy();
+test('a missing painted hall tile stops preparation before changing the scene', async t => {
+ const attempts = [];
+ const s = await api().prepare(indexed(), {...disk(), loadImage: async spec => {
+  attempts.push(spec.url);
+  if (spec.url === visual.HANDPAINTED_HALL[0]) throw Error('painted hall tile missing');
+  return image(spec);
+ }});
+ t.after(() => s.destroy());
+ await assert.rejects(s.prepareFrame(sample(s)), /painted hall tile missing/);
+ assert.equal(s.assetMode.scene, 'handpainted');
+ assert.equal(s.images.size, 0);
+ assert.ok(attempts.filter(url => url.includes('/sprites/')).every(url => visual.HANDPAINTED_HALL.includes(url)));
 });
 test('streamed default budget tier matches historical standard and explicit compact remains independent of quality',async()=>{
  const first=await api().prepare(indexed(),{...disk(),loadImage:async spec=>image(spec)});assert.equal(first.budgetTier,'standard');first.destroy();const second=await api().prepare({...indexed(),quality:'high',budgetTier:'compact'},{...disk(),loadImage:async spec=>image(spec)});assert.equal(second.budgetTier,'compact');assert.equal(second.runtimeQuality,'high');second.destroy();
@@ -385,106 +439,6 @@ for (const phase of ['candidate', 'committed']) {
  });
 }
 
-async function fallbackFixture() {
- const d = disk();
- const started = Promise.withResolvers();
- const gate = Promise.withResolvers();
- let badUrl, failed = false;
- const s = await api().prepare(indexed(), {
-  loadJson: async (spec, { signal }) => {
-   if (spec.url.includes('/groups/pixel-wizard-1.json')) {
-    started.resolve(signal);
-    await gate.promise;
-   }
-   return d.loadJson(spec);
-  },
-  loadImage: async spec => {
-   if (spec.url === badUrl && !failed) {
-    failed = true;
-    throw Error('painted image failed');
-   }
-   return image(spec);
-  },
- });
- badUrl = sample(s).actors.a.motion.url;
- return { s, started: started.promise, finish: gate.resolve };
-}
-
-test('review I2 cancel during asynchronous fallback leaves identity metadata and revision unchanged', async () => {
- const { s, started, finish } = await fallbackFixture();
- const { revision } = s;
- const manifest = s.actors.a.manifest;
- const before = s.snapshot().metadata;
- const pending = s.prepareFrame(sample(s), { generation: 1 });
- pending.catch(() => {});
- try {
-  const groupSignal = await started;
-  s.cancel(1);
-  finish();
-  await assert.rejects(pending, { name: 'AbortError' });
-  assert.equal(groupSignal.aborted, true);
-  assert.ok(s.actors.a.manifest === manifest);
-  assert.equal(s.revision, revision);
-  assert.equal(s.faults.length, 0);
-  const after = s.snapshot().metadata;
-  assert.deepEqual(after.groups, before.groups);
-  assert.equal(after.serializedBytes, before.serializedBytes);
-  assert.equal(after.estimatedHeapBytes, before.estimatedHeapBytes);
- } finally {
-  finish();
-  await pending.catch(() => {});
-  s.destroy();
- }
-});
-
-test('review I2 fallback stages metadata privately and a newer prepared frame owns the only commit', async () => {
- const { s, started, finish } = await fallbackFixture();
- const { revision } = s;
- const manifest = s.actors.a.manifest;
- const pending = s.prepareFrame(sample(s), { generation: 'old' });
- pending.catch(() => {});
- try {
-  await started;
-  assert.ok(s.actors.a.manifest === manifest);
-  assert.equal(s.revision, revision);
-  const next = await s.prepareFrame(sample(s), { generation: 'new' });
-  assert.equal(next.status, 'ready');
-  assert.equal(s.commitFrame(next), true);
-  finish();
-  await assert.rejects(pending, { name: 'AbortError' });
-  assert.ok(s.actors.a.manifest === manifest);
-  assert.equal(s.revision, revision);
-  assert.ok(s.images.size > 0);
-  assert.equal(s.snapshot().pool.leaseCount, 1);
- } finally {
-  finish();
-  await pending.catch(() => {});
-  s.destroy();
- }
-});
-
-test('review I2 caller abort also cancels fallback group transport and rejects instead of resample', async () => {
- const { s, started, finish } = await fallbackFixture();
- const control = new AbortController();
- const { revision } = s;
- const manifest = s.actors.a.manifest;
- const pending = s.prepareFrame(sample(s), { generation: 3, signal: control.signal });
- pending.catch(() => {});
- try {
-  const groupSignal = await started;
-  control.abort();
-  finish();
-  await assert.rejects(pending, { name: 'AbortError' });
-  assert.equal(groupSignal.aborted, true);
-  assert.ok(s.actors.a.manifest === manifest);
-  assert.equal(s.revision, revision);
- } finally {
-  finish();
-  await pending.catch(() => {});
-  s.destroy();
- }
-});
-
 function sharedTransportFixture(fetchOverride) {
  const publicDir = path.join(__dirname, '../games/wizard/public');
  const transport = createTransport({
@@ -503,44 +457,19 @@ function sharedTransportFixture(fetchOverride) {
  return { transport, pool };
 }
 
-test('review I3 shared transport 404 triggers same identity fallback', async () => {
+test('shared transport identifies the painted PNG that failed and can retry it', async () => {
  let missing;
- const { transport, pool } = sharedTransportFixture(url => url === missing ? new Response(null, { status: 404 }) : null);
- const selection = await api().prepare(indexed(), { ...disk(), pool, transport });
+ const {transport, pool} = sharedTransportFixture(url => url === missing ? new Response(null, {status: 404}) : null);
+ const selection = await api().prepare(indexed(), {...disk(), pool, transport});
  try {
   const frame = sample(selection);
   missing = frame.actors.a.motion.url;
-  const result = await selection.prepareFrame(frame);
-  assert.equal(result.status, 'resample');
-  assert.equal(selection.actors.a.preset, 1);
-  assert.equal(selection.actors.a.manifest.audit.group, 'pixel-wizard-1');
-  assert.match(selection.faults[0].message, /Resource HTTP 404/);
-  assert.ok(selection.commitFrame(await selection.prepareFrame(sample(selection))));
+  await assert.rejects(selection.prepareFrame(frame), {message: /HTTP 404/, resourceUrl: missing});
+  assert.equal(selection.actors.a.manifest.audit.group, 'handpainted-wizard-1');
+  missing = undefined;
+  assert.ok(selection.commitFrame(await selection.prepareFrame(frame)));
  } finally {
-  selection.destroy();
-  pool.destroy();
-  transport.destroy();
- }
-});
-
-test('review I3 shared transport preserves historical 128px upload identity after resampling', async () => {
- const request = indexed();
- const uploadUrl = '/api/games/wizard/players/123/sprite?v=old';
- request.appearances.a = {kind: 'upload', spriteUrl: uploadUrl, guardian: 'deer'};
- const { transport, pool } = sharedTransportFixture(url => url === uploadUrl ? new Response(pngBytes()) : null);
- const selection = await api().prepare(request, { ...disk(), pool, transport });
- try {
-  const result = await selection.prepareFrame(sample(selection));
-  assert.equal(result.status, 'resample');
-  assert.equal(selection.actors.a.url, uploadUrl);
-  assert.deepEqual(selection.actors.a.descriptor.size, [128, 48]);
-  assert.deepEqual(selection.actors.a.sourceSize, [32, 48]);
-  assert.ok(selection.commitFrame(await selection.prepareFrame(sample(selection))));
-  assert.equal(selection.images.get(uploadUrl).width, 128);
- } finally {
-  selection.destroy();
-  pool.destroy();
-  transport.destroy();
+  selection.destroy(); pool.destroy(); transport.destroy();
  }
 });
 
@@ -571,7 +500,6 @@ test('metadata bounds are read from the index without scanning the retained reso
  for (const spec of Object.values(resourceIndex.groups)) {
   spec.metadataBounds = { retainedBytes: 50000, constructionBytes: 200000 };
  }
- resourceIndex.groups['pixel-wizard-1'].metadataBounds = { retainedBytes: 70000, constructionBytes: 300000 };
  let indexReads = 0, failedUrl;
  Object.defineProperty(resourceIndex, 'diagnosticProbe', {
   enumerable: true,
@@ -587,17 +515,15 @@ test('metadata bounds are read from the index without scanning the retained reso
  try {
   const before = selection.snapshot().metadata;
   assert.equal(indexReads, 0);
-  assert.equal(before.groupCount, 10);
-  assert.ok(before.estimatedHeapBytes >= 8192 + 10 * (50000 + 2048));
+  assert.equal(before.groupCount, 9);
+  assert.ok(before.estimatedHeapBytes >= 8192 + 9 * (50000 + 2048));
   const frame = sample(selection);
   failedUrl = frame.actors.a.motion.url;
-  assert.equal((await selection.prepareFrame(frame)).status, 'resample');
+  await assert.rejects(selection.prepareFrame(frame), /missing painted frame/);
   const after = selection.snapshot().metadata;
-  assert.ok(after.estimatedHeapBytes - before.estimatedHeapBytes >= 20000);
-  assert.ok(after.estimatedHeapBytes - before.estimatedHeapBytes < 22000); // plus the retained fault record
-  assert.equal(after.serializedBytes - before.serializedBytes,
-   resourceIndex.groups['pixel-wizard-1'].fileBytes - resourceIndex.groups['handpainted-wizard-1'].fileBytes);
-  assert.ok(after.peakEstimatedHeapBytes >= before.estimatedHeapBytes + 300000);
+  assert.equal(after.serializedBytes, before.serializedBytes);
+  assert.equal(after.estimatedHeapBytes, before.estimatedHeapBytes);
+  assert.ok(after.peakEstimatedHeapBytes >= before.estimatedHeapBytes);
   assert.deepEqual(selection.snapshot().metadata, after);
   selection.destroy();
   const released = selection.snapshot().metadata;
@@ -625,7 +551,7 @@ test('metadata diagnostics keep the budget unverified when the index has no gene
  }
 });
 
-test('missing construction bounds leave the high-water estimate unknown even after a known fallback', async () => {
+test('missing construction bounds leave the high-water estimate unknown after a failed frame', async () => {
  const request = indexed();
  request.resourceIndex = structuredClone(request.resourceIndex);
  request.resourceIndex.metadataBounds = { version: 1, indexBytes: 8192, groupStateBytes: 2048 };
@@ -647,7 +573,7 @@ test('missing construction bounds leave the high-water estimate unknown even aft
   assert.equal(before.peakEstimatedHeapBytes, null);
   const frame = sample(selection);
   failedUrl = frame.actors.a.motion.url;
-  assert.equal((await selection.prepareFrame(frame)).status, 'resample');
+  await assert.rejects(selection.prepareFrame(frame), /missing painted frame/);
   assert.ok(selection.snapshot().metadata.estimatedHeapBytes > 0);
   assert.equal(selection.snapshot().metadata.peakEstimatedHeapBytes, null);
  } finally {

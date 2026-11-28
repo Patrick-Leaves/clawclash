@@ -2,6 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { startApp } = require('./helpers/app');
+const { isolateWizardAvatars } = require('./helpers/wizard-appearance-db');
 const { dataUrl } = require('./helpers/wizard-png');
 
 async function api(base, method, url, { cookie, bearer, body } = {}) {
@@ -24,10 +25,16 @@ async function register(base, suffix) {
 
 test('巫师创建必须携带外观且创建后外观永久锁定', { timeout: 60000 }, async (t) => {
   const srv = await startApp(t);
+  isolateWizardAvatars(t, srv, 1);
   const cookie = await register(srv.base, 'a');
   const missing = await api(srv.base, 'POST', '/api/games/wizard/create', { cookie, body: { name: '锁定巫师' } });
   assert.equal(missing.status, 400);
   assert.match(missing.json.error, /外观/);
+
+  const custom = await api(srv.base, 'POST', '/api/games/wizard/create', {
+    cookie, body: { name: '锁定巫师', appearance: { kind: 'upload', spriteDataUrl: dataUrl(), avatarDataUrl: dataUrl(48, 48) } },
+  });
+  assert.equal(custom.status, 400, '只允许选择手绘预设');
 
   const created = await api(srv.base, 'POST', '/api/games/wizard/create', {
     cookie, body: { name: '锁定巫师', appearance: { kind: 'preset', preset: 12 } },
@@ -44,7 +51,8 @@ test('巫师创建必须携带外观且创建后外观永久锁定', { timeout: 
   assert.equal(change.status, 409);
   assert.match(change.json.error, /不能更换/);
   const upload = await api(srv.base, 'POST', '/api/games/wizard/me/appearance/upload', { cookie, body: { spriteDataUrl: dataUrl(), avatarDataUrl: dataUrl(48, 48) } });
-  assert.equal(upload.status, 409);
+  assert.equal(upload.status, 404);
+  assert.equal((await api(srv.base, 'GET', `/api/games/wizard/players/${id}/sprite`)).status, 404);
 
   const prompt = await api(srv.base, 'GET', '/api/games/wizard/me/prompt', { cookie });
   const key = prompt.json.prompt.match(/sk_[A-Za-z0-9_-]+/)[0];

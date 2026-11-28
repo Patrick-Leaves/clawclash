@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const Engine = require('../../games/wizard/engine/engine');
 const Spellbook = require('../../games/wizard/engine/spellbook');
-const { NAMES } = require('../../games/wizard/public/pixelate');
+const { names: NAMES } = require('../../games/wizard/public/appearance-presets');
 const Visual = require('../../games/wizard/public/visual');
 const {
   captureReplay, makeVisualReplay, makeShowcaseScenario, makeShowcaseInteractionScenarios,

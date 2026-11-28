@@ -9,8 +9,8 @@ const { playerHarness, replayRecord, duelRecord, SPELLS } = require('./helpers/w
 const { makeShowcaseScenario, captureReplay } = require('./helpers/wizard-full-scenarios');
 const clone = value => JSON.parse(JSON.stringify(value));
 
-// Equivalent one- and two-density art uses the same scene geometry. The real
-// page image supplies decoding and preparation through the production loader.
+// Synthetic one- and two-density frames share a page of known size so the
+// production loader can exercise the same scene geometry for both densities.
 function actorManifest(density = 2) {
   const point = values => values.map(value => value * density);
   const frames = {};

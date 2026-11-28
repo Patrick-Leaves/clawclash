@@ -4,7 +4,7 @@
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const { randomBytes } = require('node:crypto');
-const { NAMES } = require('../../games/wizard/public/pixelate');
+const { names: NAMES } = require('../../games/wizard/public/appearance-presets');
 const { book } = require('../../games/wizard/engine/spellbook');
 const { makeScenes, liveProfiles, guardians } = require('./scenes.cjs');
 
@@ -101,14 +101,11 @@ function landing(current) {
   const source = current?.group === 'live' ? '/g/wizard?qaLive=' + current.id + '#play' : '/g/wizard#leaderboard';
   const instructions = current?.watch ?? '按咒语、外观或守护兽选一段回放。也可以按外观和阵容选择键盘试玩。';
   const run = current?.playerId
-    ? `(await element('#wzRpArtStyle')).value = 'handpainted';
-      (await element('[data-lb-detail="${current.playerId}"]')).click();
+    ? `(await element('[data-lb-detail="${current.playerId}"]')).click();
       (await element('[data-wz-public-replay="${current.matchId}"]')).click();
       await element('#wzRpMarks [data-wz-event]');
       (await element('[data-wz-speed="1"]')).click();`
-    : `const style = await element('#wzPlayArtStyle');
-      style.value = 'handpainted';
-      style.dispatchEvent(new Event('change'));`;
+    : '';
   return `<!doctype html>
 <html lang="zh-CN">
 <head>

@@ -3,6 +3,36 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
+function compatibilityImageSizes({ WizardVisual, WizardMotion, WizardSpellEffects }) {
+  // The canvas double checks geometry and image ownership without retired bitmap files.
+  const sizes = new Map();
+  const { scene, wizard, fireball } = WizardVisual.formalManifest();
+  for (const item of [...Object.values(scene), ...Object.values(fireball)]) {
+    sizes.set(item.url, [item.width, item.height]);
+    sizes.set(item.fallback, [item.width, item.height]);
+  }
+  for (const item of wizard) {
+    sizes.set(item.url, [item.width, item.height]);
+    sizes.set(item.fallback, [256, 96]);
+    sizes.set(item.legacyFallback, [128, 48]);
+  }
+  for (const id of Object.keys(WizardMotion.guardians)) {
+    sizes.set(WizardVisual.asset('guardian', id).legacy, [144, 32]);
+  }
+  const manifests = [WizardMotion.presets, WizardMotion.guardians, WizardSpellEffects.spells];
+  for (const group of manifests) for (const manifest of Object.values(group)) {
+    for (const page of manifest.pages) sizes.set(page.url, page.size);
+  }
+  return sizes;
+}
+
+function paintedImageSize(url) {
+  const match = /^\/games\/wizard\/sprites\/([\w-]+\.png)(?:\?.*)?$/.exec(url);
+  if (!match) throw new Error('Unexpected test image URL');
+  const data = fs.readFileSync(path.join(__dirname, '../../games/wizard/public/sprites', match[1]));
+  return [data.readUInt32BE(16), data.readUInt32BE(20)];
+}
+
 function playerHarness(options = {}) {
   const draws = [], transforms = [], paths = [], requests = [], errors = [], pendingImages = [], canvases = [], pixelReads = [], selections = [];
   const eventReads = { all: 0, window: 0 };
@@ -32,10 +62,9 @@ function playerHarness(options = {}) {
       const finish = () => {
         try {
           if (options.fail && options.fail(url)) throw new Error('Missing test image');
-          const local = path.join(__dirname, '../../games/wizard/public/sprites', url.split('/').pop().split('?')[0]);
-          const data = fs.readFileSync(local);
-          this.width = this.naturalWidth = data.readUInt32BE(16);
-          this.height = this.naturalHeight = data.readUInt32BE(20);
+          const [width, height] = imageSizes.get(url) || paintedImageSize(url);
+          this.width = this.naturalWidth = width;
+          this.height = this.naturalHeight = height;
           this.onload?.();
         } catch { this.onerror?.(); }
       };
@@ -55,6 +84,7 @@ function playerHarness(options = {}) {
   for (const source of sources) {
     vm.runInContext(fs.readFileSync(path.join(__dirname, '../../games/wizard', source + '.js'), 'utf8'), sandbox, { filename: source + '.js' });
   }
+  const imageSizes = compatibilityImageSizes(sandbox);
   const assets = sandbox.WizardAssets;
   sandbox.WizardAssets = { ...assets, async prepare(...args) { const selection = await assets.prepare(...args); selections.push(selection); return selection; } };
   const presentation = sandbox.WizardPresentation;

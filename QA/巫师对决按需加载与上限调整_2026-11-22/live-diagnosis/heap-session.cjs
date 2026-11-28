@@ -9,7 +9,7 @@ const { gzipSync } = require('node:zlib');
 const { chromium } = require(process.env.WIZARD_PLAYWRIGHT || 'C:/Users/Patri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const completion = process.argv.includes('--completion-full-art');
 const completionDir = '../../巫师对决全量手绘_2026-11-26/';
-const { startApp, openBrowserImageCache, install, openPage, setDenseOpponent, snapshotLive, verifyRelease, report, liveActions, liveSpells, liveOpponentSpells } =
+const { startApp, openBrowserImageCache, install, openPage, setDenseOpponent, snapshotLive, verifyRelease, report, selectArtStyle, liveActions, liveSpells, liveOpponentSpells } =
   require('../../巫师对决资源返修_2026-11-17/chrome-streamed-player.cjs');
 const { attachLiveFixture } = require('./fixture.cjs');
 
@@ -83,7 +83,7 @@ async function prepareGame(page, style) {
   await page.locator('[data-navkey="wzplay"]').click();
   await page.locator('#wzOppSel option[value="qa-dense"]').waitFor({ state: 'attached' });
   await page.locator('#wzOppSel').selectOption('qa-dense');
-  await page.locator('#wzPlayArtStyle').selectOption(style);
+  await selectArtStyle(page, 'live', style);
   await page.evaluate(() => document.activeElement?.blur());
 }
 
@@ -205,6 +205,7 @@ async function runStyle(browser, service, style, row) {
       assert.deepEqual(row.errors, []);
       assert.deepEqual(row.consoleErrors, []);
       assert.deepEqual(row.requestFailures.filter(f => f.error !== 'net::ERR_ABORTED'), []);
+      if (row.native.art) assert.deepEqual(row.native.art.legacyRequests, []);
       assert.equal(await page.evaluate(() => performance.getEntriesByType('navigation').length), 1);
     } finally {
       stopped = true;

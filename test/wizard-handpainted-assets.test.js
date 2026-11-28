@@ -24,7 +24,9 @@ function fixture() {
   };
 }
 function images(request, fail = () => false) {
-  const sizes = new Map();
+  const formal = require('../games/wizard/public/visual').formalManifest();
+  const sizes = new Map([...formal.wizard, ...Object.values(formal.scene), ...Object.values(formal.fireball)]
+    .map(({ url, width, height }) => [url, [width, height]]));
   for (const collection of [request.handpaintedManifest, request.motionManifest, request.spellEffects]) {
     for (const group of ['presets', 'guardians', 'spells']) for (const m of Object.values(collection?.[group] || {})) {
       for (const page of m.pages) sizes.set(page.url, page.size);

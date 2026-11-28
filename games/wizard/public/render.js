@@ -382,7 +382,7 @@
     const wizardChannel = (value) => WIZARD_ASSET_CHANNELS.has(value) ? value : 'hd';
     const fireballChannel = (value) => FIREBALL_ASSET_CHANNELS.has(value) ? value : 'hd';
     return Object.freeze({
-      scene: raw.scene === 'formal' ? 'formal' : 'horizontal',
+      scene: ['formal', 'handpainted'].includes(raw.scene) ? raw.scene : 'horizontal',
       wizard: Object.freeze({
         left: wizardChannel(rawWizard.left),
         right: wizardChannel(rawWizard.right),
@@ -869,6 +869,18 @@
   // 加载失败：用 32 色 fillRect 画一份简化大厅——夜空色带、铺到画面四边的地面、
   // 舞台台面与两条前缘 8px 石台侧面，保证「地板不悬在黑里」。
   function drawHallBackdrop(ctx, assetMode) {
+    if (assetMode === 'handpainted') {
+      const tiles = visual.HANDPAINTED_HALL.map(imageFor);
+      if (!tiles.every(Boolean)) throw Error('Hand-painted battlefield is unavailable');
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      const width = RAW_W / 2, height = RAW_H / 2;
+      for (const [i, tile] of tiles.entries()) {
+        ctx.drawImage(tile.image, (i % 2) * width, Math.floor(i / 2) * height, width, height);
+      }
+      ctx.restore();
+      return assetMode;
+    }
     if (assetMode === 'formal' && visual && typeof visual.formalManifest === 'function') {
       const scene = visual.formalManifest().scene;
       const layers = Object.values(scene).map((item) => imageFor(item.url));
@@ -969,7 +981,7 @@
   }
   function drawHall(ctx, time, quality, assetMode) {
     const mode = drawHallBackdrop(ctx, assetMode);
-    if (mode === 'formal') return mode;
+    if (mode === 'formal' || mode === 'handpainted') return mode;
     drawFlags(ctx, time);
     drawBraziers(ctx, time);
     drawDust(ctx, time, quality);
@@ -977,6 +989,7 @@
   }
   // 前景图叠在角色与特效之后；横向资源成功时不再画旧前景。
   function drawHallFront(ctx, mode) {
+    if (mode === 'handpainted') return;
     if (mode === 'formal' && visual && typeof visual.formalManifest === 'function') {
       const front = imageFor(visual.formalManifest().scene.front.url);
       if (front) ctx.drawImage(front.image, 0, 0);
@@ -1807,13 +1820,13 @@
     ctx.setTransform(k, 0, 0, k, 0, 0);
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, RAW_W, RAW_H);
-    const hallMode = drawHall(ctx, time, quality, assetMode.scene === 'formal' ? 'formal' : undefined);
+    const hallMode = drawHall(ctx, time, quality, assetMode.scene);
     // 旧背景和程序大厅的几何都以旧菱形原点绘制；只有横向资源成功时才切换到 WizardVisual.project。
     activeProject = opts.assetSelection || hallMode === 'horizontal' || hallMode === 'formal' ? projectPoint : proj;
     // 新横向资源成功时只画横向战台层；旧菱形地砖仅作为 legacy fallback。
     if (hallMode === 'formal') drawArena(ctx, time, hallMode);
     else if (hallMode === 'horizontal') drawArena(ctx, time, hallMode);
-    else drawTiles(ctx, time, proj);
+    else if (hallMode !== 'handpainted') drawTiles(ctx, time, proj);
     drawZones(ctx, view.game.zones, time);
     // 深度排序：远的先画（x+y 小）
     const actors = [

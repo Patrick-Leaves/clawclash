@@ -7,15 +7,15 @@ const vm = require('node:vm');
 const {createRequire} = require('node:module');
 const streamed = require('../games/wizard/public/streamed-assets');
 const codec = require('../games/wizard/public/resource-codec');
-const index = require('../games/wizard/public/resource-index');
+const {resourceIndex: index, stageIndex: publishedStages, readResource} = require('./helpers/wizard-art-catalog');
 const publicRoot = path.join(__dirname, '../games/wizard/public');
-const qualified = (type, id, stage) => 'pixel-' + type + '-' + id + '/' + stage;
+const qualified = (type, id, stage) => 'handpainted-' + type + '-' + id + '/' + stage;
 
 function fixture({beforeRead, limit = 3000, loader = streamed, paintedSpell = null} = {}) {
   const requests = [], packets = new Map();
   const stageIndex = {version: index.version, metadataBounds: {indexBytes: 5000}, groups: {}};
-  const read = spec => JSON.parse(fs.readFileSync(path.join(publicRoot, spec.url.substring('/games/wizard/'.length))));
-  for (const id of ['pixel-spell-shield', 'pixel-spell-stun', 'pixel-spell-guardian', 'pixel-guardian-deer']) {
+  const read = spec => JSON.parse(readResource(spec.url));
+  for (const id of ['handpainted-spell-shield', 'handpainted-spell-stun', 'handpainted-guardian-deer']) {
     const source = codec.decode(read(index.groups[id]));
     const stages = {};
     for (const [stage, clip] of Object.entries(source.clips)) {
@@ -29,24 +29,17 @@ function fixture({beforeRead, limit = 3000, loader = streamed, paintedSpell = nu
     }
     stageIndex.groups[id] = {stages, bodyBounds: {left: -30, right: 30, top: -50, bottom: 3}};
   }
-  let resourceIndex = index, paintedPack;
   if (paintedSpell) {
-    const {resources, stages} = paintedSpell === 'frost'
-      ? require('../games/wizard/public/handpainted-samples-index')
-      : {resources: index, stages: require('../games/wizard/public/stage-index')};
     const group = 'handpainted-spell-' + paintedSpell;
-    resourceIndex = {...index, groups: {...index.groups, [group]: resources.groups[group]}};
-    stageIndex.groups[group] = stages.groups[group];
-    paintedPack = fs.readFileSync(path.join(publicRoot, 'resources', stages.pack));
+    stageIndex.groups[group] = publishedStages.groups[group];
   }
-  const request = {artStyle: paintedSpell ? 'handpainted' : 'pixel', resourceIndex,
+  const request = {artStyle: 'handpainted', resourceIndex: index,
     appearances: {a: {kind: 'preset', preset: 1, guardian: 'deer'}, b: {kind: 'preset', preset: 1}},
     spells: paintedSpell ? {a: [paintedSpell], b: [paintedSpell]} : {a: ['stun', 'shield', 'guardian'], b: ['stun']}};
   const open = () => loader.prepare(request, {stageIndex, stageCacheBytes: limit,
     async loadJson(spec, opts) {
       requests.push(spec.url);
       await beforeRead?.(spec, opts);
-      if (paintedPack && spec.offset != null) return JSON.parse(paintedPack.subarray(spec.offset, spec.offset + spec.fileBytes));
       return packets.get(spec.url) || read(spec);
     },
     async loadImage(spec) { return {width: spec.size[0], height: spec.size[1], close() {}}; },
@@ -196,23 +189,26 @@ test('unrelated speculative stage aborts without publishing and retains its rese
   assert.equal(s.faults.length, 0);
 });
 
-test('a speculative stage failure is silent and a subsequent visible request uses normal fallback', async t => {
+test('a speculative stage failure is silent until visible, and retry can load the same painted stage', async t => {
   let failed = '';
   const f = fixture({limit: null, beforeRead: spec => {
     if (spec.url === failed) throw Error('stage unavailable');
   }});
   const s = await f.open();
   t.after(() => s.destroy());
-  failed = 'stage/pixel-spell-stun/impact';
+  failed = 'stage/handpainted-spell-stun/impact';
   const sample = () => effects(['stun', 'impact']);
   const revision = s.revision;
   assert.equal(await s.prefetch(sample), false);
   assert.equal(s.revision, revision);
   assert.equal(s.faults.length, 0);
   assert.equal(s.snapshot().metadata.stageCache.retainedBytes, 0);
+  await assert.rejects(s.prepareFrame(sample()), /stage unavailable/);
+  assert.equal(s.revision, revision);
+  assert.equal(s.snapshot().metadata.stageCache.retainedBytes, 0);
+  failed = '';
   assert.equal((await s.prepareFrame(sample())).status, 'resample');
-  assert.ok(s.revision > revision);
-  assert.equal(s.faults.length, 1);
+  assert.equal(s.spells.stun.stages.get('impact').audit.group, 'handpainted-spell-stun');
 });
 
 test('registering deferred spells and guardians does not rebuild the wizard image lookup on opening', async t => {
@@ -241,14 +237,14 @@ test('stage candidate opens only actor metadata and atomically resolves every sp
   const f = fixture(), s = await f.open();
   t.after(() => s.destroy());
   assert.equal(f.requests.length, 1);
-  assert.match(f.requests[0], /pixel-wizard-1.json$/);
+  assert.match(f.requests[0], /handpainted-wizard-1.json$/);
   const target = {...effects(['stun', 'impact'], ['shield', 'blocked'], ['stun', 'impact']),
     view: {game: {projectiles: [{spell: 'stun'}], guardians: [{guardianId: 'deer', state: 'intercept'}]}}};
   assert.equal(s.acquireReady(target), null);
   assert.equal((await s.prepareFrame(target)).status, 'resample');
   assert.deepEqual(f.requests.slice(1).sort(), [
-    'stage/pixel-spell-stun/impact', 'stage/pixel-spell-shield/blocked',
-    'stage/pixel-spell-stun/flight', 'stage/pixel-guardian-deer/intercept',
+    'stage/handpainted-spell-stun/impact', 'stage/handpainted-spell-shield/blocked',
+    'stage/handpainted-spell-stun/flight', 'stage/handpainted-guardian-deer/intercept',
   ].sort());
   const ledger = s.snapshot().metadata.stageCache;
   assert.equal(ledger.retainedBytes, 2000);
@@ -279,7 +275,7 @@ test('a replaced seek releases its pending stage without publishing late metadat
   const waiting = new Promise(resolve => { started = resolve; });
   const gate = new Promise(resolve => { finish = resolve; });
   const f = fixture({beforeRead: async spec => {
-    if (spec.url === 'stage/pixel-spell-stun/impact') { started(); await gate; }
+    if (spec.url === 'stage/handpainted-spell-stun/impact') { started(); await gate; }
   }});
   const s = await f.open();
   t.after(() => { finish(); s.destroy(); });
@@ -308,20 +304,20 @@ test('a real replay warms a stage and its decoded image before reaching that sta
   let ready = false;
   player.ready.then(() => { ready = true; });
   await h.until(() => ready);
-  player.seekMedia(2800);
-  await h.until(() => player.mediaTime() === 2800);
+  player.seekMedia(3050);
+  await h.until(() => player.mediaTime() === 3050);
   const s = h.selection();
   assert.equal(s.spells.shield.stages.has('status'), false);
   player.play();
   h.pump(0);
-  h.pump(25);
-  await h.until(() => player.mediaTime() === 2825);
+  h.pump(16);
+  await h.until(() => player.mediaTime() === 3066);
   const speculativeImage = () => {
     const urls = new Set(s.spells.shield.stages.get('status')?.pages.map(page => page.url));
     return h.pool.snapshot().images.find(image => urls.has(image.url) && image.status === 'ready');
   };
   await h.until(speculativeImage, {pump: false});
-  assert.equal(player.mediaTime(), 2825);
+  assert.equal(player.mediaTime(), 3066);
   assert.equal(speculativeImage().leaseCount, 0);
   assert.equal(s.images.has(speculativeImage().url), false);
   assert.equal(s.faults.length, 0);
@@ -369,12 +365,12 @@ test('a real replay shows only the latest jump when stage metadata is late, incl
   }
 });
 
-test('guardian charge uses the fallback image and its real origin even when a single bitmap fails after the path was sampled', async t => {
+test('a guardian image or stage fault keeps the last good frame, and replay retry paints the actual hand-painted charge', async t => {
   const {replay, events} = makeInteractionScenarios({leftSeat: 'b'}).guardianCharge;
   const record = makeVisualReplay(replay);
   const release = events.find(e => e.type === 'release' && e.spell === 'guardian').eventId;
   const charge = events.find(e => e.type === 'charge').eventId;
-  const players = [true, false].map(early => {
+  for (const early of [true, false]) {
     const h = streamedPlayerHarness({staged: true});
     let current, failed = false;
     h.fail = url => {
@@ -384,26 +380,38 @@ test('guardian charge uses the fallback image and its real origin even when a si
       failed = early ? formMetadata : !!chargeImages?.some(page => page.url === url);
       return failed;
     };
-    const player = h.replay({artStyle: 'handpainted', onFrame: frame => { current = frame; }}, record);
+    const player = h.replay({onFrame: frame => { current = frame; }}, record);
     t.after(() => { player.destroy(); h.transport.destroy(); h.pool.destroy(); });
-    return {h, player, frame: () => current, failed: () => failed};
-  });
-  for (const anchor of [release, charge]) {
-    await Promise.all(players.map(async p => {
-      await p.h.until(() => p.frame());
-      p.player.seekEvent(anchor);
-      await p.h.until(() => !p.player._debug().resource.pending);
-    }));
-  }
-  for (const p of players) {
-    assert.ok(p.failed(), 'the selected fault must have occurred');
-    assert.deepEqual([...p.h.selection().faults].map(fault => fault.group), ['guardian:deer']);
-    const manifest = p.h.selection().guardians.deer.stages.get('charge');
-    assert.equal(manifest.audit.group, 'pixel-guardian-deer');
-    const motion = p.frame().view.game.guardians.find(g => g.state === 'charge').motion;
+    await h.until(() => current);
+    if (!early) {
+      player.seekEvent(release);
+      await h.until(() => !player._debug().resource.pending);
+    }
+    const lastGoodFrame = current;
+    const clears = h.canvas.clears;
+    player.seekEvent(early ? release : charge);
+    await h.until(() => h.errors.length > 0);
+    assert.ok(failed, 'the selected fault must have occurred');
+    assert.match(h.errors[0].message, /HTTP 404/);
+    assert.equal(current, lastGoodFrame);
+    assert.equal(h.canvas.clears, clears);
+    assert.ok(h.requests.every(url => !url.includes('/pixel-')));
+    player.destroy();
+
+    current = null;
+    h.errors.length = 0;
+    h.fail = () => false;
+    const retry = h.replay({onFrame: frame => { current = frame; }}, record);
+    t.after(() => retry.destroy());
+    await h.until(() => current);
+    retry.seekEvent(charge);
+    await h.until(() => !retry._debug().resource.pending);
+    const manifest = h.selection().guardians.deer.stages.get('charge');
+    assert.equal(manifest.audit.group, 'handpainted-guardian-deer');
+    const motion = current.view.game.guardians.find(g => g.state === 'charge').motion;
     assert.ok(manifest.pages.some(page => page.url === motion.url));
+    assert.ok(h.draws.some(draw => draw.url === motion.url));
   }
-  assert.deepEqual(structuredClone(players[1].frame()), structuredClone(players[0].frame()));
 });
 
 test('the real staged replay matches complete-manifest frames at reflection, knockback and guardian event anchors in reverse seek order', async t => {

@@ -1,0 +1,14 @@
+PASS 情况1 黑2连吃红
+PASS 情况2 横线4子无吃
+PASS 情况4 交错无吃
+PASS 情况5 红2连吃黑
+PASS 情况6 竖线吃黑
+PASS 情况8 不相连无吃
+PASS 情况9 双线同吃
+PASS 情况10 送上门不吃
+PASS 情况11 离线不结算
+PASS 补充 单手至多2子
+PASS 20手裁定领先1子判胜
+PASS ≤1子判负
+
+12 pass / 0 fail

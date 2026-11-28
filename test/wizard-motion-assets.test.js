@@ -1,9 +1,20 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const V = require('../games/wizard/public/visual');
+const Motion = require('../games/wizard/public/motion');
+const formalImages = Object.values(V.formalManifest()).flatMap(group => Object.values(group));
+const sizes = new Map(formalImages.map(({ url, width, height }) => [url, [width, height]]));
+for (const manifest of [...Object.values(Motion.presets), ...Object.values(Motion.guardians)]) {
+  for (const { url, size } of manifest.pages) sizes.set(url, size);
+}
+for (let id = 1; id <= 12; id++) {
+  const urls = V.asset('wizard', id);
+  sizes.set(urls.legacy, [128, 48]);
+  if (id < 3) sizes.set(urls.hd, [256, 96]);
+}
+for (const layer of ['back', 'front']) sizes.set('/games/wizard/sprites/hall-horizontal-' + layer + '.png', [640, 360]);
+sizes.set('/own.png', [32, 48]);
 
 function manifest() {
   return { schemaVersion: 1, assetRevision: 'test-motion-1', sourceSize: [128, 128], rootAnchor: [64, 120],
@@ -20,11 +31,8 @@ function fakeImages(settings = {}) {
       if (settings.hang && settings.hang(url)) return;
       setTimeout(() => {
         if (settings.fail && settings.fail(url)) { if (this.onerror) this.onerror(new Error('missing')); return; }
-        let size = [256, 128];
-        if (url !== '/motion.png') {
-          try { const b = fs.readFileSync(path.join(__dirname, '../games/wizard/public/sprites', url.split('/').pop().split('?')[0])); size = [b.readUInt32BE(16), b.readUInt32BE(20)]; }
-          catch { if (url === '/own.png') size = [32, 48]; else { if (this.onerror) this.onerror(new Error('missing')); return; } }
-        }
+        const size = url === '/motion.png' ? [256, 128] : sizes.get(url);
+        if (!size) { this.onerror?.(new Error('missing')); return; }
         this.naturalWidth = size[0]; this.naturalHeight = size[1];
         if (this.onload) this.onload();
       }, settings.delay || 1);

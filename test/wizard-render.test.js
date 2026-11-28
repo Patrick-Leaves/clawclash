@@ -5,7 +5,6 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
-const { parsePng } = require('../games/wizard/pixel_validate');
 
 test('反射回放逐帧推进媒体阶段并在切速和快照恢复后保持相同返程画面', async () => {
   const { playerHarness } = require('./helpers/wizard-animation-player');
@@ -366,26 +365,6 @@ test('大厅背景/前景图分别画在最底与角色之后', () => {
   assert.deepEqual(hall.map((c) => String(c[0].url).split('/').pop()), ['hall-horizontal-back.png', 'hall-horizontal-front.png']);
 });
 
-test('横向战场资产为 640×360，背景不透明且前景安全区透明', () => {
-  const dir = path.join(__dirname, '..', 'games/wizard/public/sprites');
-  const back = parsePng(fs.readFileSync(path.join(dir, 'hall-horizontal-back.png')));
-  const front = parsePng(fs.readFileSync(path.join(dir, 'hall-horizontal-front.png')));
-  assert.deepEqual([back.width, back.height], [640, 360]);
-  assert.deepEqual([front.width, front.height], [640, 360]);
-  for (let i = 3; i < back.rgba.length; i += 4) assert.equal(back.rgba[i], 255, '背景必须全不透明');
-  for (const [x, y] of [[48, 120], [320, 120], [592, 120], [80, 180], [320, 200], [560, 260], [320, 276]]) {
-    assert.equal(front.rgba[(y * 640 + x) * 4 + 3], 0, `前景安全区 ${x},${y} 不得遮挡舞台`);
-  }
-});
-
-test('横向战场长边采样保持水平，前后边缘不出现斜向漂移', () => {
-  const { rgba, width } = parsePng(fs.readFileSync(path.join(__dirname, '..', 'games/wizard/public/sprites/hall-horizontal-back.png')));
-  const row = (y) => Array.from({ length: width }, (_, x) => rgba[(y * width + x) * 4 + 3]);
-  assert.equal(new Set(row(120)).size, 1, '舞台后缘 alpha 应保持水平');
-  assert.equal(new Set(row(276)).size, 1, '舞台前缘 alpha 应保持水平');
-  for (const y of [120, 276]) assert.ok(row(y).every((a) => a === 255));
-});
-
 test('绘制层序严格为背景、战台、地面特效、阴影、角色/飞弹、命中特效、前景、HUD', () => {
   const h = harness();
   h.draw({}, {}, undefined, {}, {
@@ -544,22 +523,6 @@ test('formalWizardFrame 覆盖正式施法 4/5、受击 6、倒地 7 帧', () =>
   assert.equal(V.formalWizardFrame('defeated', 9999).index, 7, '倒地帧必须锁定');
 });
 
-test('正式前景实际绘制 hall-formal-front 且交战安全区保持透明', () => {
-  const h = harness();
-  h.draw({}, {}, { a: { kind: 'preset', preset: 1 }, b: { kind: 'preset', preset: 2 } }, {}, {
-    assetMode: { scene: 'formal', wizard: { left: 'formal', right: 'formal' }, fireball: 'formal' },
-  });
-  const frontCalls = h.calls.filter((c) => c[0] && c[0].url && String(c[0].url).endsWith('/hall-formal-front.png'));
-  assert.equal(frontCalls.length, 1, 'formal 模式必须实际绘制正式前景层');
-  const file = path.join(__dirname, '..', 'games', 'wizard', 'public', 'sprites', 'hall-formal-front.png');
-  const png = parsePng(fs.readFileSync(file));
-  let covered = 0;
-  for (let y = 120; y <= 276; y++) for (let x = 48; x <= 592; x++) {
-    if (png.rgba[(y * png.width + x) * 4 + 3] !== 0) covered++;
-  }
-  assert.equal(covered, 0, '正式前景不得遮挡 x=48..592、y=120..276 交战安全区');
-});
-
 test('正式资源预加载按场景组原子决定，并暴露回退状态', async () => {
   const h = harness();
   const mode = await h.context.WizardRender.preloadVisualAssets({ ImageCtor: h.context.Image, timeoutMs: 20 });
@@ -593,8 +556,27 @@ test('正式资源预加载按场景组原子决定，并暴露回退状态', as
 
 test('asset-check 输出单帧信息', () => {
   const checker = require('../tools/wizard-art/asset-check');
-  const report = checker.report(path.join(__dirname, '..', 'games/wizard/public/sprites/hall-horizontal-back.png'));
+  const report = checker.report(path.join(__dirname, '..', 'games/wizard/public/sprites/hall-handpainted-0.png'));
   assert.match(report.text, /frames:1/);
+});
+
+test('手绘大厅四块图拼满场景，先于角色与字幕绘制且不读取像素大厅', () => {
+  const h = harness();
+  const visual = h.context.WizardVisual;
+  const images = new Map(visual.HANDPAINTED_HALL.map(url => [url, { url }]));
+  h.draw({}, {}, undefined, {}, {
+    assetMode: { scene: 'handpainted' },
+    assetSelection: { images, assetMode: { fireball: 'legacy' }, actors: {} },
+    hud: { names: { left: '甲', right: '乙' }, captions: [] },
+  });
+  const draws = h.calls.filter(call => call[0]?.url?.includes('hall-'));
+  assert.deepEqual(draws.map(([image, ...rect]) => [image.url, ...rect]), [
+    [visual.HANDPAINTED_HALL[0], 0, 0, 320, 180],
+    [visual.HANDPAINTED_HALL[1], 320, 0, 320, 180],
+    [visual.HANDPAINTED_HALL[2], 0, 180, 320, 180],
+    [visual.HANDPAINTED_HALL[3], 320, 180, 320, 180],
+  ]);
+  assert.ok(h.calls.indexOf(draws.at(-1)) < h.calls.findIndex(call => call[0] === 'fillText'));
 });
 
 test('绘制不读系统时间与随机数（含昏迷星标）', () => {

@@ -185,11 +185,9 @@ test('catalog includes rootUrl in version identity and rejects symlink redirecti
   assert.deepEqual(await fs.readdir(outside),[]);
 });
 
-test('actual pixel assets and approved handpainted wizard 1, three spells and deer restore every source rectangle byte-for-byte', async t => {
-  const motion = require('../games/wizard/public/motion'), effects = require('../games/wizard/public/effects');
+test('approved handpainted wizard 1, three spells and deer restore every source rectangle byte-for-byte', async t => {
   const hand = require('../games/wizard/public/handpainted');
-  const groups = [...Object.values(motion.presets),...Object.values(motion.guardians),...Object.values(effects.spells),
-    hand.presets[1],hand.guardians.deer,...['fireball','shield','blast'].map(id=>hand.spells[id])];
+  const groups = [hand.presets[1], hand.guardians.deer, ...['fireball', 'shield', 'blast'].map(id => hand.spells[id])];
   let verified = 0;
   for (const source of groups) {
     const pages = new Map();
@@ -208,6 +206,6 @@ test('actual pixel assets and approved handpainted wizard 1, three spells and de
     }
     assert.deepEqual(result.manifest.clips,source.clips);
   }
-  assert.ok(verified > 20000);
-  t.diagnostic(`Verified ${groups.length} manifests and ${verified} logical frames byte-for-byte; excluded unapproved handpainted 14 spells.`);
+  assert.equal(verified, 614);
+  t.diagnostic(`Verified ${groups.length} approved handpainted manifests and ${verified} logical frames byte-for-byte.`);
 });

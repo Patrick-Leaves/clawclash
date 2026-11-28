@@ -105,9 +105,9 @@ function timedLineup(row, mode, preflightSteps) {
   const stageKeys = metadata?.stageCache?.keys;
   const actorGroups = Object.values(liveAppearances).map(({ preset }) => 'handpainted-wizard-' + preset);
   const validGroups = Array.isArray(metadata?.groups) && same([...metadata.groups].sort(), actorGroups.sort());
-  // The generic summon effect has a separate compatibility group. The animals themselves must be handpainted.
+  // Archived mixed-art runs used a separate group for the summon effect.
   const validStages = Array.isArray(stageKeys) && stageKeys.length > 0 && stageKeys.every(key =>
-    key.startsWith('handpainted-') || key.startsWith('pixel-spell-guardian/'));
+    key.startsWith('handpainted-') || !row.native?.art && key.startsWith('pixel-spell-guardian/'));
   const correctFixture = live ? row.workload?.seed === liveSeed && same(row.workload?.actions,
     preflightSteps ? liveActions.filter(([tick]) => tick < preflightSteps) : liveActions)
     : row.fixture?.style === 'handpainted' && row.fixture?.selection?.seed === liveSeed;
@@ -166,8 +166,10 @@ function repeatedEvidence(run, checks) {
 
 const profile = { baseDir: __dirname, expectedScripts, requiredReleases: liveSpells, makeReplay, drawEvidence, repeatedEvidence };
 
-function summarizeDirectory(directory, repeatedRecord, baseDir = __dirname) {
-  const report = first.summarize(directory, repeatedRecord, { ...profile, baseDir });
+function summarizeDirectory(directory, repeatedRecord, baseDir = __dirname, { handpaintedOnly = false } = {}) {
+  const scripts = handpaintedOnly ? require('../../games/wizard').client.scripts : expectedScripts;
+  const report = first.summarize(directory, repeatedRecord, { ...profile, baseDir, expectedScripts: scripts });
+  if (handpaintedOnly) return report;
   const prior = [first.summarize(path.resolve(__dirname, '../巫师对决三咒手绘小样_2026-11-24/raw/performance-recovery')),
     second.summarize()];
   return { ...report, previousAcceptedRuns: prior.map(({ passed, live, replay }) =>

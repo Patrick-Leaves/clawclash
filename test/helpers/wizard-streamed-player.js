@@ -4,6 +4,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { createHash, webcrypto } = require('node:crypto');
 const { replayRecord, SPELLS } = require('./wizard-animation-player');
+const { indexScripts, readResource } = require('./wizard-art-catalog');
 
 const ROOT = path.join(__dirname, '../../games/wizard');
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -11,8 +12,6 @@ const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 function streamedPlayerHarness({staged = false} = {}) {
   const raf = new Map(), seenUrls = new Map(), requests = [], draws = [], errors = [], variants = [];
   const deferred = [], bitmaps = [];
-  const stageIndex = staged && require('../../games/wizard/public/stage-index');
-  const stagePack = staged && fs.readFileSync(path.join(ROOT, 'public/resources', stageIndex.pack));
   let nextRaf = 0, now = 1000, resize, selection;
   function context(target) {
     return new Proxy({
@@ -71,15 +70,9 @@ function streamedPlayerHarness({staged = false} = {}) {
       requests.push(url);
       harness.fetchTrackAppends.push(harness.trackAppends);
       if (harness.fail(url)) return new Response(null, { status: 404 });
-      const stage = /\/stages\/([^/]+)\/([^/]+)\.json$/.exec(url);
-      if (stage) {
-        await harness.beforeStage?.(url);
-        const spec = stageIndex.groups[stage[1]].stages[stage[2]];
-        return new Response(stagePack.subarray(spec.offset, spec.offset + spec.fileBytes));
-      }
-      const local = url.startsWith('/api/') ? 'sprites/wizard-01.png' : url.replace('/games/wizard/', '');
-      const bytes = fs.readFileSync(path.join(ROOT, 'public', local));
-      if (local.endsWith('.png')) seenUrls.set(digest(bytes), url);
+      if (url.includes('/stages/')) await harness.beforeStage?.(url);
+      const bytes = readResource(url);
+      if (url.endsWith('.png')) seenUrls.set(digest(bytes), url);
       return new Response(new Uint8Array(bytes));
     },
     async createImageBitmap(blob) {
@@ -93,12 +86,13 @@ function streamedPlayerHarness({staged = false} = {}) {
     },
   });
   const scripts = ['engine/fixed', 'engine/spellbook', 'engine/replay_validate', 'engine/engine',
-    'public/visual', 'public/resource-index', ...(staged ? ['public/stage-index'] : []), 'public/resource-codec', 'public/frame-residency',
+    'public/visual', ...indexScripts.map(script => 'public/' + script), 'public/resource-codec', 'public/frame-residency',
     'public/bounded-transport', 'public/streamed-assets', 'public/assets', 'public/presentation',
     'public/director', 'public/render'];
   for (const script of scripts) {
     vm.runInContext(fs.readFileSync(path.join(ROOT, script + '.js'), 'utf8'), sandbox, { filename: script + '.js' });
   }
+  if (!staged) delete sandbox.WizardStageIndex;
   const presentation = sandbox.WizardPresentation;
   sandbox.WizardPresentation = { ...presentation, createTrack(...args) {
     const track = presentation.createTrack(...args);
@@ -107,15 +101,15 @@ function streamedPlayerHarness({staged = false} = {}) {
   const transport = sandbox.WizardBoundedTransport.createTransport();
   const pool = sandbox.WizardFrameResidency.createPool({ loadImage: transport.loadImage });
   function observe(hooks) {
-    return { assetOptions: { pool, transport }, ...hooks,
+    return { artStyle: 'handpainted', assetOptions: { pool, transport }, ...hooks,
       onAssets(assets) { selection = assets; hooks.onAssets?.(assets); },
       onError(error) { errors.push(error); hooks.onError?.(error); } };
   }
   harness.replay = (hooks = {}, record = replayRecord()) => sandbox.WizardRender.createReplay(canvas, record, observe(hooks));
   harness.live = (hooks = {}, options = {}) => sandbox.WizardRender.createLive(canvas, {
-    mySpells: SPELLS, bot: { spells: SPELLS, make: () => ({ onTurn: () => ({}) }) }, ...options,
+    artStyle: 'handpainted', mySpells: SPELLS, bot: { spells: SPELLS, make: () => ({ onTurn: () => ({}) }) }, ...options,
   }, observe(hooks));
-  return Object.assign(harness, { pool, transport, sandbox });
+  return Object.assign(harness, { pool, transport, sandbox, observe });
 }
 
 module.exports = { streamedPlayerHarness };

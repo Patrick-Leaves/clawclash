@@ -1,0 +1,298 @@
+{
+  "chrome": "158.0.8127.38",
+  "picker": {
+    "fixture": "GET /api/me，已登录并且尚无巫师",
+    "thumbnails": [
+      {
+        "src": "/games/wizard/sprites/wizard-handpainted-01.png",
+        "naturalSize": [
+          124,
+          179
+        ],
+        "visibleSize": [
+          120,
+          126
+        ]
+      },
+      {
+        "src": "/games/wizard/sprites/wizard-handpainted-02.png",
+        "naturalSize": [
+          105,
+          175
+        ],
+        "visibleSize": [
+          120,
+          126
+        ]
+      },
+      {
+        "src": "/games/wizard/sprites/wizard-handpainted-03.png",
+        "naturalSize": [
+          110,
+          180
+        ],
+        "visibleSize": [
+          120,
+          126
+        ]
+      },
+      {
+        "src": "/games/wizard/sprites/wizard-handpainted-04.png",
+        "naturalSize": [
+          113,
+          185
+        ],
+        "visibleSize": [
+          120,
+          126
+        ]
+      },
+      {
+        "src": "/games/wizard/sprites/wizard-handpainted-05.png",
+        "naturalSize": [
+          101,
+          175
+        ],
+        "visibleSize": [
+          120,
+          126
+        ]
+      },
+      {
+        "src": "/games/wizard/sprites/wizard-handpainted-06.png",
+        "naturalSize": [
+          97,
+          177
+        ],
+        "visibleSize": [
+          120,
+          126
+        ]
+      },
+      {
+        "src": "/games/wizard/sprites/wizard-handpainted-07.png",
+        "naturalSize": [
+          132,
+          174
+        ],
+        "visibleSize": [
+          120,
+          126
+        ]
+      },
+      {
+        "src": "/games/wizard/sprites/wizard-handpainted-08.png",
+        "naturalSize": [
+          120,
+          180
+        ],
+        "visibleSize": [
+          120,
+          126
+        ]
+      },
+      {
+        "src": "/games/wizard/sprites/wizard-handpainted-09.png",
+        "naturalSize": [
+          131,
+          183
+        ],
+        "visibleSize": [
+          120,
+          126
+        ]
+      },
+      {
+        "src": "/games/wizard/sprites/wizard-handpainted-10.png",
+        "naturalSize": [
+          113,
+          179
+        ],
+        "visibleSize": [
+          120,
+          126
+        ]
+      },
+      {
+        "src": "/games/wizard/sprites/wizard-handpainted-11.png",
+        "naturalSize": [
+          108,
+          170
+        ],
+        "visibleSize": [
+          120,
+          126
+        ]
+      },
+      {
+        "src": "/games/wizard/sprites/wizard-handpainted-12.png",
+        "naturalSize": [
+          103,
+          148
+        ],
+        "visibleSize": [
+          120,
+          126
+        ]
+      }
+    ],
+    "names": [
+      "星辉学徒",
+      "赤焰术士",
+      "林语德鲁伊",
+      "霜原先知",
+      "夜影游侠",
+      "晨曦修士",
+      "雷鸣老者",
+      "沙海旅人",
+      "潮汐巫女",
+      "齿轮发明家",
+      "月下猫巫",
+      "南瓜灯小鬼"
+    ],
+    "selectedPresets": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "writes": [],
+    "file": "picker.png",
+    "sha256": "c57bc53d4159a6846e66667f2d285620813acaecf617a29ebc155d86744c25ea",
+    "native": {
+      "scripts": [
+        "/wizard-engine.js",
+        "/games/wizard/visual.js",
+        "/games/wizard/resource-codec.js",
+        "/games/wizard/frame-residency.js",
+        "/games/wizard/bounded-transport.js",
+        "/games/wizard/resource-index.js",
+        "/games/wizard/stage-index.js",
+        "/games/wizard/handpainted-samples-index.js",
+        "/games/wizard/handpainted-expansion-index.js",
+        "/games/wizard/handpainted-completion-spells-index.js",
+        "/games/wizard/handpainted-completion-guardians-index.js",
+        "/games/wizard/handpainted-completion-presets-index.js",
+        "/games/wizard/streamed-assets.js",
+        "/games/wizard/assets.js",
+        "/games/wizard/snapshot-history.js",
+        "/games/wizard/presentation.js",
+        "/games/wizard/director.js",
+        "/games/wizard/render.js",
+        "/games/wizard/appearance-presets.js",
+        "/games/wizard/app.js"
+      ],
+      "oldGlobals": false,
+      "limits": {
+        "imageBytes": 25165824,
+        "variantBytes": 2097152,
+        "responseBytes": 2097152,
+        "auxiliaryJsBytes": 50331648,
+        "totalBytes": 201326592
+      },
+      "version": "runtime-v1-93908432f7a14b37bd97d0bcb4e58763a053456aa069a2137db3a40b0ac629c1",
+      "visibility": "visible",
+      "art": {
+        "controls": 0,
+        "resourceGroups": [
+          "handpainted-wizard-1",
+          "handpainted-guardian-deer",
+          "handpainted-spell-fireball",
+          "handpainted-spell-shield",
+          "handpainted-spell-blast",
+          "handpainted-spell-stun",
+          "handpainted-spell-frost",
+          "handpainted-spell-hellfire",
+          "handpainted-spell-cleave",
+          "handpainted-spell-petrify",
+          "handpainted-spell-dispel",
+          "handpainted-spell-disarm",
+          "handpainted-spell-tickle",
+          "handpainted-spell-impede",
+          "handpainted-spell-silence",
+          "handpainted-spell-dance",
+          "handpainted-spell-shatter",
+          "handpainted-spell-shadowblade",
+          "handpainted-spell-hang",
+          "handpainted-guardian-wolf",
+          "handpainted-guardian-fox",
+          "handpainted-guardian-owl",
+          "handpainted-guardian-hare",
+          "handpainted-guardian-otter",
+          "handpainted-wizard-2",
+          "handpainted-wizard-3",
+          "handpainted-wizard-4",
+          "handpainted-wizard-5",
+          "handpainted-wizard-6",
+          "handpainted-wizard-7",
+          "handpainted-wizard-8",
+          "handpainted-wizard-9",
+          "handpainted-wizard-10",
+          "handpainted-wizard-11",
+          "handpainted-wizard-12"
+        ],
+        "stageGroups": [
+          "handpainted-guardian-deer",
+          "handpainted-spell-fireball",
+          "handpainted-spell-shield",
+          "handpainted-spell-blast",
+          "handpainted-spell-stun",
+          "handpainted-spell-frost",
+          "handpainted-spell-hellfire",
+          "handpainted-spell-cleave",
+          "handpainted-spell-petrify",
+          "handpainted-spell-dispel",
+          "handpainted-spell-disarm",
+          "handpainted-spell-tickle",
+          "handpainted-spell-impede",
+          "handpainted-spell-silence",
+          "handpainted-spell-dance",
+          "handpainted-spell-shatter",
+          "handpainted-spell-shadowblade",
+          "handpainted-spell-hang",
+          "handpainted-guardian-wolf",
+          "handpainted-guardian-fox",
+          "handpainted-guardian-owl",
+          "handpainted-guardian-hare",
+          "handpainted-guardian-otter"
+        ],
+        "legacyEditor": "undefined",
+        "legacyRequests": []
+      },
+      "htmlSha256": "0b8cd899720e712571c0b942f3ec3b90f1a9a2d9a3d9bbc5d5d094c933149057",
+      "sha256": {
+        "/wizard-engine.js": "4380d1b0ee7f75d41b231115741e840a490a713de449571752c4b9008314efe1",
+        "/games/wizard/visual.js": "8016cb9504f8e12e6e7b5efcc4865d261c4540d576b05f3d3cc5a74b7f13bac0",
+        "/games/wizard/resource-codec.js": "f9138577b5d92a9fbb4887b3992016f03674604a9852b19613c4e3ed49a3cb12",
+        "/games/wizard/frame-residency.js": "7466bcccf4a90598abe42d3d46fb0c023698cb20b74bfb9b4b86ffdf2ff07630",
+        "/games/wizard/bounded-transport.js": "fccbdaf2920c8cbd35b308ebac633842f183e6be39ff783a9432e54cbb53d306",
+        "/games/wizard/resource-index.js": "cbd03a7bdeae5071422b3fc72a57cd9d30fc150249faa7403f6c0a69ee3e8ac3",
+        "/games/wizard/stage-index.js": "1c5f253640e4c83021179585f689873fa502beaf17f019ce40f2e5a128460ad4",
+        "/games/wizard/handpainted-samples-index.js": "bc4bd2e4f451880e7776941fcccc4eedf3b3bc92179bb98222e117b2bd452790",
+        "/games/wizard/handpainted-expansion-index.js": "e8dc9e566e0cc5cb951a82eb66b2a4f852e64784fc055663575aed60921314d8",
+        "/games/wizard/handpainted-completion-spells-index.js": "6e6066df0c13ee8582f150e745e8075371802fa534f6cc2ebe73a493a14cf44b",
+        "/games/wizard/handpainted-completion-guardians-index.js": "26faf8b8db0946c1fdf4ea74172d05dc9e8b602b284ef78c906fca0470bb5338",
+        "/games/wizard/handpainted-completion-presets-index.js": "eefc910dc5814b08766fe5dc5c2a2730b7f3d6dbf8ae65e6cfd5c2e8ca327105",
+        "/games/wizard/streamed-assets.js": "b9e630425eb507a34f9f5b05de2f0ea9d4b7c9d53c9624ae0249e9af3ba70295",
+        "/games/wizard/assets.js": "35f50c849429d6252ea1bfd989483b570062d5dc31325665ffcd5852c6771a47",
+        "/games/wizard/snapshot-history.js": "1b6d7dc9454f0c27468c16149abb0b7c610797de37d40d67c64a08d732bf1a99",
+        "/games/wizard/presentation.js": "98b588cb909d8fe69dbbc21e991e7c4e1111d6a9f2cf5c6450ac136c66956b78",
+        "/games/wizard/director.js": "8b831a7fc52c678f94d8c4f4096e94185c55ad8f9f7fc17c236f737f67e38b75",
+        "/games/wizard/render.js": "dcb967daf27b899c07b8be531c63118d850907621293100f5cad3bb3c1b07147",
+        "/games/wizard/appearance-presets.js": "7b519f8f01c8d4d9d1d87c968181239e854b81b1fc3bdb967453d85786c1eb7b",
+        "/games/wizard/app.js": "5a8d86fa7b2f8e97949794622ce76f72aa8e188bb869c3a43c8b65a3c7b196c2"
+      },
+      "apiFixtureTransport": "loopback-server",
+      "browserRouting": false,
+      "resourceRoutesSha256": "c7b3b5d2e5f87e2c67c75431ef61c4d06666e29cec175e05290b4d6432f32ffe"
+    }
+  }
+}

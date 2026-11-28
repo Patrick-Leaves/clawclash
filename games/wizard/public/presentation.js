@@ -827,7 +827,7 @@
         const color = options.colors?.[event.spell] || '#ffffff';
         const side = sideOf(caster);
         const addEffect = (effect, life = 450) => {
-          if (age >= life) return;
+          if (age >= life || assetSelection?.handpaintedOnly && effect.spell === 'guardian') return;
           const attachedSeat = event.targetSeat || caster;
           const attachedActor = isContact(event) && event.targetSeat ? eventActor(event, event.targetSeat, assetSelection) : actors[attachedSeat];
           const item = { ...effect, color: effect.color || color, eventId: event.eventId, castId: event.castId, time: age, life,
@@ -1017,7 +1017,8 @@
             time: ageMs, life: Infinity, remaining: active, color: options.colors?.[spell] || '#cdeaff',
             castId: start?.castId, motion: manifest?.clips?.status ? Visual.sampleMotionFrame(manifest, 'status', ageMs) : null });
         }
-        if (actor.casting && !(groundedHellfire && actor.casting.spell === 'hellfire')) {
+        if (actor.casting && !(groundedHellfire && actor.casting.spell === 'hellfire')
+          && !(assetSelection?.handpaintedOnly && actor.casting.spell === 'guardian')) {
           const spell = actor.casting.spell;
           const manifest = manifestOf(assetSelection?.spells?.[spell], 'cast');
           const ageMs = actor.action.ageMs;

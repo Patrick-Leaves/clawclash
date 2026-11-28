@@ -1,6 +1,5 @@
 <!-- 巫师对决 · 前端面板片段（MPA：服务器组装 /g/wizard 时原文内联进 #gameHost）
      二级导航（试玩/天梯榜/我的巫师/Agent 指南）由壳按 manifest.client.nav 渲染在侧栏。
-     阶段 4：像素精灵图、专属外观选择与浏览器本地上传像素化。
      DOM 命名空间一律加 wz 前缀。 -->
 <div class="section-panel" data-slot="panel">
   <!-- ===== 键盘试玩（浏览器本地，零网络） ===== -->
@@ -12,16 +11,10 @@
         <button id="wzStartBtn" class="primary">开始对局</button>
         <button id="wzPlayResume" class="secondary" type="button" hidden>继续对局</button>
         <button id="wzWatchBtn" class="secondary" disabled>看我的脚本打一场</button>
-        <label class="wz-quality"><input type="checkbox" id="wzPlayLow" /> 简化特效</label>
-        <span id="wzPlayStatus" class="status-line"></span>
-      </div>
-      <div class="wz-art-controls">
-        <label>美术 <select id="wzPlayArtStyle"><option value="pixel" selected>像素版</option><option value="handpainted">手绘版</option></select></label>
-        <span class="wz-art-scope">12 套预设、18 咒、6 种守护兽</span>
-        <span id="wzPlayArtStatus" class="wz-art-status" aria-live="polite"></span>
+        <span id="wzPlayStatus" class="status-line" aria-live="polite"></span>
       </div>
       <div class="wz-stage-wrap">
-        <canvas id="wzPlayCanvas" class="wz-canvas" width="640" height="360"></canvas>
+        <canvas id="wzPlayCanvas" class="wz-canvas wz-handpainted" width="640" height="360"></canvas>
         <button id="wzPlayFull" class="wz-full-btn" type="button" aria-label="全屏观看试玩">⛶ 全屏</button>
         <div class="wz-hud">
           <div class="wz-hp"><b>我</b><div class="wz-hpbar"><i id="wzHpMe"></i></div><span id="wzHpMeText">100</span></div>
@@ -42,13 +35,8 @@
   <div id="wztab-wzreplay" class="wz-panel">
     <div class="panel-page wz-theater">
       <h3>对局回放</h3>
-      <div class="wz-art-controls">
-        <label>美术 <select id="wzRpArtStyle"><option value="pixel" selected>像素版</option><option value="handpainted">手绘版</option></select></label>
-        <span class="wz-art-scope">12 套预设、18 咒、6 种守护兽</span>
-        <span id="wzRpArtStatus" class="wz-art-status" aria-live="polite"></span>
-      </div>
       <div class="wz-stage-wrap">
-        <canvas id="wzReplayCanvas" class="wz-canvas" width="640" height="360"></canvas>
+        <canvas id="wzReplayCanvas" class="wz-canvas wz-handpainted" width="640" height="360"></canvas>
         <button id="wzRpFull" class="wz-full-btn" type="button" aria-label="全屏观看回放">⛶ 全屏</button>
         <div class="wz-hud">
           <div class="wz-hp"><b id="wzRpMeName">挑战者</b><div class="wz-hpbar"><i id="wzRpHpLeft"></i></div><span id="wzRpHpLeftText">100</span></div>
@@ -64,14 +52,14 @@
         <button class="wz-speed" data-wz-speed="0.5" type="button">0.5×</button>
         <button class="wz-speed" data-wz-speed="1" type="button">1×</button>
         <button class="wz-speed" data-wz-speed="2" type="button">2×</button>
-        <label class="wz-quality"><input type="checkbox" id="wzRpLow" /> 简化特效</label>
         <div class="wz-timeline">
           <div id="wzRpMarks" class="wz-marks"></div>
           <input type="range" id="wzRpProgress" min="0" max="900" value="0" aria-label="回放进度" />
         </div>
         <span id="wzRpTime" class="wz-time">0.0s</span>
       </div>
-      <div id="wzRpResult" class="wz-result"></div>
+      <div id="wzRpResult" class="wz-result" aria-live="polite"></div>
+      <button id="wzRpRetry" class="secondary" type="button" hidden>重试回放</button>
       <details class="wz-eventlog-wrap" open>
         <summary>事件记录</summary>
         <div id="wzRpLog" class="wz-eventlog"></div>
@@ -134,31 +122,14 @@
   </div>
 </div>
 <div data-slot="overlays">
-  <div id="wzAppearanceModal" class="modal-mask hidden wz-appearance-mask" role="dialog" aria-modal="true" aria-labelledby="wzAppearanceTitle">
-    <div class="modal wz-appearance-modal">
-      <div class="modal-head"><h2 id="wzAppearanceTitle">选择外观</h2><button id="wzAppearanceClose" class="icon-btn" type="button" aria-label="关闭外观选择">✕</button></div>
-      <p class="muted">创建巫师时必须同时填写昵称并选定外观。确认后外观会锁定，不能更换。</p>
-      <div id="wzAppearanceNameWrap" class="field wz-appearance-name-wrap hidden"><label for="wzAppearanceName">巫师名称</label><input id="wzAppearanceName" maxlength="8" placeholder="例如：星辉学徒" autocomplete="off" /><small id="wzAppearanceNameError" class="field-error"></small></div>
-      <div id="wzAppearancePresets" class="wz-appearance-presets" aria-label="十二个预设外观"></div>
-      <p class="wz-preset-hint muted">鼠标移到预设上、键盘聚焦或点选，可预览四个动作。</p>
-      <div class="wz-upload-entry"><label for="wzAppearanceFile">上传自己的图</label><input id="wzAppearanceFile" type="file" accept="image/png,image/jpeg,image/webp" aria-label="选择自己的外观图片" /><small class="muted">PNG / JPG / WebP · 原图至少 32×48 · 最大 10MB</small></div>
-      <div id="wzUploadEditor" class="wz-upload-editor hidden">
-        <div class="wz-crop-column">
-          <h3>1. 调整 2:3 框选</h3><canvas id="wzCropCanvas" class="wz-crop-canvas" width="320" height="260" aria-label="原图框选预览，可拖动白框，也可使用下方滑块"></canvas>
-          <p class="muted">拖动白框调整位置，或用下方滑块精确调整。</p>
-          <label class="wz-range-label">放大 <input id="wzCropZoom" type="range" min="1" max="4" step="0.05" value="1" /></label>
-          <label class="wz-range-label">左右 <input id="wzCropX" type="range" min="0" max="100" step="1" value="50" /></label>
-          <label class="wz-range-label">上下 <input id="wzCropY" type="range" min="0" max="100" step="1" value="50" /></label>
-          <div class="wz-pixel-options"><label>颜色上限 <select id="wzColorLimit"><option value="8">8 色</option><option value="12">12 色</option><option value="16" selected>16 色</option></select></label>
-            <label><input id="wzRemoveBackground" type="checkbox" />去背景</label><label><input id="wzAddOutline" type="checkbox" />1 像素描边</label></div>
-          <p class="muted">去背景会去掉与图片边缘相近的底色，效果不合适可取消勾选。</p>
-        </div>
-        <div class="wz-preview-column"><h3>2. 看看像素化效果</h3><canvas id="wzPixelPreview" class="wz-pixel-preview" width="32" height="48" aria-label="32乘48像素立绘，六倍预览"></canvas>
-          <p class="muted">6 倍预览 · 原图不会上传</p><h4>站在舞台上</h4><canvas id="wzPixelStage" class="wz-pixel-stage" width="224" height="152" aria-label="立绘站在舞台上的小样"></canvas></div>
-      </div>
-      <div id="wzAppearanceError" class="wz-appearance-error" role="alert" aria-live="polite"></div>
-      <p id="wzAppearanceSummary" class="wz-appearance-summary" aria-live="polite"></p>
-      <div class="wz-appearance-actions"><button id="wzAppearanceCancel" class="secondary" type="button">取消</button><button id="wzAppearanceConfirm" class="primary" type="button" disabled>确认使用</button></div>
-    </div>
-  </div>
+  <dialog id="wzAppearanceModal" class="modal wz-appearance-modal" aria-labelledby="wzAppearanceTitle">
+    <form id="wzAppearanceForm">
+      <div class="modal-head"><h2 id="wzAppearanceTitle">创建巫师</h2><button id="wzAppearanceClose" class="icon-btn" type="button" aria-label="关闭外观选择">✕</button></div>
+      <p class="muted">填写巫师名称，并选择一套手绘外观。创建后外观会锁定。</p>
+      <div class="field wz-appearance-name-wrap"><label for="wzAppearanceName">巫师名称</label><input id="wzAppearanceName" maxlength="8" placeholder="例如，星辉学徒" autocomplete="off" autofocus /></div>
+      <div id="wzAppearancePresets" class="wz-appearance-presets" role="group" aria-label="十二套手绘外观"></div>
+      <div id="wzAppearanceError" class="wz-appearance-error" role="alert"></div>
+      <div class="wz-appearance-actions"><button id="wzAppearanceCancel" class="secondary" type="button">取消</button><button id="wzAppearanceConfirm" class="primary" type="submit" disabled>创建巫师</button></div>
+    </form>
+  </dialog>
 </div>

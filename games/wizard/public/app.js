@@ -5,6 +5,10 @@
 // 依赖先加载的 /wizard-engine.js（WizardEngine / WizardSpellbook / WizardTrainingBots）与 render.js（WizardRender）。
 (() => {
 const DEMO_SPELLS = ['stun', 'fireball', 'shield', 'petrify', 'shatter', 'blast'];
+const BATTLE_VISUALS = Object.freeze({ artStyle: 'handpainted', initialQuality: 'high' });
+const SPRITES = '/games/wizard/sprites/';
+const PREPARING_FRAME = '正在准备画面…';
+const MISSING_BATTLE_RESOURCES = '画面资源未能加载，请刷新页面后重试。';
 
 let live = null;
 let liveSpells = [];
@@ -14,13 +18,12 @@ let liveGeneration = 0;
 let liveRequestGeneration = 0;
 let replayGeneration = 0;
 let replayRequestGeneration = 0;
-let replayContext = null;
-let liveArtStyle = null;
-let liveArtSummary = '';
 let frameResources = null;
 
 function streamedAssetOptions() {
-  if (!globalThis.WizardResourceIndex || !globalThis.WizardBoundedTransport || !globalThis.WizardFrameResidency) return undefined;
+  if (!globalThis.WizardResourceIndex?.handpaintedOnly || !globalThis.WizardStageIndex || !globalThis.WizardStreamedAssets
+      || !globalThis.WizardAssets?.prepare || !globalThis.WizardPresentation?.createTrack || !globalThis.WizardDirector?.createPlayback
+      || !globalThis.WizardBoundedTransport || !globalThis.WizardFrameResidency) return undefined;
   if (!frameResources) {
     const transport = globalThis.WizardBoundedTransport.createTransport();
     const pool = globalThis.WizardFrameResidency.createPool({ loadImage: transport.loadImage });
@@ -29,89 +32,85 @@ function streamedAssetOptions() {
   return frameResources;
 }
 
-function selectedArtStyle(id) {
-  return $(id)?.value === 'handpainted' ? 'handpainted' : 'pixel';
-}
-function runtimeQuality(value) { return value === 'low' ? 'low' : 'high'; }
-
-function artStyleName(style) {
-  return style === 'handpainted' ? '手绘版' : '像素版';
-}
-function artSummary(style, selection) {
-  const name = artStyleName(style);
-  if (!selection) return name + ' · 正在准备画面…';
-  if (style !== 'handpainted') return name;
-  const status = selection.handpainted || { loaded: [], fallback: [] };
-  if (!status.loaded.length && !status.fallback.length) return name + ' · 本局沿用原有外观';
-  return `${name} · ${status.loaded.length}组手绘${status.fallback.length ? `，${status.fallback.length}组回退` : ''}`;
-}
-function updateLiveArtStatus() {
-  const status = $('wzPlayArtStatus');
-  if (!status) return;
-  const next = selectedArtStyle('wzPlayArtStyle');
-  status.textContent = liveArtStyle ? '当前' + liveArtSummary : '';
-  if (next !== liveArtStyle) status.textContent += `${liveArtStyle ? ' · ' : ''}下局使用${artStyleName(next)}`;
-}
-
-// 巫师创建专用弹窗：昵称与 2:3 外观在同一张卡片中确认，服务端一次性创建并锁定。
+// 巫师名称与手绘外观一次性确认，服务端一并创建和锁定。
 function openWizardCreate() {
+  const modal = $('wzAppearanceModal');
+  if (modal.open) return;
   const name = $('wzAppearanceName');
-  const wrap = $('wzAppearanceNameWrap');
-  if (!name || !wrap) return toast('创建面板加载失败，请刷新页面');
-  wrap.classList.remove('hidden');
+  const error = $('wzAppearanceError');
+  const list = $('wzAppearancePresets');
+  const confirm = $('wzAppearanceConfirm');
+  const cancel = $('wzAppearanceCancel');
+  const close = $('wzAppearanceClose');
+  const presets = WizardAppearancePresets;
+  let chosen = null;
+  let saving = false;
   name.value = '';
-  $('wzAppearanceNameError').textContent = '';
-  const open = WizardPixelate.open({
-    appearance: { kind: 'preset', preset: 1 },
-    submit: async (_url, body) => {
-      const wizardName = name.value.trim();
-      if (!wizardName) return { ok: false, error: '请填写巫师名称' };
-      const chk = await apiFetch('GET', '/api/games/wizard/name-check?name=' + encodeURIComponent(wizardName));
-      if (!chk.ok || !chk.available) return { ok: false, error: chk.error || '该名称已被其他巫师占用，换一个吧' };
-      const appearance = body.preset
-        ? { kind: 'preset', preset: body.preset }
-        : { kind: 'upload', spriteDataUrl: body.spriteDataUrl, avatarDataUrl: body.avatarDataUrl };
-      return apiFetch('POST', '/api/games/wizard/create', { name: wizardName, appearance });
-    },
-    async onSaved() {
-      wrap.classList.add('hidden');
-      skipNextWizardAuthListRender = true;
-      try {
-        await refreshMe();
-      } finally {
-        // refreshMe 网络失败时不会触发 onAuthChange，不能把跳过标记留给下一次无关刷新。
-        skipNextWizardAuthListRender = false;
-      }
-      skipNextWizardListTabRender = true;
-      showWzTab('wzmybot');
-      renderWizardList();
-      renderQuickStart();
-      toast('巫师已创建，外观已锁定');
-    },
+  error.textContent = '';
+  list.innerHTML = presets.names.map((label, index) => `<button type="button" class="wz-preset" data-wz-preset="${index + 1}" aria-pressed="false"><img class="wz-preset-sprite" src="${SPRITES}${presets.filename(index + 1)}" alt="" /><span>${esc(label)}</span></button>`).join('');
+  const buttons = Array.from(list.querySelectorAll('[data-wz-preset]'));
+  const updateConfirm = () => { confirm.disabled = saving || chosen === null || !name.value.trim(); };
+  for (const button of buttons) button.addEventListener('click', () => {
+    chosen = Number(button.dataset.wzPreset);
+    for (const candidate of buttons) candidate.setAttribute('aria-pressed', String(candidate === button));
+    error.textContent = '';
+    updateConfirm();
   });
-  if (!open) return;
-  // 预设 1 仅作为视觉预览，必须再次点选预设或生成上传预览后才可确认。
-  $('wzAppearanceConfirm').disabled = true;
-  $('wzAppearanceSummary').textContent = '请先点选一个预设，或上传图片生成预览。';
-  const onName = () => {
-    const err = $('wzAppearanceNameError');
-    err.textContent = name.value.trim() ? '' : '请填写巫师名称';
-    const selected = document.querySelector('#wzAppearancePresets [aria-pressed="true"]') || $('wzUploadEditor').classList.contains('hidden') === false;
-    $('wzAppearanceConfirm').disabled = !name.value.trim() || !selected;
+  name.oninput = () => { error.textContent = ''; updateConfirm(); };
+  cancel.onclick = close.onclick = () => { if (!saving) modal.close(); };
+  modal.oncancel = event => { if (saving) event.preventDefault(); };
+  updateConfirm();
+  $('wzAppearanceForm').onsubmit = async event => {
+    event.preventDefault();
+    const wizardName = name.value.trim();
+    if (saving || !wizardName || !presets.isPreset(chosen)) return;
+    saving = true;
+    error.textContent = '';
+    updateConfirm();
+    confirm.textContent = '正在创建…';
+    const controls = [name, cancel, close, ...buttons];
+    for (const control of controls) control.disabled = true;
+    try {
+      const chk = await apiFetch('GET', '/api/games/wizard/name-check?name=' + encodeURIComponent(wizardName));
+      if (!chk.ok || !chk.available) {
+        error.textContent = chk.error || '该名称已被其他巫师占用，换一个吧';
+        return;
+      }
+      const result = await apiFetch('POST', '/api/games/wizard/create', { name: wizardName, appearance: { kind: 'preset', preset: chosen } });
+      if (!result.ok) {
+        error.textContent = result.error || '巫师创建失败，请重试';
+        return;
+      }
+    } catch {
+      error.textContent = '巫师创建失败，请重试';
+      return;
+    } finally {
+      saving = false;
+      for (const control of controls) control.disabled = false;
+      confirm.textContent = '创建巫师';
+      updateConfirm();
+    }
+    modal.close();
+    try {
+      skipNextWizardAuthListRender = true;
+      await refreshMe();
+    } catch {
+      toast('巫师已创建。请刷新页面查看。');
+      return;
+    } finally {
+      skipNextWizardAuthListRender = false;
+    }
+    skipNextWizardListTabRender = true;
+    showWzTab('wzmybot');
+    renderWizardList();
+    renderQuickStart();
+    toast('巫师已创建，外观已锁定');
   };
-  name.oninput = onName;
-  document.querySelectorAll('#wzAppearancePresets [data-wz-preset]').forEach((b) => b.addEventListener('click', onName));
-  if ($('wzAppearanceFile')) $('wzAppearanceFile').onchange = () => setTimeout(onName, 0);
-  name.focus();
+  modal.showModal();
 }
 async function getAppearance(id) {
   const result = await apiFetch('GET', '/api/games/wizard/players/' + id + '/appearance');
   return result.ok ? result : { kind: 'preset', preset: 1 };
-}
-async function openAppearance() {
-  const p = myPlayer('wizard');
-  if (!p) return toast('先创建巫师');
-  toast('巫师创建后外观不能更换');
 }
 
 const { show: showWizardPanel } = makeTabs({
@@ -126,12 +125,13 @@ const { show: showWizardPanel } = makeTabs({
 
 function closeReplay() {
   ++replayGeneration;
+  const retry = $('wzRpRetry');
+  if (retry) { retry.hidden = true; retry.onclick = null; }
   if (replayPlayer) {
     replayPlayer.destroy();
     replayPlayer = null;
     frameResources?.pool.trim();
   }
-  replayContext = null;
 }
 
 function closeLive() {
@@ -142,10 +142,7 @@ function closeLive() {
     live = null;
     frameResources?.pool.trim();
   }
-  liveArtStyle = null;
-  liveArtSummary = '';
   if ($('wzPlayResume')) $('wzPlayResume').hidden = true;
-  updateLiveArtStatus();
 }
 
 function showWzTab(name) {
@@ -153,10 +150,10 @@ function showWzTab(name) {
   if (name !== 'wzplay') {
     ++liveRequestGeneration;
     held.clear();
-    if (live && frameResources) {
+    if (live) {
       closeLive();
       $('wzPlayStatus').textContent = '选择对手，开始新一局。';
-    } else if (live) { live.setDir(null); live.pause(); }
+    }
   }
   if (name !== 'wzreplay') closeReplay();
   showWizardPanel(name);
@@ -228,10 +225,10 @@ function exitPseudoFullOnEscape(e) {
   return true;
 }
 document.addEventListener('keydown', (e) => {
+  if ($('wzAppearanceModal')?.open) return;
   if (exitPseudoFullOnEscape(e)) return;
   if (!live) return;
   if (!$('wztab-wzplay').classList.contains('active')) return;
-  if (document.getElementById('wzAppearanceModal') && !document.getElementById('wzAppearanceModal').classList.contains('hidden')) return;
   if (e.target && /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName)) return;
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) e.preventDefault();
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
@@ -244,7 +241,7 @@ document.addEventListener('keydown', (e) => {
 document.addEventListener('keyup', (e) => {
   if (!live) return;
   if (!$('wztab-wzplay').classList.contains('active')) return;
-  if (document.getElementById('wzAppearanceModal') && !document.getElementById('wzAppearanceModal').classList.contains('hidden')) return;
+  if ($('wzAppearanceModal')?.open) return;
   if (e.target && /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName)) return;
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   if (KEY_DIRS[k]) { held.delete(k); live.setDir(currentDir()); }
@@ -349,7 +346,6 @@ async function startPlaying() {
   closeReplay();
   const generation = ++liveGeneration;
   const request = ++liveRequestGeneration;
-  const artStyle = selectedArtStyle('wzPlayArtStyle');
   if (live) {
     live.destroy();
     live = null;
@@ -366,34 +362,25 @@ async function startPlaying() {
     if (sp.ok) { spells = sp.spells.map((x) => x.id); myName = p.name; myAppearance.guardian = sp.guardian; }
   }
   if (generation !== liveGeneration || request !== liveRequestGeneration) return;
-  $('wzPlayStatus').textContent = '正在准备画面…';
-  liveArtStyle = artStyle;
-  liveArtSummary = artSummary(artStyle);
-  updateLiveArtStatus();
-  $('wzPlayCanvas').classList.toggle('wz-handpainted', artStyle === 'handpainted');
   if ($('wzPlayResume')) $('wzPlayResume').hidden = true;
   const assetOptions = streamedAssetOptions();
+  if (!assetOptions) {
+    $('wzPlayStatus').textContent = MISSING_BATTLE_RESOURCES;
+    return;
+  }
+  $('wzPlayStatus').textContent = PREPARING_FRAME;
   let sampledCaptions = false;
   let resourcePending = !!assetOptions;
   liveSpells = spells.map((id) => ({ id }));
   renderSpellLegend(spells);
-  live = WizardRender.createLive($('wzPlayCanvas'), { bot: def, mySpells: spells, myName, botName: def.name, artStyle,
+  live = WizardRender.createLive($('wzPlayCanvas'), { bot: def, mySpells: spells, myName, botName: def.name, artStyle: BATTLE_VISUALS.artStyle,
     names: { left: myName, right: def.name },
     appearances: { a: myAppearance, b: { kind: 'preset', preset: 2 } } }, {
-    artStyle, assetOptions,
-    onResourceState({ pending, selection, error }) {
+    ...BATTLE_VISUALS, assetOptions,
+    onResourceState({ pending }) {
       if (generation !== liveGeneration) return;
       resourcePending = pending;
-      if (pending) $('wzPlayStatus').textContent = '正在准备画面…';
-      else if (!error && selection) {
-        liveArtSummary = artSummary(artStyle, selection);
-        updateLiveArtStatus();
-      }
-    },
-    onAssets(selection) {
-      if (generation !== liveGeneration) return;
-      liveArtSummary = artSummary(artStyle, selection);
-      updateLiveArtStatus();
+      if (pending) $('wzPlayStatus').textContent = PREPARING_FRAME;
     },
     onFrame(frame) {
       if (generation !== liveGeneration) return;
@@ -429,14 +416,8 @@ async function startPlaying() {
     onError() {
       if (generation !== liveGeneration) return;
       $('wzPlayStatus').textContent = '画面准备失败，请重新开始对局。';
-      liveArtSummary = artStyleName(artStyle) + ' · 准备失败';
-      updateLiveArtStatus();
     },
   });
-  // 画质初值由播放器决定（窄屏自动低画质）；勾选框只同步显示当前档位，
-  // 只有用户主动改动时才调用 setQuality，避免覆盖移动端的自动低画质。
-  const liveQuality = live && typeof live.quality === 'function' ? live.quality() : null;
-  if (liveQuality && $('wzPlayLow')) $('wzPlayLow').checked = liveQuality === 'low';
   live.play();
   // 点击开始后焦点原本留在按钮上，会被输入保护拦住；把焦点交给舞台接收试玩按键。
   const playCanvas = $('wzPlayCanvas');
@@ -462,8 +443,8 @@ async function watchMyScript() {
   $('wzWatchBtn').disabled = false;
   if (request !== replayRequestGeneration) return;
   if (!r.ok) return toast(r.error || '观战执行失败');
-  showReplay(r.replay, { left: p.name, right: r.training.name });
-  $('wzRpResult').textContent = `观战：${r.result === 'win' ? '你的脚本获胜' : r.result === 'loss' ? '对手获胜' : '平局'}（${r.reason === 'ko' ? '击倒' : r.reason === 'time' ? '时间到' : '判定'}）`;
+  const summary = `观战：${r.result === 'win' ? '你的脚本获胜' : r.result === 'loss' ? '对手获胜' : '平局'}（${r.reason === 'ko' ? '击倒' : r.reason === 'time' ? '时间到' : '判定'}）`;
+  showReplay(r.replay, { left: p.name, right: r.training.name }, summary);
 }
 
 // ============================================================
@@ -478,65 +459,40 @@ async function openReplay(urlId) {
   showReplay(md.replay, { left: md.challengerName || '挑战者', right: md.challengedName || '被挑战者' });
 }
 
-function showReplay(payload, names, restore = null) {
-  ++liveRequestGeneration;
+function showReplay(payload, names, openingSummary = '') {
   closeLive();
-  const assetOptions = streamedAssetOptions();
-  const preserveCanvas = !!(assetOptions && restore && replayPlayer);
-  const generation = ++replayGeneration;
-  if (replayPlayer) {
-    replayPlayer.destroy({ preserveCanvas });
-    replayPlayer = null;
-    frameResources?.pool.trim();
-  }
+  closeReplay();
   showWzTab('wzreplay');
-  replayContext = { payload, names, restore };
-  const artStyle = selectedArtStyle('wzRpArtStyle');
+  const generation = replayGeneration;
+  const assetOptions = streamedAssetOptions();
   const replayCanvas = $('wzReplayCanvas');
-  if (!preserveCanvas) replayCanvas.classList.toggle('wz-handpainted', artStyle === 'handpainted');
-  if ($('wzRpArtStatus')) $('wzRpArtStatus').textContent = artSummary(artStyle);
+  const result = $('wzRpResult');
+  const retry = $('wzRpRetry');
   const prog = $('wzRpProgress');
-  if (!preserveCanvas) {
-    $('wzRpMeName').textContent = names.left;
-    $('wzRpOppName').textContent = names.right;
-    $('wzRpResult').textContent = '';
-    $('wzRpLog').innerHTML = '';
-    $('wzRpMarks').innerHTML = '';
-    $('wzRpCaption').textContent = '';
-    prog.value = '0';
-    prog.max = '0';
-    $('wzRpTime').textContent = '0.0s';
-    document.querySelectorAll('[data-wz-speed]').forEach((b) => b.classList.toggle('active', b.dataset.wzSpeed === 'smart'));
+  $('wzRpMeName').textContent = names.left;
+  $('wzRpOppName').textContent = names.right;
+  result.textContent = PREPARING_FRAME;
+  $('wzRpLog').innerHTML = '';
+  $('wzRpMarks').innerHTML = '';
+  $('wzRpCaption').textContent = '';
+  prog.value = '0';
+  prog.max = '0';
+  $('wzRpTime').textContent = '0.0s';
+  document.querySelectorAll('[data-wz-speed]').forEach((b) => b.classList.toggle('active', b.dataset.wzSpeed === 'smart'));
+  if (!assetOptions) {
+    result.textContent = MISSING_BATTLE_RESOURCES;
+    setReplayPlayLabel(false);
+    return;
   }
+  retry.onclick = () => { if (generation === replayGeneration) showReplay(payload, names, openingSummary); };
   let sampledCaptions = false;
   let pauseNotice = false;
-  let keepReplayLog = preserveCanvas;
-  let resourcePending = !!assetOptions;
-  let artSelection = null;
-  const initialPlayback = assetOptions && restore ? {
-    snapshot: restore.playback,
-    time: restore.time,
-    speed: restore.speed,
-    playing: restore.playing,
-    quality: runtimeQuality(restore.quality),
-    budgetTier: restore.budgetTier,
-  } : undefined;
   const player = WizardRender.createReplay(replayCanvas, payload, {
-    artStyle, assetOptions, initialPlayback,
+    ...BATTLE_VISUALS, assetOptions,
     seatNames: { a: names.left, b: names.right },
-    onResourceState({ pending, error }) {
-      if (generation !== replayGeneration) return;
-      resourcePending = pending;
-      if (!error && $('wzRpArtStatus')) $('wzRpArtStatus').textContent = artSummary(artStyle, pending ? null : artSelection);
-    },
-    onAssets(selection) {
-      if (generation !== replayGeneration) return;
-      artSelection = selection;
-      if (!resourcePending && $('wzRpArtStatus')) $('wzRpArtStatus').textContent = artSummary(artStyle, selection);
-    },
     onFrame(frame) {
       if (generation !== replayGeneration) return;
-      if (preserveCanvas && !sampledCaptions) replayCanvas.classList.toggle('wz-handpainted', artStyle === 'handpainted');
+      if (!sampledCaptions && result.textContent === PREPARING_FRAME) result.textContent = openingSummary;
       sampledCaptions = true;
       showFrameCaption('wzRpCaption', frame);
       if (typeof frame.playing === 'boolean') setReplayPlayLabel(frame.playing);
@@ -556,8 +512,7 @@ function showReplay(payload, names, restore = null) {
       prog.value = String(tick);
       $('wzRpTime').textContent = (tick / 10).toFixed(1) + 's' + (clash ? ` · 角力 ${clash.round}/5` : '');
       const log = $('wzRpLog');
-      if (seeking && frameResources && !keepReplayLog) log.innerHTML = '';
-      keepReplayLog = false;
+      if (seeking) log.innerHTML = '';
       if (seeking || replaySeeking || !events) return;
       for (const e of events) {
         // 导播层已把引擎的 who 规范化为 side：hit 的 side 是出手者（文本用出手者名字），
@@ -590,8 +545,8 @@ function showReplay(payload, names, restore = null) {
     },
     onError() {
       if (generation !== replayGeneration) return;
-      $('wzRpResult').textContent = '回放准备失败，请重新打开回放。';
-      if ($('wzRpArtStatus')) $('wzRpArtStatus').textContent = artStyleName(artStyle) + ' · 准备失败';
+      result.textContent = '画面准备失败，可以重试回放。';
+      retry.hidden = false;
       setReplayPlayLabel(false);
     },
   });
@@ -599,49 +554,16 @@ function showReplay(payload, names, restore = null) {
   replayPlayer.setNames(names);
   const activateReplay = () => {
     if (generation !== replayGeneration || replayPlayer !== player) return;
-    if (restore) {
-      if (!initialPlayback) {
-        replayPlayer.setSpeed(restore.speed);
-        replayPlayer.setQuality(runtimeQuality(restore.quality));
-        if (restore.playback && typeof replayPlayer.restorePlaybackSnapshot === 'function') replayPlayer.restorePlaybackSnapshot(restore.playback);
-        else if (typeof replayPlayer.seekTime === 'function') replayPlayer.seekTime(restore.time);
-        else replayPlayer.seek(Math.floor(restore.time / 100));
-        if (restore.playing) replayPlayer.play();
-        else replayPlayer.pause();
-        setReplayPlayLabel(restore.playing);
-      }
-      if (restore.endedResult != null) $('wzRpResult').innerHTML = restore.endedResult;
-      document.querySelectorAll('[data-wz-speed]').forEach((b) => b.classList.toggle('active', b.dataset.wzSpeed === String(restore.speed)));
-    }
-    replayContext.restore = null;
     prog.max = String(replayPlayer.endTick());
     renderReplayMarks(replayPlayer.marks(), replayPlayer.endTick());
-    if ($('wzRpLow') && typeof replayPlayer.quality === 'function') $('wzRpLow').checked = replayPlayer.quality() === 'low';
   };
   if (replayPlayer.ready && typeof replayPlayer.ready.then === 'function') replayPlayer.ready.then(activateReplay);
   else activateReplay();
-  setReplayPlayLabel(restore ? restore.playing : true);
-  if (!restore) replayPlayer.play();
-}
-
-function changeReplayArtStyle() {
-  if (!replayPlayer || !replayContext) return;
-  const context = replayContext;
-  const restore = context.restore || {
-    endedResult: typeof replayPlayer.status === 'function' && replayPlayer.status() === 'ended' ? $('wzRpResult').innerHTML : null,
-    playback: typeof replayPlayer.playbackSnapshot === 'function' ? replayPlayer.playbackSnapshot() : null,
-    time: typeof replayPlayer.time === 'function' ? replayPlayer.time() : Number($('wzRpProgress').value) * 100,
-    playing: replayPlayer.playing(),
-    speed: typeof replayPlayer.speed === 'function' ? replayPlayer.speed() : 'smart',
-    quality: typeof replayPlayer.quality === 'function' ? replayPlayer.quality() : 'high',
-    budgetTier: replayPlayer.budgetTier?.(),
-  };
-  showReplay(context.payload, context.names, restore);
+  setReplayPlayLabel(true);
+  replayPlayer.play();
 }
 
 function bindReplayControls() {
-  if ($('wzPlayArtStyle')) $('wzPlayArtStyle').addEventListener('change', updateLiveArtStatus);
-  if ($('wzRpArtStyle')) $('wzRpArtStyle').addEventListener('change', changeReplayArtStyle);
   if ($('wzPlayResume')) $('wzPlayResume').addEventListener('click', () => {
     if (!live) return;
     held.clear();
@@ -670,14 +592,6 @@ function bindReplayControls() {
   $('wzRpProgress').addEventListener('input', (e) => {
     if (!replayPlayer) return;
     seekReplay(+e.target.value);
-  });
-  $('wzRpLow').addEventListener('change', (e) => {
-    if (!replayPlayer) return;
-    replayPlayer.setQuality(e.target.checked ? 'low' : 'high');
-  });
-  $('wzPlayLow').addEventListener('change', (e) => {
-    if (!live || typeof live.setQuality !== 'function') return;
-    live.setQuality(e.target.checked ? 'low' : 'high');
   });
   $('wzRpFull').addEventListener('click', () => toggleFullscreen($('wzReplayCanvas').closest('.wz-stage-wrap')));
   $('wzPlayFull').addEventListener('click', () => toggleFullscreen($('wzPlayCanvas').closest('.wz-stage-wrap')));
@@ -713,11 +627,8 @@ async function loadLeaderboard() {
   });
 }
 
-function wizardAppearanceHtml(appearance, id, name) {
-  if (appearance && appearance.kind === 'upload' && appearance.spriteUrl)
-    return `<img class="wz-public-sprite" src="${esc(appearance.spriteUrl)}" alt="${esc(name)}立绘" />`;
-  const preset = appearance && appearance.preset || 1;
-  return `<span class="wz-public-sprite wz-public-preset" style="background-image:url('${WizardPixelate.presetUrl(preset)}')" role="img" aria-label="${esc(name)}外观"></span>`;
+function wizardAppearanceHtml(appearance, name) {
+  return `<img class="wz-public-sprite" src="${SPRITES}${WizardAppearancePresets.filename(appearance?.preset)}" alt="${esc(name)}立绘" />`;
 }
 
 function publicBattleHtml(b) {
@@ -745,7 +656,7 @@ async function showPublicWizard(id) {
   if (!info.ok) { box.innerHTML = `<div class="muted-center">${esc(info.error || '巫师不存在')}</div>`; return; }
   const b = info.wizard || info.player || info;
   const battles = matches.ok ? matches.battles || [] : [];
-  box.innerHTML = `<div class="wz-public-head"><div class="wz-public-portrait">${wizardAppearanceHtml(appearance, id, b.name)}</div><div><h2>${esc(b.name)}</h2><p class="muted">主人 ${esc(b.ownerNickname || '—')} · ${esc(b.rank || '未定级')} · ${b.rp || 0} 分</p><p class="muted">${b.wins || 0} 胜 / ${b.losses || 0} 负 / ${b.draws || 0} 平</p></div><button class="mini" id="wzPublicBack">← 返回天梯榜</button></div><div class="detail-grid"><div class="card"><h3>本命六咒</h3><div class="wz-spells">${spells.ok ? spellChips(spells.spells) : '<span class="muted">暂无公开咒语</span>'}</div><p class="muted">守护兽：${spells.ok ? esc(spells.guardianName) : '—'}</p></div><div class="card"><h3>最近对战</h3><div id="wzPublicMatches">${battles.length ? battles.map(publicBattleHtml).join('') : '<div class="muted-center">还没有正式对战记录。</div>'}</div></div></div>`;
+  box.innerHTML = `<div class="wz-public-head"><div class="wz-public-portrait">${wizardAppearanceHtml(appearance, b.name)}${wizardGuardianHtml(spells)}</div><div><h2>${esc(b.name)}</h2><p class="muted">主人 ${esc(b.ownerNickname || '—')} · ${esc(b.rank || '未定级')} · ${b.rp || 0} 分</p><p class="muted">${b.wins || 0} 胜 / ${b.losses || 0} 负 / ${b.draws || 0} 平</p></div><button class="mini" id="wzPublicBack">← 返回天梯榜</button></div><div class="detail-grid"><div class="card"><h3>本命六咒</h3><div class="wz-spells">${spells.ok ? spellChips(spells.spells) : '<span class="muted">暂无公开咒语</span>'}</div><p class="muted">守护兽：${spells.ok ? esc(spells.guardianName) : '—'}</p></div><div class="card"><h3>最近对战</h3><div id="wzPublicMatches">${battles.length ? battles.map(publicBattleHtml).join('') : '<div class="muted-center">还没有正式对战记录。</div>'}</div></div></div>`;
   $('wzPublicBack').addEventListener('click', () => showWzTab('wzleaderboard'));
   box.querySelectorAll('[data-wz-public-replay]').forEach((btn) => btn.addEventListener('click', () => openReplay(btn.dataset.wzPublicReplay)));
 }
@@ -826,7 +737,7 @@ function wizardBattleSummaryHtml(p) {
 function wizardGuardianHtml(sp) {
   const hasGuardianSpell = Array.isArray(sp.spells) && sp.spells.some((s) => s.id === 'guardian');
   if (!hasGuardianSpell || !sp.guardian) return '';
-  return `<img class="wz-hero-guardian" src="/games/wizard/sprites/guardian-${encodeURIComponent(sp.guardian)}.png" alt="${esc(sp.guardianName || '守护兽')}" title="${esc(sp.guardianName || '守护兽')}" />`;
+  return `<img class="wz-hero-guardian" src="${SPRITES}guardian-handpainted-${encodeURIComponent(sp.guardian)}.png" alt="${esc(sp.guardianName || '守护兽')}" title="${esc(sp.guardianName || '守护兽')}" />`;
 }
 
 async function loadWizardDetailSubtab(kind, context = wizardDetailContext) {
@@ -885,7 +796,7 @@ async function showWizardDetail() {
     const guardianName = hasGuardianSpell ? sp.guardianName : '';
     box.innerHTML = `
     <section class="wz-wizard-hero wz-wizard-profile">
-      <div class="wz-hero-portrait">${wizardAppearanceHtml(appearance, b.id, b.name)}${wizardGuardianHtml(sp)}</div>
+      <div class="wz-hero-portrait">${wizardAppearanceHtml(appearance, b.name)}${wizardGuardianHtml(sp)}</div>
       <div class="wz-hero-copy"><div class="muted">我的巫师</div><h2>${esc(b.name)}</h2><div class="wz-hero-spells">${sp.spells.length ? spellChips(sp.spells, guardianName) : '<span class="muted">暂无咒语</span>'}</div>${appearance.error ? `<div class="wz-hero-meta"><span class="wz-hero-error">${esc(appearance.error)}，已显示默认预览。</span></div>` : ''}</div>
       <button class="mini" id="wzBackToList">← 返回我的巫师</button>
     </section>

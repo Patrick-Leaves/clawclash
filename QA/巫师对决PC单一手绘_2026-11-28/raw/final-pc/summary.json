@@ -1,0 +1,1329 @@
+{
+  "passed": true,
+  "sameRun": true,
+  "repeatAfterReplay": true,
+  "limits": {
+    "imageBytes": 25165824,
+    "variantBytes": 2097152,
+    "responseBytes": 2097152,
+    "auxiliaryJsBytes": 50331648,
+    "totalBytes": 201326592,
+    "stageBytes": 2097152,
+    "maxRequests": 2,
+    "speed": 0.95,
+    "cpuP95Ms": 8.3,
+    "frameGapP95Ms": 33.4
+  },
+  "baseline": {
+    "chrome": "158.0.8127.38",
+    "testedBase": "2d8c8196b851aae6dbe0ca4ab1bac690263aaa5b",
+    "renderSha256": "608c22d2bffc389deea06e26eee582140258ee6adcc89565bcfa5ffd46001e22",
+    "live": {
+      "actualMs": 92589.10000000894,
+      "speed": 0.9720366652229183,
+      "speedPass": true,
+      "cpuP95Ms": 2.5999999940395355,
+      "gapP95Ms": 12.400000005960464,
+      "frameBudgetPass": true,
+      "heapFirstLowMiB": 0,
+      "heapLastLowMiB": 4.7664031982421875,
+      "growthMiB": 4.7664031982421875,
+      "growthLimitMiB": 5,
+      "growthPass": true,
+      "windows": 9,
+      "peakMiB": 17.413970947265625,
+      "modeledTotalMiB": 134.69522094726562,
+      "resourceBudgetPass": true
+    },
+    "replay": {
+      "actualMs": 94230.79999999702,
+      "speed": 0.9678364186656898,
+      "speedPass": true,
+      "cpuP95Ms": 2.6000000089406967,
+      "gapP95Ms": 12.5,
+      "frameBudgetPass": true,
+      "heapFirstLowMiB": 5.314266204833984,
+      "heapLastLowMiB": 5.869724273681641,
+      "growthMiB": 0.5554580688476562,
+      "growthLimitMiB": 2,
+      "growthPass": true,
+      "windows": 9,
+      "peakMiB": 18.725540161132812,
+      "modeledTotalMiB": 136.0067901611328,
+      "resourceBudgetPass": true
+    }
+  },
+  "live": {
+    "file": "raw\\final-pc\\live-long.json.gz",
+    "checks": {
+      "ordinaryHandpaintedDesktop": true,
+      "naturalObservation": true,
+      "completedWithoutErrors": true,
+      "isolatedCleanup": true,
+      "requiredSpellsReleased": true,
+      "completionResourceVersions": true,
+      "paintedLineup": true,
+      "paintedDrawProvenance": true,
+      "drawRulesMatch": true,
+      "painted-actor-a": true,
+      "painted-guardian-a": true,
+      "painted-guardian-overlap-a": true,
+      "painted-actor-b": true,
+      "painted-guardian-b": true,
+      "painted-guardian-overlap-b": true,
+      "painted-spell-tickle": true,
+      "painted-spell-disarm": true,
+      "painted-spell-dance": true,
+      "painted-spell-dispel": true,
+      "painted-spell-shatter": true,
+      "painted-spell-frost": true,
+      "painted-spell-cleave": true,
+      "painted-spell-impede": true,
+      "painted-spell-shield": true,
+      "painted-spell-hellfire": true,
+      "paintedSameFrame": true,
+      "full900StepGame": true,
+      "scheduledKeyboardInput": true,
+      "releasedAfterExit": true,
+      "speed": true,
+      "cpuP95": true,
+      "frameGapP95": true,
+      "frameSampleIntegrity": true,
+      "naturalHeapPeak": true,
+      "modeledTotal": true,
+      "heapPeakIntegrity": true,
+      "continuousHeapSampling": true,
+      "heapLowGrowth": true,
+      "declaredResourceLimits": true,
+      "resourceIntegrityAndCanvas": true,
+      "imageBytes": true,
+      "stageBytes": true,
+      "inputBytes": true,
+      "poolInputBytes": true,
+      "requests": true,
+      "variantBytes": true,
+      "variantAuxPeakBytes": true
+    },
+    "commit": "db023f65166ed75a6324ec2aa1e3ed75c91e0f21",
+    "chrome": "158.0.8127.38",
+    "graphics": {
+      "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.101.7092)",
+      "canvas2d": "enabled",
+      "compositing": "enabled"
+    },
+    "started": "2026-11-28T09:41:32.572Z",
+    "finished": "2026-11-28T09:43:07.657Z",
+    "resourceVersion": "runtime-v1-93908432f7a14b37bd97d0bcb4e58763a053456aa069a2137db3a40b0ac629c1",
+    "sampleResourceVersion": "runtime-v1-f43e4cc1d1cb282048e67110b5c577f519892af1691984354edc45e404c06b93",
+    "scripts": {
+      "/wizard-engine.js": "4380d1b0ee7f75d41b231115741e840a490a713de449571752c4b9008314efe1",
+      "/games/wizard/visual.js": "8016cb9504f8e12e6e7b5efcc4865d261c4540d576b05f3d3cc5a74b7f13bac0",
+      "/games/wizard/resource-codec.js": "f9138577b5d92a9fbb4887b3992016f03674604a9852b19613c4e3ed49a3cb12",
+      "/games/wizard/frame-residency.js": "7466bcccf4a90598abe42d3d46fb0c023698cb20b74bfb9b4b86ffdf2ff07630",
+      "/games/wizard/bounded-transport.js": "fccbdaf2920c8cbd35b308ebac633842f183e6be39ff783a9432e54cbb53d306",
+      "/games/wizard/resource-index.js": "cbd03a7bdeae5071422b3fc72a57cd9d30fc150249faa7403f6c0a69ee3e8ac3",
+      "/games/wizard/stage-index.js": "1c5f253640e4c83021179585f689873fa502beaf17f019ce40f2e5a128460ad4",
+      "/games/wizard/handpainted-samples-index.js": "bc4bd2e4f451880e7776941fcccc4eedf3b3bc92179bb98222e117b2bd452790",
+      "/games/wizard/handpainted-expansion-index.js": "e8dc9e566e0cc5cb951a82eb66b2a4f852e64784fc055663575aed60921314d8",
+      "/games/wizard/handpainted-completion-spells-index.js": "6e6066df0c13ee8582f150e745e8075371802fa534f6cc2ebe73a493a14cf44b",
+      "/games/wizard/handpainted-completion-guardians-index.js": "26faf8b8db0946c1fdf4ea74172d05dc9e8b602b284ef78c906fca0470bb5338",
+      "/games/wizard/handpainted-completion-presets-index.js": "eefc910dc5814b08766fe5dc5c2a2730b7f3d6dbf8ae65e6cfd5c2e8ca327105",
+      "/games/wizard/streamed-assets.js": "b9e630425eb507a34f9f5b05de2f0ea9d4b7c9d53c9624ae0249e9af3ba70295",
+      "/games/wizard/assets.js": "35f50c849429d6252ea1bfd989483b570062d5dc31325665ffcd5852c6771a47",
+      "/games/wizard/snapshot-history.js": "1b6d7dc9454f0c27468c16149abb0b7c610797de37d40d67c64a08d732bf1a99",
+      "/games/wizard/presentation.js": "98b588cb909d8fe69dbbc21e991e7c4e1111d6a9f2cf5c6450ac136c66956b78",
+      "/games/wizard/director.js": "8b831a7fc52c678f94d8c4f4096e94185c55ad8f9f7fc17c236f737f67e38b75",
+      "/games/wizard/render.js": "dcb967daf27b899c07b8be531c63118d850907621293100f5cad3bb3c1b07147",
+      "/games/wizard/appearance-presets.js": "7b519f8f01c8d4d9d1d87c968181239e854b81b1fc3bdb967453d85786c1eb7b",
+      "/games/wizard/app.js": "5a8d86fa7b2f8e97949794622ce76f72aa8e188bb869c3a43c8b65a3c7b196c2"
+    },
+    "errors": [],
+    "cleanup": {
+      "browserClosed": true,
+      "serverExited": true,
+      "chromeExited": true,
+      "temporaryDatabaseDirectoryRemoved": true
+    },
+    "passed": true,
+    "releases": [
+      "guardian",
+      "tickle",
+      "dance",
+      "disarm",
+      "dispel",
+      "shatter"
+    ],
+    "drawEvidence": {
+      "actors": {
+        "a": {
+          "type": "actor",
+          "id": 8,
+          "seat": "a",
+          "stage": "idle",
+          "frameId": "idle",
+          "url": "/games/wizard/resources/runtime-v1-b8008031b4ebc8d976184f67691075bbde2caf82ba8361d75f82380def003df6/frames/f-120x180-43ebca656d96d1fbe77d6fd3339f38ea8c9677f511ec5ff6fab538aa209192d9.png",
+          "sha256": "f37807bbf12d178c98e2653e15f63ddba20be251796cd3f3ed434385f751d731",
+          "rect": [
+            0,
+            0,
+            120,
+            180
+          ],
+          "sceneMs": 0,
+          "mediaMs": 0
+        },
+        "b": {
+          "type": "actor",
+          "id": 11,
+          "seat": "b",
+          "stage": "idle",
+          "frameId": "idle/left",
+          "url": "/games/wizard/resources/runtime-v1-b8008031b4ebc8d976184f67691075bbde2caf82ba8361d75f82380def003df6/frames/f-108x170-8a881d14a536972a0b30e09b4d06e15bc42a45c8afb5ac87d83c880a033edc23.png",
+          "sha256": "0a9b80c067d04fe8f82b8c43714c5e713a670f6f2adafe680dfe63ad9a488f3a",
+          "rect": [
+            0,
+            0,
+            108,
+            170
+          ],
+          "sceneMs": 0,
+          "mediaMs": 0
+        }
+      },
+      "guardians": {
+        "a": {
+          "type": "guardian",
+          "id": "wolf",
+          "seat": "a",
+          "stage": "form",
+          "frameId": "2/1",
+          "url": "/games/wizard/resources/runtime-v1-6d1691b94cce59b01c9b7ea786dc35a6897a3fb3075033b936d44af25ed8993c/frames/f-319x159-2a05460bb84540fdbfe5dd5afd61e5c565ec70ae5bd73a6250e66700780087cd.png",
+          "sha256": "60093536860d30836aabc9af3d9afb220a1353cfe239265bf3ab899c857a70dd",
+          "rect": [
+            0,
+            0,
+            319,
+            159
+          ],
+          "sceneMs": 1611.0000000000002,
+          "mediaMs": 1611.0000000000002,
+          "castId": 2
+        },
+        "b": {
+          "type": "guardian",
+          "id": "owl",
+          "seat": "b",
+          "stage": "form",
+          "frameId": "2/1",
+          "url": "/games/wizard/resources/runtime-v1-6d1691b94cce59b01c9b7ea786dc35a6897a3fb3075033b936d44af25ed8993c/frames/f-271x156-c929f88728b22f2f71001e618ff75dc09ecd0648f6c638881bfba6aa5ee27e32.png",
+          "sha256": "f57c333ea2c50d8e9314e400333e648426856a34de00324576f03204d8445724",
+          "rect": [
+            0,
+            0,
+            271,
+            156
+          ],
+          "sceneMs": 11507.90000015199,
+          "mediaMs": 11507.90000015199,
+          "castId": 13
+        }
+      },
+      "spells": {
+        "hellfire": {
+          "type": "spell",
+          "id": "hellfire",
+          "seat": "b",
+          "stage": "status",
+          "frameId": "cast/0",
+          "url": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-359x137-5a11a9f9c39507f9255031d290434570f8031c6a2ffb4e74211840a7336dbe29.png",
+          "sha256": "bb59221487564876afe9fe7cf1f8cbf718fbb29d5d8d19a8aab901d9e5e7b179",
+          "rect": [
+            0,
+            0,
+            359,
+            137
+          ],
+          "sceneMs": 1308.7000000119208,
+          "mediaMs": 1308.7000000119208,
+          "castId": 1,
+          "entityId": "z1"
+        },
+        "tickle": {
+          "type": "spell",
+          "id": "tickle",
+          "seat": "a",
+          "stage": "flight",
+          "frameId": "flight/0",
+          "url": "/games/wizard/resources/runtime-v1-f43e4cc1d1cb282048e67110b5c577f519892af1691984354edc45e404c06b93/frames/f-397x161-b568314b981ac59e62ff2539cae7b4be20865b786bdba3483cad8e18b0581fa6.png",
+          "sha256": "ca8d48ca75330cf40e85e446700574e3c85acc5111ea4a70440ee3633fba4809",
+          "rect": [
+            0,
+            0,
+            397,
+            161
+          ],
+          "sceneMs": 2209.900000008941,
+          "mediaMs": 2209.900000008941,
+          "castId": 3,
+          "entityId": 1
+        },
+        "dance": {
+          "type": "spell",
+          "id": "dance",
+          "seat": "a",
+          "stage": "flight",
+          "frameId": "flight/0",
+          "url": "/games/wizard/resources/runtime-v1-f43e4cc1d1cb282048e67110b5c577f519892af1691984354edc45e404c06b93/frames/f-400x260-431168f87f4c91ccb00a2add919bf2fe5e398deb3d1f95d17a9eb8b699926029.png",
+          "sha256": "f2b1baa770d3b3b5d90babf376e5fafb7936baff1003b8dbf07acc54c43c81c2",
+          "rect": [
+            0,
+            0,
+            400,
+            260
+          ],
+          "sceneMs": 3105.8000000089405,
+          "mediaMs": 3105.8000000089405,
+          "castId": 4,
+          "entityId": 2
+        },
+        "frost": {
+          "type": "spell",
+          "id": "frost",
+          "seat": "b",
+          "stage": "flight",
+          "frameId": "flight/0",
+          "url": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-378x337-7a893102fc0f4023fc94e6a00932398a1738664f492a56b0bdeb9f4977334ed0.png",
+          "sha256": "1aa2c4844f1f0bba97c9d5108ce0ce41fd932af32aec9ecef2ed3e92a006a219",
+          "rect": [
+            0,
+            0,
+            378,
+            337
+          ],
+          "sceneMs": 3105.8000000089405,
+          "mediaMs": 3105.8000000089405,
+          "castId": 5,
+          "entityId": 3
+        },
+        "disarm": {
+          "type": "spell",
+          "id": "disarm",
+          "seat": "a",
+          "stage": "flight",
+          "frameId": "flight/0",
+          "url": "/games/wizard/resources/runtime-v1-f43e4cc1d1cb282048e67110b5c577f519892af1691984354edc45e404c06b93/frames/f-360x69-d262751503278f6580d560e866a39a6ca652eba768bd5e8142c0b622391f16ad.png",
+          "sha256": "f44a771791d3832954cb8d5111ca357b032c3af0675ad18349936b9a8b76febe",
+          "rect": [
+            0,
+            0,
+            360,
+            69
+          ],
+          "sceneMs": 3702.700000008941,
+          "mediaMs": 3702.700000008941,
+          "castId": 6,
+          "eventId": 25
+        },
+        "dispel": {
+          "type": "spell",
+          "id": "dispel",
+          "seat": "a",
+          "stage": "impact",
+          "frameId": "impact/0",
+          "url": "/games/wizard/resources/runtime-v1-a09ab6d187dc33f58933d444b393b08e72b84ea47bd44cd755d43867d1bfee5f/frames/f-268x171-91df1df2f37f5df26c1a7bbbc661c49b47f091242c5373d6abf7b9a3ef986e74.png",
+          "sha256": "b41a1b79b8898aad1edd184e0f8a47cbdb6969980bcd375f80cff4a75473f6bd",
+          "rect": [
+            0,
+            0,
+            268,
+            171
+          ],
+          "sceneMs": 7007.000000053645,
+          "mediaMs": 7007.000000053645,
+          "castId": 7,
+          "eventId": 98
+        },
+        "cleave": {
+          "type": "spell",
+          "id": "cleave",
+          "seat": "b",
+          "stage": "flight",
+          "frameId": "flight/0",
+          "url": "/games/wizard/resources/runtime-v1-a09ab6d187dc33f58933d444b393b08e72b84ea47bd44cd755d43867d1bfee5f/frames/f-278x229-85278052a1b6c2e031139c852b6548f67b9044b1267d2822572c92ba8a5ef912.png",
+          "sha256": "a893203142d6c57edc174476f70bfd220db230b23884d06a34a20d85adf1c610",
+          "rect": [
+            0,
+            0,
+            278,
+            229
+          ],
+          "sceneMs": 7908.700000065565,
+          "mediaMs": 7908.700000065565,
+          "castId": 9,
+          "eventId": 102
+        },
+        "impede": {
+          "type": "spell",
+          "id": "impede",
+          "seat": "b",
+          "stage": "flight",
+          "frameId": "flight/0",
+          "url": "/games/wizard/resources/runtime-v1-f43e4cc1d1cb282048e67110b5c577f519892af1691984354edc45e404c06b93/frames/f-313x287-4192c6ef02868f53d805b56f298a3e9fe325d9559927bdc57e6a4dffbfbca3de.png",
+          "sha256": "7be2dcf71044feddaaa372092283ab6e6ed1c2dc44ce2e43a178eba16756d5a4",
+          "rect": [
+            0,
+            0,
+            313,
+            287
+          ],
+          "sceneMs": 8801.200000077488,
+          "mediaMs": 8801.200000077488,
+          "castId": 10,
+          "entityId": 6
+        },
+        "shield": {
+          "type": "spell",
+          "id": "shield",
+          "seat": "b",
+          "stage": "status",
+          "frameId": "status/0",
+          "url": "/games/wizard/resources/runtime-v1-93908432f7a14b37bd97d0bcb4e58763a053456aa069a2137db3a40b0ac629c1/frames/f-138x225-f70113a721f769138b10923a70308cfb0ce36208840ad6f5bfc0d0298e7ab831.png",
+          "sha256": "5e0ce311f8756df8f9c387ae1b173c078c5504fb0185a07e6bbeca79310ea68e",
+          "rect": [
+            0,
+            0,
+            138,
+            225
+          ],
+          "sceneMs": 9107.700000092389,
+          "mediaMs": 9107.700000092389,
+          "castId": 12
+        },
+        "shatter": {
+          "type": "spell",
+          "id": "shatter",
+          "seat": "a",
+          "stage": "flight",
+          "frameId": "flight/0",
+          "url": "/games/wizard/resources/runtime-v1-f43e4cc1d1cb282048e67110b5c577f519892af1691984354edc45e404c06b93/frames/f-376x255-cd185d89a4448050d16aeede39ac17a0a7a84d63e86c10808fdbc906d2512870.png",
+          "sha256": "8feac266a664b0b560f4632fe76c2a4d204e3db599480a2c1121204745dd3962",
+          "rect": [
+            0,
+            0,
+            376,
+            255
+          ],
+          "sceneMs": 9707.00000012517,
+          "mediaMs": 9707.00000012517,
+          "castId": 11,
+          "entityId": 7
+        }
+      },
+      "overlap": {
+        "sceneMs": 2209.900000008941,
+        "mediaMs": 2209.900000008941,
+        "effects": [
+          {
+            "type": "spell",
+            "id": "tickle",
+            "seat": "a",
+            "stage": "flight",
+            "frameId": "flight/0",
+            "url": "/games/wizard/resources/runtime-v1-f43e4cc1d1cb282048e67110b5c577f519892af1691984354edc45e404c06b93/frames/f-397x161-b568314b981ac59e62ff2539cae7b4be20865b786bdba3483cad8e18b0581fa6.png",
+            "sha256": "ca8d48ca75330cf40e85e446700574e3c85acc5111ea4a70440ee3633fba4809",
+            "rect": [
+              0,
+              0,
+              397,
+              161
+            ],
+            "sceneMs": 2209.900000008941,
+            "mediaMs": 2209.900000008941,
+            "castId": 3,
+            "entityId": 1
+          },
+          {
+            "type": "spell",
+            "id": "hellfire",
+            "seat": "b",
+            "stage": "status",
+            "frameId": "status/7",
+            "url": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-369x233-a70dc45ac1a4614455c232510af0e0393832af1890ba57e1c397bec2d8f727da.png",
+            "sha256": "a1bf90a9546056706437337adc1d32194e97906abf189cb0a38d9442e3503ee1",
+            "rect": [
+              0,
+              0,
+              369,
+              233
+            ],
+            "sceneMs": 2209.900000008941,
+            "mediaMs": 2209.900000008941,
+            "castId": 1,
+            "entityId": "z1"
+          }
+        ]
+      },
+      "guardianOverlaps": {
+        "a": {
+          "sceneMs": 2209.900000008941,
+          "mediaMs": 2209.900000008941,
+          "guardian": {
+            "type": "guardian",
+            "id": "wolf",
+            "seat": "a",
+            "stage": "guard",
+            "frameId": "1/2",
+            "url": "/games/wizard/resources/runtime-v1-6d1691b94cce59b01c9b7ea786dc35a6897a3fb3075033b936d44af25ed8993c/frames/f-283x187-31052a5fd06780d36cc340d230c36cc99b0f89fb1f260e660884a70edbe9fc16.png",
+            "sha256": "b1e65f8b2d728b524815b21ac780002276e9f9f90a83df540b5eb9372b927af7",
+            "rect": [
+              0,
+              0,
+              283,
+              187
+            ],
+            "sceneMs": 2209.900000008941,
+            "mediaMs": 2209.900000008941,
+            "castId": 2
+          },
+          "effects": [
+            {
+              "type": "spell",
+              "id": "tickle",
+              "seat": "a",
+              "stage": "flight",
+              "frameId": "flight/0",
+              "url": "/games/wizard/resources/runtime-v1-f43e4cc1d1cb282048e67110b5c577f519892af1691984354edc45e404c06b93/frames/f-397x161-b568314b981ac59e62ff2539cae7b4be20865b786bdba3483cad8e18b0581fa6.png",
+              "sha256": "ca8d48ca75330cf40e85e446700574e3c85acc5111ea4a70440ee3633fba4809",
+              "rect": [
+                0,
+                0,
+                397,
+                161
+              ],
+              "sceneMs": 2209.900000008941,
+              "mediaMs": 2209.900000008941,
+              "castId": 3,
+              "entityId": 1
+            },
+            {
+              "type": "spell",
+              "id": "hellfire",
+              "seat": "b",
+              "stage": "status",
+              "frameId": "status/7",
+              "url": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-369x233-a70dc45ac1a4614455c232510af0e0393832af1890ba57e1c397bec2d8f727da.png",
+              "sha256": "a1bf90a9546056706437337adc1d32194e97906abf189cb0a38d9442e3503ee1",
+              "rect": [
+                0,
+                0,
+                369,
+                233
+              ],
+              "sceneMs": 2209.900000008941,
+              "mediaMs": 2209.900000008941,
+              "castId": 1,
+              "entityId": "z1"
+            }
+          ]
+        },
+        "b": {
+          "sceneMs": 12710.500000000002,
+          "mediaMs": 12710.500000000002,
+          "guardian": {
+            "type": "guardian",
+            "id": "owl",
+            "seat": "b",
+            "stage": "guard",
+            "frameId": "1/2",
+            "url": "/games/wizard/resources/runtime-v1-6d1691b94cce59b01c9b7ea786dc35a6897a3fb3075033b936d44af25ed8993c/frames/f-264x302-abe1fc953b27597c52ff87fd912177b65ccda73aabbd0e7dd77d05016fbbb3b4.png",
+            "sha256": "64ca944b537ce15cb5f6e399647d0ac6335fb4f576dba9cbc79ea50dc4274421",
+            "rect": [
+              0,
+              0,
+              264,
+              302
+            ],
+            "sceneMs": 12710.500000000002,
+            "mediaMs": 12710.500000000002,
+            "castId": 13
+          },
+          "effects": [
+            {
+              "type": "spell",
+              "id": "cleave",
+              "seat": "b",
+              "stage": "flight",
+              "frameId": "flight/0",
+              "url": "/games/wizard/resources/runtime-v1-a09ab6d187dc33f58933d444b393b08e72b84ea47bd44cd755d43867d1bfee5f/frames/f-278x229-85278052a1b6c2e031139c852b6548f67b9044b1267d2822572c92ba8a5ef912.png",
+              "sha256": "a893203142d6c57edc174476f70bfd220db230b23884d06a34a20d85adf1c610",
+              "rect": [
+                0,
+                0,
+                278,
+                229
+              ],
+              "sceneMs": 12710.500000000002,
+              "mediaMs": 12710.500000000002,
+              "castId": 16,
+              "eventId": 134
+            },
+            {
+              "type": "spell",
+              "id": "frost",
+              "seat": "b",
+              "stage": "flight",
+              "frameId": "flight/5",
+              "url": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-398x159-d99e35ad504859019784f9e19a383d98f211a986bf3f205d6b8659c05127b2e4.png",
+              "sha256": "4b5fc4da5ad96cc8f94b39d8c1b6879061ea89ef0abc9d88ff0be9eb5f40e499",
+              "rect": [
+                0,
+                0,
+                398,
+                159
+              ],
+              "sceneMs": 12710.500000000002,
+              "mediaMs": 12710.500000000002,
+              "castId": 14,
+              "entityId": 8
+            }
+          ]
+        }
+      }
+    },
+    "artworkVersions": {
+      "handpainted-completion-spells-index": "runtime-v1-f43e4cc1d1cb282048e67110b5c577f519892af1691984354edc45e404c06b93",
+      "handpainted-completion-guardians-index": "runtime-v1-6d1691b94cce59b01c9b7ea786dc35a6897a3fb3075033b936d44af25ed8993c",
+      "handpainted-completion-presets-index": "runtime-v1-b8008031b4ebc8d976184f67691075bbde2caf82ba8361d75f82380def003df6"
+    },
+    "wallMs": 92231.79999999702,
+    "speed": 0.9758022721014109,
+    "frames": 8406,
+    "cpuP95Ms": 2.0999999940395355,
+    "paintGapP95Ms": 12.5,
+    "heapWindows": 9,
+    "coldFrames": 302,
+    "coldWaitTotalMs": 1859.099999949336,
+    "coldWaitAfterOpeningMs": 1817.099999949336,
+    "coldWaitP95Ms": 12.200000002980232,
+    "heapSampleDurationMs": 93879,
+    "maxHeapSampleGapMs": 124,
+    "firstLowMiB": 0,
+    "lastLowMiB": 4.669620513916016,
+    "growthMiB": 4.669620513916016,
+    "growthLimitMiB": 5,
+    "growthPass": true,
+    "openingPeakMiB": 2.9333267211914062,
+    "peakMiB": 17.74020767211914,
+    "modeledTotalMiB": 135.02145767211914,
+    "resourcePeaks": {
+      "imageBytes": {
+        "opening": 3846240,
+        "end": 25165396,
+        "limit": 25165824
+      },
+      "stageBytes": {
+        "opening": 0,
+        "end": 1315686,
+        "limit": 2097152
+      },
+      "inputBytes": {
+        "opening": 1926875,
+        "end": 1926875,
+        "limit": 2097152
+      },
+      "poolInputBytes": {
+        "opening": 1926875,
+        "end": 1926875,
+        "limit": 2097152
+      },
+      "requests": {
+        "opening": 2,
+        "end": 2,
+        "limit": 2
+      },
+      "variantBytes": {
+        "opening": 0,
+        "end": 555128,
+        "limit": 2097152
+      },
+      "variantAuxPeakBytes": {
+        "opening": 0,
+        "end": 0,
+        "limit": 2097152
+      }
+    }
+  },
+  "replay": {
+    "file": "raw\\final-pc\\replay-long.json.gz",
+    "checks": {
+      "ordinaryHandpaintedDesktop": true,
+      "naturalObservation": true,
+      "completedWithoutErrors": true,
+      "isolatedCleanup": true,
+      "requiredSpellsReleased": true,
+      "completionResourceVersions": true,
+      "paintedLineup": true,
+      "paintedDrawProvenance": true,
+      "drawRulesMatch": true,
+      "painted-actor-a": true,
+      "painted-guardian-a": true,
+      "painted-guardian-overlap-a": true,
+      "painted-actor-b": true,
+      "painted-guardian-b": true,
+      "painted-guardian-overlap-b": true,
+      "painted-spell-tickle": true,
+      "painted-spell-disarm": true,
+      "painted-spell-dance": true,
+      "painted-spell-dispel": true,
+      "painted-spell-shatter": true,
+      "painted-spell-frost": true,
+      "painted-spell-cleave": true,
+      "painted-spell-impede": true,
+      "painted-spell-shield": true,
+      "painted-spell-hellfire": true,
+      "paintedSameFrame": true,
+      "replayFixtureMatches": true,
+      "replayFixtureCoverage": true,
+      "full900StepReplay": true,
+      "releasedAfterExit": true,
+      "speed": true,
+      "cpuP95": true,
+      "frameGapP95": true,
+      "frameSampleIntegrity": true,
+      "naturalHeapPeak": true,
+      "modeledTotal": true,
+      "heapPeakIntegrity": true,
+      "continuousHeapSampling": true,
+      "heapLowGrowth": true,
+      "declaredResourceLimits": true,
+      "resourceIntegrityAndCanvas": true,
+      "imageBytes": true,
+      "stageBytes": true,
+      "inputBytes": true,
+      "poolInputBytes": true,
+      "requests": true,
+      "variantBytes": true,
+      "variantAuxPeakBytes": true
+    },
+    "commit": "db023f65166ed75a6324ec2aa1e3ed75c91e0f21",
+    "chrome": "158.0.8127.38",
+    "graphics": {
+      "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.101.7092)",
+      "canvas2d": "enabled",
+      "compositing": "enabled"
+    },
+    "started": "2026-11-28T09:43:08.052Z",
+    "finished": "2026-11-28T09:44:42.214Z",
+    "resourceVersion": "runtime-v1-93908432f7a14b37bd97d0bcb4e58763a053456aa069a2137db3a40b0ac629c1",
+    "sampleResourceVersion": "runtime-v1-f43e4cc1d1cb282048e67110b5c577f519892af1691984354edc45e404c06b93",
+    "scripts": {
+      "/wizard-engine.js": "4380d1b0ee7f75d41b231115741e840a490a713de449571752c4b9008314efe1",
+      "/games/wizard/visual.js": "8016cb9504f8e12e6e7b5efcc4865d261c4540d576b05f3d3cc5a74b7f13bac0",
+      "/games/wizard/resource-codec.js": "f9138577b5d92a9fbb4887b3992016f03674604a9852b19613c4e3ed49a3cb12",
+      "/games/wizard/frame-residency.js": "7466bcccf4a90598abe42d3d46fb0c023698cb20b74bfb9b4b86ffdf2ff07630",
+      "/games/wizard/bounded-transport.js": "fccbdaf2920c8cbd35b308ebac633842f183e6be39ff783a9432e54cbb53d306",
+      "/games/wizard/resource-index.js": "cbd03a7bdeae5071422b3fc72a57cd9d30fc150249faa7403f6c0a69ee3e8ac3",
+      "/games/wizard/stage-index.js": "1c5f253640e4c83021179585f689873fa502beaf17f019ce40f2e5a128460ad4",
+      "/games/wizard/handpainted-samples-index.js": "bc4bd2e4f451880e7776941fcccc4eedf3b3bc92179bb98222e117b2bd452790",
+      "/games/wizard/handpainted-expansion-index.js": "e8dc9e566e0cc5cb951a82eb66b2a4f852e64784fc055663575aed60921314d8",
+      "/games/wizard/handpainted-completion-spells-index.js": "6e6066df0c13ee8582f150e745e8075371802fa534f6cc2ebe73a493a14cf44b",
+      "/games/wizard/handpainted-completion-guardians-index.js": "26faf8b8db0946c1fdf4ea74172d05dc9e8b602b284ef78c906fca0470bb5338",
+      "/games/wizard/handpainted-completion-presets-index.js": "eefc910dc5814b08766fe5dc5c2a2730b7f3d6dbf8ae65e6cfd5c2e8ca327105",
+      "/games/wizard/streamed-assets.js": "b9e630425eb507a34f9f5b05de2f0ea9d4b7c9d53c9624ae0249e9af3ba70295",
+      "/games/wizard/assets.js": "35f50c849429d6252ea1bfd989483b570062d5dc31325665ffcd5852c6771a47",
+      "/games/wizard/snapshot-history.js": "1b6d7dc9454f0c27468c16149abb0b7c610797de37d40d67c64a08d732bf1a99",
+      "/games/wizard/presentation.js": "98b588cb909d8fe69dbbc21e991e7c4e1111d6a9f2cf5c6450ac136c66956b78",
+      "/games/wizard/director.js": "8b831a7fc52c678f94d8c4f4096e94185c55ad8f9f7fc17c236f737f67e38b75",
+      "/games/wizard/render.js": "dcb967daf27b899c07b8be531c63118d850907621293100f5cad3bb3c1b07147",
+      "/games/wizard/appearance-presets.js": "7b519f8f01c8d4d9d1d87c968181239e854b81b1fc3bdb967453d85786c1eb7b",
+      "/games/wizard/app.js": "5a8d86fa7b2f8e97949794622ce76f72aa8e188bb869c3a43c8b65a3c7b196c2"
+    },
+    "errors": [],
+    "cleanup": {
+      "browserClosed": true,
+      "serverExited": true,
+      "chromeExited": true,
+      "temporaryDatabaseDirectoryRemoved": true
+    },
+    "passed": true,
+    "releases": [
+      "cleave",
+      "dance",
+      "disarm",
+      "dispel",
+      "frost",
+      "guardian",
+      "hellfire",
+      "impede",
+      "shatter",
+      "shield",
+      "tickle"
+    ],
+    "drawEvidence": {
+      "actors": {
+        "a": {
+          "type": "actor",
+          "id": 8,
+          "seat": "a",
+          "stage": "idle",
+          "frameId": "idle",
+          "url": "/games/wizard/resources/runtime-v1-b8008031b4ebc8d976184f67691075bbde2caf82ba8361d75f82380def003df6/frames/f-120x180-43ebca656d96d1fbe77d6fd3339f38ea8c9677f511ec5ff6fab538aa209192d9.png",
+          "sha256": "f37807bbf12d178c98e2653e15f63ddba20be251796cd3f3ed434385f751d731",
+          "rect": [
+            0,
+            0,
+            120,
+            180
+          ],
+          "sceneMs": 0,
+          "mediaMs": 0
+        },
+        "b": {
+          "type": "actor",
+          "id": 11,
+          "seat": "b",
+          "stage": "idle",
+          "frameId": "idle/left",
+          "url": "/games/wizard/resources/runtime-v1-b8008031b4ebc8d976184f67691075bbde2caf82ba8361d75f82380def003df6/frames/f-108x170-8a881d14a536972a0b30e09b4d06e15bc42a45c8afb5ac87d83c880a033edc23.png",
+          "sha256": "0a9b80c067d04fe8f82b8c43714c5e713a670f6f2adafe680dfe63ad9a488f3a",
+          "rect": [
+            0,
+            0,
+            108,
+            170
+          ],
+          "sceneMs": 0,
+          "mediaMs": 0
+        }
+      },
+      "guardians": {
+        "b": {
+          "type": "guardian",
+          "id": "owl",
+          "seat": "b",
+          "stage": "form",
+          "frameId": "2/1",
+          "url": "/games/wizard/resources/runtime-v1-6d1691b94cce59b01c9b7ea786dc35a6897a3fb3075033b936d44af25ed8993c/frames/f-271x156-c929f88728b22f2f71001e618ff75dc09ecd0648f6c638881bfba6aa5ee27e32.png",
+          "sha256": "f57c333ea2c50d8e9314e400333e648426856a34de00324576f03204d8445724",
+          "rect": [
+            0,
+            0,
+            271,
+            156
+          ],
+          "sceneMs": 11508.70000003874,
+          "mediaMs": 11508.70000003874,
+          "castId": 11
+        },
+        "a": {
+          "type": "guardian",
+          "id": "wolf",
+          "seat": "a",
+          "stage": "form",
+          "frameId": "2/1",
+          "url": "/games/wizard/resources/runtime-v1-6d1691b94cce59b01c9b7ea786dc35a6897a3fb3075033b936d44af25ed8993c/frames/f-319x159-2a05460bb84540fdbfe5dd5afd61e5c565ec70ae5bd73a6250e66700780087cd.png",
+          "sha256": "60093536860d30836aabc9af3d9afb220a1353cfe239265bf3ab899c857a70dd",
+          "rect": [
+            0,
+            0,
+            319,
+            159
+          ],
+          "sceneMs": 18707.300000080464,
+          "mediaMs": 18707.300000080464,
+          "castId": 23
+        }
+      },
+      "spells": {
+        "hellfire": {
+          "type": "spell",
+          "id": "hellfire",
+          "seat": "b",
+          "stage": "status",
+          "frameId": "cast/0",
+          "url": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-359x137-5a11a9f9c39507f9255031d290434570f8031c6a2ffb4e74211840a7336dbe29.png",
+          "sha256": "bb59221487564876afe9fe7cf1f8cbf718fbb29d5d8d19a8aab901d9e5e7b179",
+          "rect": [
+            0,
+            0,
+            359,
+            137
+          ],
+          "sceneMs": 1311.0000000000002,
+          "mediaMs": 1311.0000000000002,
+          "castId": 1,
+          "entityId": "z1"
+        },
+        "tickle": {
+          "type": "spell",
+          "id": "tickle",
+          "seat": "a",
+          "stage": "flight",
+          "frameId": "flight/0",
+          "url": "/games/wizard/resources/runtime-v1-f43e4cc1d1cb282048e67110b5c577f519892af1691984354edc45e404c06b93/frames/f-397x161-b568314b981ac59e62ff2539cae7b4be20865b786bdba3483cad8e18b0581fa6.png",
+          "sha256": "ca8d48ca75330cf40e85e446700574e3c85acc5111ea4a70440ee3633fba4809",
+          "rect": [
+            0,
+            0,
+            397,
+            161
+          ],
+          "sceneMs": 2211,
+          "mediaMs": 2211,
+          "castId": 2,
+          "entityId": 1
+        },
+        "dance": {
+          "type": "spell",
+          "id": "dance",
+          "seat": "a",
+          "stage": "flight",
+          "frameId": "flight/0",
+          "url": "/games/wizard/resources/runtime-v1-f43e4cc1d1cb282048e67110b5c577f519892af1691984354edc45e404c06b93/frames/f-400x260-431168f87f4c91ccb00a2add919bf2fe5e398deb3d1f95d17a9eb8b699926029.png",
+          "sha256": "f2b1baa770d3b3b5d90babf376e5fafb7936baff1003b8dbf07acc54c43c81c2",
+          "rect": [
+            0,
+            0,
+            400,
+            260
+          ],
+          "sceneMs": 3110.8999999999996,
+          "mediaMs": 3110.8999999999996,
+          "castId": 3,
+          "entityId": 2
+        },
+        "frost": {
+          "type": "spell",
+          "id": "frost",
+          "seat": "b",
+          "stage": "flight",
+          "frameId": "flight/0",
+          "url": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-378x337-7a893102fc0f4023fc94e6a00932398a1738664f492a56b0bdeb9f4977334ed0.png",
+          "sha256": "1aa2c4844f1f0bba97c9d5108ce0ce41fd932af32aec9ecef2ed3e92a006a219",
+          "rect": [
+            0,
+            0,
+            378,
+            337
+          ],
+          "sceneMs": 3110.8999999999996,
+          "mediaMs": 3110.8999999999996,
+          "castId": 4,
+          "entityId": 3
+        },
+        "dispel": {
+          "type": "spell",
+          "id": "dispel",
+          "seat": "a",
+          "stage": "impact",
+          "frameId": "impact/0",
+          "url": "/games/wizard/resources/runtime-v1-a09ab6d187dc33f58933d444b393b08e72b84ea47bd44cd755d43867d1bfee5f/frames/f-268x171-91df1df2f37f5df26c1a7bbbc661c49b47f091242c5373d6abf7b9a3ef986e74.png",
+          "sha256": "b41a1b79b8898aad1edd184e0f8a47cbdb6969980bcd375f80cff4a75473f6bd",
+          "rect": [
+            0,
+            0,
+            268,
+            171
+          ],
+          "sceneMs": 7000.200000014901,
+          "mediaMs": 7000.200000014901,
+          "castId": 5,
+          "eventId": 101
+        },
+        "cleave": {
+          "type": "spell",
+          "id": "cleave",
+          "seat": "b",
+          "stage": "flight",
+          "frameId": "flight/0",
+          "url": "/games/wizard/resources/runtime-v1-a09ab6d187dc33f58933d444b393b08e72b84ea47bd44cd755d43867d1bfee5f/frames/f-278x229-85278052a1b6c2e031139c852b6548f67b9044b1267d2822572c92ba8a5ef912.png",
+          "sha256": "a893203142d6c57edc174476f70bfd220db230b23884d06a34a20d85adf1c610",
+          "rect": [
+            0,
+            0,
+            278,
+            229
+          ],
+          "sceneMs": 7910.000000020861,
+          "mediaMs": 7910.000000020861,
+          "castId": 7,
+          "eventId": 105
+        },
+        "impede": {
+          "type": "spell",
+          "id": "impede",
+          "seat": "b",
+          "stage": "flight",
+          "frameId": "flight/0",
+          "url": "/games/wizard/resources/runtime-v1-f43e4cc1d1cb282048e67110b5c577f519892af1691984354edc45e404c06b93/frames/f-313x287-4192c6ef02868f53d805b56f298a3e9fe325d9559927bdc57e6a4dffbfbca3de.png",
+          "sha256": "7be2dcf71044feddaaa372092283ab6e6ed1c2dc44ce2e43a178eba16756d5a4",
+          "rect": [
+            0,
+            0,
+            313,
+            287
+          ],
+          "sceneMs": 8810.00000002086,
+          "mediaMs": 8810.00000002086,
+          "castId": 8,
+          "entityId": 5
+        },
+        "shield": {
+          "type": "spell",
+          "id": "shield",
+          "seat": "b",
+          "stage": "status",
+          "frameId": "status/0",
+          "url": "/games/wizard/resources/runtime-v1-93908432f7a14b37bd97d0bcb4e58763a053456aa069a2137db3a40b0ac629c1/frames/f-138x225-f70113a721f769138b10923a70308cfb0ce36208840ad6f5bfc0d0298e7ab831.png",
+          "sha256": "5e0ce311f8756df8f9c387ae1b173c078c5504fb0185a07e6bbeca79310ea68e",
+          "rect": [
+            0,
+            0,
+            138,
+            225
+          ],
+          "sceneMs": 9109.800000020861,
+          "mediaMs": 9109.800000020861,
+          "castId": 10
+        },
+        "shatter": {
+          "type": "spell",
+          "id": "shatter",
+          "seat": "a",
+          "stage": "flight",
+          "frameId": "flight/0",
+          "url": "/games/wizard/resources/runtime-v1-f43e4cc1d1cb282048e67110b5c577f519892af1691984354edc45e404c06b93/frames/f-376x255-cd185d89a4448050d16aeede39ac17a0a7a84d63e86c10808fdbc906d2512870.png",
+          "sha256": "8feac266a664b0b560f4632fe76c2a4d204e3db599480a2c1121204745dd3962",
+          "rect": [
+            0,
+            0,
+            376,
+            255
+          ],
+          "sceneMs": 9702.10000002682,
+          "mediaMs": 9702.10000002682,
+          "castId": 9,
+          "entityId": 6
+        },
+        "disarm": {
+          "type": "spell",
+          "id": "disarm",
+          "seat": "a",
+          "stage": "flight",
+          "frameId": "flight/0",
+          "url": "/games/wizard/resources/runtime-v1-f43e4cc1d1cb282048e67110b5c577f519892af1691984354edc45e404c06b93/frames/f-360x69-d262751503278f6580d560e866a39a6ca652eba768bd5e8142c0b622391f16ad.png",
+          "sha256": "f44a771791d3832954cb8d5111ca357b032c3af0675ad18349936b9a8b76febe",
+          "rect": [
+            0,
+            0,
+            360,
+            69
+          ],
+          "sceneMs": 16601.200000041717,
+          "mediaMs": 16601.200000041717,
+          "castId": 20,
+          "eventId": 159
+        }
+      },
+      "overlap": {
+        "sceneMs": 2211,
+        "mediaMs": 2211,
+        "effects": [
+          {
+            "type": "spell",
+            "id": "tickle",
+            "seat": "a",
+            "stage": "flight",
+            "frameId": "flight/0",
+            "url": "/games/wizard/resources/runtime-v1-f43e4cc1d1cb282048e67110b5c577f519892af1691984354edc45e404c06b93/frames/f-397x161-b568314b981ac59e62ff2539cae7b4be20865b786bdba3483cad8e18b0581fa6.png",
+            "sha256": "ca8d48ca75330cf40e85e446700574e3c85acc5111ea4a70440ee3633fba4809",
+            "rect": [
+              0,
+              0,
+              397,
+              161
+            ],
+            "sceneMs": 2211,
+            "mediaMs": 2211,
+            "castId": 2,
+            "entityId": 1
+          },
+          {
+            "type": "spell",
+            "id": "hellfire",
+            "seat": "b",
+            "stage": "status",
+            "frameId": "status/7",
+            "url": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-369x233-a70dc45ac1a4614455c232510af0e0393832af1890ba57e1c397bec2d8f727da.png",
+            "sha256": "a1bf90a9546056706437337adc1d32194e97906abf189cb0a38d9442e3503ee1",
+            "rect": [
+              0,
+              0,
+              369,
+              233
+            ],
+            "sceneMs": 2211,
+            "mediaMs": 2211,
+            "castId": 1,
+            "entityId": "z1"
+          }
+        ]
+      },
+      "guardianOverlaps": {
+        "b": {
+          "sceneMs": 12701.40000004172,
+          "mediaMs": 12701.40000004172,
+          "guardian": {
+            "type": "guardian",
+            "id": "owl",
+            "seat": "b",
+            "stage": "guard",
+            "frameId": "1/2",
+            "url": "/games/wizard/resources/runtime-v1-6d1691b94cce59b01c9b7ea786dc35a6897a3fb3075033b936d44af25ed8993c/frames/f-264x302-abe1fc953b27597c52ff87fd912177b65ccda73aabbd0e7dd77d05016fbbb3b4.png",
+            "sha256": "64ca944b537ce15cb5f6e399647d0ac6335fb4f576dba9cbc79ea50dc4274421",
+            "rect": [
+              0,
+              0,
+              264,
+              302
+            ],
+            "sceneMs": 12701.40000004172,
+            "mediaMs": 12701.40000004172,
+            "castId": 11
+          },
+          "effects": [
+            {
+              "type": "spell",
+              "id": "cleave",
+              "seat": "b",
+              "stage": "flight",
+              "frameId": "flight/0",
+              "url": "/games/wizard/resources/runtime-v1-a09ab6d187dc33f58933d444b393b08e72b84ea47bd44cd755d43867d1bfee5f/frames/f-278x229-85278052a1b6c2e031139c852b6548f67b9044b1267d2822572c92ba8a5ef912.png",
+              "sha256": "a893203142d6c57edc174476f70bfd220db230b23884d06a34a20d85adf1c610",
+              "rect": [
+                0,
+                0,
+                278,
+                229
+              ],
+              "sceneMs": 12701.40000004172,
+              "mediaMs": 12701.40000004172,
+              "castId": 14,
+              "eventId": 137
+            },
+            {
+              "type": "spell",
+              "id": "frost",
+              "seat": "b",
+              "stage": "flight",
+              "frameId": "flight/5",
+              "url": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-398x159-d99e35ad504859019784f9e19a383d98f211a986bf3f205d6b8659c05127b2e4.png",
+              "sha256": "4b5fc4da5ad96cc8f94b39d8c1b6879061ea89ef0abc9d88ff0be9eb5f40e499",
+              "rect": [
+                0,
+                0,
+                398,
+                159
+              ],
+              "sceneMs": 12701.40000004172,
+              "mediaMs": 12701.40000004172,
+              "castId": 12,
+              "entityId": 7
+            }
+          ]
+        },
+        "a": {
+          "sceneMs": 19307.100000080463,
+          "mediaMs": 19307.100000080463,
+          "guardian": {
+            "type": "guardian",
+            "id": "wolf",
+            "seat": "a",
+            "stage": "guard",
+            "frameId": "1/2",
+            "url": "/games/wizard/resources/runtime-v1-6d1691b94cce59b01c9b7ea786dc35a6897a3fb3075033b936d44af25ed8993c/frames/f-283x187-31052a5fd06780d36cc340d230c36cc99b0f89fb1f260e660884a70edbe9fc16.png",
+            "sha256": "b1e65f8b2d728b524815b21ac780002276e9f9f90a83df540b5eb9372b927af7",
+            "rect": [
+              0,
+              0,
+              283,
+              187
+            ],
+            "sceneMs": 19307.100000080463,
+            "mediaMs": 19307.100000080463,
+            "castId": 23
+          },
+          "effects": [
+            {
+              "type": "spell",
+              "id": "cleave",
+              "seat": "b",
+              "stage": "flight",
+              "frameId": "flight/0",
+              "url": "/games/wizard/resources/runtime-v1-a09ab6d187dc33f58933d444b393b08e72b84ea47bd44cd755d43867d1bfee5f/frames/f-278x229-85278052a1b6c2e031139c852b6548f67b9044b1267d2822572c92ba8a5ef912.png",
+              "sha256": "a893203142d6c57edc174476f70bfd220db230b23884d06a34a20d85adf1c610",
+              "rect": [
+                0,
+                0,
+                278,
+                229
+              ],
+              "sceneMs": 19307.100000080463,
+              "mediaMs": 19307.100000080463,
+              "castId": 26,
+              "eventId": 190
+            },
+            {
+              "type": "spell",
+              "id": "frost",
+              "seat": "b",
+              "stage": "flight",
+              "frameId": "flight/5",
+              "url": "/games/wizard/resources/runtime-v1-682a9b82d84d916cbbc7fcd145e094e894adec086b946b57ff5b0928326192b2/frames/f-398x159-d99e35ad504859019784f9e19a383d98f211a986bf3f205d6b8659c05127b2e4.png",
+              "sha256": "4b5fc4da5ad96cc8f94b39d8c1b6879061ea89ef0abc9d88ff0be9eb5f40e499",
+              "rect": [
+                0,
+                0,
+                398,
+                159
+              ],
+              "sceneMs": 19307.100000080463,
+              "mediaMs": 19307.100000080463,
+              "castId": 24,
+              "entityId": 12
+            }
+          ]
+        }
+      }
+    },
+    "artworkVersions": {
+      "handpainted-completion-spells-index": "runtime-v1-f43e4cc1d1cb282048e67110b5c577f519892af1691984354edc45e404c06b93",
+      "handpainted-completion-guardians-index": "runtime-v1-6d1691b94cce59b01c9b7ea786dc35a6897a3fb3075033b936d44af25ed8993c",
+      "handpainted-completion-presets-index": "runtime-v1-b8008031b4ebc8d976184f67691075bbde2caf82ba8361d75f82380def003df6"
+    },
+    "wallMs": 91763.5,
+    "speed": 0.9938592141755709,
+    "frames": 8261,
+    "cpuP95Ms": 2.5,
+    "paintGapP95Ms": 12.400000005960464,
+    "heapWindows": 9,
+    "coldFrames": 94,
+    "coldWaitTotalMs": 444.9999999552965,
+    "coldWaitP95Ms": 8.099999994039536,
+    "fetches": {
+      "png": {
+        "total": 1876,
+        "unique": 278
+      },
+      "json": {
+        "total": 56,
+        "unique": 56
+      }
+    },
+    "heapSampleDurationMs": 92156,
+    "maxHeapSampleGapMs": 123,
+    "firstLowMiB": 4.836124420166016,
+    "lastLowMiB": 5.670417785644531,
+    "growthMiB": 0.8342933654785156,
+    "growthLimitMiB": 2,
+    "growthPass": true,
+    "openingPeakMiB": 5.655086517333984,
+    "peakMiB": 30.944717407226562,
+    "modeledTotalMiB": 148.22596740722656,
+    "resourcePeaks": {
+      "imageBytes": {
+        "opening": 3846240,
+        "end": 25165796,
+        "limit": 25165824
+      },
+      "stageBytes": {
+        "opening": 0,
+        "end": 1355214,
+        "limit": 2097152
+      },
+      "inputBytes": {
+        "opening": 1898363,
+        "end": 1898363,
+        "limit": 2097152
+      },
+      "poolInputBytes": {
+        "opening": 1898363,
+        "end": 1898363,
+        "limit": 2097152
+      },
+      "requests": {
+        "opening": 2,
+        "end": 2,
+        "limit": 2
+      },
+      "variantBytes": {
+        "opening": 0,
+        "end": 636728,
+        "limit": 2097152
+      },
+      "variantAuxPeakBytes": {
+        "opening": 0,
+        "end": 0,
+        "limit": 2097152
+      }
+    },
+    "plannedReplayMs": 91200,
+    "speedIncludingReflection": 0.9938592141755709
+  },
+  "repeated": {
+    "file": "raw\\final-pc\\repeated-live\\handpainted-1795870111213.json.gz",
+    "passed": true,
+    "checks": {
+      "sameHandpaintedPage": true,
+      "naturalObservation": true,
+      "isolatedCleanup": true,
+      "completedWithoutErrors": true,
+      "threeDeterministicGames": true,
+      "game1-exit": true,
+      "game1-heapObservation": true,
+      "game1-heapLowGrowth": true,
+      "game2-exit": true,
+      "game2-heapObservation": true,
+      "game2-heapLowGrowth": true,
+      "game3-exit": true,
+      "game3-heapObservation": true,
+      "game3-heapLowGrowth": true,
+      "noObservedSequentialAccumulation": true,
+      "sameFullArtWorkload": true
+    },
+    "observations": [
+      {
+        "game": 1,
+        "windows": 9,
+        "growthMiB": 4.198234558105469,
+        "beforeClickLowMiB": 2.6115264892578125,
+        "releasedFirstLowMiB": 15.406341552734375,
+        "releasedSecondLowMiB": 4.354522705078125,
+        "cleared": true
+      },
+      {
+        "game": 2,
+        "windows": 9,
+        "growthMiB": 2.6067543029785156,
+        "beforeClickLowMiB": 4.509429931640625,
+        "releasedFirstLowMiB": 14.913719177246094,
+        "releasedSecondLowMiB": 4.28448486328125,
+        "cleared": true
+      },
+      {
+        "game": 3,
+        "windows": 9,
+        "growthMiB": 2.5470123291015625,
+        "beforeClickLowMiB": 4.414875030517578,
+        "releasedFirstLowMiB": 10.785751342773438,
+        "releasedSecondLowMiB": 4.318000793457031,
+        "cleared": true
+      }
+    ],
+    "closedRisesEveryRound": false,
+    "startEpochMs": 1795869746104,
+    "closedSpreadMiB": 0.070037841796875,
+    "closedLastMinusFirstMiB": -0.03652191162109375,
+    "errors": []
+  }
+}

@@ -3,10 +3,9 @@
 // 注册 → 建巫师 → 抽本命六咒 → 提交（烟雾用到本命咒，验证平台改动）→ 挑战 → 天梯与公开回放。
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
 const { startApp } = require('./helpers/app');
+const { isolateWizardAvatars } = require('./helpers/wizard-appearance-db');
 
 async function api(base, method, p, { cookie, bearer, body } = {}) {
   const headers = { 'Content-Type': 'application/json' };
@@ -41,6 +40,7 @@ module.exports = function onTurn(me, opponent, game) {
 
 test('巫师对决：建号 → 本命六咒 → 提交（烟雾用本命咒）→ 挑战 → 天梯与公开回放', { timeout: 240000 }, async (t) => {
   const srv = await startApp(t);
+  const { releaseReservation } = isolateWizardAvatars(t, srv, 2);
   const B = srv.base;
   const stamp = Date.now();
 
@@ -54,6 +54,7 @@ test('巫师对决：建号 → 本命六咒 → 提交（烟雾用本命咒）�
   const cb = await api(B, 'POST', '/api/games/wizard/create', { cookie: cookieB, body: { name: '巫乙', appearance: { kind: 'preset', preset: 1 } } });
   assert.equal(cb.status, 201, JSON.stringify(cb.json));
   const idB = cb.json.wizardId;
+  releaseReservation();
 
   // 本命六咒：公开、每级 2 个、重复读取不变
   const sp1 = await api(B, 'GET', `/api/games/wizard/players/${idA}/spells`);
@@ -130,10 +131,6 @@ test('巫师对决：建号 → 本命六咒 → 提交（烟雾用本命咒）�
   assert.equal((await api(B, 'POST', '/api/games/wizard/play', { cookie: cookieA, body: { training: 'nope' } })).status, 400);
 
   // 挑战：一局定胜负
-  // 临时服务器仅隔离数据库；头像仍写共享目录，所以先保存同名开发头像并在结束后恢复。
-  const avatarPaths = ['png', 'jpg'].map((ext) => path.join(__dirname, '../public/avatars', `w${idA}.${ext}`));
-  const avatarBackups = avatarPaths.map((fp) => fs.existsSync(fp) ? fs.readFileSync(fp) : null);
-  t.after(() => avatarPaths.forEach((fp, i) => { if (avatarBackups[i]) fs.writeFileSync(fp, avatarBackups[i]); else if (fs.existsSync(fp)) fs.unlinkSync(fp); }));
   assert.equal((await api(B, 'GET', `/api/games/wizard/players/${idA}/appearance`)).json.preset, 3);
   // 模拟没有外观记录的历史巫师，回放应降级到固定的 1 号预设。
   const legacyAppearance = new DatabaseSync(srv.dbFile);

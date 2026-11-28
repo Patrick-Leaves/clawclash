@@ -667,15 +667,10 @@ a.home-game-card, a.gsw-item { text-decoration:none; color:var(--ink); }
 /* 巫师对决 · 画布 / HUD / 试玩与回放（阶段 3；阶段 5 改为满宽 16:9 剧场） */
 .panel-page.wz-theater { max-width: 1280px; }
 .wz-controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
-.wz-art-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin: 8px 0; font-size: 12px; color: var(--ink, #1f2a44); }
-.wz-art-controls label { display: inline-flex; align-items: center; gap: 6px; }
-.wz-art-controls select { min-height: 44px; }
-.wz-art-scope, .wz-art-status { color: var(--muted, #65718a); overflow-wrap: anywhere; }
-.wz-canvas.wz-handpainted { image-rendering: auto; }
 .wz-stage-wrap { position: relative; margin: 8px 0; min-width: 0; }
 .wz-canvas {
   width: 100%; aspect-ratio: 16 / 9; max-width: none; display: block;
-  background: #0b0e1a; border-radius: 10px; image-rendering: pixelated;
+  background: #0b0e1a; border-radius: 10px;
   border: 1px solid rgba(168, 236, 255, .18);
 }
 .wz-hud { display: flex; gap: 16px; min-width: 0; margin-top: 6px; font-size: 12px; }
@@ -737,8 +732,6 @@ a.home-game-card, a.gsw-item { text-decoration:none; color:var(--ink); }
 .wz-speed.active { background: #2e7dff; color: #fff; border-color: #2e7dff; }
 /* 通用 button:hover 会改写文字色，选中项悬停时仍保持蓝底白字。 */
 .wz-speed.active:hover { color: #fff; border-color: #2e7dff; }
-.wz-quality { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--ink, #1f2a44); cursor: pointer; }
-.wz-quality input { accent-color: #5cc8ff; }
 .wz-time { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--ink, #1f2a44); white-space: nowrap; }
 .wz-timeline { position: relative; flex: 1 1 220px; min-width: 0; display: flex; align-items: center; }
 .wz-timeline input[type=range] { width: 100%; min-width: 0; margin: 0; box-sizing: border-box; }
@@ -756,48 +749,20 @@ a.home-game-card, a.gsw-item { text-decoration:none; color:var(--ink); }
 .wz-eventlog { max-height: 140px; overflow: auto; overflow-wrap: anywhere; font-size: 12px; color: var(--ink, #1f2a44); margin-top: 6px; }
 .wz-match-row { display: flex; justify-content: space-between; }
 
-/* 巫师对决 · 外观选择 / 本地像素化（阶段 4） */
-.wz-create-name-only .avatar-picker, .wz-create-name-only .field-label, .wz-create-name-only .hint { display: none; }
-.wz-appearance-mask { padding: 16px; }
-.wz-appearance-modal { width: min(800px, 100%); max-width: 800px; max-height: calc(100dvh - 32px); overflow-y: auto; background: #f8fcff; }
+/* 巫师对决 · 手绘外观选择 */
+.wz-appearance-modal { width: min(800px, calc(100% - 32px)); max-height: calc(100dvh - 32px); margin: auto; border: 0; overflow-y: auto; scroll-padding-bottom: 80px; background: #f8fcff; }
+.wz-appearance-modal::backdrop { background: rgba(22, 34, 60, .52); }
 .wz-appearance-modal .icon-btn, .wz-appearance-actions button { min-width: 44px; min-height: 44px; }
 .wz-appearance-presets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.wz-preset { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 132px; padding: 8px 4px; border: 1px solid rgba(168,236,255,.2); border-radius: 8px; background: #151a2e; color: #d8e2f0; cursor: pointer; font-size: 12px; }
-.wz-preset[aria-pressed=true] { border: 2px solid #ffd84a; box-shadow: 0 0 0 2px #5b3b15, 0 0 18px rgba(255,216,74,.42); background: #2b3154; transform: translateY(-2px); }
-.wz-preset[aria-pressed=true]::after { content: '已选'; align-self: stretch; margin: 2px 6px -2px; padding: 2px 6px; border-radius: 999px; background: #ffd84a; color: #1a1730; font-size: 11px; font-weight: 800; }
+.wz-preset { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 10px 6px; border: 2px solid #414d73; border-radius: 10px; background: radial-gradient(ellipse at 50% 46%, #373857, #151a2e 82%); color: #eaf0fd; cursor: pointer; font-size: 13px; }
+.wz-preset[aria-pressed=true] { border-color: #ffd84a; box-shadow: 0 0 0 1px #5b3b15; background: radial-gradient(ellipse at 50% 46%, #544257, #222743 82%); }
+.wz-preset[aria-pressed=true]::after { content: '已选'; position: absolute; top: 5px; right: 5px; padding: 2px 6px; border-radius: 999px; background: #ffd84a; color: #1a1730; font-size: 11px; font-weight: 800; }
 .wz-preset:hover:not(:disabled) { color: #e6fbff; border-color: #5cc8ff; }
 .wz-preset:focus-visible { outline: 2px solid #ffd84a; outline-offset: 2px; }
-.wz-preset-sprite { display: block; width: 64px; height: 96px; background-repeat: no-repeat; background-size: 256px 96px; image-rendering: pixelated; }
-.wz-preset:hover .wz-preset-sprite, .wz-preset:focus-visible .wz-preset-sprite, .wz-preset[aria-pressed=true] .wz-preset-sprite { animation: wz-preset-frames 1.6s steps(4) infinite; }
-@keyframes wz-preset-frames { from { background-position-x: 0; } to { background-position-x: -256px; } }
-.wz-preset-hint { font-size: 12px; margin: 8px 0 16px; }
-.wz-upload-entry { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 12px 0; border-top: 1px solid rgba(168,236,255,.18); }
-.wz-upload-entry > label { font-weight: 600; }
-.wz-upload-entry input { max-width: 100%; min-height: 44px; font-size: 12px; }
-.wz-upload-entry small { width: 100%; }
-.wz-upload-editor { display: grid; grid-template-columns: minmax(0, 1fr) 224px; gap: 20px; padding: 12px 0; }
-.wz-upload-editor.hidden { display: none; }
-.wz-upload-editor h3 { font-size: 15px; }
-.wz-upload-editor p { font-size: 12px; line-height: 1.5; }
-.wz-crop-canvas { width: min(320px, 100%); height: auto; display: block; border: 1px solid #62677d; touch-action: none; cursor: move; }
-.wz-range-label { display: flex; gap: 8px; align-items: center; min-height: 44px; margin: 4px 0; font-size: 13px; }
-.wz-range-label input { flex: 1; min-width: 80px; min-height: 44px; accent-color: #5cc8ff; }
-.wz-pixel-options { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 13px; }
-.wz-pixel-options label { display: flex; align-items: center; gap: 4px; min-height: 44px; }
-.wz-pixel-options input { accent-color: #5cc8ff; }
-.wz-pixel-options select { padding: 4px; }
-.wz-pixel-preview { display: block; box-sizing: content-box; width: 192px; height: 288px; image-rendering: pixelated; border: 1px solid #62677d; background: repeating-conic-gradient(#232a45 0% 25%, #343e63 0% 50%) 0 0 / 16px 16px; }
-.wz-pixel-stage { display: block; box-sizing: content-box; width: 224px; height: 152px; max-width: 100%; image-rendering: pixelated; border: 1px solid #343e63; }
-.wz-appearance-error { color: #a43e20; min-height: 1.4em; font-size: 13px; }
-.wz-appearance-summary { font-size: 13px; color: #2f4858; }
+.wz-preset-sprite { display: block; width: min(120px, 100%); height: 126px; object-fit: contain; }
+.wz-appearance-error { color: #a43e20; font-size: 13px; }
+.wz-appearance-error:not(:empty) { margin-top: 12px; }
 .wz-appearance-actions { position: sticky; bottom: -24px; display: flex; justify-content: flex-end; gap: 12px; margin: 16px -2px -2px; padding: 12px 2px; background: #f8fcff; border-top: 1px solid var(--line2, #c9e2ef); z-index: 1; }
-.wz-appearance-current { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
-.wz-current-sprite { width: 64px; height: 96px; flex: 0 0 64px; image-rendering: pixelated; }
-.wz-current-preset { display: block; width: 64px; height: 96px; background-size: 256px 96px; background-repeat: no-repeat; }
-.wz-current-upload { display: block; width: 64px; height: 96px; image-rendering: pixelated; object-fit: contain; }
-.wz-avatar-sample { width: 48px; height: 48px; margin-left: auto; flex: 0 0 48px; }
-.wz-avatar-sample img { width: 48px; height: 48px; object-fit: contain; image-rendering: pixelated; }
-.wz-avatar-sample small { display: block; text-align: center; white-space: nowrap; margin-top: 4px; color: var(--muted, #9aa6c4); font-size: 11px; }
 .wz-section { margin-bottom: 18px; }
 .wz-empty-hero { text-align: center; padding: 44px 24px; }
 .wz-empty-mark { width: 58px; height: 58px; margin: 0 auto 12px; display: grid; place-items: center; border-radius: 18px; background: linear-gradient(135deg,#243b79,#6b3b8f); color: #ffe38a; font-size: 28px; box-shadow: 0 10px 30px rgba(38,50,110,.28); }
@@ -806,22 +771,16 @@ a.home-game-card, a.gsw-item { text-decoration:none; color:var(--ink); }
 .wz-public-head h2 { margin: 0 0 4px; }
 .wz-public-head .muted { color: #b7c5ea; margin: 2px 0; }
 .wz-public-head > button { margin-left: auto; }
-.wz-public-portrait { width: 82px; height: 112px; display: grid; place-items: center; border-radius: 12px; background: #0d1330; border: 1px solid rgba(255,255,255,.18); }
-.wz-public-sprite { width: 64px; height: 96px; object-fit: contain; image-rendering: pixelated; }
-.wz-public-preset { display: block; background-size: 256px 96px; background-repeat: no-repeat; background-position: 0 0; }
+.wz-public-portrait { position: relative; flex: 0 0 96px; height: 112px; display: grid; place-items: center; border-radius: 12px; background: #0d1330; border: 1px solid rgba(255,255,255,.18); }
+.wz-public-sprite { width: 76px; height: 96px; object-fit: contain; }
+.wz-public-portrait .wz-hero-guardian { width: 38px; height: 38px; right: 4px; bottom: 4px; }
 .wz-public-match { margin: 8px 0; }
 @media (max-width: 620px) { .wz-spell-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 620px) {
-  .wz-appearance-mask { padding: 8px; }
-  .wz-appearance-modal { padding: 16px; max-height: calc(100dvh - 16px); }
+  .wz-appearance-modal { padding: 16px; width: calc(100% - 16px); max-height: calc(100dvh - 16px); }
   .wz-appearance-presets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .wz-upload-editor { grid-template-columns: minmax(0, 1fr); }
-  .wz-preview-column { display: flex; flex-direction: column; align-items: center; }
   .wz-appearance-actions { bottom: -16px; gap: 8px; }
   .wz-appearance-actions button { padding: 8px 10px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .wz-preset:hover .wz-preset-sprite, .wz-preset:focus-visible .wz-preset-sprite, .wz-preset[aria-pressed=true] .wz-preset-sprite { animation: none; }
 }
 
 /* 巫师对决 · 我的巫师 Hero / 资料区（阶段 5 Task 3）
@@ -883,9 +842,7 @@ a.home-game-card, a.gsw-item { text-decoration:none; color:var(--ink); }
   height: 112px;
   max-width: 100%;
   object-fit: contain;
-  image-rendering: pixelated;
 }
-.wz-hero-portrait .wz-public-preset { background-size: 298px 112px; }
 .wz-hero-guardian {
   position: absolute;
   right: 8px;
@@ -893,7 +850,6 @@ a.home-game-card, a.gsw-item { text-decoration:none; color:var(--ink); }
   width: 52px;
   height: 52px;
   object-fit: contain;
-  image-rendering: pixelated;
   filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .42));
 }
 .wz-hero-copy { position: relative; z-index: 1; min-width: 0; }
@@ -933,7 +889,7 @@ a.home-game-card, a.gsw-item { text-decoration:none; color:var(--ink); }
   background: linear-gradient(145deg, #111a3d, #2a2254);
   box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .06);
 }
-.wz-list-portrait img, .wz-list-portrait svg { width: 100%; height: 100%; display: block; object-fit: contain; image-rendering: pixelated; }
+.wz-list-portrait img, .wz-list-portrait svg { width: 100%; height: 100%; display: block; object-fit: contain; }
 
 .wz-detail-match { border: 1px solid rgba(92, 200, 255, .12); }
 .wz-detail-match > .mini { min-height: 44px; }
@@ -959,7 +915,6 @@ a.home-game-card, a.gsw-item { text-decoration:none; color:var(--ink); }
   .wz-wizard-hero { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 16px; }
   .wz-hero-portrait { width: min(100%, 128px); min-height: 112px; justify-self: start; }
   .wz-hero-portrait .wz-public-sprite { height: 96px; }
-  .wz-hero-portrait .wz-public-preset { background-size: 256px 96px; }
   .wz-wizard-hero > button { width: 100%; }
   .wz-management-grid { grid-template-columns: minmax(0, 1fr); }
   .wz-detail-match { align-items: flex-start; }

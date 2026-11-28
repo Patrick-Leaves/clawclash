@@ -1,16 +1,15 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const crypto = require('node:crypto');
 const Engine = require('../games/wizard/engine/engine');
 const Spellbook = require('../games/wizard/engine/spellbook');
 const Presentation = require('../games/wizard/public/presentation');
 const Visual = require('../games/wizard/public/visual');
-const { parsePng } = require('../games/wizard/pixel_validate');
+const Codec = require('../games/wizard/public/resource-codec');
+const { resourceIndex, readResource } = require('./helpers/wizard-art-catalog');
 const { makeSpellScenario, makeInteractionScenarios, makeVisualReplay, captureReplay } = require('./helpers/wizard-full-scenarios');
-const { playerHarness } = require('./helpers/wizard-animation-player');
+const { streamedPlayerHarness } = require('./helpers/wizard-streamed-player');
 
 function scenarioTrack(scenario, appearances) {
   const records = captureReplay(scenario.replay);
@@ -214,77 +213,93 @@ test('角力核心按公开投入在双方共享束线内移动，结束与重�
   assert.ok(explosion.geometry.meeting[0] > first.meeting[0]);
 });
 
-test('十八咒序列图集有逐咒像素、阶段变化与合法裁切，每局十二咒≤12MiB', () => {
-  const effects = require('../games/wizard/public/effects');
-  const hashes = new Set();
-  for (const id of Object.keys(Spellbook.book(2))) {
-    const manifest = effects.spells[id];
-    Visual.validateMotionManifest(manifest);
-    for (const name of ['cast', 'impact', 'blocked', 'end', 'status', 'expire']) assert.ok(manifest.clips[name], id + '/' + name);
-    const page = manifest.pages[0];
-    assert.ok(page.size[0] <= 512 && page.size[1] <= 512);
-    const file = path.join(__dirname, '..', 'games/wizard/public', page.url.split('/games/wizard/')[1].split('?')[0]);
-    const bytes = fs.readFileSync(file);
-    const decoded = parsePng(bytes);
-    hashes.add(crypto.createHash('sha256').update(bytes).digest('hex'));
-    const cast = manifest.clips.cast.frames;
-    assert.ok(cast.length >= 4 && new Set(cast.map(ref => ref.id)).size >= 4);
-    for (const [stage, clip] of Object.entries(manifest.clips)) {
-      const actualPixels = clip.frames.map(ref => {
-        const frame = manifest.frames[ref.id], pixels = Buffer.alloc(64 * 64 * 4);
-        const [left, top] = frame.rect;
-        for (let row = 0; row < 64; row++) decoded.rgba.copy(pixels, row * 64 * 4, ((top + row) * decoded.width + left) * 4, ((top + row) * decoded.width + left + 64) * 4);
-        for (let edge = 0; edge < 64; edge++) {
-          for (const index of [edge, edge * 64, edge * 64 + 63, 63 * 64 + edge]) assert.equal(pixels[index * 4 + 3], 0, id + '/' + stage + '透明外缘');
-        }
-        return crypto.createHash('sha256').update(pixels).digest('hex');
-      });
-      assert.ok(new Set(actualPixels).size >= 4, id + '/' + stage + '至少四幅真实变化像素');
+function paintedSpell(id) {
+  const descriptor = resourceIndex.groups['handpainted-spell-' + id];
+  return Visual.validateMotionManifest(Codec.decode(JSON.parse(readResource(descriptor.url))));
+}
+
+function paintedPlayers(t) {
+  const harness = streamedPlayerHarness({staged: true});
+  t.after(() => { harness.pool.destroy(); harness.transport.destroy(); });
+  return harness;
+}
+
+async function pumpFor(harness, player, ms) {
+  for (let elapsed = 0; elapsed <= ms; elapsed += 1000 / 60) {
+    harness.pump(elapsed === 0 ? 0 : 1000 / 60);
+    await harness.until(() => !player._debug().resource.pending);
+  }
+}
+
+test('十七个手绘咒语使用各自的阶段裁切、不同的真实姿态及文件摘要', () => {
+  const drawIdentities = new Set();
+  for (const id of Object.keys(Spellbook.book(2)).filter(id => id !== 'guardian')) {
+    const manifest = paintedSpell(id);
+    assert.equal(manifest.artStyle, 'handpainted');
+    const cast = manifest.clips.cast, impact = manifest.clips.impact;
+    assert.ok(cast && impact, id + '出手与接触阶段');
+    const pageById = new Map(manifest.pages.map(page => [page.id, page]));
+    const poses = new Set(impact.frames.map(({id: frameId}) => pageById.get(manifest.frames[frameId].page).sha256));
+    assert.ok(poses.size > 1, id + '真实接触姿态成序列');
+    for (const clip of [cast, impact]) {
+      const frame = manifest.frames[clip.frames[0].id];
+      const page = pageById.get(frame.page);
+      const bytes = readResource(page.url);
+      const digest = crypto.createHash('sha256').update(bytes).digest('hex');
+      assert.equal(digest, page.sha256, id);
+      assert.equal(bytes.length, page.fileBytes, id);
+      assert.deepEqual(frame.rect, [0, 0, bytes.readUInt32BE(16), bytes.readUInt32BE(20)], id);
+      if (clip === impact) drawIdentities.add(digest);
     }
   }
-  assert.equal(hashes.size, 18);
-  const sizes = Object.values(effects.spells).map(manifest => manifest.pages.reduce((sum, page) => sum + page.size[0] * page.size[1] * 4, 0)).sort((a, b) => b - a);
-  assert.ok(sizes.slice(0, 12).reduce((a, b) => a + b, 0) <= 12 * 1024 * 1024);
+  assert.equal(drawIdentities.size, 17);
 });
 
-test('真实公开播放器逐咒加载并实际绘制独立图集，暂停定位重建同一裁切帧', async () => {
-  const h = playerHarness();
+test('实际回放逐咒绘制手绘资源，同位置重复定位得到相同资源和裁切', async t => {
+  const h = paintedPlayers(t);
   for (const id of Object.keys(Spellbook.book(2))) {
     const scenario = makeSpellScenario(id);
-    const replay = makeVisualReplay(scenario.replay);
+    const paintedGroup = id === 'guardian' ? 'handpainted-guardian-deer' : 'handpainted-spell-' + id;
+    const descriptor = resourceIndex.groups[paintedGroup];
+    const urls = new Set(Codec.decode(JSON.parse(readResource(descriptor.url))).pages.map(page => page.url));
     let latest;
-    const player = h.sandbox.WizardRender.createReplay(h.canvas, replay, { onFrame: frame => { latest = frame; } });
-    await player.ready;
-    h.draws.length = 0;
-    player.seek(scenario.releaseTick + 1);
-    const url = `spell-${id}-lifecycle-v1.png`;
-    const paints = h.draws.filter(draw => draw[0]?.url?.includes(url));
-    assert.ok(paints.length > 0, id + '实际绘制图集');
-    if (id === 'cleave') {
-      assert.equal(latest.fx.filter(item => item.spell === id && item.type === 'cone' && item.motion).length, 1);
-      assert.equal(latest.fx.filter(item => item.spell === id && item.stage === 'cast').length, 0);
-    } else {
-      assert.ok(latest.fx.some(item => item.spell === id && item.stage === 'cast' && item.motion));
-    }
-    const signature = paints.map(draw => [draw[0].url, ...draw.slice(1)]);
-    h.draws.length = 0;
-    player.seek(scenario.releaseTick + 1);
-    assert.deepEqual(h.draws.filter(draw => draw[0]?.url?.includes(url)).map(draw => [draw[0].url, ...draw.slice(1)]), signature, id + '定位重复绘制');
-    assert.equal(h.errors.length, 0);
-    player.destroy();
+    const player = h.replay({onFrame: frame => { latest = frame; }}, makeVisualReplay(scenario.replay));
+    try {
+      await h.until(() => latest);
+      const position = (scenario.releaseTick + 1) * 100;
+      const captureDraws = async () => {
+        const previous = latest;
+        h.draws.length = 0;
+        player.seekTime(position);
+        await h.until(() => latest !== previous && latest.position.sceneMs === position);
+        return h.draws.filter(draw => draw.target === h.canvas && urls.has(draw.url)).map(draw => [draw.url, ...draw.rect]);
+      };
+      const signature = await captureDraws();
+      assert.ok(signature.length > 0, id + '实际绘制素材');
+      if (id === 'cleave') {
+        assert.equal(latest.fx.filter(item => item.spell === id && item.type === 'cone' && item.motion).length, 1);
+        assert.equal(latest.fx.filter(item => item.spell === id && item.stage === 'cast').length, 0);
+      } else if (id === 'guardian') {
+        assert.ok(latest.view.game.guardians.some(item => item.state === 'form' && item.motion?.artStyle === 'handpainted'));
+        assert.ok(!latest.fx.some(item => item.spell === 'guardian'));
+      }
+      assert.deepEqual(await captureDraws(), signature, id + '定位重复绘制');
+      assert.deepEqual(h.errors, []);
+    } finally { player.destroy(); }
   }
 });
 
-test('公开试玩先移动超过一步距再施法，准备释放收势仍从各自首帧开始', async () => {
-  const h = playerHarness();
+test('公开试玩先移动超过一步距再施法，准备释放收势仍从各自首帧开始', async t => {
+  const h = paintedPlayers(t);
   const frames = [];
   const player = h.live({ onFrame: frame => frames.push(frame) });
-  await player.ready;
+  t.after(() => player.destroy());
+  await h.until(() => frames.length > 0);
   player.setDir([1, 0]); player.play();
-  await h.run(600);
+  await pumpFor(h, player, 600);
   player.cast('fireball');
-  await h.run(1100);
-  const manifest = h.selections[0].actors.a.manifest;
+  await pumpFor(h, player, 1100);
+  const manifest = h.selection().actors.a.manifest;
   for (const stage of ['prepare', 'release', 'recover']) {
     const first = frames.find(frame => frame.actors.a.action.clip.startsWith(`cast.move.${stage}.`) && frame.actors.a.action.ageMs < 50);
     assert.ok(first, stage + '有独立开始年龄');
@@ -295,13 +310,15 @@ test('公开试玩先移动超过一步距再施法，准备释放收势仍从�
   player.destroy();
 });
 
-test('真实倒悬完整人物轮廓保持离地，受击挂点和像素使用相同变换', async () => {
-  const h = playerHarness();
+test('真实倒悬完整人物轮廓保持离地，受击挂点和手绘轮廓使用相同变换', async t => {
+  const h = paintedPlayers(t);
   const scenario = makeSpellScenario('hang');
   let latest;
-  const player = h.sandbox.WizardRender.createReplay(h.canvas, makeVisualReplay(scenario.replay), { onFrame: frame => { latest = frame; } });
-  await player.ready;
+  const player = h.replay({onFrame: frame => { latest = frame; }}, makeVisualReplay(scenario.replay));
+  t.after(() => player.destroy());
+  await h.until(() => latest);
   player.seek(scenario.contactTick + 4);
+  await h.until(() => !player._debug().resource.pending);
   const actor = latest.actors.b;
   assert.equal(actor.action.state, 'hang');
   const [x, y, width, height] = actor.motion.draw;
@@ -312,7 +329,7 @@ test('真实倒悬完整人物轮廓保持离地，受击挂点和像素使用�
   player.destroy();
 });
 
-test('倒悬中真实击倒在终局尾段落回地面，公开回放跳转重建同一倒地姿态', async () => {
+test('倒悬中真实击倒在终局尾段落回地面，公开回放跳转重建同一倒地姿态', async t => {
   const spells = ['cleave', 'fireball', 'shield', 'petrify', 'hang', 'shadowblade'];
   const replay = Engine.playMatch({ a: { onTurn(me, opponent) { return { cast: {
     spell: opponent.hp > 10 ? 'fireball' : opponent.status.hang > 0 ? 'fireball' : 'hang', aim: opponent.pos,
@@ -320,20 +337,26 @@ test('倒悬中真实击倒在终局尾段落回地面，公开回放跳转重�
   const captures = captureReplay(replay);
   const final = captures.steps.at(-1).finalSnapshot;
   assert.ok(final.actors.b.hp <= 0 && final.actors.b.status.hang > 0, '真实倒悬期间击倒');
-  const h = playerHarness();
+  const h = paintedPlayers(t);
   let latest;
-  const player = h.sandbox.WizardRender.createReplay(h.canvas, makeVisualReplay(replay), { onFrame: frame => { latest = frame; } });
-  await player.ready;
+  const player = h.replay({onFrame: frame => { latest = frame; }}, makeVisualReplay(replay));
+  t.after(() => player.destroy());
+  await h.until(() => latest);
   player.seek(replay.ticks);
+  await h.until(() => !player._debug().resource.pending);
   const start = latest.position.mediaMs;
   assert.equal(latest.actors.b.action.state, 'defeated');
   assert.ok(latest.actors.b.visualTransform.offset[1] < 0);
   player.seekMedia(start + 550);
+  await h.until(() => latest.position.mediaMs === start + 550);
   assert.ok(latest.position.tailMs >= 200, '已越过击倒顿帧进入落地尾段');
   const settled = structuredClone(latest.actors.b);
   assert.equal(settled.visualTransform.offset[1], 0);
   assert.equal(settled.visualTransform.scale[1], 1);
-  player.seek(0); player.seekMedia(start + 550);
+  player.seek(0);
+  await h.until(() => latest.position.sceneMs === 0);
+  player.seekMedia(start + 550);
+  await h.until(() => latest.position.mediaMs === start + 550);
   assert.deepEqual(structuredClone(latest.actors.b), settled);
   player.destroy();
 });

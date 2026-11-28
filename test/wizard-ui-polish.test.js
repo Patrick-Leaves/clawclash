@@ -125,7 +125,7 @@ test('巫师列表渲染卡片并通过独立路径进入详情', () => {
 
 test('创建保存先刷新登录态、回到我的巫师列表再渲染列表', () => {
   const app = read('games/wizard/public/app.js');
-  const body = extractBlock(app, 'onSaved');
+  const body = extractBlock(app, 'function openWizardCreate');
   const refresh = body.search(/refreshMe\s*\(/);
   const tab = body.search(/showWzTab\s*\(\s*["']wzmybot["']\s*\)/);
   const render = body.search(/renderWizardList\s*\(/);
@@ -182,7 +182,7 @@ test('巫师详情把状态、段位、分数和排名放入概览，并只在�
   assert.match(chips, /guardianName/);
   const guardian = extractBlock(app, 'function wizardGuardianHtml');
   assert.match(guardian, /s\.id\s*===\s*['"]guardian['"]/);
-  assert.match(guardian, /guardian-\$\{encodeURIComponent\(sp\.guardian\)\}/);
+  assert.match(guardian, /guardian-handpainted-\$\{encodeURIComponent\(sp\.guardian\)\}/);
 });
 
 test('巫师专属样式包含 Hero/profile、响应式和减少动效规则', () => {

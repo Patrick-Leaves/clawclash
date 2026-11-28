@@ -4,15 +4,18 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const { playerHarness, replayRecord } = require('./helpers/wizard-animation-player');
+const { replayRecord } = require('./helpers/wizard-animation-player');
+const { streamedPlayerHarness } = require('./helpers/wizard-streamed-player');
 const Training = require('../games/wizard/engine/training_bots');
 const { makeShowcaseScenario } = require('./helpers/wizard-full-scenarios');
 
 // Real page plugin, platform tab switching and players. Only the DOM and HTTP
 // boundary are supplied here, so navigation must release actual image groups.
 function appHarness(options = {}) {
-  const h = playerHarness(options);
+  const h = streamedPlayerHarness({ staged: true });
+  if (options.slow) h.slow = () => true;
   const nodes = new Map(), panels = [], players = [], handlers = new Map();
+  const selections = [];
   function node(id) {
     if (nodes.has(id)) return nodes.get(id);
     const classes = new Set(id === 'wzAppearanceModal' ? ['hidden'] : []);
@@ -47,7 +50,8 @@ function appHarness(options = {}) {
   const sandbox = h.sandbox;
   const document = sandbox.document;
   sandbox.document = { ...document, getElementById: node,
-    addEventListener(type, callback) { handlers.set(type, callback); document.addEventListener(type, callback); },
+    addEventListener(type, callback) { handlers.set(type, callback); },
+    removeEventListener(type, callback) { if (handlers.get(type) === callback) handlers.delete(type); },
     querySelectorAll(selector) { return selector === '.wz-panel' ? panels : []; }, querySelector() { return null; } };
   let plugin;
   Object.assign(sandbox, { $: node, esc: value => String(value), toast() {}, location: {},
@@ -67,23 +71,32 @@ function appHarness(options = {}) {
   const platform = fs.readFileSync(path.join(__dirname, '../public/platform.js'), 'utf8');
   const begin = platform.indexOf('function makeTabs(');
   vm.runInContext(platform.slice(begin, platform.indexOf('// ============================================================', begin)), sandbox);
+  const capture = hooks => h.observe({ ...hooks, onAssets(selection) { selections.push(selection); } });
   const render = sandbox.WizardRender;
   sandbox.WizardRender = { ...render,
-    createLive(...args) {
-      const player = render.createLive(...args);
+    createLive(_canvas, opts, hooks) {
+      const player = render.createLive(h.canvas, opts, capture(hooks));
       const setDir = player.setDir;
       player.directions = [];
       player.setDir = direction => { player.directions.push(direction); return setDir(direction); };
       players.push({ kind: 'live', player });
       return player;
     },
-    createReplay(...args) { const player = render.createReplay(...args); players.push({ kind: 'replay', player }); return player; } };
+    createReplay(_canvas, payload, hooks) {
+      const player = render.createReplay(h.canvas, payload, capture(hooks));
+      players.push({ kind: 'replay', player });
+      return player;
+    } };
   const source = fs.readFileSync(path.join(__dirname, '../games/wizard/public/app.js'), 'utf8');
   vm.runInContext(source.replace('bindReplayControls();', 'globalThis.openPublicReplay = openReplay;\nbindReplayControls();'), sandbox);
   plugin.showTab('wzplay');
-  return { ...h, node, players, record,
+  return { ...h, node, players, record, selections,
     navigate(tab) { plugin.showTab(tab); },
-    hidden(value) { sandbox.document.hidden = value; h.hidden(value); },
+    hidden(value) { sandbox.document.hidden = value; handlers.get('visibilitychange')?.(); },
+    async ready(player) { await h.until(() => player.status() !== 'loading'); await player.ready; },
+    async run(ms) {
+      for (let time = 0; time < ms; time += 16) { h.pump(16); await new Promise(resolve => setImmediate(resolve)); }
+    },
     async start() { await node('wzStartBtn').click(); return players.at(-1)?.player; },
     async watch() { await node('wzWatchBtn').click(); return players.at(-1)?.player; },
     openPublicReplay(id) { return sandbox.openPublicReplay(id); },
@@ -93,25 +106,25 @@ function appHarness(options = {}) {
   };
 }
 
-test('真实页面离开试玩暂停规则并清空按键，返回后可继续且后台暂停仍有效', async () => {
+test('真实页面后台自动暂停，离开试玩释放画面并清空按键', async () => {
   const h = appHarness();
   try {
-    const player = await h.start(); await player.ready; await h.run(400);
+    const player = await h.start(); await h.ready(player);
+    h.hidden(true); assert.equal(player.playing(), false);
+    h.hidden(false); assert.equal(player.playing(), false);
+    await h.node('wzPlayResume').click();
+    assert.equal(player.playing(), true);
     h.key('keydown', 'ArrowRight');
     h.navigate('wzleaderboard');
     const before = h.node('wzPlayStatus').textContent;
-    assert.equal(player.playing(), false);
-    assert.equal(player.directions.at(-1), null);
+    assert.equal(player.status(), 'destroyed');
+    assert.equal(h.canvas.width, 0);
+    assert.equal(h.canvas.height, 0);
     const inputs = player.directions.length;
     h.key('keydown', 'ArrowLeft');
     assert.equal(player.directions.length, inputs);
     await h.run(1000);
     assert.equal(h.node('wzPlayStatus').textContent, before);
-    h.navigate('wzplay');
-    await h.node('wzPlayResume').click();
-    assert.equal(player.playing(), true);
-    h.hidden(true); assert.equal(player.playing(), false);
-    h.hidden(false); assert.equal(player.playing(), false);
   } finally { h.close(); }
 });
 
@@ -120,9 +133,9 @@ test('真实页面打开回放释放试玩，离开回放释放图集，反复�
   try {
     for (let index = 0; index < 3; index++) {
       h.navigate('wzplay');
-      const live = await h.start(); await live.ready;
+      const live = await h.start(); await h.ready(live);
       const oldSelection = h.selections.at(-1);
-      const replay = await h.watch(); await replay.ready;
+      const replay = await h.watch(); await h.ready(replay);
       assert.equal(live.playing(), false);
       assert.equal(oldSelection.images.size, 0);
       assert.equal(h.selections.filter(selection => selection.images.size > 0).length, 1);
@@ -137,11 +150,11 @@ test('真实页面资源准备期间离开不会在就绪后隐藏播放，回�
   const h = appHarness({ slow: true, signedIn: true });
   try {
     const live = await h.start(); h.navigate('wzleaderboard');
-    await h.flushImages(); await live.ready;
+    await h.ready(live);
     assert.equal(live.playing(), false);
     h.navigate('wzplay');
     const replay = await h.watch(); h.navigate('wzleaderboard');
-    await h.flushImages(); await replay.ready;
+    await h.ready(replay);
     assert.equal(replay.playing(), false);
     assert.ok(h.selections.every(selection => selection.images.size === 0));
   } finally { h.close(); }
@@ -169,97 +182,40 @@ test('真实页面离开后旧试玩和回放接口结果不能重开隐藏播�
   } finally { h.close(); }
 });
 
-test('真实页面与播放器共用手绘选择并在回放切换时释放旧图集及保持精确位置', async () => {
-  const h = appHarness({ signedIn: true });
-  try {
-    // Reuse readable fixture pages to test the production asset path before new artwork is generated.
-    const painted = manifest => ({ ...manifest, assetRevision: 'test-handpainted-ui', pixelsPerUnit: 2, sampling: 'smooth', artStyle: 'handpainted' });
-    h.sandbox.WizardHandPainted = { presets: { 1: painted(h.sandbox.WizardMotion.presets[1]) },
-      spells: Object.fromEntries(['fireball', 'shield', 'blast'].map(id => [id, painted(h.sandbox.WizardSpellEffects.spells[id])])) };
-    h.node('wzPlayArtStyle').value = 'handpainted';
-    const live = await h.start(); await live.ready;
-    assert.equal(h.selections.at(-1).artStyle, 'handpainted');
-    assert.equal(h.selections.at(-1).actors.a.manifest, h.sandbox.WizardHandPainted.presets[1]);
-    assert.match(h.node('wzPlayArtStatus').textContent, /当前手绘版.*4组手绘/);
-    h.record.appearances.a.preset = 1;
-    h.node('wzRpArtStyle').value = 'pixel';
-    const first = await h.watch(); await first.ready;
-    first.setSpeed(0.25); first.setQuality('low'); first.seekTime(1234.5); first.pause();
-    const oldSelection = h.selections.at(-1);
-    h.node('wzRpArtStyle').value = 'handpainted'; h.node('wzRpArtStyle').change();
-    const second = h.players.at(-1).player; await second.ready; await Promise.resolve();
-    assert.equal(first.status(), 'destroyed'); assert.equal(oldSelection.images.size, 0);
-    assert.equal(second.time(), 1234.5); assert.equal(second.playing(), false);
-    assert.equal(second.speed(), 0.25); assert.equal(second.quality(), 'low');
-    assert.equal(h.selections.at(-1).artStyle, 'handpainted');
-    assert.match(h.node('wzRpArtStatus').textContent, /手绘版.*4组手绘/);
-    assert.equal(h.node('wzReplayCanvas').classList.contains('wz-handpainted'), true);
-    h.navigate('wzleaderboard');
-    assert.ok(h.selections.every(selection => selection.images.size === 0));
-  } finally { h.close(); }
-});
-
-for (const phase of ['terminal tail', 'smart hold', 'speed history tail']) {
-  test(`真实页面切换美术保留完整播放计划与${phase}`, async () => {
-    const record = makeShowcaseScenario('fireball').replay;
-    const h = appHarness({ signedIn: true, record });
-    try {
-      h.node('wzRpArtStyle').value = 'pixel';
-      const first = await h.watch();
-      await first.ready;
-      if (phase === 'smart hold') {
-        const chant = first.marks().find(mark => mark.kind === 'chant');
-        assert.ok(chant);
-        first.seekMedia(chant.mediaMs + 30);
-        assert.equal(first.time(), chant.sceneMs);
-      } else {
-        if (phase === 'speed history tail') {
-          first.seekTime(5000);
-          first.setSpeed(0.25);
-        } else first.setSpeed(1);
-        first.seekMedia(first.endMediaMs() - 350);
-        assert.equal(first.time(), first.endTick() * 100);
-      }
-      first.pause();
-      const sceneMs = first.time();
-      const mediaMs = first.mediaTime();
-      const duration = first.endMediaMs();
-      const speed = first.speed();
-      h.node('wzRpArtStyle').value = 'handpainted';
-      h.node('wzRpArtStyle').change();
-      // A second change before ready must retain the original pending cursor.
-      h.node('wzRpArtStyle').value = 'pixel';
-      h.node('wzRpArtStyle').change();
-      const restored = h.players.at(-1).player;
-      await restored.ready;
-      await Promise.resolve();
-      assert.equal(restored.mediaTime(), mediaMs);
-      assert.equal(restored.time(), sceneMs);
-      assert.equal(restored.endMediaMs(), duration);
-      assert.equal(restored.speed(), speed);
-      assert.equal(restored.playing(), false);
-      assert.equal(first.status(), 'destroyed');
-    } finally { h.close(); }
-  });
-}
-
-test('真实页面结束后切换美术保留结果与回放校验', async () => {
+test('真实播放器三入口首帧采用高清手绘，公开回放控件和终局校验可用', async () => {
   const h = appHarness({ signedIn: true, record: makeShowcaseScenario('fireball').replay });
   try {
-    const first = await h.watch();
-    await first.ready;
-    first.seekMedia(first.endMediaMs() - 10);
-    first.play();
+    const live = await h.start(); await h.ready(live);
+    const liveAssets = h.selections.at(-1);
+    assert.equal(live.quality(), 'high');
+    assert.equal(liveAssets.actors.a.manifest.artStyle, 'handpainted');
+    assert.equal(liveAssets.actors.b.manifest.artStyle, 'handpainted');
+    const training = await h.watch(); await h.ready(training);
+    assert.equal(live.status(), 'destroyed');
+    assert.equal(training.quality(), 'high');
+    assert.equal(h.selections.at(-1).actors.a.manifest.artStyle, 'handpainted');
+
+    await h.openPublicReplay('local');
+    const replay = h.players.at(-1).player;
+    await h.ready(replay);
+    assert.equal(training.status(), 'destroyed');
+    assert.equal(replay.quality(), 'high');
+    assert.equal(h.selections.at(-1).actors.b.manifest.artStyle, 'handpainted');
+    assert.ok(h.draws.some(draw => draw.url && draw.url.includes('/resources/')));
+    replay.setSpeed(0.25);
+    const chant = replay.marks().find(mark => mark.kind === 'chant');
+    assert.ok(chant);
+    replay.seekEvent(chant.eventId);
+    await h.until(() => replay.time() === chant.sceneMs);
+    assert.equal(replay.playing(), false);
+    assert.equal(replay.speed(), 0.25);
+    replay.seekMedia(replay.endMediaMs() - 10);
+    await h.until(() => replay.time() === replay.endTick() * 100);
+    replay.play();
     await h.run(100);
-    assert.equal(first.status(), 'ended');
-    const result = h.node('wzRpResult').innerHTML;
-    assert.match(result, /回放校验/);
-    h.node('wzRpArtStyle').value = 'handpainted';
-    h.node('wzRpArtStyle').change();
-    const restored = h.players.at(-1).player;
-    await restored.ready;
-    await Promise.resolve();
-    assert.equal(restored.status(), 'ended');
-    assert.equal(h.node('wzRpResult').innerHTML, result);
+    await h.until(() => replay.status() === 'ended');
+    assert.match(h.node('wzRpResult').innerHTML, /与记录一致/);
+    h.navigate('wzleaderboard');
+    assert.ok(h.selections.every(selection => selection.images.size === 0));
   } finally { h.close(); }
 });

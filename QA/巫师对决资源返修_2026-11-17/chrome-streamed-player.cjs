@@ -18,12 +18,14 @@ const threeSpells = process.argv.includes('--three-spell-samples');
 const secondSpells = process.argv.includes('--second-spell-samples');
 const completion = process.argv.includes('--completion-full-art');
 const browserCache = process.argv.includes('--browser-image-cache');
+const handpaintedOnly = process.argv.includes('--handpainted-only');
 const spellSamples = threeSpells || secondSpells || completion;
 const shortSteps = argument('preflight-steps');
 const liveEndStep = shortSteps === undefined ? 900 : Number(shortSteps);
 if (shortSteps !== undefined) assert.ok(completion && Number.isInteger(liveEndStep) && liveEndStep >= 30 && liveEndStep <= 250);
 if (native) assert.ok(!revision && ['pool-mib', 'stage-kib', 'prefetch'].every(name => argument(name) === undefined));
 if (liveLong) assert.ok(native);
+if (handpaintedOnly) assert.ok(native && completion);
 if (browserCache) assert.ok(native && completion && (liveLong || process.argv.includes('--long-only')));
 if (spellSamples) assert.ok(native && [threeSpells, secondSpells, completion].filter(Boolean).length === 1 &&
   (argument('only') || argument('art')) === 'handpainted');
@@ -207,6 +209,20 @@ if (native) {
 
 async function openPage(page, service, row) {
   const responses = new Map();
+  const legacyRequests = [];
+  if (handpaintedOnly) {
+    const versions = new Set([index.version, sampleIndex.version, expansionIndex.version,
+      ...completionModules.map(name => require('../../games/wizard/public/' + name).resources.version)]);
+    page.on('request', request => {
+      const pathname = new URL(request.url()).pathname;
+      const resource = pathname.match(/^\/games\/wizard\/resources\/([^/]+)\/(.+)$/);
+      if ((resource && (!versions.has(resource[1]) || /^(?:groups|stages)\/pixel-/.test(resource[2])))
+        || /^\/api\/games\/wizard\/players\/\d+\/sprite$/.test(pathname)
+        || /^\/games\/wizard\/(?:pixelate\.js|sprites\/(?:wizard-(?:hd-)?\d\d|guardian-(?:deer|wolf|fox|owl|hare|otter))\.png)$/.test(pathname)) {
+        legacyRequests.push(pathname);
+      }
+    });
+  }
   if (native) page.on('response', response => {
     const pathname = new URL(response.url()).pathname;
     if (pathname === '/wizard-engine.js' || /^\/games\/wizard\/[^/]+\.js$/.test(pathname)) responses.set(pathname, response);
@@ -214,8 +230,7 @@ async function openPage(page, service, row) {
   const html = await page.goto(service.base + '/g/wizard', { waitUntil: completion ? 'load' : 'networkidle' });
   if (!native) return;
   assert.equal(html.status(), 200);
-  const expected = ['/wizard-engine.js', ...[...sourceNames.slice(0, -1), 'pixelate', 'app']
-    .map(name => '/games/wizard/' + name + '.js')];
+  const expected = require('../../games/wizard').client.scripts;
   const observed = await page.evaluate(() => ({
     scripts: Array.from(document.scripts, script => script.src ? new URL(script.src).pathname : null)
       .filter(p => p === '/wizard-engine.js' || p?.startsWith('/games/wizard/')),
@@ -229,6 +244,19 @@ async function openPage(page, service, row) {
   assert.deepEqual(observed.limits, report.model.limits);
   assert.equal(observed.version, index.version);
   assert.equal(observed.visibility, 'visible');
+  if (handpaintedOnly) {
+    observed.art = await page.evaluate(() => ({
+      controls: document.querySelectorAll('#wzPlayArtStyle, #wzRpArtStyle, #wzAppearanceModal input[type="file"]').length,
+      resourceGroups: Object.keys(window.WizardResourceIndex.groups),
+      stageGroups: Object.keys(window.WizardStageIndex.groups),
+      legacyEditor: typeof window.WizardPixelate,
+    }));
+    assert.equal(observed.art.controls, 0);
+    assert.equal(observed.art.legacyEditor, 'undefined');
+    assert.ok(observed.art.resourceGroups.length && observed.art.resourceGroups.every(name => name.startsWith('handpainted-')));
+    assert.ok(observed.art.stageGroups.length && observed.art.stageGroups.every(name => name.startsWith('handpainted-')));
+    observed.art.legacyRequests = legacyRequests;
+  }
   observed.htmlSha256 = crypto.createHash('sha256').update(await html.body()).digest('hex');
   observed.sha256 = {};
   for (const pathname of expected) {
@@ -244,6 +272,17 @@ async function openPage(page, service, row) {
     Object.assign(observed, { apiFixtureTransport, browserRouting, resourceRoutesSha256 });
   }
   row.native = observed;
+}
+
+async function selectArtStyle(page, surface, style) {
+  const select = page.locator(surface === 'live' ? '#wzPlayArtStyle' : '#wzRpArtStyle');
+  if (!await select.count()) {
+    assert.equal(style, 'handpainted', '普通页面只提供手绘风格');
+    return;
+  }
+  assert.equal(handpaintedOnly, false, '单一手绘入口不应保留画风控件');
+  if (surface === 'live') await select.selectOption(style);
+  else await select.evaluate((node, value) => { node.value = value; }, style);
 }
 
 const rawReopens = process.argv.find(arg => arg.startsWith('--reopens='));
@@ -827,7 +866,7 @@ async function runLiveLong(browser, service, layoutName, style) {
     await instrument(page);
     const cdp = await context.newCDPSession(page);
     await setDenseOpponent(page);
-    await page.locator('#wzPlayArtStyle').selectOption(style);
+    await selectArtStyle(page, 'live', style);
     cache?.checkpoint('before-play');
     const actions = [];
     row.heap = await measure(cdp, async () => {
@@ -915,6 +954,7 @@ async function runLiveLong(browser, service, layoutName, style) {
     assert.deepEqual(row.errors, []);
     assert.deepEqual(row.consoleErrors, []);
     assert.deepEqual(row.requestFailures.filter(r => r.error !== 'net::ERR_ABORTED'), []);
+    if (handpaintedOnly) assert.deepEqual(row.native.art.legacyRequests, []);
   } finally {
     if (cache) row.browserImageCache = cache.report();
     await context.close();
@@ -950,7 +990,7 @@ async function openReplay(page, style = 'handpainted') {
   await page.locator('[data-navkey="wzmybot"]').click();
   await page.locator('#wzGoDetail').click();
   await page.locator('[data-wz-detail-tab="matches"]').click();
-  await page.locator('#wzRpArtStyle').evaluate((select, value) => { select.value = value; }, style);
+  await selectArtStyle(page, 'replay', style);
   await page.locator('[data-wz-replay="local900"]').click();
   await page.waitForFunction(previous => {
     const q = window.__resourceQa;
@@ -1127,6 +1167,7 @@ async function runCase(browser, service, viewport, deviceScaleFactor, id, style 
       assert.deepEqual(row.errors, []);
       assert.deepEqual(row.consoleErrors, []);
       assert.deepEqual(row.requestFailures.filter(request => request.error !== 'net::ERR_ABORTED'), []);
+      if (handpaintedOnly) assert.deepEqual(row.native.art.legacyRequests, []);
       return;
     }
 
@@ -1143,13 +1184,15 @@ async function runCase(browser, service, viewport, deviceScaleFactor, id, style 
     assert.equal(row.seek.position.sceneMs, 5500);
     await page.screenshot({ path: path.join(output, `${id}-replay.png`) });
 
-    row.switchHeap = await measure(cdp, async () => {
-      await page.locator('#wzRpArtStyle').selectOption(style === 'pixel' ? 'handpainted' : 'pixel');
-      await page.waitForFunction(() => window.__resourceQa.created === 2 && window.__resourceQa.frames > 0 && window.__resourceQa.resources?.ready);
-    });
-    row.switch = await state(page);
-    assert.equal(row.switch.position.sceneMs, 5500);
-    assert.deepEqual(row.switch.errors, []);
+    if (await page.locator('#wzRpArtStyle').count()) {
+      row.switchHeap = await measure(cdp, async () => {
+        await page.locator('#wzRpArtStyle').selectOption(style === 'pixel' ? 'handpainted' : 'pixel');
+        await page.waitForFunction(() => window.__resourceQa.created === 2 && window.__resourceQa.frames > 0 && window.__resourceQa.resources?.ready);
+      });
+      row.switch = await state(page);
+      assert.equal(row.switch.position.sceneMs, 5500);
+      assert.deepEqual(row.switch.errors, []);
+    }
     row.playback = await measurePlayback(page);
     assert.ok(row.playback.endMediaMs > row.playback.startMediaMs);
     if (process.argv.includes('--extended')) {
@@ -1307,5 +1350,5 @@ async function main() {
 function setReplay(value) { replay = value; }
 
 module.exports = { startApp, openBrowserImageCache, install, instrument, state, openReplay, measure, runCase, report, setReplay, openPage, setDenseOpponent, snapshotLive, verifyRelease,
-  liveActions, liveSpells, liveOpponentSpells, liveSeed };
+  selectArtStyle, liveActions, liveSpells, liveOpponentSpells, liveSeed };
 if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });

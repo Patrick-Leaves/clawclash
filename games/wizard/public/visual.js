@@ -10,6 +10,7 @@
     'actors', 'impacts', 'foreground', 'hud',
   ]);
   const ROOT = '/games/wizard/sprites/';
+  const HANDPAINTED_HALL = Object.freeze([0, 1, 2, 3].map(index => ROOT + 'hall-handpainted-' + index + '.png'));
   const FORMAL_ROOT = ROOT;
   const FORMAL_SCENE = Object.freeze({
     back: Object.freeze({ url: `${FORMAL_ROOT}hall-formal-back.png`, width: 640, height: 360, frames: 1, fallback: `${ROOT}hall-horizontal-back.png` }),
@@ -294,7 +295,7 @@
     throw new Error(`invalid fireball stage: ${stage}`);
   }
   return Object.freeze({
-    ARENA, clampLogical, project, asset, frame, layerOrder: () => LAYERS.slice(), fireballFrame,
+    ARENA, HANDPAINTED_HALL, clampLogical, project, asset, frame, layerOrder: () => LAYERS.slice(), fireballFrame,
     formalManifest, formalWizardFrame, formalFireballFrame, sceneAssetGroup,
     projectWorld, projectVector, validateMotionManifest, sampleMotionFrame, motionPixelsPerUnit,
   });

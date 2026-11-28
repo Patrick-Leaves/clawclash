@@ -1,12 +1,10 @@
 'use strict';
 // 巫师立绘只做静态 PNG 解码；不调用外部程序，也不执行图片里的任何内容。
-// Canvas 导出的非交错 PNG 和常见索引 PNG 都可解析。上传后重新编码，丢弃元数据。
+// 手绘立绘、头像和离线美术构建共享非交错 PNG 解析与编码。
 const zlib = require('zlib');
 
 const PNG_SIG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const MAX_PARSE_PIXELS = 1024 * 1024;
-const MAX_SPRITE_BYTES = 100 * 1024;
-const MAX_COLORS = 16;
 const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
   for (let k = 0; k < 8; k++) n = (n & 1) ? 0xedb88320 ^ (n >>> 1) : n >>> 1;
   return n >>> 0;
@@ -134,36 +132,5 @@ function parsePng(buf, options = {}) {
   }
   return { width, height, colors: countColors(rgba), rgba };
 }
-function validateWizardSpriteBuffer(buf) {
-  if (!Buffer.isBuffer(buf) || !buf.length) return { error: '立绘图片为空' };
-  if (buf.length > MAX_SPRITE_BYTES) return { error: '立绘图片需 ≤100KB，请重新像素化' };
-  try {
-    // 先查固定尺寸，再进行解压；不能让任意大图消耗主进程内存。
-    if (buf.length < 24 || !buf.subarray(0, 8).equals(PNG_SIG) || buf.readUInt32BE(8) !== 13 || buf.toString('ascii', 12, 16) !== 'IHDR') return { error: '仅支持完整的 PNG 立绘图片' };
-    if (buf.readUInt32BE(16) !== 32 || buf.readUInt32BE(20) !== 48) return { error: `立绘尺寸必须为 32×48（当前 ${buf.readUInt32BE(16)}×${buf.readUInt32BE(20)}），请先像素化` };
-    const info = parsePng(buf);
-    if (info.colors > MAX_COLORS) return { error: `立绘最多使用 16 色（当前 ${info.colors} 色），请重新像素化` };
-    return { ...info, ext: 'png', buf: encodePng(32, 48, info.rgba) };
-  } catch (e) { return { error: e.message || 'PNG 立绘无法解析，请重新像素化' }; }
-}
-function validateWizardSpriteDataUrl(dataUrl) {
-  if (typeof dataUrl !== 'string' || dataUrl.length > Math.ceil(MAX_SPRITE_BYTES / 3) * 4 + 32) return { error: '立绘图片需 ≤100KB，请重新像素化' };
-  const m = /^data:image\/png;base64,([A-Za-z0-9+/]+={0,2})$/.exec(dataUrl);
-  if (!m || m[1].length % 4 !== 0) return { error: '仅支持 PNG 立绘图片' };
-  const buf = Buffer.from(m[1], 'base64');
-  if (buf.toString('base64') !== m[1]) return { error: 'PNG 立绘数据无法解析' };
-  return validateWizardSpriteBuffer(buf);
-}
-function makeSquareAvatarBuffer(spriteBuffer) {
-  const sprite = validateWizardSpriteBuffer(spriteBuffer);
-  if (sprite.error) throw new Error(sprite.error);
-  const rgba = Buffer.alloc(48 * 48 * 4);
-  // 已有透明色就透明留边；不透明16色图用左上角原色留边，避免额外引入第17色。
-  let hasTransparent = false;
-  for (let i = 3; i < sprite.rgba.length; i += 4) if (sprite.rgba[i] === 0) { hasTransparent = true; break; }
-  if (!hasTransparent) for (let i = 0; i < rgba.length; i += 4) sprite.rgba.copy(rgba, i, 0, 4);
-  for (let y = 0; y < 48; y++) sprite.rgba.copy(rgba, (y * 48 + 8) * 4, y * 32 * 4, (y + 1) * 32 * 4);
-  return encodePng(48, 48, rgba);
-}
 
-module.exports = { PNG_SIG, MAX_SPRITE_BYTES, MAX_COLORS, MAX_PARSE_PIXELS, crc32, encodePng, parsePng, validateWizardSpriteBuffer, validateWizardSpriteDataUrl, makeSquareAvatarBuffer };
+module.exports = { PNG_SIG, MAX_PARSE_PIXELS, crc32, encodePng, parsePng };

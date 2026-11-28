@@ -9,11 +9,13 @@
  async function prepare(request={},options={}){
   const index=request.resourceIndex||root.WizardResourceIndex;
   if(index?.schemaVersion!==2||index.storage!=='frame-dictionary-v1'||!index.groups||!index.staticImages)throw Error('Invalid resource index schema/storage');
+  const handpaintedOnly = index.handpaintedOnly === true;
   const stageIndex = options.stageIndex || root.WizardStageIndex;
   if (stageIndex && (stageIndex.version !== index.version || !stageIndex.groups)) throw Error('Incompatible stage index version');
   const stageLimit = options.stageCacheBytes ?? STAGE_CACHE_BYTES;
   if (!boundValue(stageLimit) || stageLimit > STAGE_CACHE_BYTES) throw Error('Invalid stage cache capacity');
-  const reusePaintedPng = options.reusePaintedPng === true && request.artStyle === 'handpainted' && request.quality !== 'low';
+  const reusePaintedPng = options.reusePaintedPng === true &&
+    (handpaintedOnly || request.artStyle === 'handpainted' && request.quality !== 'low');
   const mixedBundle = '/games/wizard/resources/' + index.version + '/';
   // Iteration order is least recently used first. Bytes include unpublished
   // decoded slices and the one in-flight decode, even while it is cancelling.
@@ -33,8 +35,8 @@
   let constructingBytes = 0, unknownConstructionBounds = 0;
   let peakMetadataBytes = indexBytes;
   let selectionInputBytes = 0, faultBytes = 0;
-  const selection={revision:++revisions,runtimeQuality:request.quality==='low'?'low':'high',budgetTier:request.budgetTier==='compact'?'compact':'standard',artStyle:request.artStyle==='handpainted'?'handpainted':'pixel',
-   assetMode:{scene:'formal',wizard:['motion','motion'],fireball:'legacy'},actors:{},spells:{},guardians:{},motionManifest:{a:null,b:null},handpainted:{loaded:[],fallback:[]},images:new Map(),frameVariants:new Map(),variantMemoryBytes:0,variantBudgetBytes:2097152,memoryBytes:0,faults};
+  const selection={revision:++revisions,runtimeQuality:!handpaintedOnly&&request.quality==='low'?'low':'high',budgetTier:request.budgetTier==='compact'?'compact':'standard',artStyle:handpaintedOnly||request.artStyle==='handpainted'?'handpainted':'pixel',handpaintedOnly,
+   assetMode:{scene:handpaintedOnly?'handpainted':'formal',wizard:['motion','motion'],fireball:'legacy'},actors:{},spells:{},guardians:{},motionManifest:{a:null,b:null},handpainted:{loaded:[],fallback:[]},images:new Map(),frameVariants:new Map(),variantMemoryBytes:0,variantBudgetBytes:2097152,memoryBytes:0,faults};
   const pool=options.pool||residency.createPool({...options.poolOptions,timeoutMs:options.timeoutMs||15000,loadImage:async(spec,context)=>{try{return await (options.loadImage||transport.loadImage)(spec,context);}catch(error){error.resourceUrl=spec.url;throw error;}}});
   const poolImageBytes = () => pool.imageBytes ?? pool.snapshot().imageBytes;
   const externalAbort=()=>destroy();options.signal?.addEventListener('abort',externalAbort,{once:true});
@@ -148,7 +150,8 @@
    if (groups.has(key)) return groups.get(key);
    const pixel = 'pixel-' + type + '-' + id;
    const painted = 'handpainted-' + type + '-' + id;
-   const group = selection.artStyle === 'handpainted' && index.groups[painted] ? painted : pixel;
+   const group = handpaintedOnly || selection.artStyle === 'handpainted' && index.groups[painted] ? painted : pixel;
+   if (handpaintedOnly && !index.groups[group]) throw Error('Missing hand-painted resource group: ' + group);
    const state = { key, type, id, group, manifest: null, small: false };
    groups.set(key, state);
    observeMetadataPeak();
@@ -167,6 +170,7 @@
     if (group === painted) selection.handpainted.loaded.push(key);
     apply(state);
    } catch (error) {
+    if (handpaintedOnly) throw error;
     const staged = await stageFallback(state, error, check, signal);
     check();
     commitFallback(staged);
@@ -233,6 +237,10 @@
   }
   function collectFrameImages(frame){
    check();const staticImages=[],compatibilityImages=[];
+   if (handpaintedOnly) {
+    staticImages.push(...visual.HANDPAINTED_HALL.map(staticSpec));
+    return residency.collectFrameImages(frame,{resources,stageResources:stagePages,staticImages}).map(withInputBound);
+   }
    if(selection.assetMode.scene==='formal')for(const item of Object.values(visual.formalManifest().scene))staticImages.push(staticSpec(item.url));
    else if(selection.assetMode.scene!=='procedural'){const prefix=selection.assetMode.scene==='horizontal'?'hall-horizontal-':'hall-';for(const layer of ['back','front'])staticImages.push(staticSpec(SPRITES+prefix+layer+'.png'));}
    for(const seat of ['a','b'])if(!frame.actors?.[seat]?.motion&&selection.actors[seat]?.url)staticImages.push(selection.actors[seat].descriptor||staticSpec(selection.actors[seat].url));
@@ -489,6 +497,7 @@
     ownerCheck();
     cancelPrefetch({force: true});
     pool.cancel(work.token);
+    if (handpaintedOnly) throw error;
     const url = error.resourceUrl || work.specs?.find(({url}) =>
       error.message === 'image timeout: ' + url || error.message === 'image dimensions mismatch: ' + url)?.url;
     const affected = new Set([...groups.values()].filter(state => state.manifest?.pages.some(page => page.url === url)));
@@ -745,7 +754,7 @@
    check();if(options.signal?.aborted)throw aborted();
    for(const seat of ['a','b']){
     const appearance=request.appearances?.[seat]||{kind:'preset',preset:seat==='a'?1:2};
-    if(appearance.kind==='upload'){
+    if(!handpaintedOnly&&appearance.kind==='upload'){
      const url=appearance.spriteUrl;if(typeof url!=='string'||!(/^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(url)&&url.length<136600||/^\/api\/games\/wizard\/players\/\d+\/sprite(?:\?[^#]*)?$/.test(url)))throw Error('Invalid upload image source');
      const descriptor={url,size:[32,48],fileBytes:102400,inputBound:372736,compressedBytes:372736,allowShort:true};selection.actors[seat]={kind:'single',mode:'legacy',appearance,url,descriptor,sourceSize:[32,48],rootAnchor:[16,46],frameWidth:32,frameHeight:48,frames:1};continue;
     }
@@ -753,7 +762,7 @@
    }
    // Same identity on both seats uses the same already selected immutable group.
    for(const state of groups.values())apply(state);
-   for(const id of equipped)await choose('spell',id);
+   for(const id of equipped)if(!handpaintedOnly||id!=='guardian')await choose('spell',id);
    for(const seat of ['a','b'])if(equippedBySeat[seat].includes('guardian')){const id=/^(deer|wolf|fox|owl|hare|otter)$/.test(request.appearances?.[seat]?.guardian)?request.appearances[seat].guardian:'deer';await choose('guardian',id);}
    check();return selection;
   }catch(error){destroy();throw error;}

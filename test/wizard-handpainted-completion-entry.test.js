@@ -9,7 +9,7 @@ const fs = require('node:fs');
 const { startApp } = require('./helpers/app');
 const { decode } = require('../games/wizard/public/resource-codec');
 const spellbook = require('../games/wizard/engine/spellbook');
-const { NAMES } = require('../games/wizard/public/pixelate');
+const { names: NAMES } = require('../games/wizard/public/appearance-presets');
 
 const publicRoot = path.join(__dirname, '../games/wizard/public');
 const guardians = ['deer', 'wolf', 'fox', 'owl', 'hare', 'otter'];

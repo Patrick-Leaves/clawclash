@@ -7,7 +7,13 @@ test('registered wizard version/group/PNG work via actual HTTP with no-store and
  const group=Object.values(index.groups)[0],r=await fetch(s.base+group.url);assert.equal(r.status,200);assert.match(r.headers.get('content-type'),/application\/json/);assert.match(r.headers.get('cache-control'),/no-store/);
  const manifest=require('../games/wizard/public/resource-codec').decode(await r.json());const image=await fetch(s.base+manifest.pages[0].url);assert.equal(image.status,200);assert.match(image.headers.get('content-type'),/image\/png/);assert.match(image.headers.get('cache-control'),/no-store/);
  for(const url of [group.url.replace(index.version,'unknown'),group.url.replace(/[^/]+$/,'unknown.json'),group.url.replace('/groups/','/groups/extra/'),group.url.replace('/groups/','/%2e%2e/groups/'),group.url.replace('/groups/','/%252e%252e/groups/'),'/games/reversi/resources/'+index.version+'/index.json'])assert.equal((await fetch(s.base+url)).status,404,url);
- for(const url of ['/games/wizard/visual.js','/games/wizard/sprites/wizard-01.png'])assert.equal((await fetch(s.base+url)).status,200);
+ for(const url of ['/games/wizard/visual.js','/games/wizard/sprites/wizard-handpainted-01.png'])assert.equal((await fetch(s.base+url)).status,200);
+ for(const url of [
+  '/games/wizard/sprites/wizard-01.png',
+  '/games/wizard/sprites/hall-formal-back.png',
+  '/games/wizard/sprites/spell-guardian-lifecycle-v2.png',
+  '/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/groups/pixel-wizard-1.json',
+ ]) assert.equal((await fetch(s.base+url)).status,404,url);
 });
 const http=require('node:http');
 function rawGet(base,path){return new Promise((resolve,reject)=>{http.get(base+ '/', {path},res=>{res.resume();res.on('end',()=>resolve(res.statusCode));}).on('error',reject);});}
@@ -19,7 +25,7 @@ test('raw HTTP rejects encoded paths/backslashes/traversal and unregistered othe
 
 test('only registered PNGs from the five handpainted-only versions permit a short private cache', async t => {
   const { decode } = require('../games/wizard/public/resource-codec');
-  const mixed = require('../games/wizard/public/resource-index');
+  const base = require('../games/wizard/public/resource-index');
   const app = await startApp(t);
   const fixtures = [
     [require('../games/wizard/public/handpainted-samples-index'), 'private, max-age=300'],
@@ -27,7 +33,7 @@ test('only registered PNGs from the five handpainted-only versions permit a shor
     [require('../games/wizard/public/handpainted-completion-spells-index'), 'private, max-age=300'],
     [require('../games/wizard/public/handpainted-completion-guardians-index'), 'private, max-age=300'],
     [require('../games/wizard/public/handpainted-completion-presets-index'), 'private, max-age=300'],
-    [{ resources: mixed, stages: require('../games/wizard/public/stage-index') }, 'no-store'],
+    [{ resources: base, stages: require('../games/wizard/public/stage-index') }, 'no-store'],
   ];
   for (const [{ resources, stages }, imagePolicy] of fixtures) {
     const group = Object.values(resources.groups)[0];

@@ -36,13 +36,14 @@ test('only committed 1x replay advancement schedules the next media bucket', asy
   h.pump(0);
   assert.deepEqual(samples, []);
   h.pump(20);
-  assert.deepEqual(samples, [[20, 320]]);
-  h.pump(20);
-  h.pump(20);
+  assert.deepEqual(samples, [[20, 92]]);
+  h.pump(19);
   assert.equal(samples.length, 1);
+  h.pump(1);
+  assert.deepEqual(samples, [[20, 92], [40, 112]]);
   player.setSpeed(2);
   h.pump(20);
-  assert.equal(samples.length, 1);
+  assert.equal(samples.length, 2);
   player.pause();
   player.seekMedia(250);
   assert.equal(cancellations, 3);
@@ -58,7 +59,7 @@ test('streamed replay draws the entire first target before notifying ready, and 
   }));
   player.ready.then(() => { promiseReady = true; });
   assert.equal(h.canvas.width, 111);
-  await h.until(() => h.deferred.length === 2);
+  await h.until(() => h.deferred.length > 0);
   h.resize(2400);
   h.pump(1000);
   assert.deepEqual(callbacks, []);
@@ -72,7 +73,7 @@ test('streamed replay draws the entire first target before notifying ready, and 
   assert.deepEqual(callbacks, ['frame', 'tick', 'ready']);
   assert.deepEqual([h.canvas.width, h.canvas.height], [2560, 1440]);
   const first = h.draws.filter(draw => draw.target === h.canvas && draw.url);
-  assert.ok(first.filter(draw => draw.url.includes('hall-formal-')).length >= 4);
+  assert.equal(first.filter(draw => draw.url.includes('hall-handpainted-')).length, 4);
   const actors = first.filter(draw => draw.url.includes('/frames/'));
   assert.equal(actors.length, 2);
   assert.ok(actors.every(draw => draw.rect.length === 8 && draw.rect[0] === 0 && draw.rect[1] === 0));
@@ -188,10 +189,10 @@ test('destroying streamed replay during prescan leaves no started metadata reque
   assert.equal(h.canvas.clears, 0);
 });
 
-test('style replacement keeps the visible backing and starts at the restored media position', async t => {
+test('reopening the painted replay keeps the visible backing and restores the media position', async t => {
   const { h, keep } = fixture(t);
   const record = duelRecord();
-  const initial = keep(h.replay({ artStyle: 'pixel' }, record));
+  const initial = keep(h.replay({}, record));
   await h.until(() => initial._debug().resource.ready);
   const hit = initial.marks().find(event => event.type === 'hit');
   assert.ok(hit);
@@ -205,6 +206,7 @@ test('style replacement keeps the visible backing and starts at the restored med
   initial.destroy({ preserveCanvas: true });
   assert.deepEqual([h.canvas.width, h.canvas.height, h.canvas.clears], old);
   assert.equal(h.pool.snapshot().leaseCount, 0);
+  h.pool.trim();
 
   const frames = [], ticks = [];
   h.slow = () => true;
@@ -273,7 +275,8 @@ test('replacing the first cold target waits to reuse its abandoned scene images'
   const frames = [];
   h.slow = () => true;
   const player = keep(h.replay({ onFrame: frame => frames.push(frame) }));
-  await h.until(() => h.deferred.length === 2);
+  await h.until(() => h.deferred.length > 0);
+  const abandoned = h.deferred.length;
   player.seekTime(500);
   assert.deepEqual(h.errors, []);
   assert.equal(player._debug().resource.requested.sceneMs, 500);
@@ -283,7 +286,7 @@ test('replacing the first cold target waits to reuse its abandoned scene images'
   h.flushImages();
   await h.until(() => frames.length === 1);
   assert.equal(frames[0].position.sceneMs, 500);
-  assert.ok(h.bitmaps.slice(0, 2).every(image => image.closed === 1));
+  assert.ok(h.bitmaps.slice(0, abandoned).every(image => image.closed === 1));
 });
 
 test('changing speed while the final frame waits still commits the outcome and end once', async t => {
@@ -324,20 +327,19 @@ test('changing speed while the final frame waits still commits the outcome and e
   assert.equal(ends, 1);
 });
 
-test('streamed historical upload keeps its first cell through flash and petrification variants', async t => {
+test('streamed painted identity retains flash and petrification variants and releases their canvases', async t => {
   const { h, keep } = fixture(t);
-  const url = '/api/games/wizard/players/123/sprite?v=fixture';
   const payload = Engine.playMatch({ a: { onTurn: () => ({}) }, b: { onTurn: (me, opponent, game) => {
     const spell = { 0: 'petrify', 12: 'fireball' }[game.tick];
     return spell ? { cast: { spell, aim: opponent.pos } } : {};
   } } }, 11, { version: 2, leftSeat: 'b', spells: { a: SPELLS, b: SPELLS }, maxTicks: 50, timing: false, log: true });
-  payload.appearances = { a: { kind: 'upload', spriteUrl: url }, b: { kind: 'preset', preset: 2 } };
+  payload.appearances = { a: { kind: 'preset', preset: 1 }, b: { kind: 'preset', preset: 2 } };
   let frame;
   const player = keep(h.replay({ artStyle: 'handpainted', onFrame: value => { frame = value; } }, payload));
   await h.until(() => !!frame);
   assert.equal(frame.display.right, 'a');
-  assert.equal(h.selection().actors.a.url, url);
-  assert.ok(h.draws.some(draw => draw.target === h.canvas && draw.url === url && draw.rect.slice(0, 4).join() === '0,0,32,48'));
+  assert.equal(h.selection().actors.a.manifest.audit.group, 'handpainted-wizard-1');
+  assert.ok(h.draws.some(draw => draw.target === h.canvas && draw.url === frame.actors.a.motion.url));
   const hit = player.marks().find(event => event.type === 'hit' && event.spell === 'petrify');
   assert.ok(hit);
   player.seekMedia(hit.mediaMs + 20);
@@ -347,9 +349,11 @@ test('streamed historical upload keeps its first cell through flash and petrific
   player.seekMedia(fireball.mediaMs + 20);
   await h.until(() => !player._debug().resource.pending);
   const cached = h.selection().frameVariants;
-  for (const kind of ['gray', 'white']) assert.ok(cached.has(`${url}/0,0,32,48/${kind}`), `Upload ${kind} variant was not pooled`);
-  assert.ok(player._debug().variants.bytes >= 2 * 32 * 48 * 4);
-  assert.ok(player._debug().variants.auxPeakBytes >= 32 * 48 * 4);
+  for (const kind of ['gray', 'white']) {
+    assert.ok([...cached.keys()].some(key => key.endsWith('/' + kind)), `Painted ${kind} variant was not pooled`);
+  }
+  assert.ok(player._debug().variants.bytes > 0);
+  assert.ok(player._debug().variants.auxPeakBytes > 0);
   player.destroy();
   assert.equal(cached.size, 0);
   assert.ok(h.variants.every(canvas => canvas.width === 0 && canvas.height === 0));

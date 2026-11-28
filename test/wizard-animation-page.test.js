@@ -11,7 +11,7 @@ const Training = require('../games/wizard/engine/training_bots');
 
 // Execute the whole page plugin. The player boundary is controlled here while
 // wizard-animation-player.test.js exercises its real browser implementation.
-function pageHarness({ streamed = false } = {}) {
+function pageHarness({ streamed = true } = {}) {
   const nodes = new Map();
   const replays = [];
   const lives = [];
@@ -88,7 +88,9 @@ function pageHarness({ streamed = false } = {}) {
     },
   });
   if (streamed) Object.assign(context, {
-    WizardResourceIndex: { schemaVersion: 2 },
+    WizardResourceIndex: { schemaVersion: 2, handpaintedOnly: true },
+    WizardStageIndex: {}, WizardStreamedAssets: {},
+    WizardAssets: { prepare() {} }, WizardPresentation: { createTrack() {} },
     WizardBoundedTransport: { createTransport() {
       const transport = { loadImage() {}, destroy() { this.destroyed = true; } };
       transports.push(transport);
@@ -131,6 +133,32 @@ test('实际页面按显示侧姓名绘制血条标签、事件姓名和胜者',
   }
 });
 
+test('普通试玩、训练观战和公开回放直接以高清手绘打开', async () => {
+  const h = pageHarness();
+  const live = await h.openLive();
+  const training = await h.openReplay();
+  h.setApi(async () => ({ ok: true, replayAvailable: true, replay: {}, challengerName: '甲', challengedName: '乙' }));
+  await h.openPublicReplay('public-match');
+  const publicReplay = h.replays.at(-1);
+  assert.notEqual(publicReplay, training);
+  for (const player of [live, training, publicReplay]) {
+    assert.equal(player.hooks.artStyle, 'handpainted');
+    assert.equal(player.hooks.initialQuality, 'high');
+  }
+  const markup = fs.readFileSync(path.join(__dirname, '../games/wizard/public/panel.html'), 'utf8');
+  assert.doesNotMatch(markup, /wzPlayArtStyle|wzRpArtStyle|wzPlayLow|wzRpLow|wzAppearanceFile/);
+});
+
+test('手绘资源脚本缺失时普通入口不创建旧版播放器', async () => {
+  const h = pageHarness({ streamed: false });
+  await h.openLive();
+  await h.openReplay();
+  assert.equal(h.lives.length, 0);
+  assert.equal(h.replays.length, 0);
+  assert.match(h.node('wzPlayStatus').textContent, /刷新页面后重试/);
+  assert.match(h.node('wzRpResult').textContent, /刷新页面后重试/);
+});
+
 test('挡下日志使用防御者姓名', async () => {
   const h = pageHarness();
   const p = await h.openReplay();
@@ -170,7 +198,7 @@ test('字幕由采样画面重建和到期清除，自动暂停同步按钮及�
   assert.equal(h.node('wzRpPlay').textContent, '▶ 播放');
   assert.match(h.node('wzRpResult').textContent, /暂停/);
   p.hooks.onFrame({ captions: [], status: 'playing', playing: true });
-  assert.equal(h.node('wzRpResult').textContent, '');
+  assert.doesNotMatch(h.node('wzRpResult').textContent, /暂停/);
 });
 
 test('旧回放异步就绪及回调不能覆盖新回放', async () => {
@@ -225,123 +253,51 @@ test('试玩自动暂停后显示可操作的继续入口', async () => {
   assert.equal(h.node('wzPlayResume').hidden, true);
 });
 
-test('公开回放美术切换保持位置、暂停、速度和画质并屏蔽旧回调', async () => {
+test('回放出错可以重试同场，过期回调失效并释放共享画面', async () => {
   const h = pageHarness();
-  h.node('wzRpArtStyle').value = 'pixel';
   const first = await h.openReplay();
-  assert.equal(first.hooks.artStyle, 'pixel');
-  first.timeValue = 1234.5; first.speedValue = 0.25; first.qualityValue = 'low'; first.pause();
-  h.node('wzRpArtStyle').value = 'handpainted';
-  h.node('wzRpArtStyle').change();
+  first.hooks.onError();
+  assert.match(h.node('wzRpResult').textContent, /画面准备失败/);
+  assert.equal(h.node('wzRpRetry').hidden, false);
+  const oldRetry = h.node('wzRpRetry').onclick;
+  oldRetry();
   const second = h.replays.at(-1);
-  assert.notEqual(second, first); assert.equal(first.destroyed, true);
-  assert.equal(second.hooks.artStyle, 'handpainted');
-  second.finishReady(); await Promise.resolve();
-  assert.equal(second.timeValue, 1234.5); assert.equal(second.playing(), false);
-  assert.equal(second.speed(), 0.25); assert.equal(second.quality(), 'low');
-  second.hooks.onAssets({ artStyle: 'handpainted', handpainted: { loaded: ['wizard:1'], fallback: ['spell:blast'] } });
-  assert.match(h.node('wzRpArtStatus').textContent, /手绘版.*1组手绘.*1组回退/);
-  const current = h.node('wzRpArtStatus').textContent;
-  first.hooks.onAssets({ artStyle: 'pixel' }); first.finishReady(); await Promise.resolve();
-  assert.equal(h.node('wzRpArtStatus').textContent, current);
-  h.showTab('wzleaderboard'); assert.equal(second.destroyed, true);
-});
-
-test('试玩选择下局美术并持续显示当前画面实际状态', async () => {
-  const h = pageHarness(); h.node('wzPlayArtStyle').value = 'pixel';
-  const first = await h.openLive();
-  assert.equal(first.options.artStyle, 'pixel');
-  first.hooks.onAssets({ artStyle: 'pixel' });
-  h.node('wzPlayArtStyle').value = 'handpainted'; h.node('wzPlayArtStyle').change();
-  assert.equal(h.lives.length, 1);
-  assert.match(h.node('wzPlayArtStatus').textContent, /当前像素版.*下局使用手绘版/);
-  const second = await h.openLive(); assert.equal(first.destroyed, true);
-  assert.equal(second.options.artStyle, 'handpainted');
-  second.hooks.onAssets({ artStyle: 'handpainted', handpainted: { loaded: [], fallback: ['wizard:1'] } });
-  assert.match(h.node('wzPlayArtStatus').textContent, /手绘版.*0组手绘.*1组回退/);
-  const current = h.node('wzPlayArtStatus').textContent;
-  first.hooks.onAssets({ artStyle: 'pixel' });
-  assert.equal(h.node('wzPlayArtStatus').textContent, current);
-});
-
-test('连续切换中的旧回放就绪不能复活，试玩导航保持暂停与重开释放', async () => {
-  const h = pageHarness();
-  const first = await h.openReplay(); first.timeValue = 820; first.play();
-  h.node('wzRpArtStyle').value = 'handpainted'; h.node('wzRpArtStyle').change();
-  const second = h.replays.at(-1);
-  h.node('wzRpArtStyle').value = 'pixel'; h.node('wzRpArtStyle').change();
-  const third = h.replays.at(-1);
-  assert.equal(first.destroyed, true); assert.equal(second.destroyed, true);
-  second.finishReady(); first.finishReady(); await Promise.resolve();
-  assert.equal(second.actions.includes('play'), false);
-  assert.equal(third.hooks.artStyle, 'pixel');
-  third.finishReady(); await Promise.resolve();
-  assert.equal(third.timeValue, 820);
-  assert.equal(third.playing(), true);
-  const live = await h.openLive(); assert.equal(third.destroyed, true);
-  h.showTab('wzguide'); assert.equal(live.playing(), false);
-  await h.openLive(); assert.equal(live.destroyed, true);
-  const before = h.node('wzPlayStatus').textContent;
-  live.hooks.onError();
-  assert.equal(h.node('wzPlayStatus').textContent, before);
-});
-
-test('播放器准备失败后美术状态结束等待并保留所选风格', async () => {
-  const h = pageHarness(); h.node('wzPlayArtStyle').value = 'handpainted';
-  const live = await h.openLive(); live.hooks.onError();
-  assert.match(h.node('wzPlayArtStatus').textContent, /手绘版.*准备失败/);
-  h.node('wzRpArtStyle').value = 'handpainted';
-  const replay = await h.openReplay(); replay.hooks.onError();
-  assert.match(h.node('wzRpArtStatus').textContent, /手绘版.*准备失败/);
-});
-
-test('按需回放切换共享资源池，首幅保留原进度和字幕，导航释放画面', async () => {
-  const h = pageHarness({ streamed: true });
-  const first = await h.openReplay();
-  const snapshot = Director.createPlayback({ endTick: 30 }).snapshot();
-  first.playbackSnapshot = () => snapshot;
-  first.budgetTier = () => 'compact';
-  first.speedValue = 0.25;
-  first.qualityValue = 'low';
-  first.hooks.onFrame({ captions: [{ text: '原画面字幕', slot: 'left' }] });
-  first.hooks.onTick({ tick: 4, names: { left: '左甲', right: '右乙' },
-    events: [{ type: 'hit', side: 'left', spell: 'stun', damage: 10, tick: 3 }] });
-  h.node('wzRpArtStyle').value = 'handpainted';
-  h.node('wzRpArtStyle').change();
-  const second = h.replays.at(-1);
-  assert.equal(first.destroyOptions.preserveCanvas, true);
-  assert.equal(first.hooks.assetOptions.pool, second.hooks.assetOptions.pool);
-  assert.equal(first.hooks.assetOptions.transport, second.hooks.assetOptions.transport);
-  assert.equal(second.hooks.initialPlayback.snapshot, snapshot);
-  assert.equal(second.hooks.initialPlayback.quality, 'low');
-  assert.equal(second.hooks.initialPlayback.budgetTier, 'compact');
-  assert.equal(h.node('wzRpTime').textContent, '0.4s');
-  assert.equal(h.node('wzRpMeName').textContent, '左甲');
-  assert.match(h.node('wzRpCaption').textContent, /原画面字幕/);
-  assert.match(h.node('wzRpArtStatus').textContent, /正在准备/);
-  second.hooks.onTick({ tick: 4, seeking: true, events: [] });
+  assert.notEqual(first, second);
+  assert.equal(first.destroyed, true);
+  assert.equal(h.node('wzRpRetry').hidden, true);
+  assert.equal(second.hooks.assetOptions.pool, first.hooks.assetOptions.pool);
+  first.hooks.onError();
+  oldRetry();
+  assert.equal(h.replays.length, 2);
+  assert.equal(h.node('wzRpRetry').hidden, true);
+  second.hooks.onTick({ tick: 4, events: [{ type: 'hit', side: 'left', spell: 'stun', damage: 10, tick: 3 }] });
   assert.equal(h.node('wzRpLog').children.length, 1);
   second.hooks.onTick({ tick: 5, seeking: true, events: [] });
   assert.equal(h.node('wzRpLog').children.length, 0);
-  second.hooks.onResourceState({ pending: false, ready: true });
-  second.finishReady();
-  await Promise.resolve();
-  assert.equal(second.actions.some(action => Array.isArray(action) && action[0] === 'seekTime'), false);
   h.showTab('wzguide');
   assert.equal(second.destroyed, true);
   assert.ok(h.pools[0].trims > 0);
 });
 
+test('试玩资源错误显示可重试提示，重新开始后旧报错不干扰', async () => {
+  const h = pageHarness();
+  const old = await h.openLive();
+  old.hooks.onError();
+  assert.match(h.node('wzPlayStatus').textContent, /重新开始对局/);
+  await h.openLive();
+  assert.equal(old.destroyed, true);
+  old.hooks.onError();
+  assert.match(h.node('wzPlayStatus').textContent, /正在准备/);
+});
+
 test('按需试玩离开即释放，过期回调失效，页面关闭释放共享所有权', async () => {
   const h = pageHarness({ streamed: true });
-  h.node('wzPlayArtStyle').value = 'handpainted';
   const player = await h.openLive();
   player.hooks.onResourceState({ pending: true });
   assert.match(h.node('wzPlayStatus').textContent, /正在准备/);
   player.hooks.onResourceState({ pending: false, selection: { handpainted: { loaded: [], fallback: ['wizard:1'] } } });
   player.hooks.onTick({ view: { game: { time: 0.1 }, me: { spells: [] } }, events: [] });
   assert.match(h.node('wzPlayStatus').textContent, /对局中/);
-  assert.match(h.node('wzPlayArtStatus').textContent, /0组手绘.*1组回退/);
   h.showTab('wzguide');
   assert.equal(player.destroyed, true);
   const status = h.node('wzPlayStatus').textContent;

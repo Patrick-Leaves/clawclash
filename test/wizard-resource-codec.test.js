@@ -12,10 +12,10 @@ test('runtime codec preserves schema2 geometry/timing/mirror and immutable exact
  const cycle=structuredClone(packed);cycle.nodes.push(['a',[cycle.nodes.length]]);cycle.root=cycle.nodes.length-1;assert.throws(()=>c.decode(cycle),/cycle|reference/);
  assert.throws(()=>c.decode({...packed,encoding:'unknown'}),/encoding/);
 });
-test('formal runtime build exports only approved handpainted groups and complete pixel groups',()=>{
+test('production runtime build exports exactly the five core hand-painted groups',()=>{
  codec(); const index=require('../games/wizard/public/resource-index');
- assert.equal(index.schemaVersion,2);assert.equal(index.storage,'frame-dictionary-v1');assert.equal(Object.keys(index.groups).length,41);
- for(let id=1;id<=12;id++)assert.ok(index.groups['pixel-wizard-'+id]);
+ assert.equal(index.schemaVersion,2);assert.equal(index.storage,'frame-dictionary-v1');assert.equal(Object.keys(index.groups).length,5);
+ assert.equal(index.handpaintedOnly, true);
  assert.deepEqual(Object.keys(index.groups).filter(x=>x.startsWith('handpainted-')).sort(),['handpainted-guardian-deer','handpainted-spell-blast','handpainted-spell-fireball','handpainted-spell-shield','handpainted-wizard-1']);
 });
 test('codec rejects malformed/duplicate keys, unreachable cycles, invalid scalars and excessive structures',()=>{
@@ -43,7 +43,7 @@ test('all formal runtime manifests preserve every source geometry/timing/mirror 
    for(const key of ['trim','sourceSize','rootAnchor','pixelsPerUnit','fitRect','draw','sockets','mirror','durationMs','elapsedMs'])assert.deepEqual(sample[key],expected[key],group.id+'/'+name+':'+key);
   }}
  }
- assert.equal(frames,20858);assert.ok(clips>3000);
+ assert.equal(frames,614);assert.equal(clips,300);
 });
 test('projection removes only audit-only explanations and cross-group sharing preserves exact frozen values and key order',()=>{
  const c=codec(),source={schemaVersion:2,storage:'frame-dictionary-v1',assetRevision:'x',sourceSize:[2,2],rootAnchor:[1,2],pages:[{id:'p',url:'/p',size:[2,2],sha256:'a'.repeat(64),fileBytes:80,compressedBytes:65776,decodedBytes:16,rgbaSha256:'b'.repeat(64)}],frames:{a:{page:'p',rect:[0,0,2,2],trim:[0,0,2,2],sockets:{hand:[1,1]},mirror:true,sourcePose:'editable/source',lowerBodyPose:'walk/3'}},clips:{cast:{loop:false,frames:[{id:'a',durationMs:73}]}},animationLayers:{explanation:'offline-only'}};

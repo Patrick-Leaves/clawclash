@@ -60,11 +60,14 @@ test('正式巫师页面加载按需脚本并用实际清单准备资源', async
     assert.equal((await fetch(base + page.url.replace(/-[a-f0-9]{64}\.png$/, '-' + '0'.repeat(64) + '.png'))).status, 404);
   }
 
-  const selection = await sandbox.WizardAssets.prepare({ artStyle: 'pixel', motionManifest: sandbox.WizardMotion });
+  assert.equal(sandbox.WizardResourceIndex.handpaintedOnly, true);
+  assert.ok(Object.keys(sandbox.WizardResourceIndex.groups).every(key => key.startsWith('handpainted-')));
+  const selection = await sandbox.WizardAssets.prepare();
   t.after(() => selection.destroy?.());
   const { faults, metadata, transport } = selection.snapshot();
   assert.deepEqual(Array.from(faults), []);
-  assert.deepEqual(Array.from(metadata.groups), ['pixel-wizard-1', 'pixel-wizard-2']);
+  assert.equal(selection.artStyle, 'handpainted');
+  assert.deepEqual(Array.from(metadata.groups), ['handpainted-wizard-1', 'handpainted-wizard-2']);
   assert.ok(metadata.stageCache.limitBytes > 0, '须使用阶段清单');
   assert.ok(transport.receivedBytes > 0, '须通过实际 HTTP 读取角色清单');
 });

@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const spellbook = require('../../games/wizard/engine/spellbook');
-const pixelate = require('../../games/wizard/public/pixelate');
+const appearances = require('../../games/wizard/public/appearance-presets');
 const { parsePng } = require('../../games/wizard/pixel_validate');
 
 const ROOT = path.join(__dirname, '..', '..');
@@ -20,8 +20,7 @@ const GUARDIAN_IDS = ['deer','wolf','fox','owl','hare','otter'];
 
 function liveSpellIds() { return Object.keys(spellbook.book(2)); }
 function liveAppearanceNames() {
-  if (!Array.isArray(pixelate.NAMES)) throw new Error('pixelate.NAMES registry unavailable');
-  return pixelate.NAMES.slice();
+  return appearances.names.slice();
 }
 function liveGuardianNames() {
   const source = fs.readFileSync(SERVER_FILE, 'utf8');

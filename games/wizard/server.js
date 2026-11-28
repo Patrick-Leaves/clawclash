@@ -13,7 +13,8 @@ const manifest = require('./index');
 const S = require('./engine/spellbook');
 const { TRAINING } = require('./engine/training_bots');
 const E = require('./engine/engine');
-const { validateWizardSpriteDataUrl, parsePng, encodePng, makeSquareAvatarBuffer } = require('./pixel_validate');
+const { parsePng, encodePng } = require('./pixel_validate');
+const AppearancePresets = require('./public/appearance-presets');
 const { PLAYER_NAME_MAX, nameError } = require('../../platform/names');
 
 const GUARDIANS = ['deer', 'wolf', 'fox', 'owl', 'hare', 'otter'];
@@ -89,25 +90,53 @@ const stmtInsertMatch = db.db.prepare(`
   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`);
 const stmtMatchByUrl = db.db.prepare('SELECT * FROM wizard_matches WHERE match_url_id=?');
 const stmtBattleMatch = db.db.prepare('SELECT * FROM wizard_matches WHERE battle_id=?');
-const stmtGetAppearance = db.db.prepare('SELECT * FROM wizard_appearance WHERE player_id=?');
+const stmtGetAppearance = db.db.prepare('SELECT kind, preset FROM wizard_appearance WHERE player_id=?');
+// 旧开发库保留原表结构，新记录只写手绘预设。
 const stmtSetAppearance = db.db.prepare(`INSERT INTO wizard_appearance(player_id,kind,preset,sprite,updated_at)
-  VALUES(?,?,?,?,?) ON CONFLICT(player_id) DO UPDATE SET kind=excluded.kind,preset=excluded.preset,sprite=excluded.sprite,updated_at=excluded.updated_at`);
+  VALUES(?,'preset',?,NULL,?)`);
 
-// 默认固定为星辉学徒（1）。上传快照只含已规范重编码的 PNG，不执行用户内容。
-function appearanceFor(playerId, snapshot = false) {
-  const row = stmtGetAppearance.get(playerId);
-  if (!row || row.kind !== 'upload') return { kind: 'preset', preset: row && row.preset || 1 };
-  return { kind: 'upload', preset: null, spriteUrl: snapshot ? row.sprite : `/api/games/wizard/players/${playerId}/sprite?v=${row.updated_at}` };
+function presetAppearance(appearance) {
+  const preset = appearance?.kind === 'preset' && AppearancePresets.isPreset(appearance.preset) ? appearance.preset : 1;
+  return { kind: 'preset', preset };
 }
 function appearanceSnapshot(playerId) {
   const p = store.getById(playerId);
-  return { ...appearanceFor(playerId, true), guardian: ensureSpells(playerId).guardian, avatar: p ? p.avatar : null };
+  return { ...presetAppearance(stmtGetAppearance.get(playerId)), guardian: ensureSpells(playerId).guardian, avatar: p?.avatar || null };
 }
-function presetSpriteBuffer(preset) {
-  const atlas = parsePng(fs.readFileSync(path.join(__dirname, 'public', 'sprites', `wizard-${String(preset).padStart(2, '0')}.png`)));
-  const rgba = Buffer.alloc(32 * 48 * 4);
-  for (let y = 0; y < 48; y++) atlas.rgba.copy(rgba, y * 32 * 4, y * atlas.width * 4, (y * atlas.width + 32) * 4);
-  return encodePng(32, 48, rgba);
+function presetAvatarBuffer(preset) {
+  const file = path.join(__dirname, 'public', 'sprites', AppearancePresets.filename(preset));
+  const portrait = parsePng(fs.readFileSync(file));
+  const size = 48;
+  // 方形头像取手绘立绘的面部与上身。透明边缘按覆盖率混色，缩小时保持清楚。
+  const crop = Math.min(portrait.width, Math.max(1, Math.round(portrait.height * .58)));
+  const xOffset = Math.floor((portrait.width - crop) / 2);
+  const rgba = Buffer.alloc(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const x0 = xOffset + Math.floor(x * crop / size);
+      const x1 = xOffset + Math.ceil((x + 1) * crop / size);
+      const y0 = Math.floor(y * crop / size);
+      const y1 = Math.ceil((y + 1) * crop / size);
+      let red = 0, green = 0, blue = 0, alpha = 0;
+      for (let sy = y0; sy < y1; sy++) {
+        for (let sx = x0; sx < x1; sx++) {
+          const source = (sy * portrait.width + sx) * 4;
+          const opacity = portrait.rgba[source + 3];
+          red += portrait.rgba[source] * opacity;
+          green += portrait.rgba[source + 1] * opacity;
+          blue += portrait.rgba[source + 2] * opacity;
+          alpha += opacity;
+        }
+      }
+      if (alpha === 0) continue;
+      const target = (y * size + x) * 4;
+      rgba[target] = Math.round(red / alpha);
+      rgba[target + 1] = Math.round(green / alpha);
+      rgba[target + 2] = Math.round(blue / alpha);
+      rgba[target + 3] = Math.round(alpha / ((x1 - x0) * (y1 - y0)));
+    }
+  }
+  return encodePng(size, size, rgba);
 }
 
 // ---- 本命六咒：首次读取时抽取（并发首读由主键 INSERT OR IGNORE 兜底，只会有一份结果）----
@@ -279,7 +308,10 @@ function matchDetail(urlId) {
   const ch = store.getById(row.challenger_player_id);
   const cd = store.getById(row.challenged_player_id);
   let meta = {}; try { meta = JSON.parse(row.meta_json || '{}'); } catch {}
-  const appearances = meta.appearances || { a: appearanceSnapshot(row.challenger_player_id), b: appearanceSnapshot(row.challenged_player_id) };
+  const appearances = Object.fromEntries([['a', row.challenger_player_id], ['b', row.challenged_player_id]].map(([seat, id]) => {
+    const saved = meta.appearances?.[seat];
+    return [seat, saved ? { ...presetAppearance(saved), guardian: saved.guardian, avatar: saved.avatar } : appearanceSnapshot(id)];
+  }));
   if (replay) replay.appearances = appearances;
   return {
     ok: true,
@@ -386,17 +418,6 @@ const challenge = {
 // ---- 游戏专属路由 ----
 function extraRoutes({ route, sendJson, rl, rateLimited, clientIp, requireSession, saveAvatarFile }) {
   require('./resource-routes').mountResourceRoutes(route);
-  const parseAvatarDataUrl = (dataUrl) => {
-    try {
-      if (typeof dataUrl !== 'string' || !/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(dataUrl)) throw Error('格式');
-      if (dataUrl.length > 136568) throw Error('大小');
-      const buf = Buffer.from(dataUrl.split(',')[1], 'base64');
-      if (buf.length > 100 * 1024) throw Error('大小');
-      const a = parsePng(buf);
-      if (a.width !== 48 || a.height !== 48 || a.colors > 16) throw Error('尺寸或颜色');
-      return buf;
-    } catch { return null; }
-  };
 
   // 巫师专属原子创建：需由 server.js 在通用平台 create 路由前挂载本 extraRoutes。
   // 这样昵称、外观、头像、密钥要么全部成功，要么数据库和头像文件都回滚。
@@ -405,39 +426,27 @@ function extraRoutes({ route, sendJson, rl, rateLimited, clientIp, requireSessio
     const { account, error } = requireSession(req);
     if (error) return sendJson(res, 401, { ok: false, error });
     if (store.getByAccount(account.id)) return sendJson(res, 409, { ok: false, error: '每账号在每款游戏仅 1 名巫师' });
-    const name = typeof body.name === 'string' ? body.name.trim() : '';
+    const name = typeof body?.name === 'string' ? body.name.trim() : '';
     const nameErr = nameError(name, PLAYER_NAME_MAX, '巫师名称');
     if (nameErr) return sendJson(res, 400, { ok: false, error: nameErr });
     if (store.getByName(name)) return sendJson(res, 409, { ok: false, error: '该名称已被其他巫师占用，换一个吧' });
 
-    const appearance = body && body.appearance;
-    let kind, preset = null, spriteBuf, avatarBuf;
-    if (appearance && appearance.kind === 'preset') {
-      preset = +appearance.preset;
-      if (!Number.isInteger(preset) || preset < 1 || preset > 12)
-        return sendJson(res, 400, { ok: false, error: '请选择 1–12 中的一名巫师' });
-      kind = 'preset';
-      spriteBuf = presetSpriteBuffer(preset);
-    } else if (appearance && appearance.kind === 'upload') {
-      const v = validateWizardSpriteDataUrl(appearance.spriteDataUrl);
-      if (v.error) return sendJson(res, 400, { ok: false, error: v.error });
-      avatarBuf = parseAvatarDataUrl(appearance.avatarDataUrl);
-      if (!avatarBuf) return sendJson(res, 400, { ok: false, error: '方形头像需为 48×48、最多 16 色且不超过 100KB 的 PNG，请重新生成预览' });
-      kind = 'upload'; spriteBuf = v.buf;
-    } else {
-      return sendJson(res, 400, { ok: false, error: '创建巫师必须同时选择一个预设或确认上传外观' });
+    const appearance = body?.appearance;
+    if (appearance?.kind !== 'preset' || !AppearancePresets.isPreset(appearance.preset)) {
+      return sendJson(res, 400, { ok: false, error: '请选择 1–12 中的一套手绘外观' });
     }
-    if (!avatarBuf) avatarBuf = makeSquareAvatarBuffer(spriteBuf);
+    const preset = appearance.preset;
 
     let player = null, avatarPath = null;
     db.db.exec('BEGIN');
     try {
+      const avatarBuf = presetAvatarBuffer(preset);
       player = store.create(account.id, name, 'preset:1');
       const key = store.createApiKey(player.id);
       void key; // 密钥仍通过已有 Prompt 接口读取，不在创建响应中返回
       const filename = saveAvatarFile('w', player.id, { ext: 'png', buf: avatarBuf });
       avatarPath = path.join(__dirname, '../../public/avatars', filename);
-      stmtSetAppearance.run(player.id, kind, preset, kind === 'upload' ? 'data:image/png;base64,' + spriteBuf.toString('base64') : null, Date.now());
+      stmtSetAppearance.run(player.id, preset, Date.now());
       store.updateAvatar(player.id, `upload:${filename}?v=${Date.now()}`);
       db.db.exec('COMMIT');
       return sendJson(res, 201, { ok: true, wizardId: player.id });
@@ -457,9 +466,9 @@ function extraRoutes({ route, sendJson, rl, rateLimited, clientIp, requireSessio
     if (!p) { sendJson(res, 422, { ok: false, error: '请先创建巫师' }); return null; }
     return p;
   };
-  const saveLook = (player, kind, preset, spriteBuf) => {
+  const saveLook = (player, preset) => {
     const stamp = Date.now();
-    const avatarBuf = makeSquareAvatarBuffer(spriteBuf);
+    const avatarBuf = presetAvatarBuffer(preset);
     const paths = ['png', 'jpg'].map((ext) => path.join(__dirname, '../../public/avatars', `w${player.id}.${ext}`));
     const previous = paths.map((fp) => fs.existsSync(fp) ? fs.readFileSync(fp) : null);
     let avatar;
@@ -467,44 +476,24 @@ function extraRoutes({ route, sendJson, rl, rateLimited, clientIp, requireSessio
     try {
       const filename = saveAvatarFile('w', player.id, { ext: 'png', buf: avatarBuf });
       avatar = `upload:${filename}?v=${stamp}`;
-      stmtSetAppearance.run(player.id, kind, preset, kind === 'upload' ? 'data:image/png;base64,' + spriteBuf.toString('base64') : null, stamp);
+      stmtSetAppearance.run(player.id, preset, stamp);
       store.updateAvatar(player.id, avatar); db.db.exec('COMMIT');
     } catch (err) {
       db.db.exec('ROLLBACK');
       paths.forEach((fp, i) => { if (previous[i]) fs.writeFileSync(fp, previous[i]); else if (fs.existsSync(fp)) fs.unlinkSync(fp); });
       throw err;
     }
-    return { ok: true, ...appearanceFor(player.id), avatar };
+    return { ok: true, kind: 'preset', preset, avatar };
   };
   route('GET', /^\/api\/games\/wizard\/players\/(\d+)\/appearance$/, (_req, res, m) => {
     if (!store.getById(+m[1])) return sendJson(res, 404, { ok: false, error: '巫师不存在' });
-    sendJson(res, 200, { ok: true, ...appearanceFor(+m[1]) }, { 'Cache-Control': 'no-cache' });
-  });
-  route('GET', /^\/api\/games\/wizard\/players\/(\d+)\/sprite$/, (req, res, m) => {
-    const row = stmtGetAppearance.get(+m[1]);
-    if (!store.getById(+m[1]) || !row || row.kind !== 'upload') { res.writeHead(404); return res.end('Not Found'); }
-    const buf = Buffer.from(row.sprite.split(',')[1], 'base64');
-    const etag = '"' + crypto.createHash('sha256').update(buf).digest('base64') + '"';
-    const headers = { 'Content-Type': 'image/png', 'Cache-Control': 'no-cache', ETag: etag, 'X-Content-Type-Options': 'nosniff' };
-    if (req.headers['if-none-match'] === etag) { res.writeHead(304, headers); return res.end(); }
-    res.writeHead(200, headers); res.end(buf);
+    sendJson(res, 200, { ok: true, ...presetAppearance(stmtGetAppearance.get(+m[1])) }, { 'Cache-Control': 'no-cache' });
   });
   route('POST', '/api/games/wizard/me/appearance/preset', (req, res, _m, body) => {
     const player = owned(req, res); if (!player) return;
     if (stmtGetAppearance.get(player.id)) return sendJson(res, 409, { ok: false, error: '巫师创建后外观不能更换' });
-    if (!Number.isInteger(body.preset) || body.preset < 1 || body.preset > 12) return sendJson(res, 400, { ok: false, error: '请选择 1–12 中的一名巫师' });
-    sendJson(res, 200, saveLook(player, 'preset', body.preset, presetSpriteBuffer(body.preset)));
-  });
-  route('POST', '/api/games/wizard/me/appearance/upload', (req, res, _m, body) => {
-    const player = owned(req, res); if (!player) return;
-    if (stmtGetAppearance.get(player.id)) return sendJson(res, 409, { ok: false, error: '巫师创建后外观不能更换' });
-    const v = validateWizardSpriteDataUrl(body.spriteDataUrl);
-    if (v.error) return sendJson(res, 400, { ok: false, error: v.error });
-    // 方图也必须复核；保存时始终从立绘重建，确保榜单与舞台是同一形象。
-    try {
-      if (!parseAvatarDataUrl(body.avatarDataUrl)) throw Error('尺寸');
-    } catch { return sendJson(res, 400, { ok: false, error: '方形头像需为 48×48、最多 16 色且不超过 100KB 的 PNG，请重新生成预览' }); }
-    sendJson(res, 200, saveLook(player, 'upload', null, v.buf));
+    if (!AppearancePresets.isPreset(body?.preset)) return sendJson(res, 400, { ok: false, error: '请选择 1–12 中的一套手绘外观' });
+    sendJson(res, 200, saveLook(player, body.preset));
   });
   // 某巫师的本命六咒（公开：侦察对手是本游戏的核心乐趣）
   route('GET', /^\/api\/games\/wizard\/players\/(\d+)\/spells$/, (req, res, m) => {

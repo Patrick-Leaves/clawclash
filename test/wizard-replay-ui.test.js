@@ -60,7 +60,7 @@ test('巫师脚本清单先载入按需组件再准备资源，导播早于渲�
     '/games/wizard/presentation.js',
     '/games/wizard/director.js',
     '/games/wizard/render.js',
-    '/games/wizard/pixelate.js',
+    '/games/wizard/appearance-presets.js',
     '/games/wizard/app.js',
   ], '按需加载模块须早于 assets.js，导演层须早于渲染层');
   for (const id of ['clawclash', 'darkchess', 'reversi']) {
@@ -74,36 +74,34 @@ test('面板提供剧场、全屏、逐帧、智能变速、标记层与可折�
   assert.equal((panel.match(/wz-theater/g) || []).length, 2, '试玩与回放两个 panel-page 都要有 wz-theater');
   assert.equal((panel.match(/width="640" height="360"/g) || []).length, 2, '两块画布都要 640×360 逻辑分辨率');
   for (const token of [
-    'wzRpStep', 'wzRpFull', 'wzPlayFull', 'wzRpMarks', 'wzRpLow',
+    'wzRpStep', 'wzRpFull', 'wzPlayFull', 'wzRpMarks', 'wzRpRetry',
     'data-wz-speed="smart"', 'data-wz-speed="0.25"', 'data-wz-speed="0.5"',
     'data-wz-speed="1"', 'data-wz-speed="2"',
     '<details class="wz-eventlog-wrap"',
   ]) {
     assert.ok(panel.includes(token), `面板缺少 ${token}`);
   }
-  // 窄屏：两块画布下都有 DOM 字幕行；试玩也有画质开关。
-  for (const token of ['wzPlayCaption', 'wzRpCaption', 'wzPlayLow']) {
+  // 两块画布下都有字幕行。
+  for (const token of ['wzPlayCaption', 'wzRpCaption']) {
     assert.ok(panel.includes(token), `面板缺少 ${token}`);
   }
   assert.doesNotMatch(panel, /width="480"/, '旧 480×300 画布尺寸必须移除');
 });
 
-test('试玩与回放分别提供默认像素美术、手绘范围说明与资源状态', () => {
+test('试玩与回放使用手绘画布并可读出资源状态', () => {
   const panel = read('games/wizard/public/panel.html');
-  for (const prefix of ['wzPlay', 'wzRp']) {
-    assert.match(panel, new RegExp(`id="${prefix}ArtStyle"[^>]*><option value="pixel" selected>像素版</option><option value="handpainted">手绘版</option>`));
-    assert.match(panel, new RegExp(`id="${prefix}ArtStatus"[^>]*aria-live="polite"`));
-  }
-  assert.equal((panel.match(/12 套预设、18 咒、6 种守护兽/g) || []).length, 2);
-  assert.match(extractRule(read('public/style.css'), '.wz-canvas.wz-handpainted'), /image-rendering:\s*auto/);
+  assert.equal((panel.match(/class="wz-canvas wz-handpainted"/g) || []).length, 2);
+  assert.match(panel, /id="wzPlayStatus"[^>]*aria-live="polite"/);
+  assert.match(panel, /id="wzRpResult"[^>]*aria-live="polite"/);
+  assert.doesNotMatch(panel, /像素版|简化特效|wzPlayArtStyle|wzRpArtStyle/);
 });
 
-test('样式去掉 480 限制、16:9 像素画布、全屏与四种标记形状', () => {
+test('样式去掉 480 限制、16:9 高清画布、全屏与四种标记形状', () => {
   const css = read('public/style.css');
   const canvas = extractRule(css, '.wz-canvas');
   assert.doesNotMatch(canvas, /max-width:\s*480px/, '画布不能再限制 480px 宽');
   assert.match(canvas, /aspect-ratio:\s*16\s*\/\s*9/);
-  assert.match(canvas, /image-rendering:\s*pixelated/);
+  assert.doesNotMatch(canvas, /image-rendering:\s*pixelated/);
   assert.match(canvas, /max-width:\s*none/);
   const hud = extractRule(css, '.wz-hud');
   assert.doesNotMatch(hud, /max-width:\s*480px/, 'HUD 去掉 480px 限制');
@@ -114,14 +112,14 @@ test('样式去掉 480 限制、16:9 像素画布、全屏与四种标记形状'
   }
   const wz = css.slice(css.indexOf('巫师对决（wizard）'));
   assert.ok(wz.length > 0, '未找到巫师样式段');
-  assert.doesNotMatch(wz, /blur\(/, '像素风禁用模糊');
+  assert.doesNotMatch(wz, /blur\(/, '剧场样式不模糊画面');
 });
 
 test('剧场文字在浅色页面用深色，选中速度与窄屏字幕保持可读', () => {
   const css = read('public/style.css');
   const darkText = /color:\s*var\(--(?:ink|muted)\b/;
   // 浅色页面背景上的文字：不能再用深色底的浅色文字。
-  for (const selector of ['.wz-quality', '.wz-time', '.wz-eventlog-wrap summary', '.wz-eventlog']) {
+  for (const selector of ['.wz-time', '.wz-eventlog-wrap summary', '.wz-eventlog']) {
     const rule = extractRule(css, selector);
     assert.doesNotMatch(rule, /#d8e2f0|#a8ecff/i, `${selector} 不得再用深色底上的浅色文字`);
     assert.match(rule, darkText, `${selector} 要用平台的深色文字变量`);
@@ -184,8 +182,6 @@ test('回放用去重事件、时间轴标记与智能/逐帧/全屏控件', () 
   assert.match(show, /integrityOk/, '保留「与记录一致」的完整性判定');
   // 事件的完成步边界和姓名映射由 wizard-animation-page 的实际页面回调验证。
   assert.doesNotMatch(show, /\be\.time\b/, '规范化事件没有 time 字段，不能读 e.time');
-  // 画质勾选框镜像播放器初值，走公开 quality() 而不是调试用的 _debug()。
-  assert.match(show, /\.quality\(\)/, '回放画质勾选框要读公开 quality()');
   assert.doesNotMatch(show, /_debug\(\)/, '生产代码不应依赖调试用的 _debug()');
   const bind = extractBlock(app, 'function bindReplayControls');
   assert.match(bind, /'smart'/, '变速按钮要单独处理智能档');
@@ -194,10 +190,7 @@ test('回放用去重事件、时间轴标记与智能/逐帧/全屏控件', () 
   assert.doesNotMatch(bind, /setSpeed\(\+/, '不能把 smart 用 + 转成 NaN');
   const start = extractBlock(app, 'async function startPlaying');
   assert.match(start, /names\s*:\s*\{\s*left:\s*myName\s*,\s*right:\s*def\.name\s*\}/, '试玩要把双方名字交给播放器');
-  // 试玩画质：勾选框从播放器当前档位初始化，开始对局时不强制 setQuality。
-  assert.match(start, /\.quality\(\)/, '试玩画质勾选框要从播放器当前档位初始化');
-  assert.match(start, /wzPlayLow/, '试玩画质勾选框');
-  assert.doesNotMatch(start, /setQuality\(/, '开始对局时不得强制 setQuality（会覆盖移动端自动低画质）');
+  assert.doesNotMatch(bind, /setQuality\(/, '普通页面不提供画质切换');
 });
 
 test('伪全屏可用 Esc 退出，且只在伪全屏生效', () => {

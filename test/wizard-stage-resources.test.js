@@ -63,7 +63,7 @@ test('all registered spell and guardian stages preserve exactly their timings, l
     assert.deepEqual(allStageFrames, new Set(Object.keys(frames)), id + ' lost a logical frame');
     assert.deepEqual(allStagePages, new Set(pages.map(page => page.id)), id + ' lost a PNG reference');
   }
-  assert.equal(stages, 182);
+  assert.equal(stages, 26);
   assert.equal(offset, pack.length);
   assert.ok(sidecar.metadataBounds.indexBytes > 0);
 });
