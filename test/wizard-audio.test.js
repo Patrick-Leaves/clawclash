@@ -29,13 +29,18 @@ function fakeBrowser() {
       this.currentTime = 10;
       this.sampleRate = 44100;
       this.destination = node();
+      this.gainNodes = [];
       this.state = 'suspended';
       this.sources = [];
       contexts.push(this);
     }
     async resume() { this.state = 'running'; }
     async close() { this.state = 'closed'; }
-    createGain() { return { ...node(), gain: parameter() }; }
+    createGain() {
+      const gain = { ...node(), gain: parameter() };
+      this.gainNodes.push(gain);
+      return gain;
+    }
     createBuffer(channels, length) { return { getChannelData: () => new Float32Array(length) }; }
     createBiquadFilter() { return { ...node(), type: '', frequency: parameter(), Q: parameter() }; }
     createOscillator() { return this.createSource({ type: 'sine', frequency: parameter() }); }
@@ -329,4 +334,13 @@ test('background music synthesis failure leaves no loop running and never interr
   assert.equal(intervals.size, 0);
   await audio.close();
   assert.equal(contexts.at(-1).state, 'closed');
+});
+
+test('background music is clearly audible while its master bus stays below combat effects', async () => {
+  const { host, contexts } = fakeBrowser();
+  const audio = WizardAudio.create(host);
+  await audio.startMusic();
+  const [effectBus, musicBus] = contexts[0].gainNodes;
+  assert.ok(musicBus.gain.value >= .35, 'BGM master should be high enough to hear comfortably');
+  assert.ok(musicBus.gain.value < effectBus.gain.value, 'BGM must remain below combat effects');
 });

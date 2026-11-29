@@ -9,6 +9,7 @@
   const MAX_CUES = 3;
   const SILENCE = .0001;
   const MUSIC_STEP_MS = 520;
+  const MUSIC_GAIN = .42;
   const MUSIC_CHORDS = [
     { pad: [146.83, 174.61, 220.00, 293.66],
       arp: [293.66, 440.00, 587.33, 440.00, 349.23, 440.00, 587.33, 698.46,
@@ -350,7 +351,7 @@
           master.gain.value = .5;
           master.connect(current.destination);
           musicBus = current.createGain();
-          musicBus.gain.value = .16;
+          musicBus.gain.value = MUSIC_GAIN;
           musicBus.connect(current.destination);
         }
         if (current.state !== 'running') await current.resume();

@@ -22,12 +22,18 @@ async function main() {
     const page = await context.newPage();
     await page.addInitScript(() => {
       const probe = globalThis.__wizardAudioProbe = {
-        contexts: 0, oscillators: 0, buffers: 0, starts: 0, stops: 0,
+        contexts: 0, oscillators: 0, buffers: 0, starts: 0, stops: 0, gains: [],
       };
       const Audio = globalThis.AudioContext || globalThis.webkitAudioContext;
       if (!Audio) return;
       const createOscillator = Audio.prototype.createOscillator;
       const createBufferSource = Audio.prototype.createBufferSource;
+      const createGain = Audio.prototype.createGain;
+      Audio.prototype.createGain = function createProbedGain(...args) {
+        const gain = createGain.apply(this, args);
+        probe.gains.push(gain);
+        return gain;
+      };
       Audio.prototype.createOscillator = function createProbedOscillator(...args) {
         const source = createOscillator.apply(this, args);
         probe.oscillators++;
@@ -69,7 +75,14 @@ async function main() {
       { timeout: 20000 });
     await page.waitForFunction(started => globalThis.__wizardAudioProbe.starts > started, beforeMatch.starts,
       { timeout: 5000 });
-    const musicProbe = await page.evaluate(() => ({ ...globalThis.__wizardAudioProbe }));
+    const musicProbe = await page.evaluate(() => {
+      const { gains, ...probe } = globalThis.__wizardAudioProbe;
+      return probe;
+    });
+    const busLevels = await page.evaluate(() => globalThis.__wizardAudioProbe.gains
+      .slice(0, 2).map(gain => gain.gain.value));
+    assert.ok(busLevels[1] >= .35, 'BGM master bus should be clearly audible');
+    assert.ok(busLevels[1] < busLevels[0], 'BGM master bus should remain below combat effects');
 
     await musicButtons.first().click();
     assert.equal(await musicButtons.first().getAttribute('aria-pressed'), 'false');
@@ -97,7 +110,7 @@ async function main() {
       { timeout: 5000 });
     const matchAudio = await page.evaluate(() => ({
       status: document.querySelector('#wzPlayStatus')?.textContent,
-      probe: { ...globalThis.__wizardAudioProbe },
+      probe: (() => { const { gains, ...probe } = globalThis.__wizardAudioProbe; return probe; })(),
     }));
     await page.screenshot({ path: path.join(raw, 'live-audio.png'), fullPage: false });
     const beforeLeave = await page.evaluate(() => globalThis.__wizardAudioProbe.stops);
@@ -108,7 +121,11 @@ async function main() {
     const result = await page.evaluate(async () => {
       const audio = globalThis.WizardAudio.create();
       const unlocked = await audio.unlock();
-      const before = { ...globalThis.__wizardAudioProbe };
+      const snapshot = () => {
+        const { gains, ...probe } = globalThis.__wizardAudioProbe;
+        return probe;
+      };
+      const before = snapshot();
       audio.playEvents([
         { type: 'release', spell: 'fireball' },
         { type: 'hit', spell: 'fireball', damage: 20 },
@@ -116,15 +133,15 @@ async function main() {
         { type: 'clash', spell: 'stun' },
       ]);
       await new Promise(resolve => setTimeout(resolve, 80));
-      const played = { ...globalThis.__wizardAudioProbe };
+      const played = snapshot();
       audio.stop();
-      const stopped = { ...globalThis.__wizardAudioProbe };
+      const stopped = snapshot();
       audio.setEnabled(false);
       audio.playEvents([{ type: 'release', spell: 'frost' }]);
-      const muted = { ...globalThis.__wizardAudioProbe };
+      const muted = snapshot();
       audio.setEnabled(true);
       audio.playEvents([{ type: 'release', spell: 'frost' }]);
-      const resumed = { ...globalThis.__wizardAudioProbe };
+      const resumed = snapshot();
       audio.stop();
       return { unlocked, before, played, stopped, muted, resumed };
     });
@@ -144,6 +161,7 @@ async function main() {
       preference: await page.evaluate(() => localStorage.getItem('clawclash.wizard.audio')),
       musicPreference: await page.evaluate(() => localStorage.getItem('clawclash.wizard.music')),
       musicProbe,
+      busLevels,
       liveMatch: matchAudio,
       probe: result,
     }, null, 2));
