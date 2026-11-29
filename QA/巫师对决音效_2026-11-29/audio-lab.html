@@ -40,6 +40,15 @@
     <button id="stop" class="primary" type="button">停止全部声音</button>
     <span id="status" class="status" role="status" aria-live="polite">等待试听</span>
   </div>
+  <section id="music">
+    <h2>月夜决斗厅 · BGM</h2>
+    <div class="row">
+      <span class="name">暗色奇幻循环音乐</span>
+      <button id="musicStart" class="primary" type="button">播放 BGM</button>
+      <button id="musicStop" type="button">停止 BGM</button>
+      <span class="note">低频弦垫、稀疏竖琴琶音与柔和脉冲，约 33 秒循环；明显低于技能音效。</span>
+    </div>
+  </section>
   <section>
     <h2>十八咒语</h2>
     <div id="spells" class="rows"></div>
@@ -83,6 +92,7 @@
     ['deer', '鹿', '庄严鹿鸣、魔法钟音、角撞'],
   ];
   const audio = WizardAudio.create();
+  globalThis.__audioLabAudio = audio;
   const status = document.getElementById('status');
   let sequence = 0;
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -159,7 +169,18 @@
   document.getElementById('stop').addEventListener('click', () => {
     sequence++;
     audio.stop();
+    audio.stopMusic();
     status.textContent = '已停止';
+  });
+  document.getElementById('musicStart').addEventListener('click', async () => {
+    audio.setMusicEnabled(true);
+    const live = await start('月夜决斗厅 · BGM');
+    if (live() && await audio.startMusic()) status.textContent = 'BGM 循环中';
+  });
+  document.getElementById('musicStop').addEventListener('click', () => {
+    sequence++;
+    audio.stopMusic();
+    status.textContent = 'BGM 已停止';
   });
 })();
 </script>

@@ -59,7 +59,29 @@ async function main() {
     const buttons = page.locator('[data-wz-audio]');
     await buttons.first().waitFor({ state: 'visible' });
     assert.equal(await buttons.count(), 2, '试玩和回放应各有一个音效开关');
+    const musicButtons = page.locator('[data-wz-music]');
+    assert.equal(await musicButtons.count(), 2, '试玩和回放应各有一个 BGM 开关');
     await page.screenshot({ path: path.join(raw, 'audio-controls.png'), fullPage: false });
+
+    const beforeMatch = await page.evaluate(() => ({ ...globalThis.__wizardAudioProbe }));
+    await page.locator('#wzStartBtn').click();
+    await page.waitForFunction(() => document.querySelector('#wzPlayStatus')?.textContent.includes('对局中'), null,
+      { timeout: 20000 });
+    await page.waitForFunction(started => globalThis.__wizardAudioProbe.starts > started, beforeMatch.starts,
+      { timeout: 5000 });
+    const musicProbe = await page.evaluate(() => ({ ...globalThis.__wizardAudioProbe }));
+
+    await musicButtons.first().click();
+    assert.equal(await musicButtons.first().getAttribute('aria-pressed'), 'false');
+    assert.equal(await page.evaluate(() => localStorage.getItem('clawclash.wizard.music')), 'off');
+    await page.waitForFunction(stopped => globalThis.__wizardAudioProbe.stops > stopped, musicProbe.stops,
+      { timeout: 5000 });
+    const beforeMusicRestart = await page.evaluate(() => globalThis.__wizardAudioProbe.starts);
+    await musicButtons.first().click();
+    assert.equal(await musicButtons.first().getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.evaluate(() => localStorage.getItem('clawclash.wizard.music')), 'on');
+    await page.waitForFunction(started => globalThis.__wizardAudioProbe.starts > started, beforeMusicRestart,
+      { timeout: 5000 });
 
     await buttons.first().click();
     assert.equal(await buttons.first().getAttribute('aria-pressed'), 'false');
@@ -68,21 +90,20 @@ async function main() {
 
     await buttons.first().click();
     assert.equal(await buttons.first().getAttribute('aria-pressed'), 'true');
-    await page.waitForFunction(() => globalThis.__wizardAudioProbe?.contexts >= 1);
-
-    const beforeMatch = await page.evaluate(() => ({ ...globalThis.__wizardAudioProbe }));
-    await page.locator('#wzStartBtn').click();
-    await page.waitForFunction(() => document.querySelector('#wzPlayStatus')?.textContent.includes('对局中'), null,
-      { timeout: 20000 });
+    const beforeCast = await page.evaluate(() => ({ ...globalThis.__wizardAudioProbe }));
     await page.locator('#wzPlayCanvas').focus();
     await page.keyboard.press('Digit1');
-    await page.waitForFunction(before => globalThis.__wizardAudioProbe.starts > before.starts, beforeMatch,
+    await page.waitForFunction(before => globalThis.__wizardAudioProbe.starts > before.starts, beforeCast,
       { timeout: 5000 });
     const matchAudio = await page.evaluate(() => ({
       status: document.querySelector('#wzPlayStatus')?.textContent,
       probe: { ...globalThis.__wizardAudioProbe },
     }));
     await page.screenshot({ path: path.join(raw, 'live-audio.png'), fullPage: false });
+    const beforeLeave = await page.evaluate(() => globalThis.__wizardAudioProbe.stops);
+    await page.locator('[data-navkey="wzleaderboard"]').click();
+    await page.waitForFunction(stopped => globalThis.__wizardAudioProbe.stops > stopped, beforeLeave,
+      { timeout: 5000 });
 
     const result = await page.evaluate(async () => {
       const audio = globalThis.WizardAudio.create();
@@ -119,7 +140,10 @@ async function main() {
     console.log(JSON.stringify({
       chrome: browser.version(),
       toggles: await buttons.count(),
+      musicToggles: await musicButtons.count(),
       preference: await page.evaluate(() => localStorage.getItem('clawclash.wizard.audio')),
+      musicPreference: await page.evaluate(() => localStorage.getItem('clawclash.wizard.music')),
+      musicProbe,
       liveMatch: matchAudio,
       probe: result,
     }, null, 2));

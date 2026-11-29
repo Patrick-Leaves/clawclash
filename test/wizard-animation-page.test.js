@@ -16,6 +16,7 @@ function pageHarness({ streamed = true, audio } = {}) {
   const replays = [];
   const lives = [];
   const pageEvents = new Map();
+  const documentEvents = new Map();
   const pools = [];
   const transports = [];
   function node(id) {
@@ -72,8 +73,12 @@ function pageHarness({ streamed = true, audio } = {}) {
     console, setTimeout, clearTimeout, location: {}, $: node,
     addEventListener(type, callback) { pageEvents.set(type, callback); },
     esc: value => String(value), toast() {}, myPlayer: () => ({ id: 1, name: '甲巫师', currentVersion: 1 }),
-    document: { addEventListener() {}, getElementById: node,
-      querySelectorAll(selector) { return selector === '[data-wz-audio]' ? [node('liveSound'), node('replaySound')] : []; },
+    document: { hidden: false, addEventListener(type, callback) { documentEvents.set(type, callback); }, getElementById: node,
+      querySelectorAll(selector) {
+        if (selector === '[data-wz-audio]') return [node('liveSound'), node('replaySound')];
+        if (selector === '[data-wz-music]') return [node('liveMusic'), node('replayMusic')];
+        return [];
+      },
       querySelector() { return null; } },
     makeTabs() { return { show() {} }; },
     overviewCardHtml: () => '', accessCardHtml: () => '', bindAccessCard() {}, avatarHtml: () => '',
@@ -117,44 +122,95 @@ function pageHarness({ streamed = true, audio } = {}) {
     setApi(fetch) { context.apiFetch = fetch; },
     showTab(name) { context.testShowTab(name); },
     pageHide(persisted = false) { pageEvents.get('pagehide')?.({ persisted }); },
+    setVisibility(hidden) { context.document.hidden = hidden; documentEvents.get('visibilitychange')?.(); },
   };
 }
 
 test('正式页面在开始三种对局的点击里开启声音，并共用一个音效开关', async () => {
   let enabled = true;
   let unlocks = 0;
+  let musicEnabled = true;
+  let musicStarts = 0;
   const audio = { supported: () => true, enabled: () => enabled,
-    setEnabled: value => { enabled = value; }, unlock: () => { unlocks++; }, playEvents() {}, stop() {} };
+    setEnabled: value => { enabled = value; }, unlock: () => { unlocks++; }, playEvents() {}, stop() {},
+    musicEnabled: () => musicEnabled, setMusicEnabled: value => { musicEnabled = value; },
+    startMusic: () => { musicStarts++; }, stopMusic() {} };
   const h = pageHarness({ audio });
   const liveSound = h.node('liveSound');
   const replaySound = h.node('replaySound');
+  const liveMusic = h.node('liveMusic');
+  const replayMusic = h.node('replayMusic');
   assert.equal(liveSound.hidden, false);
   assert.equal(liveSound['aria-pressed'], 'true');
   assert.equal(replaySound['aria-pressed'], 'true');
+  assert.equal(liveMusic.hidden, false);
+  assert.equal(liveMusic['aria-pressed'], 'true');
+  assert.equal(replayMusic['aria-pressed'], 'true');
+
+  h.setApi(async (_method, url) => {
+    if (url.endsWith('/opponents')) return { ok: true, training: [] };
+    if (url.endsWith('/play')) return { ok: true, replay: {}, training: { name: '乙巫师' }, result: 'win', reason: 'ko' };
+    if (url.endsWith('/spells')) return { ok: true, spells: ['stun', 'shield', 'blast'].map(id => ({ id })) };
+    if (url.endsWith('/appearance')) return { ok: true, kind: 'preset', preset: 1 };
+    if (url.includes('/match/')) return { ok: true, replayAvailable: true, replay: { appearances: {} },
+      challengerName: '甲巫师', challengedName: '乙巫师' };
+    return { ok: false };
+  });
 
   const openLive = h.openLive();
   assert.equal(unlocks, 1, '必须在加载本人咒语前获得浏览器播放权限');
   assert.equal(typeof (await openLive).hooks.onPlaybackEvents, 'function');
+  assert.equal(musicStarts, 1);
   const watch = h.openReplay();
   assert.equal(unlocks, 2, '必须在请求训练观战结果前获得浏览器播放权限');
   assert.equal(typeof (await watch).hooks.onPlaybackStop, 'function');
+  assert.equal(musicStarts, 2);
   const openPublic = h.openPublicReplay('public-match');
   assert.equal(unlocks, 3, '必须在请求公开回放前获得浏览器播放权限');
   await openPublic;
+  assert.equal(musicStarts, 3);
 
   replaySound.click();
   assert.equal(enabled, false);
+  assert.equal(musicEnabled, true, '关闭战斗音效不能关闭 BGM');
   assert.equal(liveSound['aria-pressed'], 'false');
   assert.equal(replaySound['aria-pressed'], 'false');
   liveSound.click();
   assert.equal(unlocks, 4);
   assert.equal(replaySound['aria-pressed'], 'true');
+
+  replayMusic.click();
+  assert.equal(musicEnabled, false);
+  assert.equal(enabled, true, '关闭 BGM 不能关闭战斗音效');
+  assert.equal(liveMusic['aria-pressed'], 'false');
+  assert.equal(replayMusic['aria-pressed'], 'false');
+  liveMusic.click();
+  assert.equal(musicStarts, 4);
+  assert.equal(replayMusic['aria-pressed'], 'true');
+});
+
+test('切离试玩或回放以及页面隐藏会停止 BGM，返回后才由主动入口重新开始', async () => {
+  let stops = 0;
+  let starts = 0;
+  const audio = {
+    supported: () => true, enabled: () => true, setEnabled() {}, unlock() {}, stop() {},
+    musicEnabled: () => true, setMusicEnabled() {},
+    startMusic() { starts++; }, stopMusic() { stops++; },
+  };
+  const h = pageHarness({ audio });
+  await h.openLive();
+  assert.equal(starts, 1);
+  h.showTab('wzleaderboard');
+  assert.ok(stops >= 1);
+  h.setVisibility(false);
+  assert.ok(stops >= 2);
 });
 
 test('正式试玩和回放把双方守护兽身份交给音效层', async () => {
   const calls = [];
   const audio = {
     supported: () => true, enabled: () => true, setEnabled() {}, unlock() {}, stop() {},
+    musicEnabled: () => true, setMusicEnabled() {}, startMusic() {}, stopMusic() {},
     playEvents(events, context) { calls.push({ events, context }); },
   };
   const h = pageHarness({ audio });

@@ -5,8 +5,24 @@
   'use strict';
 
   const PREFERENCE = 'clawclash.wizard.audio';
+  const MUSIC_PREFERENCE = 'clawclash.wizard.music';
   const MAX_CUES = 3;
   const SILENCE = .0001;
+  const MUSIC_STEP_MS = 520;
+  const MUSIC_CHORDS = [
+    { pad: [146.83, 174.61, 220.00, 293.66],
+      arp: [293.66, 440.00, 587.33, 440.00, 349.23, 440.00, 587.33, 698.46,
+        587.33, 440.00, 349.23, 293.66, 349.23, 440.00, 523.25, 440.00] },
+    { pad: [116.54, 146.83, 174.61, 233.08],
+      arp: [233.08, 349.23, 466.16, 349.23, 293.66, 349.23, 466.16, 587.33,
+        466.16, 349.23, 293.66, 233.08, 293.66, 349.23, 466.16, 349.23] },
+    { pad: [98.00, 116.54, 146.83, 196.00],
+      arp: [196.00, 293.66, 392.00, 293.66, 233.08, 293.66, 392.00, 466.16,
+        392.00, 293.66, 233.08, 196.00, 233.08, 293.66, 392.00, 293.66] },
+    { pad: [110.00, 138.59, 164.81, 220.00],
+      arp: [220.00, 277.18, 440.00, 554.37, 440.00, 277.18, 220.00, 164.81,
+        220.00, 277.18, 329.63, 440.00, 554.37, 440.00, 277.18, 220.00] },
+  ];
   const tone = (wave, from, to, duration, volume, delay = 0) => ({ wave, from, to, duration, volume, delay });
   const noise = (filter, from, to, duration, volume, delay = 0, q = .7) =>
     ({ filter, from, to, duration, volume, delay, q });
@@ -266,11 +282,18 @@
   function create(host = root) {
     const AudioContext = host.AudioContext || host.webkitAudioContext;
     const activeCues = new Set();
+    const musicCues = new Set();
     let enabled = true;
+    let musicOn = true;
     let context = null;
     let master = null;
+    let musicBus = null;
     let noiseBuffer = null;
+    let musicTimer = null;
+    let musicPlaying = false;
+    let musicStep = 0;
     try { enabled = host.localStorage?.getItem(PREFERENCE) !== 'off'; } catch {}
+    try { musicOn = host.localStorage?.getItem(MUSIC_PREFERENCE) !== 'off'; } catch {}
 
     function stop() {
       for (const cue of activeCues) for (const cancel of cue) cancel();
@@ -283,22 +306,42 @@
       try { host.localStorage?.setItem(PREFERENCE, enabled ? 'on' : 'off'); } catch {}
     }
 
+    function setMusicEnabled(value) {
+      musicOn = Boolean(value);
+      if (!musicOn) stopMusic();
+      try { host.localStorage?.setItem(MUSIC_PREFERENCE, musicOn ? 'on' : 'off'); } catch {}
+    }
+
+    function stopMusic() {
+      if (musicTimer !== null) {
+        try { (host.clearInterval || root.clearInterval)?.(musicTimer); } catch {}
+        musicTimer = null;
+      }
+      for (const cue of musicCues) for (const cancel of cue) cancel();
+      musicCues.clear();
+      musicPlaying = false;
+      musicStep = 0;
+    }
+
     function disconnect(node) {
       try { node?.disconnect(); } catch {}
     }
 
     async function close() {
       stop();
+      stopMusic();
       const previous = context;
       context = null;
       disconnect(master);
+      disconnect(musicBus);
       master = null;
+      musicBus = null;
       noiseBuffer = null;
       try { await previous?.close(); } catch {}
     }
 
     async function unlock() {
-      if (!enabled || typeof AudioContext !== 'function') return false;
+      if (typeof AudioContext !== 'function') return false;
       let current = context;
       try {
         if (!current) {
@@ -306,9 +349,12 @@
           master = current.createGain();
           master.gain.value = .5;
           master.connect(current.destination);
+          musicBus = current.createGain();
+          musicBus.gain.value = .16;
+          musicBus.connect(current.destination);
         }
         if (current.state !== 'running') await current.resume();
-        return context === current && enabled && current.state === 'running';
+        return context === current && current.state === 'running';
       } catch {
         if (context === current) await close();
         return false;
@@ -329,7 +375,7 @@
       return buffer;
     }
 
-    function playLayer(layer, when, cue) {
+    function playLayer(layer, when, cue, bus = master, owner = activeCues) {
       const start = when + layer.delay;
       const end = start + layer.duration;
       let source, filter, gain;
@@ -340,7 +386,7 @@
         disconnect(filter);
         disconnect(gain);
         cue.delete(cancel);
-        if (!cue.size) activeCues.delete(cue);
+        if (!cue.size) owner.delete(cue);
       }
 
       function cancel() {
@@ -351,9 +397,9 @@
       try {
         gain = context.createGain();
         gain.gain.setValueAtTime(SILENCE, start);
-        gain.gain.linearRampToValueAtTime(layer.volume, start + Math.min(.026, layer.duration * .14));
+        gain.gain.linearRampToValueAtTime(layer.volume, start + (layer.attack ?? Math.min(.026, layer.duration * .14)));
         gain.gain.exponentialRampToValueAtTime(SILENCE, end);
-        gain.connect(master);
+        gain.connect(bus);
 
         let frequency;
         if (layer.wave) {
@@ -383,6 +429,58 @@
       }
     }
 
+    function scheduleMusic(layers, when) {
+      const cue = new Set();
+      musicCues.add(cue);
+      for (const layer of layers) playLayer(layer, when, cue, musicBus, musicCues);
+    }
+
+    function musicTick() {
+      if (!musicPlaying || !musicOn || context?.state !== 'running') return;
+      try {
+        const chordIndex = Math.floor(musicStep / 16) % MUSIC_CHORDS.length;
+        const stepInChord = musicStep % 16;
+        const chord = MUSIC_CHORDS[chordIndex];
+        const when = context.currentTime + .035;
+        if (stepInChord === 0) {
+          scheduleMusic(chord.pad.map((frequency, index) => ({
+            wave: index < 2 ? 'sine' : 'triangle',
+            from: frequency, to: frequency, duration: 8.55, volume: index < 2 ? .055 : .032,
+            delay: index * .025, attack: .72,
+          })), when);
+        }
+        scheduleMusic([{
+          wave: 'sine', from: chord.arp[stepInChord], to: chord.arp[stepInChord],
+          duration: .44, volume: .036, delay: .01, attack: .018,
+        }], when);
+        if (stepInChord % 4 === 0) {
+          scheduleMusic([{
+            wave: 'triangle', from: 73.42, to: 55,
+            duration: .70, volume: .022, delay: 0, attack: .03,
+          }, {
+            filter: 'lowpass', from: 260, to: 110,
+            duration: .35, volume: .012, delay: .015, q: .5,
+          }], when);
+        }
+        musicStep = (musicStep + 1) % (MUSIC_CHORDS.length * 16);
+      } catch {
+        stopMusic();
+      }
+    }
+
+    async function startMusic() {
+      if (!musicOn) return false;
+      if (!await unlock()) return false;
+      if (!musicOn) return false;
+      if (musicPlaying) return true;
+      musicPlaying = true;
+      musicStep = 0;
+      musicTick();
+      if (!musicPlaying) return false;
+      musicTimer = (host.setInterval || root.setInterval).call(host, musicTick, MUSIC_STEP_MS);
+      return true;
+    }
+
     function playEvents(events, audioContext = null) {
       if (!enabled || context?.state !== 'running' || !Array.isArray(events)) return;
       for (const event of events) {
@@ -403,8 +501,13 @@
       }
     }
 
-    return { supported: () => typeof AudioContext === 'function', enabled: () => enabled,
-      setEnabled, unlock, playEvents, stop, close };
+    return {
+      supported: () => typeof AudioContext === 'function',
+      enabled: () => enabled, setEnabled,
+      musicEnabled: () => musicOn, setMusicEnabled,
+      musicPlaying: () => musicPlaying,
+      unlock, startMusic, stopMusic, playEvents, stop, close,
+    };
   }
 
   return { create };

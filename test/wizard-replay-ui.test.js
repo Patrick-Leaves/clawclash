@@ -76,6 +76,7 @@ test('面板提供剧场、全屏、逐帧、智能变速、标记层与可折�
   assert.equal((panel.match(/width="640" height="360"/g) || []).length, 2, '两块画布都要 640×360 逻辑分辨率');
   for (const token of [
     'wzRpStep', 'wzRpFull', 'wzPlayFull', 'wzRpMarks', 'wzRpRetry',
+    'data-wz-music',
     'data-wz-speed="smart"', 'data-wz-speed="0.25"', 'data-wz-speed="0.5"',
     'data-wz-speed="1"', 'data-wz-speed="2"',
     '<details class="wz-eventlog-wrap"',

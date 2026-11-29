@@ -133,6 +133,7 @@ const { show: showWizardPanel } = makeTabs({
 
 function closeReplay() {
   ++replayGeneration;
+  battleAudio?.stopMusic?.();
   const retry = $('wzRpRetry');
   if (retry) { retry.hidden = true; retry.onclick = null; }
   if (replayPlayer) {
@@ -144,6 +145,7 @@ function closeReplay() {
 
 function closeLive() {
   ++liveGeneration;
+  battleAudio?.stopMusic?.();
   held.clear();
   if (live) {
     live.destroy();
@@ -164,6 +166,9 @@ function showWzTab(name) {
     }
   }
   if (name !== 'wzreplay') closeReplay();
+  if ((name !== 'wzplay' && name !== 'wzreplay') || (name === 'wzreplay' && !replayPlayer)) {
+    battleAudio?.stopMusic?.();
+  }
   showWizardPanel(name);
 }
 
@@ -353,6 +358,7 @@ async function startPlaying() {
   battleAudio?.unlock();
   ++replayRequestGeneration;
   closeReplay();
+  void battleAudio?.startMusic?.();
   const generation = ++liveGeneration;
   const request = ++liveRequestGeneration;
   if (live) {
@@ -478,6 +484,7 @@ function showReplay(payload, names, openingSummary = '') {
   closeLive();
   closeReplay();
   showWzTab('wzreplay');
+  void battleAudio?.startMusic?.();
   const generation = replayGeneration;
   const assetOptions = streamedAssetOptions();
   const replayCanvas = $('wzReplayCanvas');
@@ -620,20 +627,33 @@ function bindReplayControls() {
 
 function bindBattleAudioControls() {
   if (!battleAudio?.supported()) return;
-  const buttons = document.querySelectorAll('[data-wz-audio]');
+  const effects = document.querySelectorAll('[data-wz-audio]');
+  const music = document.querySelectorAll('[data-wz-music]');
   function refresh() {
-    const enabled = battleAudio.enabled();
-    for (const button of buttons) {
-      button.setAttribute('aria-pressed', String(enabled));
-      button.textContent = enabled ? '音效开' : '音效关';
+    const effectsOn = battleAudio.enabled();
+    for (const button of effects) {
+      button.setAttribute('aria-pressed', String(effectsOn));
+      button.textContent = effectsOn ? '音效开' : '音效关';
+    }
+    const musicOn = battleAudio.musicEnabled();
+    for (const button of music) {
+      button.setAttribute('aria-pressed', String(musicOn));
+      button.textContent = musicOn ? 'BGM开' : 'BGM关';
     }
   }
   refresh();
-  for (const button of buttons) {
-    button.hidden = false;
+  for (const button of [...effects, ...music]) button.hidden = false;
+  for (const button of effects) {
     button.addEventListener('click', () => {
       battleAudio.setEnabled(!battleAudio.enabled());
       if (battleAudio.enabled()) battleAudio.unlock();
+      refresh();
+    });
+  }
+  for (const button of music) {
+    button.addEventListener('click', () => {
+      battleAudio.setMusicEnabled(!battleAudio.musicEnabled());
+      if (battleAudio.musicEnabled()) void battleAudio.startMusic();
       refresh();
     });
   }
@@ -879,6 +899,14 @@ globalThis.addEventListener?.('pagehide', (event) => {
     frameResources.pool.destroy();
     frameResources.transport.destroy();
     frameResources = null;
+  }
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    battleAudio?.stopMusic?.();
+  } else if (live || replayPlayer) {
+    void battleAudio?.startMusic?.();
   }
 });
 

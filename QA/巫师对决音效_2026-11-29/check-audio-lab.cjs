@@ -24,14 +24,16 @@ async function main() {
     page.on('pageerror', error => errors.push(error.stack || error.message));
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
     await page.addInitScript(() => {
-      const probe = globalThis.__wizardAudioLabProbe = { starts: 0, oscillators: 0, buffers: 0 };
+      const probe = globalThis.__wizardAudioLabProbe = { starts: 0, stops: 0, oscillators: 0, buffers: 0 };
       const Audio = globalThis.AudioContext || globalThis.webkitAudioContext;
       const oscillator = Audio.prototype.createOscillator;
       const buffer = Audio.prototype.createBufferSource;
       function probeSource(source, kind) {
         probe[kind]++;
         const start = source.start.bind(source);
+        const stop = source.stop.bind(source);
         source.start = (...args) => { probe.starts++; return start(...args); };
+        source.stop = (...args) => { probe.stops++; return stop(...args); };
         return source;
       }
       Audio.prototype.createOscillator = function (...args) {
@@ -43,6 +45,7 @@ async function main() {
     });
     await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'networkidle' });
     assert.equal(await page.evaluate(() => typeof globalThis.WizardAudio?.create), 'function', errors.join('\n'));
+    assert.equal(await page.locator('#music').count(), 1);
     assert.equal(await page.locator('#spells .row').count(), 18);
     assert.equal(await page.locator('#guardians .row').count(), 6);
     await page.screenshot({ path: path.join(raw, 'audio-lab.png'), fullPage: true });
@@ -60,6 +63,27 @@ async function main() {
       assert.ok(after > before, `${label} should start real Web Audio sources`);
     };
 
+    const beforeMusic = await page.evaluate(() => ({ ...globalThis.__wizardAudioLabProbe }));
+    await page.locator('#musicStart').click();
+    try {
+      await page.waitForFunction(started => globalThis.__wizardAudioLabProbe.starts > started, beforeMusic.starts,
+        { timeout: 3000 });
+    } catch (error) {
+      const state = await page.evaluate(pageErrors => ({
+        enabled: globalThis.__audioLabAudio.musicEnabled(),
+        playing: globalThis.__audioLabAudio.musicPlaying(),
+        status: document.querySelector('#status').textContent,
+        errors: pageErrors,
+      }), errors);
+      throw new Error('BGM did not start: ' + JSON.stringify(state), { cause: error });
+    }
+    await page.waitForTimeout(1200);
+    const musicPlaying = await page.evaluate(() => ({ ...globalThis.__wizardAudioLabProbe }));
+    assert.ok(musicPlaying.starts > beforeMusic.starts, 'BGM should create a real looping phrase');
+    await page.locator('#musicStop').click();
+    const musicStopped = await page.evaluate(() => ({ ...globalThis.__wizardAudioLabProbe }));
+    assert.ok(musicStopped.stops > musicPlaying.stops, 'stopping BGM should close scheduled voices');
+
     for (const row of await page.locator('#spells .row').all()) {
       const label = await row.locator('.name').textContent();
       const buttons = await row.locator('button').all();
@@ -76,6 +100,7 @@ async function main() {
     }
     const result = await page.evaluate(() => ({
       ...globalThis.__wizardAudioLabProbe,
+      music: true,
       spells: document.querySelectorAll('#spells .row').length,
       guardians: document.querySelectorAll('#guardians .row').length,
     }));

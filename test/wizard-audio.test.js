@@ -8,6 +8,8 @@ const { book } = require('../games/wizard/engine/spellbook');
 function fakeBrowser() {
   const contexts = [];
   const preferences = new Map();
+  const intervals = new Map();
+  let nextInterval = 1;
   const localStorage = {
     getItem: key => preferences.get(key) ?? null,
     setItem: (key, value) => preferences.set(key, value),
@@ -45,7 +47,22 @@ function fakeBrowser() {
       return source;
     }
   }
-  return { host: { AudioContext, localStorage }, contexts };
+  const host = {
+    AudioContext,
+    localStorage,
+    setInterval(callback, delay) {
+      const id = nextInterval++;
+      intervals.set(id, { callback, delay });
+      return id;
+    },
+    clearInterval(id) { intervals.delete(id); },
+  };
+  return {
+    host,
+    contexts,
+    intervals,
+    fireIntervals() { for (const entry of intervals.values()) entry.callback(); },
+  };
 }
 
 function played(context) {
@@ -258,4 +275,58 @@ test('unavailable audio and failed synthesis never interrupt the game', async ()
   context.createOscillator = oscillator;
   audio.playEvents([release('frost')]);
   assert.ok(played(context).length > 0);
+});
+
+test('background music waits for a gesture, loops once and keeps a separate persistent switch', async () => {
+  const { host, contexts, intervals, fireIntervals } = fakeBrowser();
+  const audio = WizardAudio.create(host);
+  assert.equal(audio.musicEnabled(), true);
+  assert.equal(contexts.length, 0);
+
+  assert.equal(await audio.startMusic(), true);
+  const [context] = contexts;
+  assert.equal(context.state, 'running');
+  assert.equal(intervals.size, 1);
+  const firstLoopSources = context.sources.length;
+  fireIntervals();
+  assert.ok(context.sources.length > firstLoopSources, 'the loop timer should schedule another phrase');
+
+  const musicSources = [...context.sources];
+  audio.stop();
+  assert.ok(musicSources.some(source => source.connected), 'stopping combat cues must not stop BGM');
+  assert.equal(await audio.startMusic(), true);
+  assert.equal(intervals.size, 1, 're-entering the same music must not add a second loop');
+
+  audio.setMusicEnabled(false);
+  assert.equal(audio.musicEnabled(), false);
+  assert.equal(intervals.size, 0);
+  assert.ok(musicSources.every(source => !source.connected));
+  assert.equal(WizardAudio.create(host).musicEnabled(), false);
+
+  audio.setMusicEnabled(true);
+  assert.equal(await audio.startMusic(), true);
+  assert.equal(intervals.size, 1);
+  audio.stopMusic();
+  assert.equal(intervals.size, 0);
+  assert.ok(context.sources.every(source => !source.connected));
+});
+
+test('background music synthesis failure leaves no loop running and never interrupts the game', async () => {
+  const { host, contexts, intervals } = fakeBrowser();
+  const original = host.AudioContext;
+  host.AudioContext = class FailingMusicContext extends original {
+    createGain() {
+      const gain = super.createGain();
+      if (this.sources.length === 0 && this.state === 'running') {
+        throw new Error('music device disappeared');
+      }
+      return gain;
+    }
+  };
+  const audio = WizardAudio.create(host);
+  assert.equal(await audio.startMusic(), false);
+  assert.equal(audio.musicPlaying(), false);
+  assert.equal(intervals.size, 0);
+  await audio.close();
+  assert.equal(contexts.at(-1).state, 'closed');
 });
