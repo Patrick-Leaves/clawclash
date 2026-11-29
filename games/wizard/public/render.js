@@ -2208,7 +2208,7 @@
       playing: () => playingIntent,
       resetClock(commitTime = null) { last = commitTime; },
       ready() { hooks.onReady?.(api); ready(api); },
-      failed(error) { playingIntent = false; controller?.abort(); ready(api); hooks.onError?.(error); },
+      failed(error) { playingIntent = false; hooks.onPlaybackStop?.(); controller?.abort(); ready(api); hooks.onError?.(error); },
     });
 
     function displayNames(frame = latest) {
@@ -2302,6 +2302,9 @@
         if (destroyed) return;
         hooks.onTick?.(tickInfo(sample, events, seeking));
         if (!advancing || destroyed) return;
+        if (!seeking && advancesMedia && events.length && (playback.playing() || current.phase === 'ended')) {
+          hooks.onPlaybackEvents?.(events);
+        }
         if (advancesMedia) warmNextFrame(position);
         const outcomeMediaMs = outcomeEventId == null ? null : playback.eventMediaMs(outcomeEventId);
         const outcomeReady = outcomeMediaMs == null ? position.sceneMs >= track.endTick() * 100 : position.mediaMs >= outcomeMediaMs;
@@ -2332,6 +2335,7 @@
       last = Math.max(last ?? timestamp, timestamp);
       const position = advancing ? playback.advance(dt) : playback.position();
       playingIntent = playback.playing();
+      if (advancing && position.pauseReason === 'stall') hooks.onPlaybackStop?.();
       if (advancing && !playingIntent) selection?.cancelPrefetch?.();
       frames.request(position, { advancing, cpuStart });
     }
@@ -2340,6 +2344,7 @@
     }
     function visibilityChanged() {
       if (!root.document.hidden || destroyed) return;
+      hooks.onPlaybackStop?.();
       selection?.cancelPrefetch?.();
       playingIntent = false;
       if (playback) playback.pause('hidden');
@@ -2392,6 +2397,7 @@
         if (playback) { playback.play(); playingIntent = playback.playing(); frames.wake(); }
       },
       pause() {
+        hooks.onPlaybackStop?.();
         selection?.cancelPrefetch?.();
         playingIntent = false;
         last = null;
@@ -2478,6 +2484,7 @@
         closedDuration = api.endMediaMs();
         destroyed = true;
         playingIntent = false;
+        hooks.onPlaybackStop?.();
         if (playback) playback.destroy();
         frames.destroy(options);
         if (controller) controller.abort();
@@ -2495,6 +2502,7 @@
         holding: !playingIntent, snapshotStorage: track?.snapshotStorage?.() ?? null, ...frames.debug() }),
     };
     function afterSeek() {
+      hooks.onPlaybackStop?.();
       prefetchBucket = -1;
       playingIntent = playback.playing();
       last = null;
@@ -2544,7 +2552,7 @@
       playing: () => pendingPlay,
       resetClock(commitTime = null) { last = commitTime; },
       ready() { hooks.onReady?.(api); ready(api); },
-      failed(error) { pendingPlay = false; controller?.abort(); ready(api); hooks.onError?.(error); },
+      failed(error) { pendingPlay = false; hooks.onPlaybackStop?.(); controller?.abort(); ready(api); hooks.onError?.(error); },
     });
     const decide = (seat, view) => {
       if (seat === 'b') return botBot.onTurn(view.me, view.opponent, view.game);
@@ -2575,6 +2583,7 @@
     }
     function paint(sample, position, fit, { advancing }) {
       const current = playback.position();
+      const advancesMedia = advancing && latest?.position.mediaMs < position.mediaMs;
       const events = eventsForFrame(track, playback, position, eventCursor, emitted, -Infinity);
       sample.position = current;
       sample.view.game.events = events;
@@ -2595,6 +2604,9 @@
         if (destroyed) return;
         hooks.onTick?.(tickInfo(sample, events));
         if (!advancing || destroyed) return;
+        if (advancesMedia && events.length && (playback.playing() || current.phase === 'ended')) {
+          hooks.onPlaybackEvents?.(events);
+        }
         // Reuse the committed animation clips to predict resource demand only.
         // Do not run the next rule step or guess the next input.
         const bucket = Math.floor(position.mediaMs / 40);
@@ -2634,6 +2646,7 @@
       frames.request(playback.position(), { advancing, cpuStart });
     }
     function pauseFor(reason = null) {
+      hooks.onPlaybackStop?.();
       selection?.cancelPrefetch?.();
       prefetchBucket = -1;
       pendingPlay = false;
@@ -2683,6 +2696,7 @@
       destroy(options) {
         if (destroyed) return;
         destroyed = true; pendingPlay = false;
+        hooks.onPlaybackStop?.();
         playback.destroy(); frames.destroy(options); if (controller) controller.abort();
         if (root.document?.removeEventListener) root.document.removeEventListener('visibilitychange', visibilityChanged);
         ready(api);

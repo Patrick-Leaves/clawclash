@@ -15,7 +15,10 @@
       </div>
       <div class="wz-stage-wrap">
         <canvas id="wzPlayCanvas" class="wz-canvas wz-handpainted" width="640" height="360"></canvas>
-        <button id="wzPlayFull" class="wz-full-btn" type="button" aria-label="全屏观看试玩">⛶ 全屏</button>
+        <div class="wz-stage-actions">
+          <button class="wz-stage-btn" type="button" data-wz-audio aria-label="战斗音效" aria-pressed="true" hidden>音效开</button>
+          <button id="wzPlayFull" class="wz-stage-btn" type="button" aria-label="全屏观看试玩">⛶ 全屏</button>
+        </div>
         <div class="wz-hud">
           <div class="wz-hp"><b>我</b><div class="wz-hpbar"><i id="wzHpMe"></i></div><span id="wzHpMeText">100</span></div>
           <div class="wz-hp wz-hp-right"><b>对手</b><div class="wz-hpbar"><i id="wzHpOpp"></i></div><span id="wzHpOppText">100</span></div>
@@ -36,7 +39,10 @@
       <h3>对局回放</h3>
       <div class="wz-stage-wrap">
         <canvas id="wzReplayCanvas" class="wz-canvas wz-handpainted" width="640" height="360"></canvas>
-        <button id="wzRpFull" class="wz-full-btn" type="button" aria-label="全屏观看回放">⛶ 全屏</button>
+        <div class="wz-stage-actions">
+          <button class="wz-stage-btn" type="button" data-wz-audio aria-label="战斗音效" aria-pressed="true" hidden>音效开</button>
+          <button id="wzRpFull" class="wz-stage-btn" type="button" aria-label="全屏观看回放">⛶ 全屏</button>
+        </div>
         <div class="wz-hud">
           <div class="wz-hp"><b id="wzRpMeName">挑战者</b><div class="wz-hpbar"><i id="wzRpHpLeft"></i></div><span id="wzRpHpLeftText">100</span></div>
           <div class="wz-hp wz-hp-right"><b id="wzRpOppName">被挑战者</b><div class="wz-hpbar"><i id="wzRpHpRight"></i></div><span id="wzRpHpRightText">100</span></div>

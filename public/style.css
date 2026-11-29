@@ -683,11 +683,17 @@ a.home-game-card, a.gsw-item { text-decoration:none; color:var(--ink); }
   text-align: center; overflow-wrap: anywhere;
 }
 .wz-caption:empty { padding: 0; background: transparent; }
-.wz-full-btn {
-  position: absolute; top: 10px; right: 10px; z-index: 3; min-width: 44px; min-height: 32px;
+.wz-stage-actions {
+  position: absolute; top: 10px; right: 10px; z-index: 3; display: flex; gap: 6px;
+}
+.wz-hud-in-canvas .wz-stage-actions { top: 14%; }
+.wz-stage-btn {
+  min-width: 44px; min-height: 32px;
   padding: 4px 10px; border-radius: 8px; border: 1px solid rgba(168, 236, 255, .35);
   background: rgba(11, 14, 26, .78); color: #a8ecff; font-size: 12px; cursor: pointer;
 }
+.wz-stage-btn[aria-pressed=false] { color: #e6edf5; }
+.wz-stage-btn:focus-visible { outline: 2px solid #ffe066; outline-offset: 2px; }
 .wz-stage-wrap:fullscreen,
 .wz-stage-wrap.wz-pseudo-full {
   position: fixed; inset: 0; z-index: 80;

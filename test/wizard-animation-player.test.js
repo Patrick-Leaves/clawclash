@@ -67,6 +67,67 @@ test('replay can finish, seek, and emit outcome and tail completion again', asyn
   player.destroy();
 });
 
+test('battle audio follows displayed events once and stays silent when replay seeks or steps', async () => {
+  const h = playerHarness();
+  const heard = [];
+  let stops = 0;
+  let displayed;
+  const player = h.sandbox.WizardRender.createReplay(h.canvas, duelRecord(), {
+    onFrame(frame) { displayed = frame; },
+    onPlaybackEvents(events) {
+      for (const event of events) {
+        assert.ok(displayed.view.game.events.includes(event));
+        heard.push(event);
+      }
+    },
+    onPlaybackStop() { stops++; },
+  });
+  await player.ready;
+  player.setSpeed(2);
+  player.play();
+  await h.run(2200);
+  assert.ok(heard.some(event => event.type === 'release'));
+  assert.equal(new Set(heard.map(event => event.eventId)).size, heard.length);
+  const firstRelease = heard.find(event => event.type === 'release').eventId;
+
+  const beforePause = heard.length;
+  player.pause();
+  assert.equal(stops, 1);
+  player.seekEvent(player.marks().find(event => event.kind === 'hit').eventId);
+  player.stepFrame();
+  await h.run(400);
+  assert.equal(heard.length, beforePause);
+  assert.equal(stops, 3);
+
+  player.seek(0);
+  player.play();
+  await h.run(2200);
+  assert.ok(heard.slice(beforePause).some(event => event.eventId === firstRelease));
+  h.hidden(true);
+  assert.equal(stops, 5);
+  player.destroy();
+  assert.equal(stops, 6);
+});
+
+test('live battle audio emits a cast once and stops immediately when playback stalls', async () => {
+  const h = playerHarness();
+  const heard = [];
+  let stopped = false;
+  const player = h.live({
+    onPlaybackEvents(events) { heard.push(...events); },
+    onPlaybackStop() { stopped = true; },
+  });
+  await player.ready;
+  player.play();
+  player.cast('fireball');
+  await h.run(1000);
+  assert.equal(heard.filter(event => event.type === 'release' && event.spell === 'fireball').length, 1);
+  assert.equal(stopped, false);
+  h.pump(300);
+  assert.equal(stopped, true);
+  player.destroy();
+});
+
 test('destroy cancels slow resource loading without a stale callback or cancellation error', async () => {
   const h = playerHarness({ slow: true });
   let frames = 0, errors = 0;

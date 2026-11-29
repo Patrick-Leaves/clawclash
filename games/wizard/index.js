@@ -59,6 +59,7 @@ module.exports = {
       '/games/wizard/director.js',
       '/games/wizard/render.js',
       '/games/wizard/appearance-presets.js',
+      '/games/wizard/audio.js',
       '/games/wizard/app.js',
     ],
     nav: [

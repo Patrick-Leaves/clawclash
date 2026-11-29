@@ -11,7 +11,7 @@ const Training = require('../games/wizard/engine/training_bots');
 
 // Execute the whole page plugin. The player boundary is controlled here while
 // wizard-animation-player.test.js exercises its real browser implementation.
-function pageHarness({ streamed = true } = {}) {
+function pageHarness({ streamed = true, audio } = {}) {
   const nodes = new Map();
   const replays = [];
   const lives = [];
@@ -23,6 +23,7 @@ function pageHarness({ streamed = true } = {}) {
       const element = {
         id, value: 'apprentice', max: '900', dataset: {}, style: {}, hidden: true,
         disabled: false, textContent: '', children: [], buttons: [],
+        setAttribute(name, value) { this[name] = value; },
         classList: { add() {}, remove() {}, toggle() {}, contains() { return id === 'wzAppearanceModal'; } },
         focus() {}, addEventListener(type, fn) { this[type] = fn; },
         insertAdjacentHTML(_where, html) { this.children.unshift(html); },
@@ -52,6 +53,7 @@ function pageHarness({ streamed = true } = {}) {
       finishReady() { this.readyValue = true; resolveReady(this); },
       play() { this.playingValue = true; this.actions.push('play'); },
       pause() { this.playingValue = false; },
+      toggle() { this.playing() ? this.pause() : this.play(); },
       playing() { return this.playingValue; },
       status() { return this.readyValue ? this.playingValue ? 'playing' : 'paused' : 'loading'; },
       destroy(options) { this.destroyed = true; this.destroyOptions = options; }, setNames() {}, setDir() {}, cast() {}, quality() { return this.qualityValue || 'high'; },
@@ -70,7 +72,9 @@ function pageHarness({ streamed = true } = {}) {
     console, setTimeout, clearTimeout, location: {}, $: node,
     addEventListener(type, callback) { pageEvents.set(type, callback); },
     esc: value => String(value), toast() {}, myPlayer: () => ({ id: 1, name: '甲巫师', currentVersion: 1 }),
-    document: { addEventListener() {}, getElementById: node, querySelectorAll() { return []; }, querySelector() { return null; } },
+    document: { addEventListener() {}, getElementById: node,
+      querySelectorAll(selector) { return selector === '[data-wz-audio]' ? [node('liveSound'), node('replaySound')] : []; },
+      querySelector() { return null; } },
     makeTabs() { return { show() {} }; },
     overviewCardHtml: () => '', accessCardHtml: () => '', bindAccessCard() {}, avatarHtml: () => '',
     Platform: { registerGame() {} }, WizardSpellbook: Spellbook, WizardTrainingBots: Training, WizardDirector: Director,
@@ -87,6 +91,7 @@ function pageHarness({ streamed = true } = {}) {
       return { ok: false };
     },
   });
+  if (audio) context.WizardAudio = { create: () => audio };
   if (streamed) Object.assign(context, {
     WizardResourceIndex: { schemaVersion: 2, handpaintedOnly: true },
     WizardStageIndex: {}, WizardStreamedAssets: {},
@@ -114,6 +119,37 @@ function pageHarness({ streamed = true } = {}) {
     pageHide(persisted = false) { pageEvents.get('pagehide')?.({ persisted }); },
   };
 }
+
+test('正式页面在开始三种对局的点击里开启声音，并共用一个音效开关', async () => {
+  let enabled = true;
+  let unlocks = 0;
+  const audio = { supported: () => true, enabled: () => enabled,
+    setEnabled: value => { enabled = value; }, unlock: () => { unlocks++; }, playEvents() {}, stop() {} };
+  const h = pageHarness({ audio });
+  const liveSound = h.node('liveSound');
+  const replaySound = h.node('replaySound');
+  assert.equal(liveSound.hidden, false);
+  assert.equal(liveSound['aria-pressed'], 'true');
+  assert.equal(replaySound['aria-pressed'], 'true');
+
+  const openLive = h.openLive();
+  assert.equal(unlocks, 1, '必须在加载本人咒语前获得浏览器播放权限');
+  assert.equal((await openLive).hooks.onPlaybackEvents, audio.playEvents);
+  const watch = h.openReplay();
+  assert.equal(unlocks, 2, '必须在请求训练观战结果前获得浏览器播放权限');
+  assert.equal((await watch).hooks.onPlaybackStop, audio.stop);
+  const openPublic = h.openPublicReplay('public-match');
+  assert.equal(unlocks, 3, '必须在请求公开回放前获得浏览器播放权限');
+  await openPublic;
+
+  replaySound.click();
+  assert.equal(enabled, false);
+  assert.equal(liveSound['aria-pressed'], 'false');
+  assert.equal(replaySound['aria-pressed'], 'false');
+  liveSound.click();
+  assert.equal(unlocks, 4);
+  assert.equal(replaySound['aria-pressed'], 'true');
+});
 
 test('实际页面按显示侧姓名绘制血条标签、事件姓名和胜者', async () => {
   for (const leftSeat of ['a', 'b']) {

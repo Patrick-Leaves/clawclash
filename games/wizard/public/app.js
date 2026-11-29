@@ -9,6 +9,8 @@ const BATTLE_VISUALS = Object.freeze({ artStyle: 'handpainted', initialQuality: 
 const SPRITES = '/games/wizard/sprites/';
 const PREPARING_FRAME = '正在准备画面…';
 const MISSING_BATTLE_RESOURCES = '画面资源未能加载，请刷新页面后重试。';
+const battleAudio = globalThis.WizardAudio?.create();
+const battleAudioHooks = { onPlaybackEvents: battleAudio?.playEvents, onPlaybackStop: battleAudio?.stop };
 
 let live = null;
 let liveSpells = [];
@@ -342,6 +344,7 @@ async function startPlaying() {
   const sel = $('wzOppSel');
   const def = WizardTrainingBots.TRAINING.find((t) => t.id === (sel && sel.value));
   if (!def) return toast('请选择对手');
+  battleAudio?.unlock();
   ++replayRequestGeneration;
   closeReplay();
   const generation = ++liveGeneration;
@@ -379,7 +382,7 @@ async function startPlaying() {
   live = WizardRender.createLive($('wzPlayCanvas'), { version, seed, bot, mySpells: spells, myName, botName: def.name, artStyle: BATTLE_VISUALS.artStyle,
     names: { left: myName, right: def.name },
     appearances: { a: myAppearance, b: { kind: 'preset', preset: 2 } } }, {
-    ...BATTLE_VISUALS, assetOptions,
+    ...BATTLE_VISUALS, ...battleAudioHooks, assetOptions,
     onResourceState({ pending }) {
       if (generation !== liveGeneration) return;
       resourcePending = pending;
@@ -440,6 +443,7 @@ async function watchMyScript() {
   if (!training) return toast('请选择对手');
   const p = myPlayer('wizard');
   if (!p) return toast('先创建巫师');
+  battleAudio?.unlock();
   const request = ++replayRequestGeneration;
   $('wzWatchBtn').disabled = true;
   const r = await apiFetch('POST', '/api/games/wizard/play', { training });
@@ -454,6 +458,7 @@ async function watchMyScript() {
 // 回放
 // ============================================================
 async function openReplay(urlId) {
+  battleAudio?.unlock();
   const request = ++replayRequestGeneration;
   const md = await apiFetch('GET', '/api/games/wizard/match/' + urlId);
   if (request !== replayRequestGeneration) return;
@@ -491,7 +496,7 @@ function showReplay(payload, names, openingSummary = '') {
   let sampledCaptions = false;
   let pauseNotice = false;
   const player = WizardRender.createReplay(replayCanvas, payload, {
-    ...BATTLE_VISUALS, assetOptions,
+    ...BATTLE_VISUALS, ...battleAudioHooks, assetOptions,
     seatNames: { a: names.left, b: names.right },
     onFrame(frame) {
       if (generation !== replayGeneration) return;
@@ -569,6 +574,7 @@ function showReplay(payload, names, openingSummary = '') {
 function bindReplayControls() {
   if ($('wzPlayResume')) $('wzPlayResume').addEventListener('click', () => {
     if (!live) return;
+    battleAudio?.unlock();
     held.clear();
     live.setDir(null);
     live.play();
@@ -578,6 +584,7 @@ function bindReplayControls() {
   });
   $('wzRpPlay').addEventListener('click', () => {
     if (!replayPlayer) return;
+    if (!replayPlayer.playing()) battleAudio?.unlock();
     replayPlayer.toggle();
     setReplayPlayLabel(replayPlayer.playing());
   });
@@ -598,6 +605,27 @@ function bindReplayControls() {
   });
   $('wzRpFull').addEventListener('click', () => toggleFullscreen($('wzReplayCanvas').closest('.wz-stage-wrap')));
   $('wzPlayFull').addEventListener('click', () => toggleFullscreen($('wzPlayCanvas').closest('.wz-stage-wrap')));
+}
+
+function bindBattleAudioControls() {
+  if (!battleAudio?.supported()) return;
+  const buttons = document.querySelectorAll('[data-wz-audio]');
+  function refresh() {
+    const enabled = battleAudio.enabled();
+    for (const button of buttons) {
+      button.setAttribute('aria-pressed', String(enabled));
+      button.textContent = enabled ? '音效开' : '音效关';
+    }
+  }
+  refresh();
+  for (const button of buttons) {
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      battleAudio.setEnabled(!battleAudio.enabled());
+      if (battleAudio.enabled()) battleAudio.unlock();
+      refresh();
+    });
+  }
 }
 
 // ============================================================
@@ -834,6 +862,7 @@ globalThis.addEventListener?.('pagehide', (event) => {
   ++replayRequestGeneration;
   closeLive();
   closeReplay();
+  battleAudio?.close?.();
   // A page kept in the back/forward cache retains any abandoned decode's reservation.
   if (frameResources && !event.persisted) {
     frameResources.pool.destroy();
@@ -843,6 +872,7 @@ globalThis.addEventListener?.('pagehide', (event) => {
 });
 
 bindReplayControls();
+bindBattleAudioControls();
 $('wzStartBtn').addEventListener('click', startPlaying);
 $('wzWatchBtn').addEventListener('click', watchMyScript);
 loadOpponents();

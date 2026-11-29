@@ -61,6 +61,7 @@ test('巫师脚本清单先载入按需组件再准备资源，导播早于渲�
     '/games/wizard/director.js',
     '/games/wizard/render.js',
     '/games/wizard/appearance-presets.js',
+    '/games/wizard/audio.js',
     '/games/wizard/app.js',
   ], '按需加载模块须早于 assets.js，导演层须早于渲染层');
   for (const id of ['clawclash', 'darkchess', 'reversi']) {
