@@ -10,7 +10,13 @@ const SPRITES = '/games/wizard/sprites/';
 const PREPARING_FRAME = '正在准备画面…';
 const MISSING_BATTLE_RESOURCES = '画面资源未能加载，请刷新页面后重试。';
 const battleAudio = globalThis.WizardAudio?.create();
-const battleAudioHooks = { onPlaybackEvents: battleAudio?.playEvents, onPlaybackStop: battleAudio?.stop };
+function battleAudioHooksFor(guardians) {
+  const context = { guardians: { a: guardians?.a || 'deer', b: guardians?.b || 'deer' } };
+  return {
+    onPlaybackEvents(events) { battleAudio?.playEvents(events, context); },
+    onPlaybackStop() { battleAudio?.stop(); },
+  };
+}
 
 let live = null;
 let liveSpells = [];
@@ -377,12 +383,13 @@ async function startPlaying() {
   const version = WizardSpellbook.THREE_SPELL_RULES_VERSION;
   const seed = Math.floor(Math.random() * 0x100000000);
   const bot = { ...def, spells: WizardTrainingBots.spellsForTraining(def, version, seed) };
+  const audioHooks = battleAudioHooksFor({ a: myAppearance.guardian, b: 'deer' });
   liveSpells = spells.map((id) => ({ id }));
   renderSpellLegend(spells);
   live = WizardRender.createLive($('wzPlayCanvas'), { version, seed, bot, mySpells: spells, myName, botName: def.name, artStyle: BATTLE_VISUALS.artStyle,
     names: { left: myName, right: def.name },
     appearances: { a: myAppearance, b: { kind: 'preset', preset: 2 } } }, {
-    ...BATTLE_VISUALS, ...battleAudioHooks, assetOptions,
+    ...BATTLE_VISUALS, ...audioHooks, assetOptions,
     onResourceState({ pending }) {
       if (generation !== liveGeneration) return;
       resourcePending = pending;
@@ -495,8 +502,12 @@ function showReplay(payload, names, openingSummary = '') {
   retry.onclick = () => { if (generation === replayGeneration) showReplay(payload, names, openingSummary); };
   let sampledCaptions = false;
   let pauseNotice = false;
+  const audioHooks = battleAudioHooksFor({
+    a: payload.appearances?.a?.guardian,
+    b: payload.appearances?.b?.guardian,
+  });
   const player = WizardRender.createReplay(replayCanvas, payload, {
-    ...BATTLE_VISUALS, ...battleAudioHooks, assetOptions,
+    ...BATTLE_VISUALS, ...audioHooks, assetOptions,
     seatNames: { a: names.left, b: names.right },
     onFrame(frame) {
       if (generation !== replayGeneration) return;

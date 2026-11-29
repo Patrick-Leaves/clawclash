@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>巫师对决 · 技能音效试听</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root { color-scheme: dark; font-family: "Microsoft YaHei UI", "PingFang SC", sans-serif; background: #080c18; color: #e9f5ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: radial-gradient(circle at 50% -20%, #26375f 0, #0c1224 40%, #070a14 100%); min-height: 100vh; }
+    main { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 34px 0 70px; }
+    h1 { font-family: Georgia, "Songti SC", serif; font-size: clamp(30px, 5vw, 58px); margin: 0 0 8px; color: #ffe7b0; letter-spacing: .04em; }
+    .intro { color: #a9bdd3; line-height: 1.7; margin: 0 0 22px; }
+    .toolbar { position: sticky; top: 0; z-index: 3; display: flex; gap: 10px; align-items: center; padding: 12px 0; background: linear-gradient(#080c18 75%, transparent); }
+    .status { color: #8fd7ff; font-size: 14px; }
+    button { border: 1px solid #54749a; border-radius: 9px; background: #17243b; color: #f2f8ff; padding: 8px 12px; font: inherit; cursor: pointer; }
+    button:hover { border-color: #9bdfff; background: #213552; }
+    button:focus-visible { outline: 2px solid #ffe36f; outline-offset: 2px; }
+    button.primary { background: #ad6b24; border-color: #ffd177; color: #fffaf0; }
+    section { margin-top: 28px; padding: 20px; border: 1px solid #30415f; border-radius: 16px; background: rgba(12, 18, 34, .87); box-shadow: 0 18px 55px rgba(0, 0, 0, .25); }
+    h2 { margin: 0 0 14px; color: #a8ecff; font-size: 21px; }
+    .rows { display: grid; gap: 8px; }
+    .row { display: grid; grid-template-columns: minmax(140px, 1fr) repeat(4, auto); gap: 8px; align-items: center; padding: 9px 10px; border-radius: 10px; background: #101a2c; }
+    .name { font-weight: 700; color: #ffe9bf; }
+    .note { grid-column: 1 / -1; color: #8197af; font-size: 12px; }
+    .guardian .name { color: #d7c5ff; }
+    @media (max-width: 620px) {
+      .row { grid-template-columns: 1fr 1fr; }
+      .row .name { grid-column: 1 / -1; }
+      .row button:last-of-type { grid-column: 1 / -1; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1>巫师技能音效试听</h1>
+  <p class="intro">每个“播放整套”会依次播放吟唱、技能释放和命中。浏览器需要先点击任意按钮才能播放声音。</p>
+  <div class="toolbar">
+    <button id="stop" class="primary" type="button">停止全部声音</button>
+    <span id="status" class="status" role="status" aria-live="polite">等待试听</span>
+  </div>
+  <section>
+    <h2>十八咒语</h2>
+    <div id="spells" class="rows"></div>
+  </section>
+  <section class="guardian">
+    <h2>六种守护兽</h2>
+    <p class="intro">蓝色按钮播放该动物特有的吟唱、召唤、拦截或冲撞。</p>
+    <div id="guardians" class="rows"></div>
+  </section>
+</main>
+<script src="/audio.js"></script>
+<script>
+(() => {
+  const spells = [
+    ['stun', '昏雷咒', '电弧、噼啪放电'],
+    ['disarm', '缴杖咒', '金属碰撞、武器脱手'],
+    ['tickle', '痒笑咒', '连续上跳的轻快音符'],
+    ['fireball', '炎弹咒', '火焰擦燃、热风、余烬'],
+    ['frost', '霜冻咒', '冰晶、寒风、玻璃脆响'],
+    ['cleave', '裂风咒', '高速风刃与空气切开'],
+    ['shield', '护壁咒', '能量钟声与稳定共鸣'],
+    ['petrify', '石缚咒', '落石、砂砾与石块挤压'],
+    ['impede', '阻滞咒', '沉闷下坠与泥沼吸附'],
+    ['silence', '噤声咒', '声音被抽空后闷截断'],
+    ['dispel', '止咒令', '净化铃音与魔法断开'],
+    ['dance', '乱舞咒', '四音跳跃旋律'],
+    ['shatter', '碎裂咒', '晶体炸裂与密集碎屑'],
+    ['blast', '爆燃咒', '点燃抛射与低频爆炸'],
+    ['shadowblade', '无影刃', '极薄金属切线与黑暗回刀'],
+    ['guardian', '守护兽召唤', '魔法成形，实际动物试听见下一节'],
+    ['hang', '倒悬咒', '重力翻转、失重与落地'],
+    ['hellfire', '魔焰', '持续燃烧、低吼与噼啪'],
+  ];
+  const longChants = new Set(['petrify', 'impede', 'silence', 'dance', 'shatter', 'blast', 'shadowblade', 'guardian', 'hang', 'hellfire']);
+  const guardians = [
+    ['wolf', '狼', '长嚎、低吼、利爪'],
+    ['owl', '猫头鹰', '双拍咕声、振翅、喙击'],
+    ['otter', '水獭', '双鸣、水花、湿滑掠过'],
+    ['hare', '野兔', '后脚跺地、轻哨、弹跳'],
+    ['fox', '狐狸', '上扬狐鸣、短吠、溜走'],
+    ['deer', '鹿', '庄严鹿鸣、魔法钟音、角撞'],
+  ];
+  const audio = WizardAudio.create();
+  const status = document.getElementById('status');
+  let sequence = 0;
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+  function event(type, spell, extra = {}) {
+    return { type, actorSeat: 'a', targetSeat: 'a', spell, ...extra };
+  }
+  function hitEvent(id) {
+    return id === 'blast'
+      ? event('entityEnd', id, { entityKind: 'zone', endReason: 'landed' })
+      : event('hit', id, { damage: id === 'petrify' || id === 'silence' ? 0 : 10 });
+  }
+  async function start(label) {
+    sequence++;
+    const current = sequence;
+    await audio.unlock();
+    audio.stop();
+    status.textContent = '正在播放：' + label;
+    return () => current === sequence;
+  }
+  function makeRow(name, note, actions) {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = `<span class="name"></span>`;
+    row.querySelector('.name').textContent = name;
+    for (const [label, action, primary] of actions) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      if (primary) button.className = 'primary';
+      button.addEventListener('click', action);
+      row.append(button);
+    }
+    const detail = document.createElement('span');
+    detail.className = 'note';
+    detail.textContent = note;
+    row.append(detail);
+    return row;
+  }
+  for (const [id, name, note] of spells) {
+    const container = document.getElementById('spells');
+    const playRelease = async () => {
+      const live = await start(name + ' · 释放');
+      if (live()) audio.playEvents([event('release', id)]);
+    };
+    const playHit = async () => {
+      const live = await start(name + ' · 命中');
+      if (live()) audio.playEvents([hitEvent(id)]);
+    };
+    const playAll = async () => {
+      const live = await start(name + ' · 整套');
+      if (!live()) return;
+      if (longChants.has(id)) audio.playEvents([event('chant', id)]);
+      await wait(280);
+      if (!live()) return;
+      audio.playEvents([event('release', id)]);
+      await wait(520);
+      if (live()) audio.playEvents([hitEvent(id)]);
+    };
+    container.append(makeRow(name, note, [['释放', playRelease], ['命中', playHit], ['播放整套', playAll, true]]));
+  }
+  for (const [id, name, note] of guardians) {
+    const container = document.getElementById('guardians');
+    const context = { guardians: { a: id, b: 'deer' } };
+    const play = type => async () => {
+      const live = await start(name + ' · ' + ({ chant: '吟唱', release: '召唤', blocked: '拦截', charge: '冲撞' })[type]);
+      if (!live()) return;
+      audio.playEvents([event(type, 'guardian', type === 'blocked' ? { reason: 'guardian' } : {})], context);
+    };
+    container.append(makeRow(name, note, [
+      ['召唤', play('release')], ['命中', play('hit')], ['拦截', play('blocked')], ['冲撞', play('charge')],
+    ]));
+  }
+  document.getElementById('stop').addEventListener('click', () => {
+    sequence++;
+    audio.stop();
+    status.textContent = '已停止';
+  });
+})();
+</script>
+</body>
+</html>

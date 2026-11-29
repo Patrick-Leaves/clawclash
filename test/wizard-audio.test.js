@@ -54,7 +54,8 @@ function played(context) {
 
 function playbackSignature(sources) {
   return JSON.stringify(sources.map(source => [source.type, source.startTime, source.stopTime,
-    source.frequency?.changes ?? source.target?.frequency?.changes]));
+    source.frequency?.changes ?? source.target?.frequency?.changes,
+    source.target?.type, source.target?.Q?.changes]));
 }
 
 const release = spell => ({ type: 'release', actorSeat: 'a', spell });
@@ -101,6 +102,93 @@ test('all eighteen spells have individually distinguishable release cues', async
     audio.stop();
   }
   assert.equal(signatures.size, 18);
+});
+
+test('every spell is a layered sound rather than a generic pitch or single noise sweep', async () => {
+  const { host, contexts } = fakeBrowser();
+  const audio = WizardAudio.create(host);
+  await audio.unlock();
+  const [context] = contexts;
+  for (const spell of Object.keys(book(3))) {
+    const before = context.sources.length;
+    audio.playEvents([release(spell)]);
+    const sources = played(context).slice(before);
+    assert.ok(sources.length >= 3, `${spell} should combine at least three layers`);
+    audio.stop();
+  }
+});
+
+test('long chant skills announce their own elemental or physical motion', async () => {
+  const { host, contexts } = fakeBrowser();
+  const audio = WizardAudio.create(host);
+  await audio.unlock();
+  const [context] = contexts;
+  const chants = ['petrify', 'impede', 'silence', 'dance', 'shatter', 'blast',
+    'shadowblade', 'guardian', 'hang', 'hellfire'];
+  const signatures = new Set();
+  for (const spell of chants) {
+    const before = context.sources.length;
+    audio.playEvents([{ type: 'chant', actorSeat: 'a', spell }]);
+    const sources = played(context).slice(before);
+    assert.ok(sources.length > 0, `${spell} is missing its chant cue`);
+    signatures.add(playbackSignature(sources));
+    audio.stop();
+  }
+  assert.equal(signatures.size, chants.length);
+});
+
+test('hits carry fire, ice, electricity, stone, wind, shadow and control identities', async () => {
+  const { host, contexts } = fakeBrowser();
+  const audio = WizardAudio.create(host);
+  await audio.unlock();
+  const [context] = contexts;
+  const hits = [
+    ['fireball', 10], ['frost', 10], ['stun', 3], ['petrify', 0],
+    ['cleave', 11], ['shadowblade', 14], ['tickle', 7], ['silence', 0], ['hang', 4],
+  ];
+  const signatures = new Set();
+  for (const [spell, damage] of hits) {
+    const before = context.sources.length;
+    audio.playEvents([{ type: 'hit', actorSeat: 'a', spell, damage }]);
+    const sources = played(context).slice(before);
+    assert.ok(sources.length > 0, `${spell} hit is missing its feedback`);
+    signatures.add(playbackSignature(sources));
+    audio.stop();
+  }
+  assert.equal(signatures.size, hits.length);
+});
+
+test('six guardian species keep distinct chant, summon, hit, interception and charge voices', async () => {
+  const { host, contexts } = fakeBrowser();
+  const audio = WizardAudio.create(host);
+  await audio.unlock();
+  const [context] = contexts;
+  const species = ['wolf', 'owl', 'otter', 'hare', 'fox', 'deer'];
+  for (const type of ['chant', 'release', 'blocked', 'charge', 'hit']) {
+    const signatures = new Set();
+    for (const guardian of species) {
+      const before = context.sources.length;
+      audio.playEvents([{ type, actorSeat: 'a', spell: 'guardian', reason: 'guardian' }],
+        { guardians: { a: guardian, b: 'deer' } });
+      const sources = played(context).slice(before);
+      assert.ok(sources.length > 0, `${guardian} is missing ${type}`);
+      signatures.add(playbackSignature(sources));
+      audio.stop();
+    }
+    assert.equal(signatures.size, species.length, `${type} must distinguish all six species`);
+  }
+
+  const before = context.sources.length;
+  audio.playEvents([{ type: 'release', actorSeat: 'b', spell: 'guardian' }],
+    { guardians: { a: 'wolf' } });
+  const fallback = played(context).slice(before);
+  audio.stop();
+  const dice = context.sources.length;
+  audio.playEvents([{ type: 'release', actorSeat: 'b', spell: 'guardian' }],
+    { guardians: { b: 'deer' } });
+  const explicitDeer = played(context).slice(dice);
+  audio.stop();
+  assert.equal(playbackSignature(fallback), playbackSignature(explicitDeer));
 });
 
 test('battle feedback includes blocks, reflections, clashes and outcomes without noisy repeat damage', async () => {

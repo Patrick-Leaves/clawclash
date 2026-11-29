@@ -5,67 +5,258 @@
   'use strict';
 
   const PREFERENCE = 'clawclash.wizard.audio';
-  const MAX_CUES = 8;
+  const MAX_CUES = 3;
   const SILENCE = .0001;
   const tone = (wave, from, to, duration, volume, delay = 0) => ({ wave, from, to, duration, volume, delay });
-  const noise = (from, to, duration, volume, delay = 0) => ({ from, to, duration, volume, delay });
+  const noise = (filter, from, to, duration, volume, delay = 0, q = .7) =>
+    ({ filter, from, to, duration, volume, delay, q });
+  const cue = (...groups) => groups.flat();
+  const notes = (wave, frequencies, step, duration, volume, delay = 0) =>
+    frequencies.map((frequency, index) => tone(wave, frequency, frequency, duration, volume, delay + index * step));
+  const crackles = (filter, frequencies, duration, volume, step = .026, delay = 0) =>
+    frequencies.map((frequency, index) => noise(filter, frequency, frequency * .78, duration, volume, delay + index * step, 1.2));
+  const impact = (from, to, duration, volume, delay = 0) => tone('sine', from, to, duration, volume, delay);
 
-  // 原创音色。滑音给出咒语的走向，扫频噪声给爆裂、风和砂石增加质感。
+  // 原创三层声纹：先给动作方向，再用噪声或和声表现材质，最后由尾音确认结果。
   const RELEASE = {
-    stun: [tone('triangle', 510, 170, .13, .13), noise(2600, 760, .15, .19)],
-    disarm: [tone('sine', 925, 435, .14, .15), tone('triangle', 1450, 770, .19, .08, .03)],
-    tickle: [tone('sine', 450, 790, .10, .10), tone('sine', 620, 1020, .11, .10, .055)],
-    fireball: [tone('triangle', 215, 76, .25, .18), noise(1700, 350, .24, .30)],
-    frost: [tone('sine', 1360, 960, .29, .12), tone('sine', 1920, 1260, .21, .07, .025), noise(4500, 1850, .15, .13)],
-    cleave: [noise(860, 4500, .25, .29), noise(3700, 520, .15, .18, .08)],
-    shield: [tone('sine', 440, 495, .28, .11), tone('sine', 660, 742, .34, .10, .035), tone('sine', 990, 1110, .33, .07, .08)],
-    petrify: [tone('triangle', 190, 75, .25, .14), noise(1050, 450, .33, .24), noise(2100, 540, .18, .13, .08)],
-    impede: [tone('triangle', 270, 420, .16, .11), tone('sine', 188, 79, .27, .16, .07), noise(1300, 280, .22, .11)],
-    silence: [noise(2750, 750, .25, .18), tone('sine', 755, 170, .19, .15, .07)],
-    dispel: [tone('sine', 630, 315, .24, .15), tone('sine', 1010, 505, .30, .09, .025), noise(3000, 1450, .09, .11)],
-    dance: [tone('sine', 523, 528, .12, .10), tone('sine', 659, 662, .12, .10, .065), tone('triangle', 784, 917, .19, .08, .13)],
-    shatter: [tone('triangle', 230, 58, .32, .20), noise(5900, 1450, .18, .31), noise(3450, 810, .30, .15, .08)],
-    blast: [noise(730, 4100, .30, .24), tone('triangle', 115, 415, .36, .16)],
-    shadowblade: [noise(5200, 780, .22, .27), tone('triangle', 510, 108, .24, .10)],
-    guardian: [tone('sine', 250, 330, .42, .13), tone('sine', 375, 495, .48, .12, .05), tone('sine', 750, 990, .51, .07, .105)],
-    hang: [tone('triangle', 150, 540, .24, .17), tone('sine', 440, 710, .31, .09, .045)],
-    hellfire: [tone('triangle', 95, 54, .43, .21), noise(1900, 440, .45, .28), noise(850, 250, .34, .19, .12)],
+    stun: cue(
+      tone('sawtooth', 1900, 155, .16, .15),
+      noise('highpass', 5200, 1700, .18, .27, 0, 1.1),
+      crackles('bandpass', [4200, 6100, 3100, 7400], .045, .12),
+      tone('square', 118, 48, .21, .07, .015),
+    ),
+    disarm: cue(
+      tone('sine', 1380, 820, .18, .11),
+      tone('triangle', 1970, 1250, .16, .09, .018),
+      noise('highpass', 3600, 1900, .19, .20, 0, 1.5),
+      tone('triangle', 620, 170, .24, .09, .055),
+    ),
+    tickle: cue(
+      ...notes('sine', [440, 660, 880, 1170], .055, .085, .10),
+      tone('triangle', 1320, 760, .15, .07, .17),
+      noise('bandpass', 900, 1800, .10, .08, .07, 1.8),
+      tone('sine', 220, 440, .18, .04, .09),
+    ),
+    fireball: cue(
+      tone('triangle', 150, 54, .30, .15),
+      noise('lowpass', 2100, 250, .34, .30, 0, .45),
+      crackles('bandpass', [1700, 2800, 1200], .07, .11, .052, .02),
+      noise('bandpass', 3500, 900, .18, .10, .11, 1.1),
+    ),
+    frost: cue(
+      tone('sine', 1650, 1180, .30, .10),
+      ...notes('sine', [2300, 2850, 3480], .045, .16, .07),
+      noise('highpass', 4800, 2300, .28, .14, 0, .9),
+      tone('triangle', 520, 930, .25, .06, .06),
+    ),
+    cleave: cue(
+      noise('highpass', 650, 6200, .16, .30, 0, .8),
+      noise('bandpass', 4100, 600, .23, .20, .025, 1.4),
+      tone('triangle', 260, 90, .18, .08, .015),
+    ),
+    shield: cue(
+      ...notes('sine', [440, 660, 990, 1320], .045, .34, .085),
+      tone('triangle', 220, 330, .40, .07, .02),
+      noise('bandpass', 2450, 3200, .28, .06, .04, 2.2),
+    ),
+    petrify: cue(
+      impact(118, 42, .32, .19),
+      noise('lowpass', 1250, 220, .40, .30, 0, .38),
+      crackles('bandpass', [720, 1150, 430, 880], .08, .10, .055, .035),
+      tone('square', 74, 55, .34, .06, .04),
+    ),
+    impede: cue(
+      tone('sine', 280, 62, .32, .18),
+      noise('lowpass', 950, 160, .38, .27, .02, .42),
+      tone('triangle', 135, 86, .20, .11, .15),
+      noise('bandpass', 420, 230, .17, .10, .10, 1.9),
+    ),
+    silence: cue(
+      noise('bandpass', 3000, 360, .24, .24, 0, 1.0),
+      tone('sine', 880, 115, .31, .14),
+      tone('triangle', 440, 70, .20, .08, .10),
+      noise('lowpass', 500, 90, .08, .15, .24, .5),
+    ),
+    dispel: cue(
+      ...notes('sine', [330, 495, 660, 990], .047, .25, .085),
+      tone('triangle', 760, 1520, .28, .08, .03),
+      noise('bandpass', 600, 3300, .22, .13, .04, 1.3),
+    ),
+    dance: cue(
+      ...notes('triangle', [523, 659, 784, 1046], .072, .14, .09),
+      noise('bandpass', 800, 1600, .08, .08, .07, 2.4),
+      tone('sine', 1318, 784, .22, .06, .22),
+      tone('sine', 196, 392, .25, .035, .10),
+    ),
+    shatter: cue(
+      impact(150, 38, .29, .20),
+      noise('highpass', 6200, 1300, .24, .30, 0, .9),
+      ...notes('sine', [2600, 3350, 4100, 2900], .025, .15, .065),
+      noise('bandpass', 2100, 560, .34, .13, .07, .9),
+    ),
+    blast: cue(
+      noise('bandpass', 520, 4200, .30, .20, 0, .9),
+      tone('triangle', 110, 220, .28, .11),
+      crackles('highpass', [2100, 3300, 4700], .05, .08, .05, .04),
+      impact(92, 42, .24, .10, .16),
+    ),
+    shadowblade: cue(
+      noise('highpass', 6100, 1050, .17, .28, 0, 1.0),
+      tone('triangle', 680, 145, .25, .12),
+      tone('sine', 92, 48, .30, .12, .02),
+      noise('bandpass', 1400, 420, .22, .12, .11, .8),
+    ),
+    hang: cue(
+      noise('bandpass', 220, 3400, .29, .20, 0, 1.0),
+      tone('triangle', 85, 520, .31, .14),
+      tone('sine', 1240, 310, .24, .08, .12),
+      impact(120, 48, .18, .12, .23),
+    ),
+    hellfire: cue(
+      tone('sawtooth', 96, 43, .50, .18),
+      tone('triangle', 180, 64, .46, .14, .04),
+      noise('lowpass', 1850, 270, .52, .31, 0, .42),
+      crackles('bandpass', [2100, 950, 3300, 1450, 4400], .055, .09, .065, .03),
+      noise('bandpass', 760, 180, .38, .14, .26, .65),
+    ),
   };
 
   const CHANT = {
-    shatter: [noise(480, 1350, .39, .16), tone('triangle', 82, 152, .39, .10)],
-    blast: [tone('sine', 130, 210, .35, .10), noise(390, 1340, .36, .13)],
-    shadowblade: [noise(1200, 2400, .34, .15), tone('sine', 245, 325, .28, .09)],
-    guardian: [tone('sine', 210, 250, .40, .11), tone('sine', 420, 500, .41, .065, .07)],
-    hang: [tone('triangle', 121, 260, .36, .09), noise(410, 1420, .32, .13)],
-    hellfire: [tone('sine', 54, 92, .41, .16), noise(290, 980, .40, .18)],
+    petrify: cue(tone('sine', 72, 96, .46, .12), noise('lowpass', 320, 760, .42, .16, .02, .45)),
+    impede: cue(tone('sine', 260, 150, .42, .09), noise('bandpass', 520, 260, .40, .12, 0, 1.4)),
+    silence: cue(noise('bandpass', 2800, 320, .44, .16, 0, 1.1), tone('sine', 760, 120, .39, .07)),
+    dance: cue(...notes('sine', [523, 659, 784, 659, 880], .055, .15, .08)),
+    shatter: cue(noise('highpass', 1100, 5200, .45, .15), tone('sine', 260, 520, .40, .07)),
+    blast: cue(noise('bandpass', 440, 2200, .40, .14, 0, .9), tone('triangle', 110, 250, .38, .08)),
+    shadowblade: cue(noise('highpass', 1300, 5400, .37, .15, 0, 1.2), tone('triangle', 220, 90, .36, .07)),
+    guardian: cue(
+      tone('sine', 170, 260, .51, .10),
+      tone('triangle', 85, 130, .50, .08, .02),
+      noise('lowpass', 420, 920, .44, .12, .04, .55),
+    ),
+    hang: cue(noise('bandpass', 260, 2600, .43, .14, 0, 1.1), tone('sine', 110, 390, .40, .07)),
+    hellfire: cue(
+      tone('sawtooth', 54, 82, .48, .11),
+      noise('lowpass', 260, 1250, .47, .19, 0, .45),
+      crackles('bandpass', [900, 1500, 2300], .08, .06, .08, .04),
+    ),
   };
 
-  const IMPACT = [tone('sine', 150, 62, .16, .17), noise(1850, 730, .12, .22)];
-  const CONTROL_HIT = [tone('sine', 735, 405, .20, .12), noise(2450, 1100, .10, .14)];
-  const SHIELD_BLOCK = [tone('sine', 1140, 980, .30, .18), tone('triangle', 1830, 1300, .18, .10)];
-  const GUARDIAN_BLOCK = [noise(1230, 480, .20, .25), tone('triangle', 370, 168, .22, .14)];
-  const REFLECT = [tone('triangle', 390, 940, .18, .12, .045), noise(1400, 3800, .18, .20, .045)];
-  const INTERRUPT = [tone('triangle', 355, 65, .16, .14), noise(2780, 1400, .085, .19)];
-  const CLASH = [tone('triangle', 80, 165, .37, .16), noise(1540, 3950, .28, .27)];
-  const CLASH_END = [tone('triangle', 166, 56, .28, .20), noise(2360, 410, .29, .27)];
-  const CHARGE = [noise(520, 2260, .28, .25), tone('triangle', 110, 210, .25, .17)];
-  const EXPLOSION = [tone('sine', 105, 42, .43, .22), noise(2710, 390, .42, .33), noise(1000, 210, .32, .14, .11)];
-  const OUTCOME = [tone('sine', 330, 330, .29, .12), tone('sine', 415, 415, .33, .1, .11), tone('triangle', 494, 494, .42, .08, .23)];
-  const DRAW = [tone('sine', 370, 370, .40, .12), tone('sine', 277, 277, .45, .10, .14)];
+  const HIT = {
+    fireball: cue(tone('sawtooth', 140, 44, .20, .14), noise('lowpass', 2200, 240, .22, .25), crackles('bandpass', [1800, 2900], .06, .08)),
+    blast: cue(impact(100, 36, .35, .18), noise('lowpass', 2700, 180, .34, .28), noise('highpass', 4600, 900, .16, .10)),
+    hellfire: cue(tone('sawtooth', 88, 36, .28, .16), noise('lowpass', 1700, 180, .31, .25), crackles('bandpass', [800, 1500, 2300], .07, .08)),
+    frost: cue(...notes('sine', [3200, 2600, 3900], .022, .13, .07), noise('highpass', 5200, 1600, .19, .18)),
+    stun: cue(tone('sawtooth', 2400, 130, .14, .14), noise('highpass', 6100, 2200, .13, .20), crackles('bandpass', [3600, 5200], .035, .08)),
+    petrify: cue(impact(105, 38, .26, .18), noise('lowpass', 980, 190, .27, .24)),
+    cleave: cue(noise('highpass', 5200, 900, .13, .24), tone('triangle', 370, 120, .13, .07)),
+    shadowblade: cue(noise('highpass', 6800, 1500, .12, .24), tone('triangle', 760, 120, .20, .10), tone('sine', 72, 40, .24, .10)),
+    tickle: cue(...notes('sine', [780, 1040, 1380], .042, .12, .09), noise('bandpass', 1000, 2000, .08, .08)),
+    silence: cue(noise('bandpass', 2800, 250, .17, .18), tone('sine', 620, 70, .17, .10), noise('lowpass', 420, 90, .07, .10, .15)),
+    hang: cue(tone('triangle', 440, 75, .26, .13), noise('bandpass', 1900, 230, .20, .13), impact(90, 38, .18, .12, .12)),
+    guardian: cue(impact(150, 48, .18, .14), noise('lowpass', 1600, 260, .18, .20), tone('triangle', 220, 90, .20, .08)),
+    shield: cue(...notes('sine', [1280, 1720], .02, .18, .10), noise('highpass', 4200, 2000, .12, .12)),
+    default: cue(impact(150, 62, .16, .15), noise('bandpass', 1850, 730, .12, .18)),
+  };
+  const GUARDIAN_HIT = {
+    wolf: cue(impact(125, 38, .18, .16), noise('lowpass', 1200, 230, .18, .20), tone('triangle', 260, 95, .19, .08)),
+    owl: cue(noise('highpass', 800, 3800, .16, .20), ...notes('sine', [640, 510], .045, .12, .07)),
+    otter: cue(noise('bandpass', 1100, 3000, .17, .20), ...notes('sine', [920, 1280], .05, .09, .08)),
+    hare: cue(impact(118, 52, .10, .18), noise('highpass', 1500, 4700, .12, .12), tone('sine', 1650, 980, .13, .07)),
+    fox: cue(tone('triangle', 980, 430, .15, .13), noise('bandpass', 2700, 980, .14, .17), tone('sine', 310, 165, .16, .06)),
+    deer: cue(impact(110, 42, .17, .16), noise('lowpass', 1500, 240, .18, .20), tone('triangle', 410, 185, .19, .08)),
+  };
 
-  function cueFor(event) {
+  const SHIELD_BLOCK = cue(
+    ...notes('sine', [1140, 1710], .018, .30, .13),
+    noise('highpass', 3800, 1800, .16, .13),
+    tone('triangle', 570, 855, .25, .07),
+  );
+  const REFLECT = cue(
+    tone('triangle', 390, 980, .22, .11),
+    noise('highpass', 1200, 5200, .20, .17, .03, 1.2),
+    tone('sine', 780, 1560, .18, .07, .04),
+  );
+  const INTERRUPT = cue(
+    tone('triangle', 430, 58, .17, .14),
+    noise('highpass', 4500, 800, .10, .18, 0, 1.1),
+    impact(82, 40, .16, .08, .04),
+  );
+  const CLASH = cue(
+    tone('sawtooth', 82, 170, .40, .12),
+    noise('bandpass', 1700, 4200, .31, .24, 0, 1.0),
+    ...notes('sine', [760, 1130], .03, .20, .06),
+  );
+  const CLASH_END = cue(
+    impact(175, 42, .29, .18),
+    noise('highpass', 3400, 420, .30, .24, 0, .8),
+    tone('triangle', 880, 220, .24, .08),
+  );
+  const EXPLOSION = cue(
+    impact(105, 34, .47, .21),
+    noise('lowpass', 3300, 180, .45, .32, 0, .42),
+    noise('highpass', 5800, 700, .24, .16, .02, .9),
+    tone('sawtooth', 68, 32, .38, .08, .02),
+  );
+  const OUTCOME = cue(...notes('sine', [330, 415, 494], .11, .42, .10));
+  const DRAW = cue(...notes('sine', [415, 330, 330], .13, .42, .09));
+
+  const GUARDIAN_VOICE = {
+    release: {
+      wolf: cue(tone('sine', 150, 330, .55, .14), tone('sine', 240, 185, .44, .09, .22), noise('lowpass', 250, 760, .46, .16, 0, .55), tone('triangle', 98, 196, .32, .07, .12)),
+      owl: cue(...notes('sine', [235, 205], .18, .24, .12), noise('bandpass', 520, 1500, .38, .17, .04, 1.1), noise('highpass', 3200, 1700, .10, .08, .34, 1.5), tone('triangle', 470, 620, .28, .06, .08)),
+      otter: cue(...notes('sine', [780, 1050], .10, .13, .11), noise('bandpass', 1300, 2900, .29, .19, .04, 1.0), tone('triangle', 360, 540, .24, .07, .09), noise('highpass', 3800, 1900, .12, .07, .19, 1.4)),
+      hare: cue(tone('sine', 105, 62, .13, .16), tone('sine', 105, 58, .12, .14, .15), noise('bandpass', 1600, 3200, .22, .12, .04, 1.6), tone('sine', 1450, 980, .17, .07, .11)),
+      fox: cue(tone('triangle', 720, 1180, .18, .12), tone('triangle', 1040, 1480, .15, .10, .10), noise('bandpass', 1500, 2900, .25, .13, .02, 1.2), tone('sine', 260, 420, .26, .06, .08)),
+      deer: cue(tone('triangle', 255, 310, .44, .12), tone('sine', 690, 830, .38, .09, .05), tone('sine', 1380, 1035, .34, .06, .12), noise('lowpass', 320, 720, .32, .09, .02, .7)),
+    },
+    blocked: {
+      wolf: cue(tone('triangle', 260, 120, .20, .14), noise('lowpass', 1000, 280, .18, .20), noise('bandpass', 2400, 1300, .08, .07, .08, 1.4)),
+      owl: cue(noise('highpass', 700, 3600, .20, .21), ...notes('sine', [520, 470], .05, .12, .08)),
+      otter: cue(noise('bandpass', 900, 2900, .22, .22), ...notes('sine', [820, 1180], .055, .10, .10)),
+      hare: cue(impact(125, 55, .12, .17), tone('sine', 1180, 720, .13, .08, .07), noise('bandpass', 1900, 800, .12, .10)),
+      fox: cue(tone('triangle', 900, 460, .16, .14), noise('bandpass', 2600, 1100, .13, .17), tone('sine', 320, 180, .15, .06, .05)),
+      deer: cue(impact(135, 50, .18, .16), noise('lowpass', 1200, 260, .18, .19), tone('triangle', 430, 210, .20, .08)),
+    },
+    charge: {
+      wolf: cue(noise('lowpass', 360, 980, .25, .18), tone('sine', 160, 92, .24, .15), impact(105, 42, .14, .10, .12)),
+      owl: cue(noise('highpass', 600, 3800, .24, .22), tone('sine', 390, 760, .20, .08), noise('bandpass', 3100, 1500, .09, .08, .12, 1.4)),
+      otter: cue(noise('bandpass', 800, 2800, .26, .20), tone('triangle', 480, 860, .18, .09), noise('highpass', 4200, 1700, .10, .07, .10, 1.3)),
+      hare: cue(impact(118, 58, .10, .14), impact(130, 55, .10, .13, .10), noise('highpass', 1300, 4600, .14, .12), tone('sine', 1700, 1150, .12, .06, .05)),
+      fox: cue(tone('triangle', 620, 1320, .19, .11), noise('bandpass', 1400, 3600, .21, .15), tone('sine', 230, 380, .18, .05, .08)),
+      deer: cue(noise('lowpass', 300, 1200, .28, .18), tone('triangle', 260, 150, .21, .11), impact(115, 48, .13, .12, .16)),
+    },
+  };
+
+  function guardianFor(event, context) {
+    const seat = event?.targetSeat || event?.actorSeat || event?.seat;
+    const guardian = context?.guardians?.[seat];
+    return Object.hasOwn(GUARDIAN_VOICE.release, guardian) ? guardian : 'deer';
+  }
+
+  function cueFor(event, context) {
+    const guardian = guardianFor(event, context);
     switch (event?.type) {
-      case 'release': return Object.hasOwn(RELEASE, event.spell) ? RELEASE[event.spell] : null;
-      case 'chant': return Object.hasOwn(CHANT, event.spell) ? CHANT[event.spell] : null;
-      // 爆燃落地时本身已有爆炸声，即使没命中也照常播放。
-      case 'hit': return event.spell === 'blast' ? null : event.damage === 0 ? CONTROL_HIT : IMPACT;
-      case 'blocked': return event.reason === 'guardian' ? GUARDIAN_BLOCK : SHIELD_BLOCK;
+      case 'release':
+        return event.spell === 'guardian' ? GUARDIAN_VOICE.release[guardian]
+          : Object.hasOwn(RELEASE, event.spell) ? RELEASE[event.spell] : null;
+      case 'chant':
+        return event.spell === 'guardian'
+          ? cue(GUARDIAN_VOICE.release[guardian].slice(0, 2), CHANT.guardian.slice(0, 2))
+          : Object.hasOwn(CHANT, event.spell) ? CHANT[event.spell] : null;
+      case 'hit': {
+        if (event.spell === 'blast') return null;
+        if (event.spell === 'guardian') return GUARDIAN_HIT[guardian];
+        const hit = HIT[event.spell];
+        return hit || (event.damage === 0 ? HIT.silence : HIT.default);
+      }
+      case 'blocked': return event.reason === 'guardian'
+        ? GUARDIAN_VOICE.blocked[guardian] : SHIELD_BLOCK;
       case 'reflect': return REFLECT;
       case 'interrupt': return INTERRUPT;
       case 'clash': return CLASH;
       case 'clashEnd': return CLASH_END;
-      case 'charge': return CHARGE;
+      case 'charge': return event.spell === 'guardian' ? GUARDIAN_VOICE.charge[guardian] : null;
       case 'entityEnd': return event.spell === 'blast' && event.endReason === 'landed' ? EXPLOSION : null;
       case 'outcome': return event.over?.winner === 'draw' ? DRAW : OUTCOME;
       default: return null;
@@ -174,8 +365,8 @@
           source = context.createBufferSource();
           source.buffer = bufferForNoise();
           filter = context.createBiquadFilter();
-          filter.type = 'bandpass';
-          filter.Q.value = .7;
+          filter.type = layer.filter || 'bandpass';
+          filter.Q.value = layer.q ?? .7;
           frequency = filter.frequency;
           source.connect(filter);
           filter.connect(gain);
@@ -192,10 +383,10 @@
       }
     }
 
-    function playEvents(events) {
+    function playEvents(events, audioContext = null) {
       if (!enabled || context?.state !== 'running' || !Array.isArray(events)) return;
       for (const event of events) {
-        const layers = cueFor(event);
+        const layers = cueFor(event, audioContext);
         if (!layers) continue;
         if (activeCues.size >= MAX_CUES) {
           const oldest = activeCues.values().next().value;

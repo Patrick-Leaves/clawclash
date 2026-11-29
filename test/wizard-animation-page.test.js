@@ -134,10 +134,10 @@ test('正式页面在开始三种对局的点击里开启声音，并共用一�
 
   const openLive = h.openLive();
   assert.equal(unlocks, 1, '必须在加载本人咒语前获得浏览器播放权限');
-  assert.equal((await openLive).hooks.onPlaybackEvents, audio.playEvents);
+  assert.equal(typeof (await openLive).hooks.onPlaybackEvents, 'function');
   const watch = h.openReplay();
   assert.equal(unlocks, 2, '必须在请求训练观战结果前获得浏览器播放权限');
-  assert.equal((await watch).hooks.onPlaybackStop, audio.stop);
+  assert.equal(typeof (await watch).hooks.onPlaybackStop, 'function');
   const openPublic = h.openPublicReplay('public-match');
   assert.equal(unlocks, 3, '必须在请求公开回放前获得浏览器播放权限');
   await openPublic;
@@ -149,6 +149,35 @@ test('正式页面在开始三种对局的点击里开启声音，并共用一�
   liveSound.click();
   assert.equal(unlocks, 4);
   assert.equal(replaySound['aria-pressed'], 'true');
+});
+
+test('正式试玩和回放把双方守护兽身份交给音效层', async () => {
+  const calls = [];
+  const audio = {
+    supported: () => true, enabled: () => true, setEnabled() {}, unlock() {}, stop() {},
+    playEvents(events, context) { calls.push({ events, context }); },
+  };
+  const h = pageHarness({ audio });
+  h.setApi(async (_method, url) => {
+    if (url.endsWith('/opponents')) return { ok: true, training: [] };
+    if (url.endsWith('/play')) return { ok: true, replay: {}, training: { name: '乙巫师' }, result: 'win', reason: 'ko' };
+    if (url.endsWith('/spells')) return { ok: true, spells: ['stun', 'shield', 'blast'].map(id => ({ id })), guardian: 'fox' };
+    if (url.endsWith('/appearance')) return { ok: true, kind: 'preset', preset: 1, guardian: 'fox' };
+    if (url.includes('/match/')) return { ok: true, replayAvailable: true, replay: {
+      appearances: { a: { kind: 'preset', preset: 1, guardian: 'owl' },
+        b: { kind: 'preset', preset: 2, guardian: 'hare' } },
+    }, challengerName: '甲巫师', challengedName: '乙巫师' };
+    return { ok: false };
+  });
+
+  const live = await h.openLive();
+  live.hooks.onPlaybackEvents([{ type: 'release', actorSeat: 'a', spell: 'guardian' }]);
+  assert.deepEqual(JSON.parse(JSON.stringify(calls[0].context)), { guardians: { a: 'fox', b: 'deer' } });
+
+  await h.openPublicReplay('guardian-match');
+  const replay = h.replays.at(-1);
+  replay.hooks.onPlaybackEvents([{ type: 'charge', actorSeat: 'b', spell: 'guardian' }]);
+  assert.deepEqual(JSON.parse(JSON.stringify(calls[1].context)), { guardians: { a: 'owl', b: 'hare' } });
 });
 
 test('实际页面按显示侧姓名绘制血条标签、事件姓名和胜者', async () => {
