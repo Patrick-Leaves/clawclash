@@ -14,6 +14,17 @@ test('三名训练对手：见习巫师 / 莽撞决斗者 / 老练决斗者，�
   for (const t of B.TRAINING) E.initMatchState({ seed: 1, spells: { a: t.spells, b: t.spells } }); // 每套都合法（每级 2 个）
 });
 
+test('第 3 版训练对手按对局种子抽出每级一咒，历史训练阵容仍可取用', () => {
+  for (const t of B.TRAINING) {
+    for (const version of [1, 2]) assert.deepEqual(B.spellsForTraining(t, version, 101), t.spells);
+    const drawn = B.spellsForTraining(t, 3, 101);
+    assert.deepEqual(drawn.map((id) => S.book(3)[id].level), [1, 2, 3]);
+    assert.deepEqual(B.spellsForTraining(t, 3, 101), drawn);
+    const sets = Array.from({ length: 6 }, (_, i) => B.spellsForTraining(t, 3, i).join(','));
+    assert.ok(new Set(sets).size > 1, '不同种子可得到不同组合');
+  }
+});
+
 test('训练对手两两对打不会出现 error / illegal / runtime', () => {
   for (const x of B.TRAINING) {
     for (const y of B.TRAINING) {

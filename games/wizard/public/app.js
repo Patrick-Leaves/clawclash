@@ -4,7 +4,7 @@
 // IIFE 隔离 JS；document 级选择属性一律加 wz 前缀。
 // 依赖先加载的 /wizard-engine.js（WizardEngine / WizardSpellbook / WizardTrainingBots）与 render.js（WizardRender）。
 (() => {
-const DEMO_SPELLS = ['stun', 'fireball', 'shield', 'petrify', 'shatter', 'blast'];
+const DEMO_SPELLS = ['fireball', 'shield', 'blast'];
 const BATTLE_VISUALS = Object.freeze({ artStyle: 'handpainted', initialQuality: 'high' });
 const SPRITES = '/games/wizard/sprites/';
 const PREPARING_FRAME = '正在准备画面…';
@@ -233,7 +233,7 @@ document.addEventListener('keydown', (e) => {
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) e.preventDefault();
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   if (KEY_DIRS[k]) { held.add(k); live.setDir(currentDir()); return; }
-  if (/^[1-6]$/.test(k)) {
+  if (/^[1-3]$/.test(k)) {
     const s = liveSpells[+k - 1];
     if (s) live.cast(s.id);
   }
@@ -371,9 +371,12 @@ async function startPlaying() {
   $('wzPlayStatus').textContent = PREPARING_FRAME;
   let sampledCaptions = false;
   let resourcePending = !!assetOptions;
+  const version = WizardSpellbook.THREE_SPELL_RULES_VERSION;
+  const seed = Math.floor(Math.random() * 0x100000000);
+  const bot = { ...def, spells: WizardTrainingBots.spellsForTraining(def, version, seed) };
   liveSpells = spells.map((id) => ({ id }));
   renderSpellLegend(spells);
-  live = WizardRender.createLive($('wzPlayCanvas'), { bot: def, mySpells: spells, myName, botName: def.name, artStyle: BATTLE_VISUALS.artStyle,
+  live = WizardRender.createLive($('wzPlayCanvas'), { version, seed, bot, mySpells: spells, myName, botName: def.name, artStyle: BATTLE_VISUALS.artStyle,
     names: { left: myName, right: def.name },
     appearances: { a: myAppearance, b: { kind: 'preset', preset: 2 } } }, {
     ...BATTLE_VISUALS, assetOptions,
@@ -656,7 +659,7 @@ async function showPublicWizard(id) {
   if (!info.ok) { box.innerHTML = `<div class="muted-center">${esc(info.error || '巫师不存在')}</div>`; return; }
   const b = info.wizard || info.player || info;
   const battles = matches.ok ? matches.battles || [] : [];
-  box.innerHTML = `<div class="wz-public-head"><div class="wz-public-portrait">${wizardAppearanceHtml(appearance, b.name)}${wizardGuardianHtml(spells)}</div><div><h2>${esc(b.name)}</h2><p class="muted">主人 ${esc(b.ownerNickname || '—')} · ${esc(b.rank || '未定级')} · ${b.rp || 0} 分</p><p class="muted">${b.wins || 0} 胜 / ${b.losses || 0} 负 / ${b.draws || 0} 平</p></div><button class="mini" id="wzPublicBack">← 返回天梯榜</button></div><div class="detail-grid"><div class="card"><h3>本命六咒</h3><div class="wz-spells">${spells.ok ? spellChips(spells.spells) : '<span class="muted">暂无公开咒语</span>'}</div><p class="muted">守护兽：${spells.ok ? esc(spells.guardianName) : '—'}</p></div><div class="card"><h3>最近对战</h3><div id="wzPublicMatches">${battles.length ? battles.map(publicBattleHtml).join('') : '<div class="muted-center">还没有正式对战记录。</div>'}</div></div></div>`;
+  box.innerHTML = `<div class="wz-public-head"><div class="wz-public-portrait">${wizardAppearanceHtml(appearance, b.name)}${wizardGuardianHtml(spells)}</div><div><h2>${esc(b.name)}</h2><p class="muted">主人 ${esc(b.ownerNickname || '—')} · ${esc(b.rank || '未定级')} · ${b.rp || 0} 分</p><p class="muted">${b.wins || 0} 胜 / ${b.losses || 0} 负 / ${b.draws || 0} 平</p></div><button class="mini" id="wzPublicBack">← 返回天梯榜</button></div><div class="detail-grid"><div class="card"><h3>本命三咒</h3><div class="wz-spells">${spells.ok ? spellChips(spells.spells) : '<span class="muted">暂无公开咒语</span>'}</div><p class="muted">守护兽：${spells.ok ? esc(spells.guardianName) : '—'}</p></div><div class="card"><h3>最近对战</h3><div id="wzPublicMatches">${battles.length ? battles.map(publicBattleHtml).join('') : '<div class="muted-center">还没有正式对战记录。</div>'}</div></div></div>`;
   $('wzPublicBack').addEventListener('click', () => showWzTab('wzleaderboard'));
   box.querySelectorAll('[data-wz-public-replay]').forEach((btn) => btn.addEventListener('click', () => openReplay(btn.dataset.wzPublicReplay)));
 }
@@ -683,7 +686,7 @@ async function renderWizardList() {
   const p = myPlayer('wizard');
   if (!p) {
     el.innerHTML = `<div class="empty-hero wz-empty-hero"><div class="wz-empty-mark">✦</div><h2>还没有巫师</h2>
-      <p>创建巫师时一次完成昵称与外观选择，系统随后抽定你的六个本命咒。</p>
+      <p>创建巫师时先选昵称和外观，系统会从一级、二级、三级各随机抽一个本命咒。</p>
       <button class="primary" id="wzCreateBtn2">创建我的巫师 →</button></div>`;
     $('wzCreateBtn2').addEventListener('click', openWizardCreate);
     return;

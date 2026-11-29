@@ -1,5 +1,5 @@
 'use strict';
-// 巫师对决烟雾测试（规则 §16.1）：用玩家自己的本命六咒，对 3 名训练对手、左右座位各 1 局，共 6 局。
+// 巫师对决烟雾测试（规则 §16.1）：用玩家自己的本命咒，对 3 名训练对手、左右座位各 1 局，共 6 局。
 // 固定种子（同代码重复提交结果一致）；每局 30 秒短局、每方 5 秒思考；只拦用户自己的
 // error / runtime / illegal，输赢不拦。第 1 步先编译，编译失败 6 局全部记「编译失败」。
 const E = require('./engine');
@@ -23,6 +23,7 @@ function runSmokeTests(code, spells, options = {}) {
   for (let i = 0; i < B.TRAINING.length; i++) {
     const t = B.TRAINING[i];
     const seed = opt.seeds[i % opt.seeds.length];
+    const opponentSpells = B.spellsForTraining(t, opt.version, seed);
     for (const seat of ['a', 'b']) {
       const user = makeBot(code);
       if (!user.bot) {
@@ -31,7 +32,7 @@ function runSmokeTests(code, spells, options = {}) {
       }
       const opp = t.make();
       const bots = seat === 'a' ? { a: user.bot, b: opp } : { a: opp, b: user.bot };
-      const sp = seat === 'a' ? { a: spells, b: t.spells } : { a: t.spells, b: spells };
+      const sp = seat === 'a' ? { a: spells, b: opponentSpells } : { a: opponentSpells, b: spells };
       const r = E.playMatch(bots, seed, {
         spells: sp, leftSeat: 'a', maxTicks: opt.maxTicks, perSideBudgetMs: opt.perSideBudgetMs, version: opt.version,
       });

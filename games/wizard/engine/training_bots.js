@@ -1,12 +1,12 @@
 'use strict';
 // 巫师对决训练对手（规则 §16.2）与通用决斗策略。
 // 与 Agent 脚本完全同一套契约：只读 onTurn(me, opponent, game) 的公开视图，坐标已翻转成「自己在左半场」。
-// makeDuelist() 是「能驾驭任意本命六咒」的通用策略：老练决斗者用它，离线平衡模拟也用它操纵双方。
+// makeDuelist() 是能驾驭任意本命咒组合的通用策略：老练决斗者用它，离线平衡模拟也用它操纵双方。
 // 每场对局都要用 make() / makeDuelist() 新建实例（实例里记着对手上一帧的位置）。
 (function (root, factory) {
-  if (typeof module !== 'undefined' && module.exports) module.exports = factory();
-  else root.WizardTrainingBots = factory();
-})(typeof self !== 'undefined' ? self : this, function () {
+  if (typeof module !== 'undefined' && module.exports) module.exports = factory(require('./spellbook'), require('./engine'));
+  else root.WizardTrainingBots = factory(root.WizardSpellbook, root.WizardEngine);
+})(typeof self !== 'undefined' ? self : this, function (S, E) {
   const WIZ_R = 0.4;
   const CONTROL = ['stun', 'hang', 'petrify', 'dance'];   // 让对手动不了的状态
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -240,5 +240,12 @@
     { id: 'veteran', name: '老练决斗者', spells: ['disarm', 'frost', 'dispel', 'dance', 'shatter', 'shadowblade'], make: () => makeDuelist() },
   ];
 
-  return { TRAINING, makeDuelist, makeApprentice, makeReckless };
+  function spellsForTraining(def, version, seed) {
+    if (version !== S.THREE_SPELL_RULES_VERSION) return def.spells;
+    // 抽签使用独立的随机流，双方互换座位时仍用同一阵容。
+    const random = E.mulberry32((seed ^ 0x0B071E57) >>> 0);
+    return S.drawThreeSpells((count) => Math.floor(random() * count));
+  }
+
+  return { TRAINING, spellsForTraining, makeDuelist, makeApprentice, makeReckless };
 });

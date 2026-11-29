@@ -1762,14 +1762,16 @@
       ctx.textAlign = 'center';
       ctx.fillText(String(left), RAW_W / 2, 16);
     }
-    // 底部两角：各 6 个 16×16 咒语图标，按级别两两分组留缝。
+    // 底部两角按级别分组绘制咒语图标，旧回放每级有两个图标。
     const leftSpells = view.me.spells || [];
     const rightSpells = view.opponent.spells || [];
+    const leftPerLevel = Math.ceil(leftSpells.length / 3);
+    const rightPerLevel = Math.ceil(rightSpells.length / 3);
     for (let i = 0; i < leftSpells.length; i++) {
-      hudIcon(ctx, 8 + i * 18 + Math.floor(i / 2) * 4, RAW_H - 20, leftSpells[i], time, view.me.casting);
+      hudIcon(ctx, 8 + i * 18 + Math.floor(i / leftPerLevel) * 4, RAW_H - 20, leftSpells[i], time, view.me.casting);
     }
     for (let i = 0; i < rightSpells.length; i++) {
-      hudIcon(ctx, RAW_W - 24 - i * 18 - Math.floor(i / 2) * 4, RAW_H - 20, rightSpells[i], time, view.opponent.casting);
+      hudIcon(ctx, RAW_W - 24 - i * 18 - Math.floor(i / rightPerLevel) * 4, RAW_H - 20, rightSpells[i], time, view.opponent.casting);
     }
     // 字幕：left/right 在各自血条下方，center 在画面上方 1/3 处；time < until 时显示。
     for (const c of hud.captions || []) {
@@ -2508,9 +2510,9 @@
     const P = root.WizardPresentation;
     const ctx = canvas.getContext('2d');
     const artStyle = opts?.artStyle || hooks.artStyle;
-    const { bot, mySpells, myName, botName, appearances } = opts || {};
+    const { bot, mySpells, myName, botName, appearances, version, seed = (Math.random() * 1e9) | 0 } = opts || {};
     const input = { dir: null, cast: null };
-    const st = E.initMatchState({ seed: (Math.random() * 1e9) | 0, leftSeat: 'a',
+    const st = E.initMatchState({ version, seed, leftSeat: 'a',
       spells: { a: mySpells, b: bot.spells }, log: false, capturePresentation: true });
     const botBot = bot.make();
     const names = { a: myName || LIVE_NAMES.left, b: botName || LIVE_NAMES.right, left: LIVE_NAMES.left, right: LIVE_NAMES.right };
@@ -2884,11 +2886,11 @@
     const E = root.WizardEngine;
     const D = root.WizardDirector;
     if (!D || typeof D.freshEvents !== 'function') throw new Error('试玩需要先载入导播层 director.js');
-    const { bot, mySpells, myName, botName, appearances } = opts || {};
+    const { bot, mySpells, myName, botName, appearances, version, seed = (Math.random() * 1e9) | 0 } = opts || {};
     const ctx = canvas.getContext('2d');
     const fit = watchCanvas(canvas);
     const input = { dir: null, cast: null };
-    const st = E.initMatchState({ seed: (Math.random() * 1e9) | 0, leftSeat: 'a', spells: { a: mySpells, b: bot.spells }, log: false });
+    const st = E.initMatchState({ version, seed, leftSeat: 'a', spells: { a: mySpells, b: bot.spells }, log: false });
     const botBot = bot.make();
     const clock = D.createClock(null);
     const names = { left: LIVE_NAMES.left, right: LIVE_NAMES.right };

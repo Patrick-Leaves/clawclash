@@ -19,17 +19,6 @@ function fail(message) { throw new Error('回放校验失败：' + message); }
 function finiteInteger(v) { return Number.isInteger(v) && Number.isFinite(v); }
 function finiteNumber(v) { return typeof v === 'number' && Number.isFinite(v); }
 
-function validateSpells(version, spells) {
-  if (!Array.isArray(spells) || spells.length !== 6 || new Set(spells).size !== 6) fail('本命咒格式不正确');
-  const book = S.book(version);
-  const perLevel = { 1: 0, 2: 0, 3: 0 };
-  for (const id of spells) {
-    if (typeof id !== 'string' || !book[id]) fail('本命咒包含未知咒语');
-    perLevel[book[id].level]++;
-  }
-  if (perLevel[1] !== 2 || perLevel[2] !== 2 || perLevel[3] !== 2) fail('本命咒必须每级恰好 2 个');
-}
-
 function validateMove(move) {
   if (move == null) return;
   if (!Array.isArray(move) || move.length !== 2 || !move.every(finiteInteger)) fail('move 格式不正确');
@@ -54,14 +43,16 @@ function validateCast(cast, spells, version) {
 
 function validateReplayRecord(rec) {
   if (!rec || typeof rec !== 'object' || Array.isArray(rec)) fail('回放记录格式不正确');
-  if (!Number.isInteger(rec.version) || ![1, 2].includes(rec.version)) fail('使用了未知的规则版本');
-  const book = S.book(rec.version); // 确认规则版本在咒语库中存在
-  void book;
+  if (!S.isRulesVersion(rec.version)) fail('使用了未知的规则版本');
   if (!Array.isArray(rec.decisionLog)) fail('缺少 decisionLog');
   if (!Array.isArray(rec.rngLog)) fail('缺少 rngLog');
   if (!rec.spells || !Array.isArray(rec.spells.a) || !Array.isArray(rec.spells.b)) fail('缺少本命咒');
-  validateSpells(rec.version, rec.spells.a);
-  validateSpells(rec.version, rec.spells.b);
+  try {
+    S.validateSpells(rec.version, rec.spells.a);
+    S.validateSpells(rec.version, rec.spells.b);
+  } catch (error) {
+    fail(error.message);
+  }
   if (rec.leftSeat !== 'a' && rec.leftSeat !== 'b') fail('leftSeat 不正确');
   const maxTicks = rec.maxTicks === undefined ? MAX_TICKS : rec.maxTicks;
   if (!Number.isInteger(maxTicks) || maxTicks < 1 || maxTicks > MAX_TICKS) fail('maxTicks 超出范围');

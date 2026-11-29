@@ -82,7 +82,7 @@ function pageHarness({ streamed = true } = {}) {
     apiFetch: async (_method, url) => {
       if (url.endsWith('/opponents')) return { ok: true, training: [] };
       if (url.endsWith('/play')) return { ok: true, replay: {}, training: { name: '乙巫师' }, result: 'win', reason: 'ko' };
-      if (url.endsWith('/spells')) return { ok: true, spells: [{ id: 'stun' }] };
+      if (url.endsWith('/spells')) return { ok: true, spells: ['stun', 'shield', 'blast'].map(id => ({ id })) };
       if (url.endsWith('/appearance')) return { ok: true, kind: 'preset', preset: 1 };
       return { ok: false };
     },

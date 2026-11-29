@@ -4,7 +4,7 @@
 // 用法（在仓库根目录）：
 //   node tools/wizard-sim/run.js                          # 3375 组合 × 每组合 200 局 ≈ 67.5 万局
 //   node tools/wizard-sim/run.js --games 2000 --name r1-confirm --only tools/wizard-sim/out/r1-flagged.json
-// 参数：--games 每个组合当「主角」的局数；--seed 总种子；--workers 并行数；--version 规则版本；
+// 参数：--games 每个组合当「主角」的局数；--seed 总种子；--workers 并行数；--version 六咒规则版本；
 //       --only 只跑指定组合（JSON 数组：组合下标）；--name 输出文件名（tools/wizard-sim/out/<name>.json）；
 //       --tune 试验参数覆盖（JSON 文件，格式同 spellbook.derive 的 overrides），用于调平衡时试数值。
 // 双方都由通用决斗策略 makeDuelist() 操纵；对手组合随机抽取；左右座位由每局种子决定。
@@ -106,6 +106,7 @@ function parseArgs(argv) {
 
 async function main() {
   const opt = parseArgs(process.argv);
+  if (opt.version === S.THREE_SPELL_RULES_VERSION) throw new Error('此工具只重跑历史六咒平衡模拟，支持规则版本 1 和 2');
   const combos = T.allCombos(opt.version);
   const spellIds = Object.keys(S.book(opt.version));
   const tune = opt.tune ? JSON.parse(fs.readFileSync(opt.tune, 'utf8')) : null;

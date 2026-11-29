@@ -1,11 +1,12 @@
 'use strict';
 // 巫师对决 · 阶段 2 端到端：真实 server + 临时库，走完
-// 注册 → 建巫师 → 抽本命六咒 → 提交（烟雾用到本命咒，验证平台改动）→ 挑战 → 天梯与公开回放。
+// 注册 → 建巫师 → 抽本命三咒 → 提交（烟雾用到本命咒）→ 挑战 → 天梯与公开回放。
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { DatabaseSync } = require('node:sqlite');
 const { startApp } = require('./helpers/app');
 const { isolateWizardAvatars } = require('./helpers/wizard-appearance-db');
+const { playMatch, replayFrom } = require('../games/wizard/engine/engine');
 
 async function api(base, method, p, { cookie, bearer, body } = {}) {
   const headers = { 'Content-Type': 'application/json' };
@@ -38,7 +39,7 @@ module.exports = function onTurn(me, opponent, game) {
   return { move: null };
 };`;
 
-test('巫师对决：建号 → 本命六咒 → 提交（烟雾用本命咒）→ 挑战 → 天梯与公开回放', { timeout: 240000 }, async (t) => {
+test('巫师对决：建号 → 本命三咒 → 提交 → 训练观战 → 挑战与新旧公开回放', { timeout: 240000 }, async (t) => {
   const srv = await startApp(t);
   const { releaseReservation } = isolateWizardAvatars(t, srv, 2);
   const B = srv.base;
@@ -56,14 +57,48 @@ test('巫师对决：建号 → 本命六咒 → 提交（烟雾用本命咒）�
   const idB = cb.json.wizardId;
   releaseReservation();
 
-  // 本命六咒：公开、每级 2 个、重复读取不变
+  // 本命三咒在建号时保存，公开、每级 1 个、重复读取不变。
+  const initialDb = new DatabaseSync(srv.dbFile);
+  const initialSpells = initialDb.prepare('SELECT spells FROM wizard_spells WHERE player_id=?').get(idA);
+  initialDb.close();
   const sp1 = await api(B, 'GET', `/api/games/wizard/players/${idA}/spells`);
   assert.equal(sp1.status, 200);
-  assert.equal(sp1.json.spells.length, 6);
-  for (const lv of [1, 2, 3]) assert.equal(sp1.json.spells.filter((s) => s.level === lv).length, 2);
+  assert.deepEqual(sp1.json.spells.map((s) => s.level), [1, 2, 3]);
+  assert.ok(initialSpells, '创建成功时已保存抽签结果');
+  assert.deepEqual(JSON.parse(initialSpells.spells), sp1.json.spells.map((s) => s.id));
   assert.ok(sp1.json.guardian && sp1.json.guardianName);
   const sp2 = await api(B, 'GET', `/api/games/wizard/players/${idA}/spells`);
   assert.deepEqual(sp2.json.spells, sp1.json.spells, '本命咒必须永久固定');
+
+  // 模拟升级前已抽签的巫师和使用六咒的公开对局。
+  const legacySpells = ['fireball', 'stun', 'petrify', 'shield', 'guardian', 'blast'];
+  const idle = { onTurn: () => ({}) };
+  const legacy = playMatch({ a: idle, b: idle }, 101, {
+    spells: { a: legacySpells, b: legacySpells }, version: 2, maxTicks: 12, log: true,
+  });
+  const oldDb = new DatabaseSync(srv.dbFile);
+  oldDb.prepare('UPDATE wizard_spells SET spells=?, guardian=?, rules_version=2 WHERE player_id=?')
+    .run(JSON.stringify(legacySpells), 'owl', idB);
+  const oldAssignment = oldDb.prepare('SELECT * FROM wizard_spells WHERE player_id=?').get(idB);
+  oldDb.prepare(`INSERT INTO wizard_matches (
+    match_url_id, challenger_player_id, challenged_player_id, ch_code_version, cd_code_version,
+    ch_code_hash, cd_code_hash, rules_version, winner, reason, ticks, left_seat, ch_hp, cd_hp,
+    ch_spells, cd_spells, end_hash, decision_log, rng_log, meta_json, seed, played_at
+  ) VALUES ('1e6ac10000000001', ?, ?, 1, 1, 'old-a', 'old-b', 2, 'draw', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 101, 1)`)
+    .run(idA, idB, legacy.reason, legacy.ticks, legacy.leftSeat, legacy.hp.a, legacy.hp.b,
+      JSON.stringify(legacySpells), JSON.stringify(legacySpells), legacy.endHash,
+      JSON.stringify(legacy.decisionLog), JSON.stringify(legacy.rngLog), JSON.stringify({ maxTicks: legacy.maxTicks }));
+  oldDb.close();
+
+  const upgraded = await api(B, 'GET', `/api/games/wizard/players/${idB}/spells`);
+  assert.equal(upgraded.status, 200);
+  assert.deepEqual(upgraded.json.spells.map((s) => s.id), ['fireball', 'petrify', 'guardian']);
+  assert.equal(upgraded.json.guardian, 'owl');
+  const oldReplay = await api(B, 'GET', '/api/games/wizard/match/1e6ac10000000001');
+  assert.equal(oldReplay.status, 200, JSON.stringify(oldReplay.json));
+  assert.equal(oldReplay.json.rulesVersion, 2);
+  assert.equal(oldReplay.json.integrityOk, true);
+  assert.deepEqual(oldReplay.json.replay.spells.b, legacySpells);
 
   // 取密钥
   const prompt = await api(B, 'GET', '/api/games/wizard/me/prompt', { cookie: cookieA });
@@ -100,11 +135,12 @@ test('巫师对决：建号 → 本命六咒 → 提交（烟雾用本命咒）�
   assert.equal(bad.json.failures.length, 6);
   assert.ok(bad.json.failures.every((f) => f.reason === 'error'));
 
-  // 关键证明：烟雾测试拿到了这名巫师自己的本命六咒（平台 smokeContext 生效）
+  // 烟雾测试拿到了这名巫师自己的本命三咒，训练对手也只有三咒。
   const ids = sp1.json.spells.map((s) => s.id).sort().join(',');
   const prove = `module.exports = function (me, opponent, game) {
     const got = me.spells.map((s) => s.id).sort().join(',');
     if (got !== ${JSON.stringify(ids)}) throw new Error('smoke spells mismatch: ' + got);
+    if (opponent.spells.map((s) => s.level).join(',') !== '1,2,3') throw new Error('training spells mismatch');
     return { move: null };
   };`;
   const okA = await api(B, 'POST', '/api/games/wizard/agent/code/submit', {
@@ -118,7 +154,9 @@ test('巫师对决：建号 → 本命六咒 → 提交（烟雾用本命咒）�
     bearer: keyA, body: { code: botCode('a'), notes: '实战', submittedBy: 'e2e' },
   })).status, 200);
   assert.equal((await api(B, 'POST', '/api/games/wizard/agent/code/submit', {
-    bearer: keyB, body: { code: botCode('b'), notes: '首版', submittedBy: 'e2e' },
+    bearer: keyB,
+    body: { code: `module.exports = (_, opponent) => ({ move: [0, 1], cast: { spell: 'stun', aim: opponent.pos } });`,
+      notes: '旧脚本尝试施放未保留的昏雷咒', submittedBy: 'e2e' },
   })).status, 200);
 
   // 观战：用已发布脚本在服务器执行池打训练对手，返回可回放的整场记录
@@ -127,6 +165,9 @@ test('巫师对决：建号 → 本命六咒 → 提交（烟雾用本命咒）�
   assert.ok(['win', 'loss', 'draw'].includes(watch.json.result));
   assert.ok(watch.json.replay.decisionLog.length > 0);
   assert.equal(watch.json.replay.leftSeat, 'a');
+  assert.deepEqual(watch.json.replay.spells.a, sp1.json.spells.map((s) => s.id));
+  assert.equal(watch.json.replay.spells.b.length, 3);
+  assert.equal(replayFrom(watch.json.replay).endHash, watch.json.endHash);
   assert.equal((await api(B, 'POST', '/api/games/wizard/play', { body: { training: 'apprentice' } })).status, 401);
   assert.equal((await api(B, 'POST', '/api/games/wizard/play', { cookie: cookieA, body: { training: 'nope' } })).status, 400);
 
@@ -143,7 +184,8 @@ test('巫师对决：建号 → 本命六咒 → 提交（烟雾用本命咒）�
   assert.ok(['challenger', 'challenged', 'draw'].includes(ch.json.result));
   assert.ok(ch.json.ticks > 0 && ch.json.ticks <= 900);
   assert.deepEqual(Object.keys(ch.json.hp).sort(), ['challenged', 'challenger']);
-  assert.equal(ch.json.spells.challenger.length, 6);
+  assert.deepEqual(ch.json.spells.challenger, sp1.json.spells);
+  assert.deepEqual(ch.json.spells.challenged, upgraded.json.spells);
   assert.equal(ch.json.scored, true);
   assert.ok(ch.json.rpChange.challenger && ch.json.rpChange.challenged);
   const locked = await api(B, 'POST', '/api/games/wizard/me/appearance/preset', { cookie: cookieA, body: { preset: 8 } });
@@ -152,11 +194,14 @@ test('巫师对决：建号 → 本命六咒 → 提交（烟雾用本命咒）�
   // 公开回放：白名单字段；不泄露 seed / 代码哈希 / 内部列
   const md = await api(B, 'GET', '/api/games/wizard/match/' + ch.json.matchUrlId);
   assert.equal(md.status, 200);
-  assert.equal(md.json.rulesVersion, 2);
-  assert.equal(md.json.spells.challenger.length, 6);
+  assert.equal(md.json.rulesVersion, 3);
+  assert.deepEqual(md.json.spells.challenger, sp1.json.spells.map((s) => s.id));
+  assert.deepEqual(md.json.spells.challenged, upgraded.json.spells.map((s) => s.id));
   assert.equal(md.json.replayAvailable, true);
   assert.equal(md.json.integrityOk, true, '服务端重算必须与记录一致');
   assert.ok(md.json.replay.decisionLog.length > 0, '回放应带逐帧决定');
+  assert.deepEqual(md.json.replay.decisionLog.find((d) => d[1] === 'b'), [0, 'b', [0, 1000], null],
+    '旧脚本施放未保留的咒语时，回放保留走位但没有施法');
   assert.ok(md.json.replay.rngLog.length > 0, '回放应带引擎随机结果');
   assert.ok(md.json.replay.endHash, '回放应带终局校验码供浏览器复核');
   assert.equal(md.json.appearanceSnapshot, true);
@@ -183,6 +228,7 @@ test('巫师对决：建号 → 本命六咒 → 提交（烟雾用本命咒）�
   assert.match(malformed.json.error, /回放/);
   inspect.prepare('UPDATE wizard_matches SET decision_log=? WHERE match_url_id=?')
     .run(stored.decision_log, ch.json.matchUrlId);
+  assert.deepEqual(inspect.prepare('SELECT * FROM wizard_spells WHERE player_id=?').get(idB), oldAssignment);
   inspect.close();
 
   // 我的战绩 / 侦察对手战绩

@@ -29,3 +29,10 @@ test('指南给出规范接口路径与正确的脚本契约', () => {
   assert.ok(g.includes('自己在左半场') || g.includes('永远在左半场'));
   assert.ok(!g.includes('/api/agent-') && !g.includes('legacy'));
 });
+
+test('指南说明三咒抽取和提交测试安排', () => {
+  assert.match(g, /3 个本命咒/);
+  assert.match(g, /一级、二级、三级各随机抽 1 个/);
+  assert.match(g, /共 6 局/);
+  assert.doesNotMatch(g, /6 个本命咒|会见到每一种/);
+});

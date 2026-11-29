@@ -7,7 +7,7 @@ const { makeBot } = require('./engine/sandbox');
 const { runSmokeTests } = require('./engine/smoke');
 const { buildGuide } = require('./guide');
 const S = require('./engine/spellbook');
-const { TRAINING } = require('./engine/training_bots');
+const { TRAINING, spellsForTraining } = require('./engine/training_bots');
 
 const SCORED_LIMIT = 10; // 反刷分：同一哈希对的计分场数上限（一场 = 一次挑战，即一局）
 
@@ -25,14 +25,14 @@ module.exports = {
   id: 'wizard',
   name: '巫师对决',
   nameEn: 'Wizard Duel',
-  tagline: '18×6 决斗台上自由走位，用永久绑定的本命六咒互相打断、躲闪、对撞。',
+  tagline: '18×6 决斗台上自由走位，用永久绑定的本命三咒互相打断、躲闪、对撞。',
   noun: '巫师',
   keyParam: 'wizard_key',
   idField: 'wizardId',
   wrapKey: 'wizard',
   avatarPrefix: 'w', // 全游戏唯一；已占用 ''(钳王)/'d'(暗战)/'r'(黑白棋)，保留 'p'(囚徒历史)
   scoredLimit: SCORED_LIMIT,
-  rulesVersion: S.LATEST, // 参数表版本：每场对局记录所用的版本，旧回放按当时版本重算
+  rulesVersion: S.THREE_SPELL_RULES_VERSION, // 每场对局记录规则版本，旧回放按当时版本重算
   leaderboardTtlMs: 15000,
   guidePath: '/games/wizard/agent-guide',
   guideMarkdown: buildGuide({ scoredLimit: SCORED_LIMIT }),
@@ -84,8 +84,9 @@ module.exports = {
       if (!def) return { badTraining: true };
       const { bot } = makeBot(t.code);
       if (!bot) return { loadFailed: true };
+      const trainingSpells = spellsForTraining(def, t.version, t.seed);
       const r = playMatch({ a: bot, b: def.make() }, t.seed, {
-        spells: { a: t.spells, b: def.spells }, version: t.version, leftSeat: 'a',
+        spells: { a: t.spells, b: trainingSpells }, version: t.version, leftSeat: 'a',
         maxTicks: 300, perSideBudgetMs: 5000, log: true,
       });
       return pick(r);

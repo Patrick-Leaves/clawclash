@@ -147,17 +147,6 @@
     return v;
   }
 
-  function validateSpells(book, list) {
-    if (!Array.isArray(list) || list.length !== 6 || new Set(list).size !== 6) throw new Error('本命咒必须是 6 个不重复的咒语');
-    const perLevel = { 1: 0, 2: 0, 3: 0 };
-    for (const id of list) {
-      if (!book[id]) throw new Error('未知咒语：' + id);
-      perLevel[book[id].level]++;
-    }
-    if (perLevel[1] !== 2 || perLevel[2] !== 2 || perLevel[3] !== 2) throw new Error('本命咒必须每级恰好 2 个');
-    return list.slice();
-  }
-
   function newWizard(seat, side, pos, spells) {
     return {
       seat, side, x: pos[0], y: pos[1], hp: 100, focus: FOCUS_START,
@@ -185,15 +174,16 @@
         spell: Object.fromEntries(Object.keys(book).map((id) => [id, { cast: 0, release: 0, hit: 0, blocked: 0, intr: 0 }])) },
       log: o.log ? [] : null, replay: o.replay || null, w: {},
     };
-    const spells = { a: validateSpells(book, o.spells && o.spells.a), b: validateSpells(book, o.spells && o.spells.b) };
     const drawn = !(o.leftSeat === 'a' || o.leftSeat === 'b');
     st.seatDrawn = drawn;
     const leftSeat = drawn ? (engineChoice(st, 2) === 0 ? 'a' : 'b') : o.leftSeat;
     st.leftSeat = leftSeat;
     for (const seat of ['a', 'b']) {
+      const spells = o.spells?.[seat];
+      S.validateSpells(version, spells, book);
       const side = seat === leftSeat ? 'left' : 'right';
       const pos = (o.pos && o.pos[seat]) || (side === 'left' ? [3000, 3000] : [15000, 3000]);
-      st.w[seat] = newWizard(seat, side, pos.slice(), spells[seat]);
+      st.w[seat] = newWizard(seat, side, pos.slice(), spells.slice());
     }
     if (o.capturePresentation) {
       const capture = { queue: [], current: null, phase: null, nextEvent: 0, nextCast: 0, nextZone: 0,
@@ -512,9 +502,12 @@
         w.move = w.st.dance > 0 ? DIRS8[engineChoice(st, 8)] : null;
         continue;
       }
-      w.move = norm[s].move;
-      if (st.log) st.log.push([st.tick, s, norm[s].move, norm[s].cast ? [norm[s].cast.spell, norm[s].cast.aim] : null]);
-      if (norm[s].cast) tryCast(st, w, norm[s].cast);
+      const { move, cast } = norm[s];
+      // 旧脚本可能仍尝试使用缩减后未保留的咒，三咒版将它视为未施法。
+      const skipCast = cast && st.version === S.THREE_SPELL_RULES_VERSION && !w.spells.includes(cast.spell);
+      w.move = move;
+      if (st.log) st.log.push([st.tick, s, move, cast && !skipCast ? [cast.spell, cast.aim] : null]);
+      if (cast && !skipCast) tryCast(st, w, cast);
     }
   }
 
@@ -982,7 +975,7 @@
   // 用记录（playMatch 的返回值）+ 决定日志重放，返回与正式对局同构的结果
   function replayFrom(rec) {
     if (ReplayValidate && typeof ReplayValidate.validateReplayRecord === 'function') ReplayValidate.validateReplayRecord(rec);
-    if (!rec || ![1, 2].includes(rec.version)) throw new Error('回放使用了未知的规则版本');
+    if (!rec || !S.isRulesVersion(rec.version)) throw new Error('回放使用了未知的规则版本');
     if (!Array.isArray(rec.decisionLog)) throw new Error('回放缺少 decisionLog');
     if (!Array.isArray(rec.rngLog)) throw new Error('回放缺少 rngLog');
     if (!rec.spells || !Array.isArray(rec.spells.a) || !Array.isArray(rec.spells.b)) throw new Error('回放缺少本命咒');
@@ -1011,6 +1004,7 @@
 
   return {
     MAX_TICKS, DECIDE_EVERY, MOVE_LIMIT_MS, DEFAULT_SIDE_BUDGET_MS,
+    mulberry32,
     initMatchState, step, buildView, finalOutcome, normalizeDecision, playMatch, replayFrom, publicBook, takePresentationStep,
   };
 });

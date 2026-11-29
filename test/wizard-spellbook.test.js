@@ -104,6 +104,21 @@ test('第 1 版保留可查：旧对局按旧参数重放', () => {
   assert.equal(S.book(1).guardian.charges, 3);
 });
 
+test('三咒版沿用第 2 版参数，每级均可从完整六咒池抽出一个', () => {
+  assert.equal(S.THREE_SPELL_RULES_VERSION, 3);
+  assert.deepEqual(S.book(3), S.book(2));
+  const pools = [1, 2, 3].map((level) => S.idsOfLevel(3, level));
+  for (let i = 0; i < 6; i++) {
+    const counts = [];
+    const drawn = S.drawThreeSpells((count) => {
+      counts.push(count);
+      return i;
+    });
+    assert.deepEqual(counts, [6, 6, 6]);
+    assert.deepEqual(drawn, pools.map((pool) => pool[i]));
+  }
+});
+
 test('每个咒语都有自创名；参数表按规则版本号取用，未知版本抛错', () => {
   const b = S.book(1);
   assert.equal(b.stun.name, '昏雷咒');

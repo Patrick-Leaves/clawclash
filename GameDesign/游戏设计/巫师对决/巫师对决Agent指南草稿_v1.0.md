@@ -1,5 +1,7 @@
 # 巫师对决 · Agent 指南草稿 v1.0
 
+> **2026-11-29**：本草稿记录六咒阶段，现行三咒契约见 [规则 v1.2](巫师对决规则_v1.2.md) 和 [游戏内 Agent 指南源码](../../../games/wizard/guide.js)。
+
 > 日期：2026-11-02
 > 作用：上线后 `/games/wizard/agent-guide` 的正文草稿。实施时由 `games/wizard/guide.js` 拼装输出：标「（平台通用段落）」的位置调用 `platform/guide_common.js` 的现成段落，其余照本文。
 > 依据：[规则 v1.1](巫师对决规则_v1.1.md)。规则数值调整时，本草稿与 `guide.js` 必须同步改。

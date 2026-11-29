@@ -57,3 +57,17 @@ test('烟雾测试用的就是传进来的本命六咒', () => {
   const other = ['disarm', 'frost', 'dispel', 'dance', 'hang', 'hellfire'];
   assert.equal(S.runSmokeTests(code, other, FAST).passed, false, '换了本命咒就应失败，证明用的是传入的咒语');
 });
+
+test('第 3 版烟雾测试用双方各三个等级咒，固定种子可复验', () => {
+  const spells = ['stun', 'shield', 'blast'];
+  const code = `module.exports = function (me, opponent) {
+    if (me.spells.map((s) => s.id).join(',') !== 'stun,shield,blast') throw new Error('self');
+    if (opponent.spells.map((s) => s.level).join(',') !== '1,2,3') throw new Error('opponent');
+    return { move: [0, 1] };
+  };`;
+  const options = { ...FAST, version: 3 };
+  const first = S.runSmokeTests(code, spells, options);
+  assert.equal(first.passed, true);
+  assert.equal(first.games.length, 6);
+  assert.deepEqual(first, S.runSmokeTests(code, spells, options));
+});

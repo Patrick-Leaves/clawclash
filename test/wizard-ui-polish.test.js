@@ -86,9 +86,13 @@ test('全站品牌徽标与 favicon 使用同一套对弈徽章视觉', () => {
   assert.doesNotMatch(platform, /薄荷 vs 珊瑚两枚对望三角/);
 });
 
-test('试玩面板静态展示 1 到 6 的咒语映射并提供公开详情面板', () => {
+test('试玩面板静态展示三个咒语和对应按键，并提供公开详情面板', () => {
   const panel = read('games/wizard/public/panel.html');
-  for (const n of [1, 2, 3, 4, 5, 6]) assert.match(panel, new RegExp(`${n}[^\\n]{0,20}咒`));
+  const legend = panel.match(/<div id="wzSpellLegend"[^>]*>([\s\S]*?)<\/div>/)[1];
+  assert.deepEqual([...legend.matchAll(/<b>(\d+)<\/b> · ([^<]+)<\/span>/g)].map(([, key, spell]) => [key, spell]), [
+    ['1', '炎弹咒'], ['2', '护壁咒'], ['3', '爆燃咒'],
+  ]);
+  assert.match(panel, /数字键 1–3/);
   assert.match(panel, /wztab-wzpublic/);
   assert.match(panel, /wzPublicBody/);
 });
@@ -164,7 +168,7 @@ test('巫师详情渲染包含概览、接入、Hero 咒语与版本战绩分栏
   assert.match(body, /wz-hero-spells/);
   assert.doesNotMatch(body, /外观已锁定/, '顶部 Hero 不得显示外观锁定标签');
   assert.doesNotMatch(body, /sp\.guardianName\s*\|\|\s*['"]—['"]/, '顶部 Hero 不得无条件显示守护兽名称');
-  assert.doesNotMatch(body, /wz-appearance-card|wz-spells-card/, '详情页下方不得重复渲染 Hero 已展示的外观和六咒卡片');
+  assert.doesNotMatch(body, /wz-appearance-card|wz-spells-card/, '详情页下方不得重复渲染 Hero 已展示的外观和咒语卡片');
   assert.match(body, /data-wz-detail-tab=["']versions["']/);
   assert.match(body, /data-wz-detail-tab=["']matches["']/);
   assert.match(body, /querySelectorAll\([^)]*data-wz-detail-tab/);

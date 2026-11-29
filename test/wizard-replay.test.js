@@ -52,6 +52,26 @@ test('记录一场对局后重放：胜者、回合、血量、终局校验码�
   assert.equal(rp.leftSeat, rec.leftSeat);
 });
 
+test('第 3 版对局与回放都要求三个类别各一咒，旧版本仍要求六咒', () => {
+  const spells = { a: ['fireball', 'shield', 'blast'], b: ['frost', 'dance', 'shadowblade'] };
+  const rec = E.playMatch({ a: B.makeDuelist(), b: B.makeDuelist() }, 11, {
+    version: 3, spells, log: true, timing: false,
+  });
+  assert.deepEqual(rec.spells, spells);
+  assert.ok(rec.decisionLog.some((item) => item[3]?.[0] === 'fireball'));
+  assert.deepEqual(replayOutcome(E.replayFrom(rec)), replayOutcome(rec));
+  assert.throws(() => validateReplayRecord({ ...rec, version: 2 }), /本命咒/);
+  for (const invalid of [SET_A, ['stun', 'fireball', 'blast'], ['fireball', 'fireball', 'blast'], ['unknown', 'shield', 'blast']]) {
+    const badSpells = { ...spells, a: invalid };
+    assert.throws(() => E.initMatchState({ version: 3, spells: badSpells }), /本命咒|未知咒语/);
+    assert.throws(() => validateReplayRecord({ ...rec, spells: badSpells }), /本命咒|未知咒语/);
+  }
+  const legacy = record();
+  assert.equal(legacy.version, 2);
+  assert.deepEqual(replayOutcome(E.replayFrom(legacy)), replayOutcome(legacy));
+  assert.throws(() => validateReplayRecord({ ...legacy, version: 3 }), /本命咒/);
+});
+
 test('换一个种子记录的对局也能重放一致（左右座位不同）', () => {
   for (const seed of [3, 4, 5, 6]) {
     const rec = record(seed);

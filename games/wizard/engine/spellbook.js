@@ -58,19 +58,57 @@
     hellfire: { level: 3, type: 'area', name: '魔焰', chant: 12, cd: 120, duration: 40, radius: 1500, tickDmg: 5, every: 5, spreadEvery: 10, spreadDist: 500 },
   };
 
-  const VERSIONS = { 1: V1, 2: V2 };
-  for (const book of Object.values(VERSIONS)) for (const [id, s] of Object.entries(book)) s.id = id;
+  // 规则 3 只缩减本命咒数量，沿用第 2 版的咒语参数。
+  const THREE_SPELL_RULES_VERSION = 3;
+  const RULES = {
+    1: { book: V1, spellsPerLevel: 2 },
+    2: { book: V2, spellsPerLevel: 2 },
+    [THREE_SPELL_RULES_VERSION]: { book: V2, spellsPerLevel: 1 },
+  };
+  for (const book of [V1, V2]) for (const [id, s] of Object.entries(book)) s.id = id;
+  // 现行参数表与低层引擎默认值，供已有六咒调用方及离线工具使用。
   const LATEST = 2;
 
+  function rules(version) {
+    if (!Object.hasOwn(RULES, version)) throw new Error('未知的规则版本：' + version);
+    return RULES[version];
+  }
+
+  function isRulesVersion(version) {
+    return Number.isInteger(version) && Object.hasOwn(RULES, version);
+  }
+
   function book(version) {
-    const b = VERSIONS[version];
-    if (!b) throw new Error('未知的规则版本：' + version);
-    return b;
+    return rules(version).book;
   }
 
   // 按级别列出代号（固定顺序，抽取与统计共用）
   function idsOfLevel(version, level) {
-    return Object.keys(book(version)).filter((id) => book(version)[id].level === level);
+    const spells = book(version);
+    return Object.keys(spells).filter((id) => spells[id].level === level);
+  }
+
+  function drawThreeSpells(randomIndex) {
+    return [1, 2, 3].map((level) => {
+      const pool = idsOfLevel(THREE_SPELL_RULES_VERSION, level);
+      return pool[randomIndex(pool.length)];
+    });
+  }
+
+  function validateSpells(version, list, spellbook = book(version)) {
+    const expected = rules(version).spellsPerLevel;
+    const count = expected * 3;
+    if (!Array.isArray(list) || list.length !== count || new Set(list).size !== count) {
+      throw new Error(`本命咒必须是 ${count} 个不重复的咒语`);
+    }
+    const perLevel = [0, 0, 0, 0];
+    for (const id of list) {
+      if (typeof id !== 'string' || !Object.hasOwn(spellbook, id)) throw new Error('本命咒包含未知咒语');
+      perLevel[spellbook[id].level]++;
+    }
+    if (perLevel[1] !== expected || perLevel[2] !== expected || perLevel[3] !== expected) {
+      throw new Error(`本命咒必须每级恰好 ${expected} 个`);
+    }
   }
 
   // 试验参数表：在某一版基础上深度覆盖部分参数（只给离线平衡模拟用；正式对局只用已登记的版本）
@@ -89,5 +127,5 @@
     return out;
   }
 
-  return { LATEST, book, idsOfLevel, derive };
+  return { LATEST, THREE_SPELL_RULES_VERSION, isRulesVersion, book, idsOfLevel, drawThreeSpells, validateSpells, derive };
 });

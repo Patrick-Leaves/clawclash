@@ -1,5 +1,5 @@
 'use strict';
-// 巫师对决 · 服务端适配（仅主进程加载）：统一数据层、本命六咒私有表、对局摘要表、
+// 巫师对决 · 服务端适配（仅主进程加载）：统一数据层、本命咒私有表、对局摘要表、
 // 响应视图、单局挑战执行与游戏专属路由。
 // 注意：本文件含 db 访问，绝不能被 games/registry（runner 子进程也会加载）引用。
 const crypto = require('crypto');
@@ -23,7 +23,7 @@ const GUARDIAN_NAMES = { deer: '鹿', wolf: '狼', fox: '狐', owl: '猫头鹰',
 // ---- 统一数据层：平台通用读写全部来自 gameStore ----
 const coreStore = db.gameStore(manifest.id, {});
 
-// ---- 游戏私有表：本命六咒（每名巫师一行）与对局摘要 ----
+// ---- 游戏私有表：本命咒（每名巫师一行）与对局摘要 ----
 // 必须先建表再 prepare，否则 node:sqlite 在 prepare 阶段报 no such table（SOP 陷阱 #3）。
 db.db.exec(`
 CREATE TABLE IF NOT EXISTS wizard_spells (
@@ -139,29 +139,20 @@ function presetAvatarBuffer(preset) {
   return encodePng(size, size, rgba);
 }
 
-// ---- 本命六咒：首次读取时抽取（并发首读由主键 INSERT OR IGNORE 兜底，只会有一份结果）----
-function pickTwo(level) {
-  const ids = S.idsOfLevel(S.LATEST, level).slice();
-  const out = [];
-  for (let k = 0; k < 2; k++) out.push(ids.splice(crypto.randomInt(ids.length), 1)[0]);
-  return out;
-}
-function drawSpells() {
-  return {
-    spells: [1, 2, 3].flatMap((lv) => pickTwo(lv)),
-    guardian: GUARDIANS[crypto.randomInt(GUARDIANS.length)],
-  };
-}
+// ---- 建号时抽签；旧库中从未抽签的巫师可在首次查询时补抽 ----
 function ensureSpells(playerId) {
   const row = stmtGetSpells.get(playerId);
   if (row) return parseSpellRow(row);
-  const d = drawSpells();
-  stmtInsertSpells.run(playerId, JSON.stringify(d.spells), d.guardian, manifest.rulesVersion, db.now(), 'create');
+  const spells = S.drawThreeSpells(crypto.randomInt);
+  const guardian = GUARDIANS[crypto.randomInt(GUARDIANS.length)];
+  stmtInsertSpells.run(playerId, JSON.stringify(spells), guardian, manifest.rulesVersion, db.now(), 'create');
   return parseSpellRow(stmtGetSpells.get(playerId));
 }
 function parseSpellRow(row) {
-  const ids = JSON.parse(row.spells);
   const book = S.book(row.rules_version || S.LATEST);
+  const saved = JSON.parse(row.spells);
+  // 旧抽签按随机顺序保存每级的两个咒语，首个结果等概率且可重复读取。
+  const ids = saved.length === 6 ? [1, 2, 3].map((level) => saved.find((id) => book[id].level === level)) : saved;
   return {
     spells: ids,
     guardian: row.guardian,
@@ -226,13 +217,13 @@ function buildPrompt(p, key, origin) {
     '你是我的「巫师对决」Agent。请为我的巫师编写并提交战斗脚本。',
     '',
     `【巫师】${p.name}（wizardId: ${p.id}） · 段位：${rankLabel(p.rp)} · 当前版本：v${p.current_version}${p.current_version === 0 ? '（空脚本）' : ''}`,
-    `【本命六咒（永久绑定，不可更换）】${sp.view.map((s) => `${s.level}级 ${s.name}(${s.id})`).join('、')}；守护兽形态：${sp.guardianName}`,
+    `【本命三咒（永久绑定，不可更换）】${sp.view.map((s) => `${s.level}级 ${s.name}(${s.id})`).join('、')}；守护兽形态：${sp.guardianName}`,
     `【巫师密钥】${key}     ← 鉴权用，请勿外泄`,
     `【Agent 指南】${origin}/games/wizard/agent-guide`,
     '',
     '请按以下步骤执行：',
     '1. 先读 Agent 指南：脚本入口是 onTurn(me, opponent, game)；18×6 舞台、脚本坐标已翻转成「自己在左半场」；每 0.3 秒询问一次。',
-    '2. 围绕你的 6 个本命咒写策略（念咒要吟唱、对手看得见、可被打断；光束会对撞角力）。',
+    '2. 从 me.spells 读取你的 3 个本命咒并据此制定策略（一级、二级、三级各 1 个）。',
     '3. 用以下接口提交（系统先用你的本命咒跑 6 局烟雾测试，通过才发布；失败不占版本号）：',
     `   POST ${origin}/api/games/wizard/agent/code/submit`,
     `   Header: Authorization: Bearer ${key}`,
@@ -442,6 +433,7 @@ function extraRoutes({ route, sendJson, rl, rateLimited, clientIp, requireSessio
     try {
       const avatarBuf = presetAvatarBuffer(preset);
       player = store.create(account.id, name, 'preset:1');
+      ensureSpells(player.id);
       const key = store.createApiKey(player.id);
       void key; // 密钥仍通过已有 Prompt 接口读取，不在创建响应中返回
       const filename = saveAvatarFile('w', player.id, { ext: 'png', buf: avatarBuf });
@@ -495,7 +487,7 @@ function extraRoutes({ route, sendJson, rl, rateLimited, clientIp, requireSessio
     if (!AppearancePresets.isPreset(body?.preset)) return sendJson(res, 400, { ok: false, error: '请选择 1–12 中的一套手绘外观' });
     sendJson(res, 200, saveLook(player, body.preset));
   });
-  // 某巫师的本命六咒（公开：侦察对手是本游戏的核心乐趣）
+  // 某巫师的本命三咒（公开，可在挑战前侦察对手）
   route('GET', /^\/api\/games\/wizard\/players\/(\d+)\/spells$/, (req, res, m) => {
     const p = store.getById(+m[1]);
     if (!p) return sendJson(res, 404, { ok: false, error: '巫师不存在' });
@@ -568,7 +560,7 @@ function extraRoutes({ route, sendJson, rl, rateLimited, clientIp, requireSessio
 // 新游戏没有历史 legacy 路径；指南走规范路径 /games/wizard/agent-guide。
 const aliases = {};
 
-// 平台改动：提交/回滚时把本命六咒与规则版本带进烟雾测试（见《技术评估》§三）
+// 提交和回滚时把本命三咒与规则版本带进烟雾测试。
 function smokeContext(player) {
   const sp = ensureSpells(player.id);
   return { spells: sp.spells, version: manifest.rulesVersion };

@@ -24,10 +24,9 @@
       </div>
       <div class="wz-spellbar" id="wzSpellBar"></div>
       <div id="wzSpellLegend" class="wz-spell-legend" aria-label="数字键与咒语对应关系">
-        <span><b>1</b> · 昏雷咒</span><span><b>2</b> · 炎弹咒</span><span><b>3</b> · 护壁咒</span>
-        <span><b>4</b> · 石缚咒</span><span><b>5</b> · 碎裂咒</span><span><b>6</b> · 爆燃咒</span>
+        <span><b>1</b> · 炎弹咒</span><span><b>2</b> · 护壁咒</span><span><b>3</b> · 爆燃咒</span>
       </div>
-      <p class="muted">操作：方向键 / WASD 走动；数字键 1–6 释放对应咒语（朝对手当前位置）。每 0.3 秒受理一次输入。</p>
+      <p class="muted">用方向键或 WASD 走动，按数字键 1–3 朝对手当前位置释放对应咒语。每 0.3 秒受理一次输入。</p>
     </div>
   </div>
 
@@ -99,7 +98,7 @@
         <h3>玩法要点</h3>
         <ul>
           <li>这是 1V1 实时动作对决，不是回合制棋类；每秒推进 10 帧，每 0.3 秒询问一次脚本。</li>
-          <li>每名巫师建号时永久抽定本命六咒：一级、二级、三级各 2 个；对手咒语公开，可先查询再制定策略。</li>
+          <li>每名巫师建号时从一级、二级、三级各随机抽 1 个咒语，永久绑定。对手的咒语公开，可先查询再制定策略。</li>
           <li>舞台为 18×6 格，你的脚本坐标永远在左半场；可以移动和念自己的咒语，吟唱会被看见并可能被打断。</li>
           <li>光束会对撞进入角力；角力时只返回 <code>{ focus: n }</code>，其余时间返回 <code>{ move, cast }</code>。</li>
         </ul>
@@ -111,7 +110,7 @@
         <h3>常用接口</h3>
         <table class="api-table">
           <tr><td><code>GET /api/games/wizard/agent/info</code></td><td>我的巫师信息</td></tr>
-          <tr><td><code>GET /api/games/wizard/players/&lt;id&gt;/spells</code></td><td>查询任意巫师本命六咒</td></tr>
+          <tr><td><code>GET /api/games/wizard/players/&lt;id&gt;/spells</code></td><td>查询任意巫师的本命三咒</td></tr>
           <tr><td><code>POST /api/games/wizard/agent/code/submit</code></td><td>提交脚本并自动烟雾测试</td></tr>
           <tr><td><code>POST /api/games/wizard/agent/challenge</code></td><td>发起正式挑战</td></tr>
           <tr><td><code>GET /api/games/wizard/match/&lt;场次id&gt;</code></td><td>公开回放详情</td></tr>

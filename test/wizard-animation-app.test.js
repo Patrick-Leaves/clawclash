@@ -9,6 +9,8 @@ const { streamedPlayerHarness } = require('./helpers/wizard-streamed-player');
 const Training = require('../games/wizard/engine/training_bots');
 const { makeShowcaseScenario } = require('./helpers/wizard-full-scenarios');
 
+const personalSpells = ['fireball', 'shield', 'blast'].map(id => ({ id }));
+
 // Real page plugin, platform tab switching and players. Only the DOM and HTTP
 // boundary are supplied here, so navigation must release actual image groups.
 function appHarness(options = {}) {
@@ -62,7 +64,7 @@ function appHarness(options = {}) {
   record.appearances = { a: { kind: 'preset', preset: 3 }, b: { kind: 'preset', preset: 4 } };
   sandbox.apiFetch = async (_method, url) => {
     if (url.endsWith('/opponents')) return { ok: true, training: Training.TRAINING };
-    if (url.endsWith('/spells')) return { ok: true, spells: record.spells.a.map(id => ({ id })) };
+    if (url.endsWith('/spells')) return { ok: true, spells: personalSpells };
     if (url.endsWith('/appearance')) return { ok: true, kind: 'preset', preset: 1 };
     if (url.endsWith('/play')) return { ok: true, replay: record, training: { name: '乙巫师' } };
     if (url.includes('/match/')) return { ok: true, replayAvailable: true, replay: record };
@@ -167,7 +169,7 @@ test('真实页面离开后旧试玩和回放接口结果不能重开隐藏播�
     h.setApi((_method, url) => new Promise(resolve => pending.set(url, resolve)));
     const start = h.start();
     h.navigate('wzleaderboard');
-    pending.get('/api/games/wizard/players/1/spells')({ ok: true, spells: h.record.spells.a.map(id => ({ id })) });
+    pending.get('/api/games/wizard/players/1/spells')({ ok: true, spells: personalSpells });
     await new Promise(resolve => setImmediate(resolve));
     pending.get('/api/games/wizard/players/1/appearance')({ ok: true, kind: 'preset', preset: 1 });
     await start;
@@ -190,6 +192,8 @@ test('真实播放器三入口首帧采用高清手绘，公开回放控件和�
     assert.equal(live.quality(), 'high');
     assert.equal(liveAssets.actors.a.manifest.artStyle, 'handpainted');
     assert.equal(liveAssets.actors.b.manifest.artStyle, 'handpainted');
+    assert.deepEqual([...h.node('wzSpellBar').innerHTML.matchAll(/data-wz-spell="([^"]+)"/g)].map(([, id]) => id),
+      personalSpells.map(spell => spell.id));
     const training = await h.watch(); await h.ready(training);
     assert.equal(live.status(), 'destroyed');
     assert.equal(training.quality(), 'high');
