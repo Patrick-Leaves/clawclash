@@ -11,19 +11,26 @@
   const MUSIC_STEP_MS = 520;
   const MUSIC_GAIN = .42;
   const MUSIC_CHORDS = [
-    { pad: [146.83, 174.61, 220.00, 293.66],
-      arp: [293.66, 440.00, 587.33, 440.00, 349.23, 440.00, 587.33, 698.46,
-        587.33, 440.00, 349.23, 293.66, 349.23, 440.00, 523.25, 440.00] },
-    { pad: [116.54, 146.83, 174.61, 233.08],
-      arp: [233.08, 349.23, 466.16, 349.23, 293.66, 349.23, 466.16, 587.33,
-        466.16, 349.23, 293.66, 233.08, 293.66, 349.23, 466.16, 349.23] },
-    { pad: [98.00, 116.54, 146.83, 196.00],
-      arp: [196.00, 293.66, 392.00, 293.66, 233.08, 293.66, 392.00, 466.16,
-        392.00, 293.66, 233.08, 196.00, 233.08, 293.66, 392.00, 293.66] },
-    { pad: [110.00, 138.59, 164.81, 220.00],
-      arp: [220.00, 277.18, 440.00, 554.37, 440.00, 277.18, 220.00, 164.81,
-        220.00, 277.18, 329.63, 440.00, 554.37, 440.00, 277.18, 220.00] },
+    { notes: [146.83, 174.61, 220.00, 293.66],
+      horn: [293.66, 349.23, 440.00, 349.23],
+      celesta: [1174.66, 1318.51, 1760.00] },
+    { notes: [116.54, 146.83, 174.61, 233.08],
+      horn: [233.08, 293.66, 349.23, 293.66],
+      celesta: [932.33, 1174.66, 1396.91] },
+    { notes: [87.31, 130.81, 174.61, 261.63],
+      horn: [261.63, 349.23, 523.25, 349.23],
+      celesta: [1046.50, 1396.91, 2093.00] },
+    { notes: [130.81, 196.00, 261.63, 329.63],
+      horn: [329.63, 392.00, 523.25, 392.00],
+      celesta: [1046.50, 1567.98, 2093.00] },
+    { notes: [98.00, 116.54, 146.83, 196.00],
+      horn: [196.00, 233.08, 293.66, 233.08],
+      celesta: [783.99, 932.33, 1174.66] },
+    { notes: [110.00, 138.59, 164.81, 220.00],
+      horn: [220.00, 277.18, 329.63, 277.18],
+      celesta: [880.00, 1108.73, 1318.51] },
   ];
+  const MUSIC_ARP_PATTERN = [0, 1, 2, 3, 2, 1, 0, 2, 1, 3, 2, 0, 1, 2, 3, 2];
   const tone = (wave, from, to, duration, volume, delay = 0) => ({ wave, from, to, duration, volume, delay });
   const noise = (filter, from, to, duration, volume, delay = 0, q = .7) =>
     ({ filter, from, to, duration, volume, delay, q });
@@ -289,6 +296,8 @@
     let context = null;
     let master = null;
     let musicBus = null;
+    let musicDelay = null;
+    let musicWet = null;
     let noiseBuffer = null;
     let musicTimer = null;
     let musicPlaying = false;
@@ -335,8 +344,12 @@
       context = null;
       disconnect(master);
       disconnect(musicBus);
+      disconnect(musicDelay);
+      disconnect(musicWet);
       master = null;
       musicBus = null;
+      musicDelay = null;
+      musicWet = null;
       noiseBuffer = null;
       try { await previous?.close(); } catch {}
     }
@@ -353,6 +366,13 @@
           musicBus = current.createGain();
           musicBus.gain.value = MUSIC_GAIN;
           musicBus.connect(current.destination);
+          musicDelay = current.createDelay(.5);
+          musicDelay.delayTime.value = .27;
+          musicWet = current.createGain();
+          musicWet.gain.value = .13;
+          musicBus.connect(musicDelay);
+          musicDelay.connect(musicWet);
+          musicWet.connect(current.destination);
         }
         if (current.state !== 'running') await current.resume();
         return context === current && current.state === 'running';
@@ -444,23 +464,48 @@
         const chord = MUSIC_CHORDS[chordIndex];
         const when = context.currentTime + .035;
         if (stepInChord === 0) {
-          scheduleMusic(chord.pad.map((frequency, index) => ({
-            wave: index < 2 ? 'sine' : 'triangle',
-            from: frequency, to: frequency, duration: 8.55, volume: index < 2 ? .055 : .032,
-            delay: index * .025, attack: .72,
-          })), when);
+          const pad = chord.notes.flatMap((frequency, index) => [
+            {
+              wave: index < 2 ? 'triangle' : 'sine',
+              from: frequency, to: frequency, duration: 8.18,
+              volume: index < 2 ? .032 : .026, delay: index * .025, attack: .62,
+            },
+            {
+              wave: 'sine', from: frequency / 2, to: frequency / 2,
+              duration: 8.22, volume: index < 2 ? .014 : .008,
+              delay: .035 + index * .018, attack: .78,
+            },
+          ]);
+          pad.push({
+            filter: 'bandpass', from: 420, to: 1500, duration: 1.8,
+            volume: .018, delay: .12, q: .7,
+          });
+          scheduleMusic(pad, when);
         }
         scheduleMusic([{
-          wave: 'sine', from: chord.arp[stepInChord], to: chord.arp[stepInChord],
-          duration: .44, volume: .036, delay: .01, attack: .018,
+          wave: 'sine',
+          from: chord.notes[MUSIC_ARP_PATTERN[stepInChord]] * 2,
+          to: chord.notes[MUSIC_ARP_PATTERN[stepInChord]] * 2,
+          duration: .46, volume: .037, delay: .01, attack: .018,
         }], when);
         if (stepInChord % 4 === 0) {
+          const horn = chord.horn[stepInChord / 4];
+          scheduleMusic([
+            { wave: 'triangle', from: horn, to: horn, duration: .84, volume: .026, delay: 0, attack: .055 },
+            { wave: 'triangle', from: horn / 2, to: horn / 2, duration: .92, volume: .014, delay: .018, attack: .075 },
+          ], when);
+        }
+        if (stepInChord === 0 || stepInChord === 8) {
+          scheduleMusic([
+            { wave: 'sine', from: 82, to: 42, duration: .42, volume: .026, delay: 0, attack: .012 },
+            { filter: 'lowpass', from: 260, to: 90, duration: .24, volume: .014, delay: .012, q: .55 },
+          ], when);
+        }
+        if (stepInChord === 6 || stepInChord === 14) {
+          const sparkle = chord.celesta[(stepInChord === 6 ? 0 : 1) % chord.celesta.length];
           scheduleMusic([{
-            wave: 'triangle', from: 73.42, to: 55,
-            duration: .70, volume: .022, delay: 0, attack: .03,
-          }, {
-            filter: 'lowpass', from: 260, to: 110,
-            duration: .35, volume: .012, delay: .015, q: .5,
+            wave: 'sine', from: sparkle, to: sparkle * 1.02,
+            duration: .62, volume: .023, delay: .01, attack: .012,
           }], when);
         }
         musicStep = (musicStep + 1) % (MUSIC_CHORDS.length * 16);

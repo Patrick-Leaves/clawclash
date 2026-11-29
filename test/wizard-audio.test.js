@@ -43,6 +43,7 @@ function fakeBrowser() {
     }
     createBuffer(channels, length) { return { getChannelData: () => new Float32Array(length) }; }
     createBiquadFilter() { return { ...node(), type: '', frequency: parameter(), Q: parameter() }; }
+    createDelay() { return { ...node(), delayTime: parameter() }; }
     createOscillator() { return this.createSource({ type: 'sine', frequency: parameter() }); }
     createBufferSource() { return this.createSource({ buffer: null }); }
     createSource(fields) {
@@ -343,4 +344,17 @@ test('background music is clearly audible while its master bus stays below comba
   const [effectBus, musicBus] = contexts[0].gainNodes;
   assert.ok(musicBus.gain.value >= .35, 'BGM master should be high enough to hear comfortably');
   assert.ok(musicBus.gain.value < effectBus.gain.value, 'BGM must remain below combat effects');
+});
+
+test('cinematic fantasy BGM layers strings, horns, harp, celesta, choir and percussion', async () => {
+  const { host, contexts } = fakeBrowser();
+  const audio = WizardAudio.create(host);
+  await audio.startMusic();
+  const sources = contexts[0].sources.filter(source => source.startTime !== undefined);
+  const tones = sources.filter(source => source.type);
+  const lowNoise = sources.filter(source => source.target?.type === 'lowpass');
+  assert.ok(tones.length >= 10, 'the opening phrase needs a full orchestral palette');
+  assert.ok(tones.some(source => source.type === 'triangle'), 'horns and harp need warmer harmonics');
+  assert.ok(tones.some(source => source.type === 'sine'), 'choir and celesta need pure bright layers');
+  assert.ok(lowNoise.length >= 1, 'timpani and air need filtered transients');
 });

@@ -41,7 +41,7 @@
 
 - [x] **Step 1: Add a failing test for user-gesture startup, one-at-a-time looping, independent mute and node cleanup.**
 - [x] **Step 2: Run it and confirm missing music methods fail.**
-- [x] **Step 3: Implement pads, arpeggio, soft pulse, loop timer and music bus.**
+- [x] **Step 3: Implement strings, choir, horns, harp, celesta, percussion, spatial delay, loop timer and music bus.**
 - [x] **Step 4: Run the audio tests and commit.**
 
 ### Task 2: Page controls and lifecycle
