@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Claw Clash 服务器端部署脚本 v1.0
+ * Claw Clash 服务器端部署脚本 v1.3
  *
  * 用法（在服务器上、宝塔终端里执行）:
  *   cd /www/wwwroot/clawclash
@@ -14,6 +14,7 @@
  *
  * 本地演练（不会碰任何线上服务）:
  *   CC_DRY_RUN=1 CC_APP_DIR=<假目录> CC_BACKUP_DIR=<假备份目录> node deploy.js <包.zip>
+ *   CC_SKIP_BACKUP=1：仅本次跳过所有新备份和部署 ZIP 归档；失败不能自动回退。
  *
  * 安全约束:
  * - 本脚本绝不修改 ecosystem.config.js / sixchess.db / public/avatars（它们不在代码包里，也不会被覆盖）。
@@ -146,8 +147,9 @@ function runnerCheckCommand(appDir, user = process.env.CC_RUNNER_USER || 'clawbo
 }
 
 function createDeployment(options = {}) {
-const SCRIPT_VERSION = '1.2';
+const SCRIPT_VERSION = '1.3';
 const DRY = options.dryRun ?? (process.env.CC_DRY_RUN === '1');
+const SKIP_BACKUP = options.skipBackup ?? (process.env.CC_SKIP_BACKUP === '1');
 const APP_DIR = path.resolve(options.appDir || process.env.CC_APP_DIR || __dirname);
 const BACKUP_DIR = path.resolve(options.backupDir || process.env.CC_BACKUP_DIR || '/root/backup');
 const PM2_NAME = 'clawclash';
@@ -178,7 +180,13 @@ function nowText() { return new Date().toLocaleString('zh-CN', { hour12: false }
 function run(cmd, args, opts = {}) {
   // Git for Windows 的 tar 解包不接受 -C 后的反斜杠绝对路径；Linux 原样传递。
   if (process.platform === 'win32') args = args.map(arg => path.win32.isAbsolute(arg) ? arg.replaceAll('\\', '/') : arg);
-  const r = spawnSync(cmd, args, { encoding: 'utf8', timeout: 120000, env: options.commandEnv || process.env, ...opts });
+  // 大量长名称素材会使 ZIP 校验/清单/解压输出超过 Node 默认 1 MiB。
+  const commandOptions = { encoding: 'utf8', timeout: 120000, maxBuffer: 16 * 1024 * 1024, env: options.commandEnv || process.env, ...opts };
+  if (cmd === 'pm2') {
+    commandOptions.env = { ...commandOptions.env };
+    delete commandOptions.env.CC_SKIP_BACKUP;
+  }
+  const r = spawnSync(cmd, args, commandOptions);
   if (r.error) return { ok: false, code: -1, stdout: '', stderr: String(r.error.message || r.error) };
   return { ok: r.status === 0, code: r.status, stdout: r.stdout || '', stderr: r.stderr || '' };
 }
@@ -465,8 +473,9 @@ function writeLastDeploy(result, extra) {
       `时间: ${nowText()}`,
       `代码包: ${path.basename(zipPath)}`,
       `结果: ${result}`,
+      `备份模式: ${SKIP_BACKUP ? '本次免备份，失败不能自动回退' : '完整备份与自动回退'}`,
       extra ? `备注: ${extra}` : '',
-      `回退包: ${rollbackTar}`,
+      `回退包: ${rollbackTar || '本次未生成'}`,
     ].filter(Boolean);
     fs.writeFileSync(path.join(BACKUP_DIR, 'last-deploy.txt'), lines.join('\n') + '\n');
   } catch (e) { log('提示: 写 last-deploy.txt 失败: ' + e.message); }
@@ -474,12 +483,14 @@ function writeLastDeploy(result, extra) {
 
 function summarizeAndArchive(dbBackup, ecoBackup) {
   let archived = '';
-  try {
-    const dest = path.join(BACKUP_DIR, path.basename(zipPath));
-    fs.copyFileSync(zipPath, dest);
-    if (path.resolve(zipPath) !== path.resolve(dest)) fs.unlinkSync(zipPath);
-    archived = dest;
-  } catch (e) { log('提示: 归档代码包失败（不影响运行）: ' + e.message); }
+  if (!SKIP_BACKUP) {
+    try {
+      const dest = path.join(BACKUP_DIR, path.basename(zipPath));
+      fs.copyFileSync(zipPath, dest);
+      if (path.resolve(zipPath) !== path.resolve(dest)) fs.unlinkSync(zipPath);
+      archived = dest;
+    } catch (e) { log('提示: 归档代码包失败（不影响运行）: ' + e.message); }
+  }
 
   writeLastDeploy('成功');
 
@@ -488,11 +499,15 @@ function summarizeAndArchive(dbBackup, ecoBackup) {
   log(`时间: ${nowText()}`);
   log(`数据库备份: ${dbBackup}`);
   log(`密钥备份:   ${ecoBackup}`);
-  log(`回退包:     ${rollbackTar}`);
+  log(`回退包:     ${rollbackTar || '本次免备份，未生成'}`);
   if (archived) log(`代码包已归档: ${archived}`);
   log('');
-  log('如以后需要手动回退，在宝塔终端执行:');
-  log(`  tar -xzf ${rollbackTar} -C ${APP_DIR} && cd ${APP_DIR} && pm2 startOrRestart ecosystem.config.js && pm2 save`);
+  if (rollbackTar) {
+    log('如以后需要手动回退，在宝塔终端执行:');
+    log(`  tar -xzf ${rollbackTar} -C ${APP_DIR} && cd ${APP_DIR} && pm2 startOrRestart ecosystem.config.js && pm2 save`);
+  } else {
+    log('本次免备份：未归档部署 ZIP，不能使用本次回退包自动或手动还原。历史备份未删除。');
+  }
   log('');
   log('请把以上全部输出（含前面各步骤）复制发回给 Claude，以便核对线上状态。');
   log('==========');
@@ -504,12 +519,20 @@ async function main(zipArg = process.argv[2]) {
   log(`Claw Clash 部署脚本 v${SCRIPT_VERSION}    ${nowText()}`);
   log(`应用目录: ${APP_DIR}`);
   log(`备份目录: ${BACKUP_DIR}`);
+  log(`备份模式: ${SKIP_BACKUP ? '本次免备份，失败不能自动回退；历史备份保留' : '完整备份与自动回退'}`);
 
   await preflight(zipArg);
 
-  const dbBackup = backupDatabase();
-  const ecoBackup = backupEcosystem();
-  makeRollbackTar();
+  let dbBackup = '本次免备份，未创建';
+  let ecoBackup = '本次免备份，未创建';
+  if (SKIP_BACKUP) {
+    section('本次免备份');
+    log('跳过数据库、密钥配置和代码回退包备份；成功后不归档部署 ZIP。失败未自动回退，网站可能需要人工恢复。');
+  } else {
+    dbBackup = backupDatabase();
+    ecoBackup = backupEcosystem();
+    makeRollbackTar();
+  }
 
   let failReason = '';
   try {
@@ -538,6 +561,11 @@ async function main(zipArg = process.argv[2]) {
     failReason = String((e && e.message) || e);
     log('\n【部署过程中出现问题】' + failReason);
     if (stopped) {
+      if (SKIP_BACKUP) {
+        log('【部署失败·免备份】未自动回退。网站可能不可用，请保留现场并把全部输出交给 Agent，不要重复部署或自行重启。');
+        writeLastDeploy('失败-免备份未回退', failReason);
+        return { status: 'failed-without-backup', rollbackTar: '' };
+      }
       const ok = await rollback(failReason);
       return { status: ok ? 'rolled-back' : 'rollback-failed', rollbackTar };
     } else {
@@ -552,13 +580,16 @@ return { preflight, main };
 module.exports = { createDeployment, validateRetiredFiles, removeRetiredFiles, checkHealth, normalizedMode, normalizeCodePermissions, runnerCheckCommand };
 if (require.main === module) {
 process.on('SIGINT', () => {
-  console.log('\n\n【已中断】如果此时网站打不开，请把输出发回 Agent，按本次回退包恢复。');
+  console.log(process.env.CC_SKIP_BACKUP === '1'
+    ? '\n\n【已中断·免备份】本次没有回退包，未自动回退。请保留现场并把全部输出交给 Agent。'
+    : '\n\n【已中断】如果此时网站打不开，请把输出发回 Agent，按本次回退包恢复。');
   process.exit(130);
 });
 
 createDeployment().main().then(result => {
   if (result.status === 'rollback-failed') process.exitCode = 3;
   else if (result.status === 'rolled-back') process.exitCode = 1;
+  else if (result.status === 'failed-without-backup') process.exitCode = 4;
 }).catch((e) => {
   console.log('\n【中止】' + e.message);
   console.log('请把以上全部输出复制发回给 Agent；不要改动服务器其他配置。');

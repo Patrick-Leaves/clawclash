@@ -29,6 +29,7 @@ usage() {
   CC_APP_DIR            生产应用目录，默认 /www/wwwroot/clawclash
   CC_BACKUP_DIR         备份目录，默认 /root/backup
   CC_GUIDE_MARKER       传给 deploy.js 的新版本指南标记
+  CC_SKIP_BACKUP=1      仅本次跳过所有新备份和 ZIP 归档；失败不能自动回退
   CC_DRY_RUN=1          交给 deploy.js 的假目录演练模式
 EOF
 }
@@ -182,6 +183,7 @@ case "$DEPLOY_STATUS" in
   0) printf '一键部署完成，退出码 0。\n' ;;
   1) printf '部署失败，deploy.js 已自动回退，退出码 1。\n' >&2 ;;
   3) printf '部署与自动回退均失败，请保留现场并联系 Agent，退出码 3。\n' >&2 ;;
+  4) printf '免备份部署失败，未自动回退，请保留现场并联系 Agent，退出码 4。\n' >&2 ;;
   *) printf '部署中止，退出码 %s。\n' "$DEPLOY_STATUS" >&2 ;;
 esac
 exit "$DEPLOY_STATUS"

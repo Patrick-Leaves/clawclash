@@ -244,3 +244,19 @@ test('真实 deploy.js 在假目录完成完整演练', t => {
   assert.equal(fs.readFileSync(path.join(f.app, 'sixchess.db'), 'utf8'), 'runtime db');
   assert.equal(fs.existsSync(path.join(f.backup, '.deploy-from-gitee.lock')), false);
 });
+
+for (const failure of [false, true]) test('真实一键免备份演练：' + (failure ? '失败退出4且未回退' : '成功且不归档大包'), t => {
+  const f = createFixture(t, { realDeploy: true });
+  f.env.CC_DRY_RUN = '1'; f.env.CC_SKIP_BACKUP = '1';
+  write(f.backup, 'previous.tar.gz', 'historical backup');
+  if (failure) write(f.app, 'games/prisoner/unknown.txt', 'keep unknown');
+  const result = run(f);
+  assert.equal(result.status, failure ? 4 : 0, result.stdout + result.stderr);
+  assert.match(result.stdout, failure ? /【部署失败·免备份】未自动回退/ : /【演练成功】/);
+  if (failure) assert.match(result.stderr, /免备份部署失败，未自动回退/);
+  assert.deepEqual(fs.readdirSync(f.backup).sort(), ['last-deploy.txt', 'previous.tar.gz']);
+  assert.equal(fs.readFileSync(path.join(f.backup, 'previous.tar.gz'), 'utf8'), 'historical backup');
+  assert.equal(fs.readFileSync(path.join(f.app, 'server.js'), 'utf8'), 'server second');
+  assert.equal(fs.readFileSync(path.join(f.app, 'ecosystem.config.js'), 'utf8'), 'runtime secret');
+  assert.equal(fs.readFileSync(path.join(f.app, 'sixchess.db'), 'utf8'), 'runtime db');
+});

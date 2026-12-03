@@ -4,7 +4,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { execFileSync } = require('node:child_process');
+const vm = require('node:vm');
+const { createRequire } = require('node:module');
+const { execFileSync, spawnSync } = require('node:child_process');
 const { startApp } = require('./helpers/app');
 const MODULE = path.resolve(__dirname, '../deploy.js');
 const FILES = ['index.js', 'server.js', 'guide.js', 'engine/engine.js', 'engine/rules.js', 'engine/sandbox.js', 'engine/smoke.js', 'engine/training_bots.js', 'public/app.js', 'public/panel.html'].map(p => 'games/prisoner/' + p);
@@ -30,7 +32,7 @@ function api() {
   const output = execFileSync(process.execPath, ['-e', 'const d=require('+JSON.stringify(MODULE)+');if(typeof d.createDeployment!=="function")process.exit(19)'], { encoding: 'utf8' });
   assert.equal(output, '', '导入部署模块不得运行主流程'); return require(MODULE);
 }
-function fixture(t, extras = {}) {
+function fixture(t, extras = {}, lastFile = '') {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'claw-deploy-retire-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const appDir = path.join(dir, 'app'), backupDir = path.join(dir, 'backup'), pkg = path.join(dir, 'package');
@@ -45,6 +47,7 @@ function fixture(t, extras = {}) {
   for (const [name, value] of Object.entries(extras)) write(pkg, name, value);
   const zipPath = path.join(dir, 'new.zip');
   const files = fs.readdirSync(pkg, { recursive: true }).filter(f => fs.statSync(path.join(pkg, f)).isFile());
+  if (lastFile) { const index = files.findIndex(f => f.replaceAll('\\', '/') === lastFile); assert.ok(index >= 0); files.push(...files.splice(index, 1)); }
   writeZip(zipPath, pkg, files);
   const commandEnv = { ...process.env };
   if (process.platform === 'win32') commandEnv.PATH = 'D:\\Git\\usr\\bin;' + process.env.PATH;
@@ -67,6 +70,93 @@ test('演练实际解压并精确删除，保留库/密钥/头像，删除可重
   assert.equal(fs.existsSync(path.join(f.appDir, 'games/prisoner')), false);
   assert.equal(fs.readFileSync(path.join(f.appDir, 'games/darkchess/server.js'), 'utf8'), 'new-games/darkchess/server.js'); untouched(f);
   assert.doesNotThrow(() => d.removeRetiredFiles(f.appDir, FILES));
+});
+test('超过 1 MiB 的真实 ZIP 清单可完整预检，末尾禁止文件仍拒绝', async t => {
+  const extras = {};
+  for (let i = 0; i < 5300; i++) extras['games/wizard/resources/' + String(i).padStart(5, '0') + '-' + 'a'.repeat(180) + '.png'] = '';
+  const f = fixture(t, extras), d = api();
+  const names = execFileSync('unzip', ['-Z1', f.zipPath.replaceAll('\\', '/')], { env: f.options.commandEnv, maxBuffer: 16 * 1024 * 1024 });
+  assert.ok(names.length > 1024 * 1024, '测试必须超过 Node 默认输出缓冲');
+  await d.createDeployment(f.options).preflight(f.zipPath);
+  oldRestored(f);
+  const bad = fixture(t, { ...extras, 'sixchess.db': 'forbidden' }, 'sixchess.db');
+  const badNames = execFileSync('unzip', ['-Z1', bad.zipPath.replaceAll('\\', '/')], { env: bad.options.commandEnv, maxBuffer: 16 * 1024 * 1024 }).toString();
+  assert.ok(badNames.lastIndexOf('sixchess.db') > 1024 * 1024, '禁止项必须位于清单 1 MiB 之后');
+  assert.equal(badNames.trimEnd().split(/\r?\n/).at(-1), 'sixchess.db');
+  await assert.rejects(d.createDeployment(bad.options).preflight(bad.zipPath), /意外包含 sixchess.db/);
+  oldRestored(bad);
+});
+test('显式免备份演练不生成回退包，历史备份与受保护文件不变', async t => {
+  const d = api(), f = fixture(t);
+  const previous = path.join(f.backupDir, 'previous.tar.gz'); fs.writeFileSync(previous, 'historical backup');
+  const result = await d.createDeployment({ ...f.options, skipBackup: true }).main(f.zipPath);
+  assert.equal(result.status, 'applied', f.logs.join('\n'));
+  assert.equal(result.rollbackTar, '');
+  assert.deepEqual(fs.readdirSync(f.backupDir).sort(), ['last-deploy.txt', 'previous.tar.gz']);
+  assert.equal(fs.readFileSync(previous, 'utf8'), 'historical backup');
+  assert.match(f.logs.join('\n'), /免备份/);
+  untouched(f);
+});
+for (const kind of ['third-delete', 'health', 'runner']) test('免备份的 ' + kind + ' 故障明确报告未回退', async t => {
+  const d = api(), f = fixture(t); let oldHealthCalls = 0, deletes = 0;
+  fs.writeFileSync(path.join(f.backupDir, 'previous.tar.gz'), 'historical backup');
+  const result = await d.createDeployment({ ...f.options, skipBackup: true,
+    healthCheck: async requireNew => { if (!requireNew) oldHealthCalls++; return { ok: kind !== 'health', detail: '注入失败' }; },
+    runnerCheck: async () => ({ ok: kind !== 'runner', detail: '注入失败' }),
+    onCheckpoint(name) { if (kind === 'third-delete' && name === 'before-retired-delete' && ++deletes === 3) throw new Error('注入清理失败'); },
+  }).main(f.zipPath);
+  assert.equal(result.status, 'failed-without-backup', f.logs.join('\n'));
+  assert.equal(result.rollbackTar, '');
+  assert.equal(oldHealthCalls, 0, '不能执行旧版回退体检');
+  assert.equal(fs.readFileSync(path.join(f.appDir, 'server.js'), 'utf8'), 'new-server.js');
+  assert.equal(fs.readFileSync(path.join(f.backupDir, 'previous.tar.gz'), 'utf8'), 'historical backup');
+  assert.deepEqual(fs.readdirSync(f.backupDir).sort(), ['last-deploy.txt', 'previous.tar.gz']);
+  assert.match(f.logs.join('\n'), /未自动回退/);
+  assert.doesNotMatch(f.logs.join('\n'), /【回退成功】|tar -xzf/);
+  untouched(f);
+});
+test('CLI 的 CC_SKIP_BACKUP=1 在真实假目录演练中生效', t => {
+  const f = fixture(t);
+  const result = spawnSync(process.execPath, [MODULE, f.zipPath], { encoding: 'utf8', env: {
+    ...f.options.commandEnv, CC_DRY_RUN: '1', CC_APP_DIR: f.appDir, CC_BACKUP_DIR: f.backupDir, CC_SKIP_BACKUP: '1',
+  } });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.deepEqual(fs.readdirSync(f.backupDir), ['last-deploy.txt']);
+  assert.match(result.stdout, /免备份/);
+  untouched(f);
+});
+test('免备份生产分支不归档 ZIP，且 PM2 更新和保存不携带单次开关', async t => {
+  const f = fixture(t), calls = [], localRequire = createRequire(MODULE), isolatedModule = { exports: {} };
+  const commandEnv = { ...f.options.commandEnv, CC_SKIP_BACKUP: '1' };
+  // 仅模拟 Linux/PM2；ZIP 预检、解压、权限和收尾仍处理真实的独立临时目录。
+  const context = { module: isolatedModule, exports: isolatedModule.exports, __dirname: path.dirname(MODULE),
+    process: { ...process, platform: 'linux', getuid: () => 0, env: commandEnv }, console, Buffer, setTimeout, clearTimeout, AbortController,
+    fetch: async () => ({ status: 200, text: async () => '各有约 10 秒' }),
+    require(id) {
+      if (id !== 'node:child_process') return localRequire(id);
+      return { ...localRequire(id), spawnSync(cmd, args, options) {
+        if (cmd === 'pm2') {
+          calls.push({ args: [...args], env: { ...options.env } });
+          return { status: 0, stdout: args[0] === 'jlist' ? JSON.stringify([{ name: 'clawclash', pm2_env: { status: 'online' } }]) : '', stderr: '' };
+        }
+        const paths = process.platform === 'win32' ? args.map(arg => path.win32.isAbsolute(arg) ? arg.replaceAll('\\', '/') : arg) : args;
+        return spawnSync(cmd, paths, options);
+      } };
+    },
+  };
+  vm.runInNewContext(fs.readFileSync(MODULE, 'utf8'), context, { filename: MODULE });
+  const result = await isolatedModule.exports.createDeployment({ ...f.options, dryRun: false, commandEnv,
+    healthCheck: async () => ({ ok: true, detail: '模拟 HTTP 正常' }), runnerCheck: async () => ({ ok: true, detail: '模拟执行池正常' }),
+  }).main(f.zipPath);
+  assert.equal(result.status, 'applied', f.logs.join('\n'));
+  assert.ok(calls.some(call => call.args[0] === 'startOrRestart' && call.args.includes('--update-env')));
+  assert.ok(calls.some(call => call.args[0] === 'save'));
+  assert.ok(calls.every(call => !Object.hasOwn(call.env, 'CC_SKIP_BACKUP')), '不能把单次开关交给 PM2 持久保存');
+  assert.equal(commandEnv.CC_SKIP_BACKUP, '1', '不改写部署命令自己的环境');
+  assert.deepEqual(fs.readdirSync(f.backupDir), ['last-deploy.txt']);
+  assert.ok(fs.existsSync(f.zipPath), '源临时包由 Gitee 包装脚本清理，收尾不复制或删除它');
+  assert.doesNotMatch(f.logs.join('\n'), /tar -xzf/);
+  untouched(f);
 });
 for (const kind of ['third-delete', 'health']) test('真实 tar 回退：' + kind, async t => {
   const d = api(), f = fixture(t); let deletes = 0;
