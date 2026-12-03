@@ -847,15 +847,17 @@ test('左右咒语从上到下保留顺序，并在对应图标上显示冷却�
     { id: 'shadowblade', level: 3, cooldown: 6.1 },
   ], casting: { spell: 'shadowblade', releaseIn: 1 } }, undefined, {}, { hud: {} });
   const { left, right } = checkSpellColumns(icons, 3);
+  for (const icon of [...left, ...right]) {
+    assert.equal(icon.width, 24, '所有咒语使用相同的 24×24 方框');
+    assert.equal(icon.height, 24);
+    const clip = h.calls.findIndex(([method, x, y, width, height]) =>
+      method === 'rect' && x === icon.x + 2 && y === icon.y + 2 && width === 20 && height === 20);
+    assert.ok(clip >= 0 && h.calls[clip + 1][0] === 'clip', '咒语画面限制在方框的内边距以内');
+  }
   const cooldown = ({ x, y, width, height }) => h.calls.find(([method, , textX, textY]) =>
     method === 'fillText' && textX === x + width / 2 && textY > y && textY < y + height)?.[1];
   assert.deepEqual(left.map(cooldown), ['2', '3', '4']);
   assert.deepEqual(right.map(cooldown), ['5', '6', '7']);
-  const shield = left[1];
-  const shieldGlyph = h.calls.find(([method, x, y]) =>
-    method === 'ellipse' && x === shield.x + shield.width / 2 && y === shield.y + shield.height / 2);
-  assert.ok(shieldGlyph && shieldGlyph[3] * 2 < shield.width && shieldGlyph[4] * 2 < shield.height,
-    '护壁图形完整留在自己的图标内');
   for (const icon of [...left, ...right]) {
     const highlighted = highlights.some(([x, y, width]) => x === icon.x && y === icon.y && width === icon.width);
     assert.equal(highlighted, icon === left[1] || icon === right[2]);
