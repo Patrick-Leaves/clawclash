@@ -58,7 +58,10 @@ test('巫师页面提供 favicon、专属首页海报和内嵌指南', () => {
   const panel = read('games/wizard/public/panel.html');
   assert.match(home, /favicon\.svg/);
   assert.match(game, /favicon\.svg/);
-  assert.match(platform, /posterWizardSvg/);
+  const poster = extractBlock(platform, 'function gamePoster(');
+  assert.match(poster, /game\.id === 'wizard'\) return `<img [^>]*src="\/wizard-duel-poster\.webp"[^>]*alt=""[^>]*loading="lazy"/);
+  const posterFile = fs.readFileSync(path.join(root, 'public/wizard-duel-poster.webp'));
+  assert.equal(posterFile.toString('ascii', 8, 12), 'WEBP');
   assert.match(panel, /guide-content/);
   assert.match(panel, /Markdown/);
 });
