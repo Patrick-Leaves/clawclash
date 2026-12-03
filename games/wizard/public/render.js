@@ -2357,22 +2357,24 @@
         hooks.onFrame?.(sample);
         if (destroyed) return;
         hooks.onTick?.(tickInfo(sample, events, seeking));
-        if (!advancing || destroyed) return;
-        if (!seeking && advancesMedia && events.length && (playback.playing() || current.phase === 'ended')) {
-          hooks.onPlaybackEvents?.(events);
+        if (destroyed) return;
+        if (advancing) {
+          if (!seeking && advancesMedia && events.length && (playback.playing() || current.phase === 'ended')) {
+            hooks.onPlaybackEvents?.(events);
+          }
+          if (advancesMedia && speed === appliedSpeed) warmNextFrame(position);
+          const outcomeMediaMs = outcomeEventId == null ? null : playback.eventMediaMs(outcomeEventId);
+          const outcomeReady = outcomeMediaMs == null ? position.sceneMs >= track.endTick() * 100 : position.mediaMs >= outcomeMediaMs;
+          if (!outcomeSent && track.outcome() && outcomeReady) {
+            outcomeSent = true;
+            hooks.onOutcome?.({ over: track.outcome(), view: sample.view, display: sample.display, names: sample.names });
+          }
+          if (current.phase === 'ended' && !ended && !destroyed) {
+            ended = true;
+            hooks.onEnd?.({ over: track.outcome(), integrityOk: preparedIntegrity ?? replayIntegrity(), display: sample.display, names: sample.names });
+          }
         }
-        if (advancesMedia && speed === appliedSpeed) warmNextFrame(position);
-        const outcomeMediaMs = outcomeEventId == null ? null : playback.eventMediaMs(outcomeEventId);
-        const outcomeReady = outcomeMediaMs == null ? position.sceneMs >= track.endTick() * 100 : position.mediaMs >= outcomeMediaMs;
-        if (!outcomeSent && track.outcome() && outcomeReady) {
-          outcomeSent = true;
-          hooks.onOutcome?.({ over: track.outcome(), view: sample.view, display: sample.display, names: sample.names });
-        }
-        if (current.phase === 'ended' && !ended && !destroyed) {
-          ended = true;
-          hooks.onEnd?.({ over: track.outcome(), integrityOk: preparedIntegrity ?? replayIntegrity(), display: sample.display, names: sample.names });
-        }
-        if (!destroyed && battlePreparation && selection.primeWindow && speed !== appliedSpeed && !windowWork) {
+        if (!destroyed && battlePreparation && selection?.primeWindow && speed !== appliedSpeed && !windowWork) {
           prepareReplayWindow(false);
         }
       };

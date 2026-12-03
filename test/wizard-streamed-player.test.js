@@ -17,6 +17,18 @@ function fixture(t, options) {
   return { h, keep(player) { players.push(player); return player; } };
 }
 
+function stubBattlePreparation(h) {
+  const assets = h.sandbox.WizardAssets;
+  h.sandbox.WizardAssets = {
+    ...assets,
+    async prepare(request, options) {
+      const selection = await assets.prepare(request, { ...options, battleReady: false });
+      selection.prepareBattle = selection.primeBattle = selection.primeWindow = async () => {};
+      return selection;
+    },
+  };
+}
+
 for (const mode of ['live', 'replay']) {
   test(`prepared ${mode} waits for the sealed battle and drawable opening before reporting readiness`, async t => {
     const { h, keep } = fixture(t, { staged: true });
@@ -155,15 +167,7 @@ test('prepared replay waits for the latest local window after a seek or speed ch
 test('paused speed changes leave the committed replay event cursor intact', async t => {
   const { h, keep } = fixture(t, { staged: true });
   const ticks = [];
-  const assets = h.sandbox.WizardAssets;
-  h.sandbox.WizardAssets = {
-    ...assets,
-    async prepare(request, options) {
-      const selection = await assets.prepare(request, { ...options, battleReady: false });
-      selection.prepareBattle = selection.primeBattle = selection.primeWindow = async () => {};
-      return selection;
-    },
-  };
+  stubBattlePreparation(h);
   const player = keep(h.replay({ battlePreparation: true, onTick: info => ticks.push(info) }));
   await h.until(() => player._debug().resource.ready);
   const first = ticks.length;
@@ -171,6 +175,29 @@ test('paused speed changes leave the committed replay event cursor intact', asyn
   await h.until(() => ticks.length > first);
   assert.equal(ticks.at(-1).seeking, false);
   assert.equal(player.playing(), false);
+});
+
+test('a paused seek applies a deferred speed when the target draws', async t => {
+  const { h, keep } = fixture(t, { staged: true });
+  stubBattlePreparation(h);
+  const player = keep(h.replay({ battlePreparation: true, initialPlayback: { speed: 1 } }));
+  await h.until(() => player._debug().resource.ready);
+  const selection = h.selection(), blocked = Promise.withResolvers();
+  const acquire = selection.acquireReady, prepare = selection.prepareFrame;
+  let blocking = true;
+  selection.acquireReady = (frame, options) => blocking && frame.position.mediaMs === 100 ? null : acquire(frame, options);
+  selection.prepareFrame = async (frame, options) => {
+    if (blocking && frame.position.mediaMs === 100) await blocked.promise;
+    return prepare(frame, options);
+  };
+  player.seekTime(100);
+  await h.until(() => player._debug().resource.pending);
+  player.setSpeed(2);
+  blocking = false;
+  blocked.resolve();
+  await h.until(() => player.time() === 100);
+  assert.equal(player.playing(), false);
+  assert.equal(player.playbackSnapshot().speed, 2);
 });
 
 test('prepared replay downloads artwork for recorded actions and excludes unused loadout spells', async t => {
@@ -198,15 +225,7 @@ test('prepared replay downloads artwork for recorded actions and excludes unused
 
 test('a change of speed lets the pending replay frame deliver its sound event once', async t => {
   const { h, keep } = fixture(t, { staged: true });
-  const assets = h.sandbox.WizardAssets;
-  h.sandbox.WizardAssets = {
-    ...assets,
-    async prepare(request, options) {
-      const selection = await assets.prepare(request, { ...options, battleReady: false });
-      selection.prepareBattle = selection.primeBattle = selection.primeWindow = async () => {};
-      return selection;
-    },
-  };
+  stubBattlePreparation(h);
   const payload = Engine.playMatch({
     a: { onTurn: (_me, _opponent, game) => game.tick === 0 ? { cast: { spell: 'fireball', aim: [10, 1] } } : {} },
     b: { onTurn: () => ({}) },
