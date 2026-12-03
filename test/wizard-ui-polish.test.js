@@ -89,13 +89,12 @@ test('全站品牌徽标与 favicon 使用同一套对弈徽章视觉', () => {
   assert.doesNotMatch(platform, /薄荷 vs 珊瑚两枚对望三角/);
 });
 
-test('试玩面板静态展示三个咒语和对应按键，并提供公开详情面板', () => {
+test('试玩面板只保留一处咒语卡片与按键提示，并提供公开详情面板', () => {
   const panel = read('games/wizard/public/panel.html');
-  const legend = panel.match(/<div id="wzSpellLegend"[^>]*>([\s\S]*?)<\/div>/)[1];
-  assert.deepEqual([...legend.matchAll(/<b>(\d+)<\/b> · ([^<]+)<\/span>/g)].map(([, key, spell]) => [key, spell]), [
-    ['1', '炎弹咒'], ['2', '护壁咒'], ['3', '爆燃咒'],
-  ]);
-  assert.match(panel, /数字键 1–3/);
+  assert.equal((panel.match(/id="wzSpellBar"/g) || []).length, 1);
+  assert.doesNotMatch(panel, /wzSpellLegend|数字键|WASD/);
+  assert.match(panel, /方向键移动/);
+  assert.match(panel, /Q、W、E 施法/);
   assert.match(panel, /wztab-wzpublic/);
   assert.match(panel, /wzPublicBody/);
 });

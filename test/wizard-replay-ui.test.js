@@ -91,6 +91,24 @@ test('面板提供剧场、全屏、逐帧、智能变速、标记层与可折�
   assert.doesNotMatch(panel, /width="480"/, '旧 480×300 画布尺寸必须移除');
 });
 
+test('两个剧场的底部控制栏留在全屏容器内，回放时间轴占独立一行', () => {
+  const panel = read('games/wizard/public/panel.html');
+  const stages = [...panel.matchAll(/<div class="wz-stage-wrap">([\s\S]*?)\n      <\/div>/g)].map(match => match[1]);
+  assert.equal(stages.length, 2);
+  for (const [stage, canvas, expected] of [
+    [stages[0], 'wzPlayCanvas', ['wzSpellBar', 'wzPlayFull']],
+    [stages[1], 'wzReplayCanvas', ['wzRpFull', 'wzRpPlay', 'wzRpStep', 'wzRpProgress', 'wzRpMarks', 'wzRpTime', 'data-wz-speed']],
+  ]) {
+    const [picture, footer] = stage.split('class="wz-player-bar');
+    assert.match(picture, new RegExp(`class="wz-picture"[\\s\\S]*id="${canvas}"`));
+    for (const control of ['data-wz-music', 'data-wz-audio', ...expected]) {
+      assert.ok(footer?.includes(control), `${control} 必须在同一个全屏容器的画面底部`);
+      assert.ok(!picture.includes(control), `${control} 不应覆盖画面`);
+    }
+  }
+  assert.ok(stages[1].indexOf('class="wz-timeline"') < stages[1].indexOf('class="wz-replay-tools"'));
+});
+
 test('试玩与回放使用手绘画布并可读出资源状态', () => {
   const panel = read('games/wizard/public/panel.html');
   assert.equal((panel.match(/class="wz-canvas wz-handpainted"/g) || []).length, 2);
@@ -102,7 +120,7 @@ test('试玩与回放使用手绘画布并可读出资源状态', () => {
 test('试玩与回放都有舞台中央可访问进度和重试入口', () => {
   const panel = read('games/wizard/public/panel.html');
   for (const [prefix, canvas] of [['Play', 'Play'], ['Rp', 'Replay']]) {
-    const stage = panel.split(`id="wz${canvas}Canvas"`)[1].split('class="wz-stage-actions"')[0];
+    const stage = panel.split(`id="wz${canvas}Canvas"`)[1].split('class="wz-player-bar')[0];
     assert.match(stage, new RegExp(`id="wz${prefix}Prepare"[^>]*class="wz-prepare"[^>]*hidden`));
     assert.match(stage, new RegExp(`id="wz${prefix}PrepareText"[^>]*role="status"`));
     assert.match(stage, new RegExp(`<progress id="wz${prefix}PrepareProgress"[^>]*aria-labelledby="wz${prefix}PrepareText"`));
@@ -132,15 +150,17 @@ test('样式去掉 480 限制、16:9 高清画布、全屏与四种标记形状'
   assert.doesNotMatch(wz, /blur\(/, '剧场样式不模糊画面');
 });
 
-test('剧场文字在浅色页面用深色，选中速度与窄屏字幕保持可读', () => {
+test('播放器控制栏、浅色页面日志、窄屏字幕使用对应的文字颜色', () => {
   const css = read('public/style.css');
   const darkText = /color:\s*var\(--(?:ink|muted)\b/;
   // 浅色页面背景上的文字：不能再用深色底的浅色文字。
-  for (const selector of ['.wz-time', '.wz-eventlog-wrap summary', '.wz-eventlog']) {
+  for (const selector of ['.wz-eventlog-wrap summary', '.wz-eventlog']) {
     const rule = extractRule(css, selector);
     assert.doesNotMatch(rule, /#d8e2f0|#a8ecff/i, `${selector} 不得再用深色底上的浅色文字`);
     assert.match(rule, darkText, `${selector} 要用平台的深色文字变量`);
   }
+  assert.match(extractRule(css, '.wz-player-bar'), /background:\s*#151b2e/i);
+  assert.match(extractRule(css, '.wz-time'), /color:\s*#d5e1f7/i);
   // 窄屏唯一的字幕通道：深色药丸 + 浅色字。
   const caption = extractRule(css, '.wz-caption');
   assert.doesNotMatch(caption, /#d8e2f0|#a8ecff/i, '.wz-caption 不得再用浅色文字');
@@ -148,7 +168,7 @@ test('剧场文字在浅色页面用深色，选中速度与窄屏字幕保持�
   assert.match(caption, /color:\s*#e6fbff/i, '深色底上要用浅色字');
   assert.match(caption, /padding:/, '字幕行要有内边距');
   assert.match(caption, /border-radius:/, '字幕行要做成药丸');
-  // 默认选中项「智能」必须在浅色页面上看得清。
+  // 默认选中的「智能」与未选速度使用不同的背景。
   const active = extractRule(css, '.wz-speed.active');
   assert.doesNotMatch(active, /#d8e2f0|#a8ecff/i, '.wz-speed.active 不得再用浅色高亮');
   assert.match(active, /background:\s*#2e7dff/i);
@@ -171,7 +191,7 @@ test('全屏小画布仍显示 DOM HUD 叠加条，只有启用画内 HUD 时才
   // 宽画布已有画内 HUD 时，DOM HUD 仍应隐藏，避免重复显示。
   assert.match(
     css,
-    /\.wz-stage-wrap:fullscreen\.wz-hud-in-canvas \.wz-hud,\s*\.wz-stage-wrap\.wz-pseudo-full\.wz-hud-in-canvas \.wz-hud\s*\{\s*display:\s*none\s*;?\s*\}/,
+    /\.wz-stage-wrap:fullscreen \.wz-hud-in-canvas \.wz-hud,\s*\.wz-stage-wrap\.wz-pseudo-full \.wz-hud-in-canvas \.wz-hud\s*\{\s*display:\s*none\s*;?\s*\}/,
     '启用画内 HUD 时必须隐藏 DOM HUD'
   );
 });
@@ -185,7 +205,8 @@ test('窄屏媒体块保证控件换行且不横向滚动', () => {
   assert.match(narrow, /@media \(max-width: 620px\)/);
   assert.match(narrow, /min-width:\s*0/);
   assert.match(narrow, /overflow-wrap:\s*anywhere/);
-  assert.match(narrow, /flex:\s*1 1 100%/, '时间轴要独占一行，避免与按钮挤在同一行撑出横向滚动');
+  assert.match(extractRule(css, '.wz-replay-controls'), /display:\s*grid/);
+  assert.match(css, /\.wz-practice-controls,\s*\.wz-replay-tools\s*\{[^}]*flex-wrap:\s*wrap/, '按钮可换行，时间轴独占一行');
 });
 
 test('回放用去重事件、时间轴标记与智能/逐帧/全屏控件', () => {
@@ -221,5 +242,6 @@ test('伪全屏可用 Esc 退出，且只在伪全屏生效', () => {
   // 复用已有的 document keydown 监听（harness 只保留一个监听器），Escape 在试玩输入判断之前短路。
   const keydown = extractBlock(app, "document.addEventListener('keydown'");
   assert.match(keydown, /exitPseudoFullOnEscape\(e\)\) return;/, 'keydown 必须先尝试处理伪全屏 Esc');
-  assert.ok(keydown.indexOf('exitPseudoFullOnEscape') < keydown.indexOf('if (!live) return;'), 'Esc 处理要先于试玩输入逻辑');
+  const practicePanel = keydown.indexOf("$('wztab-wzplay')");
+  assert.ok(practicePanel >= 0 && keydown.indexOf('exitPseudoFullOnEscape') < practicePanel, 'Esc 处理要覆盖试玩和回放面板');
 });

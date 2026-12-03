@@ -105,7 +105,7 @@ async function main() {
     assert.equal(await buttons.first().getAttribute('aria-pressed'), 'true');
     const beforeCast = await page.evaluate(() => ({ ...globalThis.__wizardAudioProbe }));
     await page.locator('#wzPlayCanvas').focus();
-    await page.keyboard.press('Digit1');
+    await page.keyboard.press('q');
     await page.waitForFunction(before => globalThis.__wizardAudioProbe.starts > before.starts, beforeCast,
       { timeout: 5000 });
     const matchAudio = await page.evaluate(() => ({

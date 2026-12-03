@@ -83,6 +83,11 @@ function pageHarness({ streamed = true, audio } = {}) {
       querySelectorAll(selector) {
         if (selector === '[data-wz-audio]') return [node('liveSound'), node('replaySound')];
         if (selector === '[data-wz-music]') return [node('liveMusic'), node('replayMusic')];
+        if (selector === '[data-wz-speed]') return ['smart', '1', '2'].map(speed => {
+          const button = node('wzSpeed-' + speed);
+          button.dataset.wzSpeed = speed;
+          return button;
+        });
         return [];
       },
       querySelector() { return null; } },
@@ -127,8 +132,8 @@ function pageHarness({ streamed = true, audio } = {}) {
     openPublicReplay(id) { return context.openReplayForTest(id); },
     setApi(fetch) { context.apiFetch = fetch; },
     showTab(name) { context.testShowTab(name); },
-    key(type, key, repeat = false) {
-      documentEvents.get(type)?.({ key, repeat, target: { tagName: 'CANVAS' }, preventDefault() {} });
+    key(type, key, options = {}) {
+      documentEvents.get(type)?.({ key, target: { tagName: 'CANVAS' }, preventDefault() {}, ...options });
     },
     pageHide(persisted = false) { pageEvents.get('pagehide')?.({ persisted }); },
     setVisibility(hidden) { context.document.hidden = hidden; documentEvents.get('visibilitychange')?.(); },
@@ -143,7 +148,7 @@ test('试玩点击立即显示进度，只有明确就绪才开始且加载时�
   assert.equal(player.hooks.battlePreparation, true);
   assert.equal(player.playing(), false);
   h.key('keydown', 'ArrowRight');
-  h.key('keydown', '1');
+  h.key('keydown', 'q');
   player.hooks.onPrepareProgress({ phase: 'download', completed: 2, total: 2 });
   assert.match(h.node('wzPlayPrepareCount').textContent, /2.*2/);
   assert.ok(Number(h.node('wzPlayPrepareProgress').value) < 100);
@@ -154,14 +159,87 @@ test('试玩点击立即显示进度，只有明确就绪才开始且加载时�
   assert.equal(h.node('wzPlayPrepareText').textContent, '这局已准备好');
   assert.equal(h.node('wzPlayPrepareProgress').value, 100);
   assert.equal(player.playing(), true);
-  h.key('keydown', 'ArrowRight', true);
-  h.key('keydown', '1', true);
+  h.key('keydown', 'ArrowRight', { repeat: true });
+  h.key('keydown', 'q', { repeat: true });
   assert.deepEqual(player.actions, ['play']);
   h.key('keyup', 'ArrowRight');
-  h.key('keyup', '1');
+  h.key('keyup', 'q');
   h.key('keydown', 'ArrowRight');
-  h.key('keydown', '1');
+  h.key('keydown', 'q');
   assert.deepEqual(player.actions.slice(-2), [['dir', [1, 0]], ['cast', 'stun']]);
+});
+
+test('试玩只用方向键移动和 Q、W、E 施法，舞台按钮保留键盘操作', async () => {
+  const h = pageHarness();
+  const player = await h.openLive();
+  player.finishReady();
+  for (const key of ['a', 's', 'd', '1', '2', '3']) h.key('keydown', key);
+  h.key('keydown', 'q', { ctrlKey: true });
+  h.key('keydown', 'w', { altKey: true });
+  h.key('keydown', 'e', { metaKey: true });
+  h.key('keydown', 'ArrowRight', { target: { tagName: 'SELECT' } });
+  h.key('keydown', 'q', { target: { tagName: 'INPUT' } });
+  h.key('keydown', 'w', { target: { tagName: 'BUTTON' } });
+  h.key('keydown', 'q', { target: { tagName: 'DIV', isContentEditable: true } });
+  assert.deepEqual(player.actions, ['play']);
+
+  const stageAction = { tagName: 'BUTTON', closest: selector => selector === '.wz-practice-controls' ? h.node('wzPlayerControls') : null };
+  h.key('keydown', 'ArrowUp', { target: stageAction });
+  h.key('keyup', 'ArrowUp');
+  h.key('keydown', 'Q', { target: stageAction, shiftKey: true });
+  h.key('keydown', 'w');
+  h.key('keydown', 'E');
+  h.key('keydown', 'e', { repeat: true });
+  assert.deepEqual(player.actions.slice(1), [
+    ['dir', [0, 1]], ['dir', null], ['cast', 'stun'], ['cast', 'shield'], ['cast', 'blast'], ['cast', 'blast'],
+  ]);
+});
+
+test('试玩同一排咒语卡显示准备前咒语、施法和冷却状态并可点击', async () => {
+  const h = pageHarness();
+  const bar = h.node('wzSpellBar');
+  const cards = () => [...bar.innerHTML.matchAll(/<kbd>([^<]+)<\/kbd><span>([^<]+)<\/span>(?:<small>([^<]+)<\/small>)?/g)]
+    .map(([, key, name, status]) => [key, name, status]);
+  assert.deepEqual(cards(), [['Q', '炎弹咒', undefined], ['W', '护壁咒', undefined], ['E', '爆燃咒', undefined]]);
+  const player = await h.openLive();
+  assert.deepEqual(cards(), [['Q', '昏雷咒', undefined], ['W', '护壁咒', undefined], ['E', '爆燃咒', undefined]]);
+  const clickSpell = id => bar.click({ target: { closest: () => ({ dataset: { wzSpell: id } }) } });
+  clickSpell('stun');
+  assert.deepEqual(player.actions, []);
+
+  player.finishReady();
+  const spells = [
+    { id: 'stun', level: 1, name: '昏雷咒', cooldown: 2 },
+    { id: 'shield', level: 2, name: '护壁咒', cooldown: 1.2 },
+    { id: 'blast', level: 3, name: '爆燃咒', cooldown: 0 },
+  ];
+  player.hooks.onTick({ view: { game: { time: 0.4 }, me: { spells, casting: { spell: 'stun' } } } });
+  assert.deepEqual(cards(), [['Q', '昏雷咒', '施法中'], ['W', '护壁咒', '冷却 1.2s'], ['E', '爆燃咒', '就绪']]);
+  clickSpell('blast');
+  assert.deepEqual(player.actions, ['play', ['cast', 'blast']]);
+
+  player.pause();
+  clickSpell('blast');
+  h.key('keydown', 'q');
+  assert.deepEqual(player.actions, ['play', ['cast', 'blast']]);
+  h.showTab('wzleaderboard');
+  h.showTab('wzplay');
+  assert.deepEqual(cards(), [['Q', '昏雷咒', undefined], ['W', '护壁咒', undefined], ['E', '爆燃咒', undefined]]);
+});
+
+test('回放速度切换及新回放重置同步更新按钮的选中状态', async () => {
+  const h = pageHarness();
+  const player = await h.openReplay();
+  const pressed = () => ['smart', '1', '2'].map(speed => h.node('wzSpeed-' + speed)['aria-pressed']);
+  assert.deepEqual(pressed(), ['true', 'false', 'false']);
+  h.node('wzSpeed-2').click();
+  assert.equal(player.speed(), 'smart');
+  player.finishReady();
+  h.node('wzSpeed-2').click();
+  assert.equal(player.speed(), 2);
+  assert.deepEqual(pressed(), ['false', 'false', 'true']);
+  await h.openReplay();
+  assert.deepEqual(pressed(), ['true', 'false', 'false']);
 });
 
 test('回放在接口返回前有中央进度，素材失败重试不重复执行观战脚本', async () => {
@@ -327,6 +405,39 @@ test('实际页面按显示侧姓名绘制血条标签、事件姓名和胜者',
     p.hooks.onEnd({ over: { winner: 'a' }, integrityOk: true, display, names });
     assert.match(h.node('wzRpResult').innerHTML, /甲巫师 获胜/);
     assert.doesNotMatch(h.node('wzRpResult').innerHTML, /undefined/);
+  }
+});
+
+test('试玩与回放的窄屏状态栏显示取样画面的双方生命值和专注值，并随开局重置', async () => {
+  const h = pageHarness();
+  for (const [open, canvas, left, right] of [
+    [h.openLive, 'wzPlayCanvas', ['wzHpMe', 'wzFocusMe'], ['wzHpOpp', 'wzFocusOpp']],
+    [h.openReplay, 'wzReplayCanvas', ['wzRpHpLeft', 'wzRpFocusLeft'], ['wzRpHpRight', 'wzRpFocusRight']],
+  ]) {
+    let wideCanvas = true;
+    h.node(canvas).parentElement = { classList: { contains: name => wideCanvas && name === 'wz-hud-in-canvas' } };
+    const player = await open();
+    const readSide = ([hp, focus]) => [
+      h.node(hp).style.width, h.node(hp + 'Text').textContent,
+      h.node(focus).textContent, h.node(focus + 'Text').textContent,
+    ];
+    const opening = ['100%', '100/100', '◆◆◆◆◆◇◇◇◇◇', '5/10'];
+    assert.deepEqual(readSide(left), opening);
+    assert.deepEqual(readSide(right), opening);
+
+    const view = {
+      me: { hp: 53, visualHp: 70.6, focus: 7 }, opponent: { hp: -2, focus: 0 },
+    };
+    player.hooks.onFrame({ status: 'playing', view });
+    assert.deepEqual(readSide(left), opening, '画内状态栏启用时不更新隐藏数值');
+    wideCanvas = false;
+    player.hooks.onFrame({ status: 'paused', view });
+    assert.deepEqual(readSide(left), ['71%', '71/100', '◆◆◆◆◆◆◆◇◇◇', '7/10']);
+    assert.deepEqual(readSide(right), ['0%', '0/100', '◇◇◇◇◇◇◇◇◇◇', '0/10']);
+
+    await open();
+    assert.deepEqual(readSide(left), opening);
+    assert.deepEqual(readSide(right), opening);
   }
 });
 

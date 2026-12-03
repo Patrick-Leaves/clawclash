@@ -669,6 +669,7 @@ a.home-game-card, a.gsw-item { text-decoration:none; color:var(--ink); }
 .panel-page.wz-theater { max-width: 1280px; }
 .wz-controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
 .wz-stage-wrap { position: relative; margin: 8px 0; min-width: 0; }
+.wz-picture { position: relative; min-width: 0; }
 .wz-canvas {
   width: 100%; aspect-ratio: 16 / 9; max-width: none; display: block;
   background: #0b0e1a; border-radius: 10px;
@@ -702,27 +703,43 @@ a.home-game-card, a.gsw-item { text-decoration:none; color:var(--ink); }
   text-align: center; overflow-wrap: anywhere;
 }
 .wz-caption:empty { padding: 0; background: transparent; }
-.wz-stage-actions {
-  position: absolute; top: 10px; right: 10px; z-index: 3; display: flex; gap: 6px;
+.wz-player-bar {
+  min-width: 0; padding: 9px 12px; border: 1px solid #35415d; border-radius: 10px;
+  background: #151b2e; color: #e6fbff;
 }
-.wz-hud-in-canvas .wz-stage-actions { top: 14%; }
+.wz-practice-controls, .wz-replay-tools {
+  display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between;
+}
+.wz-playback-actions, .wz-playback-speeds, .wz-player-settings {
+  display: flex; flex-wrap: wrap; gap: 5px; align-items: center; min-width: 0;
+}
+.wz-player-settings { margin-left: auto; }
 .wz-stage-btn {
-  min-width: 44px; min-height: 32px;
-  padding: 4px 10px; border-radius: 8px; border: 1px solid rgba(168, 236, 255, .35);
-  background: rgba(11, 14, 26, .78); color: #a8ecff; font-size: 12px; cursor: pointer;
+  min-width: 44px; min-height: 36px; padding: 4px 8px;
+  border: 1px solid #455475; border-radius: 6px; background: #202a42;
+  color: #e6fbff; font-size: 12px; white-space: nowrap; cursor: pointer;
 }
-.wz-stage-btn[aria-pressed=false] { color: #e6edf5; }
+.wz-stage-btn:hover:not(:disabled) { background: #2c3956; color: #e6fbff; border-color: #a8ecff; }
+.wz-stage-btn[aria-pressed=false] { color: #b9c4db; }
 .wz-stage-btn:focus-visible { outline: 2px solid #ffe066; outline-offset: 2px; }
 .wz-stage-wrap:fullscreen,
 .wz-stage-wrap.wz-pseudo-full {
   position: fixed; inset: 0; z-index: 80;
-  display: flex; align-items: center; justify-content: center;
-  width: 100vw; height: 100vh; margin: 0; padding: 0; background: #000;
+  display: grid; grid-template-rows: minmax(0, 1fr) auto;
+  width: 100%; height: 100%; margin: 0; padding: 0; background: #000;
+}
+.wz-stage-wrap:fullscreen .wz-picture,
+.wz-stage-wrap.wz-pseudo-full .wz-picture {
+  display: grid; place-items: center; min-height: 0; container-type: size;
 }
 .wz-stage-wrap:fullscreen .wz-canvas,
 .wz-stage-wrap.wz-pseudo-full .wz-canvas {
-  width: min(100vw, calc(100vh * 16 / 9)); max-width: none;
+  width: min(100%, calc(100cqh * 16 / 9)); max-width: none;
   border: 0; border-radius: 0;
+}
+.wz-stage-wrap:fullscreen .wz-player-bar,
+.wz-stage-wrap.wz-pseudo-full .wz-player-bar {
+  border: 0; border-radius: 0; padding-bottom: max(9px, env(safe-area-inset-bottom));
 }
 /* 全屏：小画布（未启用画内 HUD 的窄屏）把 DOM HUD 压成底部叠加条。
    否则全屏后画内 HUD 与 DOM HUD 会同时消失，血量完全不可见。 */
@@ -731,35 +748,43 @@ a.home-game-card, a.gsw-item { text-decoration:none; color:var(--ink); }
   position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 2;
   display: flex; margin: 0; padding: 6px 10px; border-radius: 8px;
   background: rgba(11, 14, 26, .78); color: #e6fbff; pointer-events: none;
+  --wz-focus-left: #5cc8ff; --wz-focus-right: #ff8f63;
+  --wz-hp-track: rgba(255, 255, 255, .22);
 }
-.wz-stage-wrap:fullscreen.wz-hud-in-canvas .wz-hud,
-.wz-stage-wrap.wz-pseudo-full.wz-hud-in-canvas .wz-hud { display: none; }
+.wz-stage-wrap:fullscreen .wz-hud-in-canvas .wz-hud,
+.wz-stage-wrap.wz-pseudo-full .wz-hud-in-canvas .wz-hud { display: none; }
 .wz-stage-wrap:fullscreen .wz-caption,
 .wz-stage-wrap.wz-pseudo-full .wz-caption { display: none; }
-.wz-hp { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; }
-.wz-hp > b { min-width: 0; max-width: 5.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wz-hp-right { flex-direction: row-reverse; }
-.wz-hpbar { flex: 1; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+.wz-hud-side { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.wz-hud-side > b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wz-vital-row { display: grid; grid-template-columns: 3em minmax(0, 1fr) 7ch; align-items: center; gap: 4px; font-size: 11px; }
+.wz-vital-value { text-align: right; font-variant-numeric: tabular-nums; }
+.wz-hpbar { height: 8px; border-radius: 999px; background: var(--wz-hp-track, rgba(52, 62, 99, .2)); overflow: hidden; }
 .wz-hpbar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #5cc8ff, #2e7dff); transition: width .1s linear; }
-.wz-hp-right .wz-hpbar i { background: linear-gradient(90deg, #ff7a1a, #ff3b3b); float: right; }
-.wz-spellbar { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
-.wz-spell-legend { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 12px; margin: 8px 0 12px; padding: 10px 12px; border: 1px solid rgba(92,200,255,.25); border-radius: 10px; background: rgba(18,25,57,.65); color: #d8e2f0; font-size: 12px; }
-.wz-spell-legend b { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 4px; border-radius: 6px; background: #263564; color: #ffe38a; }
+.wz-hud-right .wz-hpbar i { background: linear-gradient(90deg, #ff7a1a, #ff3b3b); }
+.wz-focus-pips { color: var(--wz-focus-left, #1a65bc); font-family: monospace; font-size: clamp(6px, 2vw, 11px); white-space: nowrap; }
+.wz-hud-right .wz-focus-pips { color: var(--wz-focus-right, #a63520); }
+.wz-spellbar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; flex: 0 1 420px; min-width: 0; }
 .wz-spellbtn {
-  position: relative; padding: 6px 10px 6px 24px; border-radius: 8px; font-size: 12px;
-  border: 1px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .06); cursor: pointer;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 6px; align-items: center;
+  min-width: 0; min-height: 44px; padding: 4px 7px; border-radius: 7px;
+  background: #202a42; font-size: 12px; text-align: left; cursor: pointer;
 }
-.wz-spellbtn em { position: absolute; left: 6px; top: 6px; font-style: normal; opacity: .7; }
-.wz-spellbtn small { display: block; opacity: .65; }
-.wz-spellbtn.wz-cooling { opacity: .45; }
-.wz-replay-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; min-width: 0; }
-.wz-replay-controls > * { min-width: 0; }
+.wz-spellbtn kbd { grid-row: span 2; padding: 2px 4px; border-radius: 4px; background: #111829; color: #fff; font-size: 11px; }
+.wz-spellbtn span { overflow-wrap: anywhere; }
+.wz-spellbtn small { grid-column: 2; color: #cad5ea; line-height: 1.15; }
+.wz-spellbtn.wz-cooling small { color: #b9c4db; }
+.wz-spellbtn.wz-casting, .wz-spellbtn.wz-casting small { color: #ffe066; }
+.wz-spellbtn:hover:not(:disabled) { color: #fff; border-color: #a8ecff; }
+.wz-spellbtn:focus-visible { outline: 2px solid #ffe066; outline-offset: 2px; }
+.wz-replay-controls { display: grid; gap: 4px; }
 .wz-speed.active { background: #2e7dff; color: #fff; border-color: #2e7dff; }
 /* 通用 button:hover 会改写文字色，选中项悬停时仍保持蓝底白字。 */
-.wz-speed.active:hover { color: #fff; border-color: #2e7dff; }
-.wz-time { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--ink, #1f2a44); white-space: nowrap; }
-.wz-timeline { position: relative; flex: 1 1 220px; min-width: 0; display: flex; align-items: center; }
-.wz-timeline input[type=range] { width: 100%; min-width: 0; margin: 0; box-sizing: border-box; }
+.wz-speed.active:hover { background: #2e7dff; color: #fff; border-color: #2e7dff; }
+.wz-time { font-variant-numeric: tabular-nums; font-size: 12px; color: #d5e1f7; white-space: nowrap; }
+.wz-timeline { position: relative; min-width: 0; min-height: 26px; display: flex; align-items: center; }
+.wz-timeline input[type=range] { width: 100%; min-width: 0; margin: 0; box-sizing: border-box; accent-color: #5cc8ff; }
+.wz-timeline input[type=range]:focus-visible { outline: 2px solid #ffe066; outline-offset: 2px; }
 .wz-marks { position: absolute; left: 8px; right: 8px; top: 0; bottom: 0; pointer-events: none; }
 .wz-mark { position: absolute; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; padding: 0; border: 0; pointer-events: auto; cursor: pointer; background: #a8ecff; }
 .wz-mark-chant { border-radius: 1px; background: #5cc8ff; }
@@ -800,7 +825,6 @@ a.home-game-card, a.gsw-item { text-decoration:none; color:var(--ink); }
 .wz-public-sprite { width: 76px; height: 96px; object-fit: contain; }
 .wz-public-portrait .wz-hero-guardian { width: 38px; height: 38px; right: 4px; bottom: 4px; }
 .wz-public-match { margin: 8px 0; }
-@media (max-width: 620px) { .wz-spell-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 620px) {
   .wz-appearance-modal { padding: 16px; width: calc(100% - 16px); max-height: calc(100dvh - 16px); }
   .wz-appearance-presets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -953,15 +977,14 @@ a.home-game-card, a.gsw-item { text-decoration:none; color:var(--ink); }
   .wz-wizard-profile::after { display: none; }
 }
 
-/* 巫师对决 · 剧场窄屏：控件换行、时间轴独占一行，保证 375px 下无横向滚动。
-   进度条与标记层都必须 min-width:0，否则 flex 子项会按内容撑宽容器。 */
+/* 巫师对决 · 剧场窄屏：试玩三张咒语卡同排，回放按钮按组换行。 */
 @media (max-width: 620px) {
   .panel-page.wz-theater { max-width: none; }
-  .wz-replay-controls { gap: 6px; min-width: 0; }
-  .wz-replay-controls > * { min-width: 0; }
-  .wz-timeline { flex: 1 1 100%; order: 9; }
-  .wz-timeline input[type=range] { min-width: 0; }
+  .wz-player-bar { padding-inline: 8px; }
+  .wz-spellbar { flex-basis: 100%; min-width: 0; }
+  .wz-spellbtn { gap: 2px 4px; padding-inline: 4px; }
   .wz-marks { left: 6px; right: 6px; }
   .wz-eventlog, .wz-caption { overflow-wrap: anywhere; }
 }
+@media (pointer: coarse) { .wz-stage-btn { min-height: 44px; } }
 

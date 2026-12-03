@@ -1695,13 +1695,14 @@
 
   // ------------------------------------------------------------
   // 画内像素 HUD 与命中边缘光（任务 4）
-  // HUD 全在逻辑像素里画，窄屏时由调用方传 hud:null 改用画外 DOM 信息。
+  // 咒语图标始终在画内，窄屏用画外 DOM 显示双方状态和字幕。
   // ------------------------------------------------------------
+  const HUD_SPELL_SIZE = 20;
   function focusDiamond(ctx, x, y, filled, color) {
     ctx.beginPath();
     ctx.moveTo(x, y - 2); ctx.lineTo(x + 2, y); ctx.lineTo(x, y + 2); ctx.lineTo(x - 2, y);
     ctx.closePath();
-    if (filled) { ctx.fillStyle = color || '#5cc8ff'; ctx.fill(); } else { ctx.strokeStyle = '#343e63'; ctx.lineWidth = 1; ctx.stroke(); }
+    if (filled) { ctx.fillStyle = color; ctx.fill(); } else { ctx.strokeStyle = '#697797'; ctx.lineWidth = 1; ctx.stroke(); }
   }
   function hudBar(ctx, x, y, w, h, ratio, color) {
     ctx.fillStyle = '#0b0e1a';
@@ -1712,46 +1713,91 @@
     ctx.fillRect(x, y, w, 1); ctx.fillRect(x, y + h - 1, w, 1);
     ctx.fillRect(x, y, 1, h); ctx.fillRect(x + w - 1, y, 1, h);
   }
+  function drawFighterHud(ctx, fighter, name, x, right) {
+    const hp = Math.max(0, Math.min(100, fighter.visualHp ?? fighter.hp));
+    const focus = fighter.focus ?? 0;
+    const width = 180;
+    ctx.fillStyle = 'rgba(11,14,26,.85)';
+    ctx.fillRect(x - 4, 3, width + 8, 32);
+    ctx.font = 'bold 9px monospace';
+    ctx.fillStyle = right ? '#ffe066' : '#e6fbff';
+    ctx.textAlign = right ? 'right' : 'left';
+    ctx.fillText(name || '', right ? x + width : x, 11);
+
+    ctx.font = 'bold 10px monospace';
+    ctx.fillStyle = '#e6fbff';
+    ctx.textAlign = 'left';
+    ctx.fillText('生命值', x, 22);
+    ctx.textAlign = 'right';
+    ctx.fillText(`${Math.round(hp)}/100`, x + width, 22);
+    hudBar(ctx, x + 38, 15, 95, 7, hp / 100, right ? '#ff3b3b' : '#2e7dff');
+
+    ctx.fillStyle = '#e6fbff';
+    ctx.textAlign = 'left';
+    ctx.fillText('专注值', x, 33);
+    ctx.textAlign = 'right';
+    ctx.fillText(`${focus}/10`, x + width, 33);
+    for (let i = 0; i < 10; i++) {
+      focusDiamond(ctx, x + 40 + i * 10, 29, i < focus, right ? '#ff3b3b' : '#5cc8ff');
+    }
+  }
   function hudIcon(ctx, x, y, spell, time, casting) {
+    const size = HUD_SPELL_SIZE;
+    const centerX = x + size / 2;
     ctx.fillStyle = 'rgba(11,14,26,.78)';
-    ctx.fillRect(x, y, 16, 16);
-    paintSpellShape(ctx, spell.id, x + 8, y + 8, { size: 0.5, time, dir: 1, color: SPELL_COLOR[spell.id] });
+    ctx.fillRect(x, y, size, size);
+    // 护壁和止咒令的战斗图形较高，缩小后完整显示，其余咒效限制在各自图标内。
+    const glyphScale = spell.id === 'shield' || spell.id === 'dispel' ? 0.31 : 0.625;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x + 1, y + 1, size - 2, size - 2);
+    ctx.clip();
+    paintSpellShape(ctx, spell.id, centerX, y + size / 2, { size: glyphScale, time });
+    ctx.restore();
     // 1px 像素边框（不用 strokeRect，保证边缘锐利）。
     ctx.fillStyle = '#343e63';
-    ctx.fillRect(x, y, 16, 1); ctx.fillRect(x, y + 15, 16, 1);
-    ctx.fillRect(x, y, 1, 16); ctx.fillRect(x + 15, y, 1, 16);
+    ctx.fillRect(x, y, size, 1); ctx.fillRect(x, y + size - 1, size, 1);
+    ctx.fillRect(x, y, 1, size); ctx.fillRect(x + size - 1, y, 1, size);
     if (spell.cooldown > 0) {
       ctx.fillStyle = 'rgba(11,14,26,.72)';
-      ctx.fillRect(x + 1, y + 1, 14, 14);
+      ctx.fillRect(x + 1, y + 1, size - 2, size - 2);
       ctx.fillStyle = '#e6fbff';
-      ctx.font = '6px monospace';
+      ctx.font = 'bold 9px monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(String(Math.ceil(spell.cooldown)), x + 8, y + 13);
+      ctx.fillText(String(Math.ceil(spell.cooldown)), centerX, y + size - 4);
     }
     if (casting && casting.spell === spell.id) {
       ctx.globalAlpha = 0.35 + 0.45 * (Math.sin(time / 100) * 0.5 + 0.5);
       ctx.fillStyle = SPELL_COLOR[spell.id] || '#ffe066';
-      ctx.fillRect(x, y, 16, 2); ctx.fillRect(x, y + 14, 16, 2);
-      ctx.fillRect(x, y, 2, 16); ctx.fillRect(x + 14, y, 2, 16);
+      ctx.fillRect(x, y, size, 2); ctx.fillRect(x, y + size - 2, size, 2);
+      ctx.fillRect(x, y, 2, size); ctx.fillRect(x + size - 2, y, 2, size);
       ctx.globalAlpha = 1;
     }
   }
+  function drawSpellColumn(ctx, fighter, x, time) {
+    const spells = fighter.spells;
+    if (!spells?.length) return;
+    const gap = 3;
+    const levelGap = 4;
+    // 对局记录按咒语顺序显示：本命三咒每级一个，旧回放每级两个。
+    const perLevel = Math.ceil(spells.length / 3);
+    const gaps = spells.length - 1;
+    const height = spells.length * HUD_SPELL_SIZE + gaps * gap + Math.floor(gaps / perLevel) * levelGap;
+    const top = Math.round((RAW_H - height) / 2);
+    for (let i = 0; i < spells.length; i++) {
+      const y = top + i * (HUD_SPELL_SIZE + gap) + Math.floor(i / perLevel) * levelGap;
+      hudIcon(ctx, x, y, spells[i], time, fighter.casting);
+    }
+  }
   function drawHud(ctx, hud, view, time) {
+    const edgeInset = 8;
+    drawSpellColumn(ctx, view.me, edgeInset, time);
+    drawSpellColumn(ctx, view.opponent, RAW_W - edgeInset - HUD_SPELL_SIZE, time);
+    if (hud.spellsOnly) return;
     const game = view.game || {};
     const names = hud.names || {};
-    const hpLeft = Math.max(0, Math.min(1, (view.me.visualHp ?? view.me.hp) / 100));
-    const hpRight = Math.max(0, Math.min(1, (view.opponent.visualHp ?? view.opponent.hp) / 100));
-    // 顶部左：名字、血条、10 个专注菱形。
-    ctx.font = 'bold 9px monospace';
-    ctx.fillStyle = '#e6fbff'; ctx.textAlign = 'left';
-    ctx.fillText(names.left || '', 10, 13);
-    hudBar(ctx, 10, 17, 180, 6, hpLeft, '#2e7dff');
-    for (let i = 0; i < 10; i++) focusDiamond(ctx, 11 + i * 8, 29, i < (view.me.focus || 0), '#5cc8ff');
-    // 顶部右：镜像。右方沿用红/橙阵营色，专注菱形不再借用左方的蓝色。
-    ctx.fillStyle = '#ffe066'; ctx.textAlign = 'right';
-    ctx.fillText(names.right || '', 630, 13);
-    hudBar(ctx, 450, 17, 180, 6, hpRight, '#ff3b3b');
-    for (let i = 0; i < 10; i++) focusDiamond(ctx, 629 - i * 8, 29, i < (view.opponent.focus || 0), '#ff3b3b');
+    drawFighterHud(ctx, view.me, names.left, 10, false);
+    drawFighterHud(ctx, view.opponent, names.right, 450, true);
     // 顶部中：倒计时（角力时画布上已有角力条，不再叠倒计时）。
     if (!game.clash) {
       const left = Math.max(0, Math.ceil((game.timeLimit || 90) - (game.time || 0)));
@@ -1761,17 +1807,6 @@
       ctx.font = 'bold 11px monospace';
       ctx.textAlign = 'center';
       ctx.fillText(String(left), RAW_W / 2, 16);
-    }
-    // 底部两角按级别分组绘制咒语图标，旧回放每级有两个图标。
-    const leftSpells = view.me.spells || [];
-    const rightSpells = view.opponent.spells || [];
-    const leftPerLevel = Math.ceil(leftSpells.length / 3);
-    const rightPerLevel = Math.ceil(rightSpells.length / 3);
-    for (let i = 0; i < leftSpells.length; i++) {
-      hudIcon(ctx, 8 + i * 18 + Math.floor(i / leftPerLevel) * 4, RAW_H - 20, leftSpells[i], time, view.me.casting);
-    }
-    for (let i = 0; i < rightSpells.length; i++) {
-      hudIcon(ctx, RAW_W - 24 - i * 18 - Math.floor(i / rightPerLevel) * 4, RAW_H - 20, rightSpells[i], time, view.opponent.casting);
     }
     // 字幕：left/right 在各自血条下方，center 在画面上方 1/3 处；time < until 时显示。
     for (const c of hud.captions || []) {
@@ -1864,7 +1899,7 @@
   // ------------------------------------------------------------
   // 画布尺寸：按显示宽度与设备像素比取 640×360 的整数倍，保持像素锐利。
   // cssWidth 取实际显示宽度；k = clamp(round(cssWidth*dpr/RAW_W), 1, 4)。
-  // 宽屏（>=720 CSS px）把 HUD 叠进画面，窄屏用画外 DOM 信息。
+  // 宽屏（>=720 CSS px）把双方状态和字幕叠进画面，窄屏在画外显示。
   // ------------------------------------------------------------
   function measureCanvas(canvas, opts) {
     const dpr = opts.dpr != null ? opts.dpr : (root.devicePixelRatio || 1);
@@ -2340,7 +2375,7 @@
         view: sample.view, fx: sample.fx, time: position.mediaMs, flash: sample.flash,
         appearances: payload.appearances, k: fit.k, quality,
         assetMode: playerAssetMode(selection, sample.display), assetSelection: selection,
-        hud: fit.hudInCanvas ? { names: sample.names, captions: sample.captions } : null,
+        hud: { names: sample.names, captions: sample.captions, spellsOnly: !fit.hudInCanvas },
         edge: sample.edge,
       });
       latest = sample;
@@ -2711,7 +2746,7 @@
       sample.names = displayNames();
       drawScene(ctx, { view: sample.view, fx: sample.fx, time: position.mediaMs, flash: sample.flash,
         appearances, k: fit.k, quality, assetMode: playerAssetMode(selection, sample.display), assetSelection: selection,
-        hud: fit.hudInCanvas ? { names: sample.names, captions: sample.captions } : null, edge: sample.edge });
+        hud: { names: sample.names, captions: sample.captions, spellsOnly: !fit.hudInCanvas }, edge: sample.edge });
       latest = sample;
       committedElapsedMs = elapsedMs;
       committedRuleTick = st.tick;
@@ -2904,7 +2939,7 @@
         view: v, fx: feed.state.fx, time: now, flash: feed.state.flash,
         appearances: payload.appearances, k: fit.k, quality,
         assetMode,
-        hud: fit.hudInCanvas ? { names, captions: feed.state.captions } : null,
+        hud: { names, captions: feed.state.captions, spellsOnly: !fit.hudInCanvas },
         edge: feed.state.edge,
       });
     }
@@ -3071,7 +3106,7 @@
         view: v, fx: feed.state.fx, time: now, flash: feed.state.flash,
         appearances, k: fit.k, quality,
         assetMode,
-        hud: fit.hudInCanvas ? { names, captions: feed.state.captions } : null,
+        hud: { names, captions: feed.state.captions, spellsOnly: !fit.hudInCanvas },
         edge: feed.state.edge,
       });
     }

@@ -47,7 +47,7 @@ test('创建巫师打开昵称和外观弹窗，试玩使用各自的三咒和�
     } },
     WizardRender: { createLive(_canvas, options, hooks) {
       liveConfig = options;
-      const live = { play() {}, destroy() {}, setDir(dir) { directions.push(dir); }, cast(id) { casts.push(id); } };
+      const live = { play() {}, playing() { return true; }, destroy() {}, setDir(dir) { directions.push(dir); }, cast(id) { casts.push(id); } };
       Promise.resolve().then(() => hooks.onReady(live));
       return live;
     } },
@@ -107,15 +107,15 @@ test('创建巫师打开昵称和外观弹窗，试玩使用各自的三咒和�
   assert.ok(Number.isInteger(liveConfig.seed));
   assert.equal(draws.at(-1).seed, liveConfig.seed);
   assert.deepEqual(Array.from(liveConfig.bot.spells), ['fireball', 'shield', 'blast']);
-  assert.deepEqual([...node('wzSpellLegend').innerHTML.matchAll(/<b>(\d+)<\/b> · ([^<]+)/g)].map(([, key, spell]) => [key, spell]), [
-    ['1', '昏雷咒'], ['2', '石缚咒'], ['3', '碎裂咒'],
+  assert.deepEqual([...node('wzSpellBar').innerHTML.matchAll(/<kbd>([QWE])<\/kbd><span>([^<]+)<\/span>/g)].map(([, key, spell]) => [key, spell]), [
+    ['Q', '昏雷咒'], ['W', '石缚咒'], ['E', '碎裂咒'],
   ]);
-  assert.equal(focused.id, 'wzPlayCanvas', '开始后舞台接过焦点，方向键和数字键立即可用');
+  assert.equal(focused.id, 'wzPlayCanvas', '开始后舞台接过焦点，方向键和施法键立即可用');
   documentEvents.get('keydown')({ key: 'ArrowRight', target: focused, preventDefault() {} });
   assert.deepEqual(Array.from(directions.at(-1)), [1, 0]);
   documentEvents.get('keyup')({ key: 'ArrowRight', target: focused });
   assert.equal(directions.at(-1), null);
-  for (const key of ['1', '2', '3', '4', '5', '6']) {
+  for (const key of ['q', 'w', 'E']) {
     documentEvents.get('keydown')({ key, target: focused, preventDefault() {} });
   }
   assert.deepEqual(casts, ['stun', 'petrify', 'shatter']);

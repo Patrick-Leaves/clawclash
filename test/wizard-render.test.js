@@ -741,6 +741,127 @@ test('画内 HUD 专注菱形分阵营色：左方蓝、右方红', () => {
   assert.equal(count(withHud.fillColors, '#ff3b3b') - plainRed, 10, '右方 10 个专注菱形要用红/橙阵营色，不得再借用蓝色');
 });
 
+test('画内 HUD 给双方分两行显示生命值和专注值，生命数字跟随可见的命中', () => {
+  const h = harness();
+  const hud = { names: { left: '甲', right: '乙' }, captions: [] };
+  const stats = (start, end) => h.calls.filter(([method, label, x]) =>
+    method === 'fillText' && x >= start && x < end && /^(生命值|专注值|\d+\/(100|10))$/.test(label));
+  function checkSide(drawn, hp, focus) {
+    assert.deepEqual(drawn.map(([, label]) => label), ['生命值', hp, '专注值', focus]);
+    const [hpLabel, hpNumber, focusLabel, focusNumber] = drawn;
+    assert.equal(hpLabel[3], hpNumber[3]);
+    assert.equal(focusLabel[3], focusNumber[3]);
+    assert.ok(hpLabel[3] < focusLabel[3], '生命值在专注值上方');
+    assert.ok(hpLabel[2] < hpNumber[2] && focusLabel[2] < focusNumber[2], '两侧都把标签放在数字左边');
+  }
+
+  h.draw({ hp: 82, visualHp: 100, focus: 5 }, { hp: 96, focus: 10 }, undefined, {}, { hud });
+  checkSide(stats(0, 320), '100/100', '5/10');
+  checkSide(stats(320, 640), '96/100', '10/10');
+
+  h.calls.length = 0;
+  h.draw({ hp: 82, focus: 2 }, { hp: -4, focus: 0 }, undefined, {}, { hud });
+  checkSide(stats(0, 320), '82/100', '2/10');
+  checkSide(stats(320, 640), '0/100', '0/10');
+});
+
+function recordSpellIcons(ctx) {
+  const icons = [];
+  ctx.fillRect = function (x, y, width, height) {
+    if (this.fillStyle === 'rgba(11,14,26,.78)' && width === height) icons.push({ x, y, width, height });
+  };
+  return icons;
+}
+
+function checkSpellColumns(icons, spellsPerSide) {
+  const left = icons.filter(icon => icon.x < 320);
+  const right = icons.filter(icon => icon.x >= 320);
+  for (const column of [left, right]) {
+    assert.equal(column.length, spellsPerSide);
+    const first = column[0], last = column.at(-1);
+    assert.ok(column.every(icon => icon.x === first.x), '同方咒语在一条竖线上');
+    assert.ok(column.every((icon, index) => index === 0 || icon.y > column[index - 1].y + column[index - 1].height),
+      '图标从上到下排列，且互不盖住');
+    assert.ok(Math.abs(first.y + last.y + last.height - 360) <= 1, '两列咒语分别垂直居中');
+  }
+  assert.ok(left[0].x < 32, '左方咒语贴近左边缘');
+  assert.equal(left[0].x, 640 - right[0].x - right[0].width, '右方咒语贴近右边缘，与左侧留白相同');
+  return { left, right };
+}
+
+test('窄画布试玩同样在左右两侧居中显示本命三咒', async () => {
+  const { playerHarness } = require('./helpers/wizard-animation-player');
+  const h = playerHarness();
+  h.canvas.clientWidth = 640;
+  const icons = recordSpellIcons(h.ctx);
+  const player = h.sandbox.WizardRender.createLive(h.canvas, {
+    version: 3, seed: 11,
+    mySpells: ['stun', 'shield', 'blast'],
+    bot: { spells: ['frost', 'dance', 'shadowblade'], make: () => ({ onTurn: () => ({}) }) },
+  });
+  try {
+    await player.ready;
+    checkSpellColumns(icons, 3);
+  } finally {
+    player.destroy();
+  }
+});
+
+test('旧版六咒回放保留两两一组的左右竖列', async () => {
+  const { playerHarness, replayRecord } = require('./helpers/wizard-animation-player');
+  const h = playerHarness();
+  h.canvas.clientWidth = 960;
+  const icons = recordSpellIcons(h.ctx);
+  const player = h.sandbox.WizardRender.createReplay(h.canvas, replayRecord());
+  try {
+    await player.ready;
+    const { left, right } = checkSpellColumns(icons, 6);
+    for (const column of [left, right]) {
+      const gap = index => column[index + 1].y - column[index].y - column[index].height;
+      assert.equal(gap(0), gap(2));
+      assert.equal(gap(2), gap(4));
+      assert.equal(gap(1), gap(3));
+      assert.ok(gap(1) > gap(0), '同级咒语距离比相邻等级小');
+    }
+  } finally {
+    player.destroy();
+  }
+});
+
+test('左右咒语从上到下保留顺序，并在对应图标上显示冷却和施法提示', () => {
+  const h = harness();
+  const icons = recordSpellIcons(h.ctx);
+  const fillRect = h.ctx.fillRect;
+  const highlights = [];
+  h.ctx.fillRect = function (x, y, width, height) {
+    fillRect.call(this, x, y, width, height);
+    if (this.globalAlpha > 0 && this.globalAlpha < 1 && height === 2) highlights.push([x, y, width]);
+  };
+  h.draw({ spells: [
+    { id: 'stun', level: 1, cooldown: 1.1 },
+    { id: 'shield', level: 2, cooldown: 2.1 },
+    { id: 'blast', level: 3, cooldown: 3.1 },
+  ], casting: { spell: 'shield', releaseIn: 1 } }, { spells: [
+    { id: 'frost', level: 1, cooldown: 4.1 },
+    { id: 'dance', level: 2, cooldown: 5.1 },
+    { id: 'shadowblade', level: 3, cooldown: 6.1 },
+  ], casting: { spell: 'shadowblade', releaseIn: 1 } }, undefined, {}, { hud: {} });
+  const { left, right } = checkSpellColumns(icons, 3);
+  const cooldown = ({ x, y, width, height }) => h.calls.find(([method, , textX, textY]) =>
+    method === 'fillText' && textX === x + width / 2 && textY > y && textY < y + height)?.[1];
+  assert.deepEqual(left.map(cooldown), ['2', '3', '4']);
+  assert.deepEqual(right.map(cooldown), ['5', '6', '7']);
+  const shield = left[1];
+  const shieldGlyph = h.calls.find(([method, x, y]) =>
+    method === 'ellipse' && x === shield.x + shield.width / 2 && y === shield.y + shield.height / 2);
+  assert.ok(shieldGlyph && shieldGlyph[3] * 2 < shield.width && shieldGlyph[4] * 2 < shield.height,
+    '护壁图形完整留在自己的图标内');
+  for (const icon of [...left, ...right]) {
+    const highlighted = highlights.some(([x, y, width]) => x === icon.x && y === icon.y && width === icon.width);
+    assert.equal(highlighted, icon === left[1] || icon === right[2]);
+  }
+});
+
 test('命中边缘光只画 2px 色框，不移动画面（setTransform 仍只有一次）', () => {
   const h = harness();
   h.draw({}, {}, undefined, {}, { edge: { color: '#ff3b3b', time: 0, life: 300 } });

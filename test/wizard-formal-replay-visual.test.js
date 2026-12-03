@@ -59,6 +59,8 @@ function playerHarness() {
     rotate() {}
     beginPath() {}
     closePath() {}
+    rect() {}
+    clip() {}
     moveTo() {}
     lineTo() {}
     quadraticCurveTo() {}

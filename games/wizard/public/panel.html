@@ -14,31 +14,56 @@
         <span id="wzPlayStatus" class="status-line" aria-live="polite"></span>
       </div>
       <div class="wz-stage-wrap">
-        <canvas id="wzPlayCanvas" class="wz-canvas wz-handpainted" width="640" height="360"></canvas>
-        <div id="wzPlayPrepare" class="wz-prepare" hidden>
-          <div class="wz-prepare-card">
-            <div id="wzPlayPrepareText" role="status"></div>
-            <progress id="wzPlayPrepareProgress" max="100" aria-labelledby="wzPlayPrepareText"></progress>
-            <div id="wzPlayPrepareCount" class="wz-prepare-count" hidden></div>
-            <button id="wzPlayRetry" class="secondary" type="button" hidden>重试</button>
+        <div class="wz-picture">
+          <canvas id="wzPlayCanvas" class="wz-canvas wz-handpainted" width="640" height="360"></canvas>
+          <div id="wzPlayPrepare" class="wz-prepare" hidden>
+            <div class="wz-prepare-card">
+              <div id="wzPlayPrepareText" role="status"></div>
+              <progress id="wzPlayPrepareProgress" max="100" aria-labelledby="wzPlayPrepareText"></progress>
+              <div id="wzPlayPrepareCount" class="wz-prepare-count" hidden></div>
+              <button id="wzPlayRetry" class="secondary" type="button" hidden>重试</button>
+            </div>
+          </div>
+          <div class="wz-hud">
+            <div class="wz-hud-side">
+              <b>我</b>
+              <div class="wz-vital-row">
+                <span>生命值</span>
+                <div class="wz-hpbar" aria-hidden="true"><i id="wzHpMe"></i></div>
+                <span id="wzHpMeText" class="wz-vital-value">100/100</span>
+              </div>
+              <div class="wz-vital-row">
+                <span>专注值</span>
+                <span id="wzFocusMe" class="wz-focus-pips" aria-hidden="true">◆◆◆◆◆◇◇◇◇◇</span>
+                <span id="wzFocusMeText" class="wz-vital-value">5/10</span>
+              </div>
+            </div>
+            <div class="wz-hud-side wz-hud-right">
+              <b>对手</b>
+              <div class="wz-vital-row">
+                <span>生命值</span>
+                <div class="wz-hpbar" aria-hidden="true"><i id="wzHpOpp"></i></div>
+                <span id="wzHpOppText" class="wz-vital-value">100/100</span>
+              </div>
+              <div class="wz-vital-row">
+                <span>专注值</span>
+                <span id="wzFocusOpp" class="wz-focus-pips" aria-hidden="true">◆◆◆◆◆◇◇◇◇◇</span>
+                <span id="wzFocusOppText" class="wz-vital-value">5/10</span>
+              </div>
+            </div>
+          </div>
+          <div id="wzPlayCaption" class="wz-caption" aria-live="polite"></div>
+        </div>
+        <div class="wz-player-bar wz-practice-controls" role="group" aria-label="试玩控制">
+          <div class="wz-spellbar" id="wzSpellBar" role="group" aria-label="试玩咒语"></div>
+          <div class="wz-player-settings" role="group" aria-label="声音和画面">
+            <button class="wz-stage-btn" type="button" data-wz-music aria-label="背景音乐" aria-pressed="true" hidden>BGM开</button>
+            <button class="wz-stage-btn" type="button" data-wz-audio aria-label="战斗音效" aria-pressed="true" hidden>音效开</button>
+            <button id="wzPlayFull" class="wz-stage-btn" type="button" aria-label="全屏观看试玩">⛶ 全屏</button>
           </div>
         </div>
-        <div class="wz-stage-actions">
-          <button class="wz-stage-btn" type="button" data-wz-music aria-label="背景音乐" aria-pressed="true" hidden>BGM开</button>
-          <button class="wz-stage-btn" type="button" data-wz-audio aria-label="战斗音效" aria-pressed="true" hidden>音效开</button>
-          <button id="wzPlayFull" class="wz-stage-btn" type="button" aria-label="全屏观看试玩">⛶ 全屏</button>
-        </div>
-        <div class="wz-hud">
-          <div class="wz-hp"><b>我</b><div class="wz-hpbar"><i id="wzHpMe"></i></div><span id="wzHpMeText">100</span></div>
-          <div class="wz-hp wz-hp-right"><b>对手</b><div class="wz-hpbar"><i id="wzHpOpp"></i></div><span id="wzHpOppText">100</span></div>
-        </div>
-        <div id="wzPlayCaption" class="wz-caption" aria-live="polite"></div>
       </div>
-      <div class="wz-spellbar" id="wzSpellBar"></div>
-      <div id="wzSpellLegend" class="wz-spell-legend" aria-label="数字键与咒语对应关系">
-        <span><b>1</b> · 炎弹咒</span><span><b>2</b> · 护壁咒</span><span><b>3</b> · 爆燃咒</span>
-      </div>
-      <p class="muted">用方向键或 WASD 走动，按数字键 1–3 朝对手当前位置释放对应咒语。每 0.3 秒受理一次输入。</p>
+      <p class="muted">用方向键移动，按 Q、W、E 施法，咒语瞄准对手当前位置。</p>
     </div>
   </div>
 
@@ -47,39 +72,71 @@
     <div class="panel-page wz-theater">
       <h3>对局回放</h3>
       <div class="wz-stage-wrap">
-        <canvas id="wzReplayCanvas" class="wz-canvas wz-handpainted" width="640" height="360"></canvas>
-        <div id="wzRpPrepare" class="wz-prepare" hidden>
-          <div class="wz-prepare-card">
-            <div id="wzRpPrepareText" role="status"></div>
-            <progress id="wzRpPrepareProgress" max="100" aria-labelledby="wzRpPrepareText"></progress>
-            <div id="wzRpPrepareCount" class="wz-prepare-count" hidden></div>
-            <button id="wzRpRetry" class="secondary" type="button" hidden>重试回放</button>
+        <div class="wz-picture">
+          <canvas id="wzReplayCanvas" class="wz-canvas wz-handpainted" width="640" height="360"></canvas>
+          <div id="wzRpPrepare" class="wz-prepare" hidden>
+            <div class="wz-prepare-card">
+              <div id="wzRpPrepareText" role="status"></div>
+              <progress id="wzRpPrepareProgress" max="100" aria-labelledby="wzRpPrepareText"></progress>
+              <div id="wzRpPrepareCount" class="wz-prepare-count" hidden></div>
+              <button id="wzRpRetry" class="secondary" type="button" hidden>重试回放</button>
+            </div>
+          </div>
+          <div class="wz-hud">
+            <div class="wz-hud-side">
+              <b id="wzRpMeName">挑战者</b>
+              <div class="wz-vital-row">
+                <span>生命值</span>
+                <div class="wz-hpbar" aria-hidden="true"><i id="wzRpHpLeft"></i></div>
+                <span id="wzRpHpLeftText" class="wz-vital-value">100/100</span>
+              </div>
+              <div class="wz-vital-row">
+                <span>专注值</span>
+                <span id="wzRpFocusLeft" class="wz-focus-pips" aria-hidden="true">◆◆◆◆◆◇◇◇◇◇</span>
+                <span id="wzRpFocusLeftText" class="wz-vital-value">5/10</span>
+              </div>
+            </div>
+            <div class="wz-hud-side wz-hud-right">
+              <b id="wzRpOppName">被挑战者</b>
+              <div class="wz-vital-row">
+                <span>生命值</span>
+                <div class="wz-hpbar" aria-hidden="true"><i id="wzRpHpRight"></i></div>
+                <span id="wzRpHpRightText" class="wz-vital-value">100/100</span>
+              </div>
+              <div class="wz-vital-row">
+                <span>专注值</span>
+                <span id="wzRpFocusRight" class="wz-focus-pips" aria-hidden="true">◆◆◆◆◆◇◇◇◇◇</span>
+                <span id="wzRpFocusRightText" class="wz-vital-value">5/10</span>
+              </div>
+            </div>
+          </div>
+          <div id="wzRpCaption" class="wz-caption" aria-live="polite"></div>
+        </div>
+        <div class="wz-player-bar wz-replay-controls" role="group" aria-label="回放控制">
+          <div class="wz-timeline">
+            <input type="range" id="wzRpProgress" min="0" max="900" value="0" aria-label="回放进度" disabled />
+            <div id="wzRpMarks" class="wz-marks"></div>
+          </div>
+          <div class="wz-replay-tools">
+            <div class="wz-playback-actions">
+              <button id="wzRpPlay" class="wz-stage-btn" type="button" disabled>▶ 播放</button>
+              <button id="wzRpStep" class="wz-stage-btn" type="button" title="前进一帧（0.1 秒）" disabled>⏭ 逐帧</button>
+              <span id="wzRpTime" class="wz-time">0.0s</span>
+            </div>
+            <div class="wz-playback-speeds" role="group" aria-label="播放速度">
+              <button class="wz-stage-btn wz-speed active" data-wz-speed="smart" type="button" aria-pressed="true" disabled>智能</button>
+              <button class="wz-stage-btn wz-speed" data-wz-speed="0.25" type="button" aria-pressed="false" disabled>0.25×</button>
+              <button class="wz-stage-btn wz-speed" data-wz-speed="0.5" type="button" aria-pressed="false" disabled>0.5×</button>
+              <button class="wz-stage-btn wz-speed" data-wz-speed="1" type="button" aria-pressed="false" disabled>1×</button>
+              <button class="wz-stage-btn wz-speed" data-wz-speed="2" type="button" aria-pressed="false" disabled>2×</button>
+            </div>
+            <div class="wz-player-settings" role="group" aria-label="声音和画面">
+              <button class="wz-stage-btn" type="button" data-wz-music aria-label="背景音乐" aria-pressed="true" hidden>BGM开</button>
+              <button class="wz-stage-btn" type="button" data-wz-audio aria-label="战斗音效" aria-pressed="true" hidden>音效开</button>
+              <button id="wzRpFull" class="wz-stage-btn" type="button" aria-label="全屏观看回放">⛶ 全屏</button>
+            </div>
           </div>
         </div>
-        <div class="wz-stage-actions">
-          <button class="wz-stage-btn" type="button" data-wz-music aria-label="背景音乐" aria-pressed="true" hidden>BGM开</button>
-          <button class="wz-stage-btn" type="button" data-wz-audio aria-label="战斗音效" aria-pressed="true" hidden>音效开</button>
-          <button id="wzRpFull" class="wz-stage-btn" type="button" aria-label="全屏观看回放">⛶ 全屏</button>
-        </div>
-        <div class="wz-hud">
-          <div class="wz-hp"><b id="wzRpMeName">挑战者</b><div class="wz-hpbar"><i id="wzRpHpLeft"></i></div><span id="wzRpHpLeftText">100</span></div>
-          <div class="wz-hp wz-hp-right"><b id="wzRpOppName">被挑战者</b><div class="wz-hpbar"><i id="wzRpHpRight"></i></div><span id="wzRpHpRightText">100</span></div>
-        </div>
-        <div id="wzRpCaption" class="wz-caption" aria-live="polite"></div>
-      </div>
-      <div class="wz-replay-controls">
-        <button id="wzRpPlay" type="button" disabled>▶ 播放</button>
-        <button id="wzRpStep" type="button" title="前进一帧（0.1 秒）" disabled>⏭ 逐帧</button>
-        <button class="wz-speed active" data-wz-speed="smart" type="button" disabled>智能</button>
-        <button class="wz-speed" data-wz-speed="0.25" type="button" disabled>0.25×</button>
-        <button class="wz-speed" data-wz-speed="0.5" type="button" disabled>0.5×</button>
-        <button class="wz-speed" data-wz-speed="1" type="button" disabled>1×</button>
-        <button class="wz-speed" data-wz-speed="2" type="button" disabled>2×</button>
-        <div class="wz-timeline">
-          <div id="wzRpMarks" class="wz-marks"></div>
-          <input type="range" id="wzRpProgress" min="0" max="900" value="0" aria-label="回放进度" disabled />
-        </div>
-        <span id="wzRpTime" class="wz-time">0.0s</span>
       </div>
       <div id="wzRpResult" class="wz-result" aria-live="polite"></div>
       <details class="wz-eventlog-wrap" open>

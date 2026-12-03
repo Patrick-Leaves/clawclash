@@ -5,6 +5,8 @@
 // 依赖先加载的 /wizard-engine.js（WizardEngine / WizardSpellbook / WizardTrainingBots）与 render.js（WizardRender）。
 (() => {
 const DEMO_SPELLS = ['fireball', 'shield', 'blast'];
+const SPELL_KEYS = ['q', 'w', 'e'];
+const OPENING_VITALS = Object.freeze({ hp: 100, focus: 5 });
 const BATTLE_VISUALS = Object.freeze({ artStyle: 'handpainted', initialQuality: 'high' });
 const SPRITES = '/games/wizard/sprites/';
 const PREPARING_FRAME = '正在准备画面…';
@@ -28,6 +30,8 @@ let live = null;
 let livePreparing = false;
 let liveReady = false;
 let liveSpells = [];
+let knownPracticeLoadout = null;
+let spellBarMarkup = '';
 let replayPlayer = null;
 let replayReady = false;
 let replaySeeking = false;
@@ -186,7 +190,7 @@ const { show: showWizardPanel } = makeTabs({
     wzleaderboard: loadLeaderboard,
     wzmybot: () => { if (skipNextWizardListTabRender) { skipNextWizardListTabRender = false; return; } renderWizardList(); },
     wzdetail: () => { if (skipNextWizardDetailTabRender) { skipNextWizardDetailTabRender = false; return; } showWizardDetail(); },
-    wzplay: () => { loadOpponents(); updateWatchBtn(); },
+    wzplay: () => { loadOpponents(); updateWatchBtn(); syncSpellPreview(); },
   },
 });
 
@@ -215,6 +219,7 @@ function closeLive() {
     frameResources?.pool.trim();
   }
   if ($('wzPlayResume')) $('wzPlayResume').hidden = true;
+  syncSpellPreview();
 }
 
 function showWzTab(name) {
@@ -252,36 +257,58 @@ function updateWatchBtn() {
   btn.title = !p ? '先创建巫师' : !p.currentVersion ? '先发布一版脚本（通过烟雾测试）' : '';
 }
 
-function setHpBar(barId, textId, hp) {
-  const bar = $(barId), text = $(textId);
-  if (!bar || !text) return;
-  bar.style.width = Math.max(0, Math.min(100, hp)) + '%';
-  text.textContent = hp;
+function setNarrowVitals(hpId, focusId, wizard = OPENING_VITALS) {
+  const hp = Math.round(Math.max(0, Math.min(100, wizard.visualHp ?? wizard.hp)));
+  const hpText = $(hpId + 'Text');
+  const hpValue = hp + '/100';
+  if (hpText.textContent !== hpValue) {
+    $(hpId).style.width = hp + '%';
+    hpText.textContent = hpValue;
+  }
+  const focus = Math.round(Math.max(0, Math.min(10, wizard.focus ?? 0)));
+  const focusText = $(focusId + 'Text');
+  const focusValue = focus + '/10';
+  if (focusText.textContent !== focusValue) {
+    $(focusId).textContent = '◆'.repeat(focus) + '◇'.repeat(10 - focus);
+    focusText.textContent = focusValue;
+  }
 }
 
-function renderSpellBar(spells) {
+function usesNarrowHud(canvas) {
+  return !canvas.parentElement?.classList.contains('wz-hud-in-canvas');
+}
+
+function renderSpellBar(spells, casting) {
   const el = $('wzSpellBar');
   if (!el) return;
-  const book = WizardSpellbook.book(WizardSpellbook.LATEST);
-  el.innerHTML = (spells || []).map((s, i) => {
-    const ready = s.cooldown <= 0;
-    return `<button class="wz-spellbtn wz-spell-l${s.level}${ready ? '' : ' wz-cooling'}" data-wz-spell="${esc(s.id)}">
-      <em>${i + 1}</em>${esc((book[s.id] && book[s.id].name) || s.name)}<small>${ready ? '就绪' : s.cooldown.toFixed(1) + 's'}</small></button>`;
+  const html = spells.map((spell, i) => {
+    const key = SPELL_KEYS[i].toUpperCase();
+    const isCasting = casting?.spell === spell.id;
+    const stateClass = isCasting ? ' wz-casting' : spell.cooldown > 0 ? ' wz-cooling' : '';
+    const state = isCasting ? '施法中' : spell.cooldown > 0 ? `冷却 ${spell.cooldown.toFixed(1)}s` : spell.cooldown === 0 ? '就绪' : '';
+    return `<button class="wz-spellbtn wz-spell-l${spell.level}${stateClass}" type="button" data-wz-spell="${esc(spell.id)}" aria-keyshortcuts="${key}"${state ? '' : ' disabled'}>`
+      + `<kbd>${key}</kbd><span>${esc(spell.name)}</span>${state ? `<small>${state}</small>` : ''}</button>`;
   }).join('');
-  el.querySelectorAll('[data-wz-spell]').forEach((b) => b.addEventListener('click', () => {
-    if (liveReady) live.cast(b.dataset.wzSpell);
-  }));
+  if (html === spellBarMarkup) return;
+  const focusedSpell = document.activeElement?.dataset?.wzSpell;
+  spellBarMarkup = html;
+  el.innerHTML = html;
+  if (focusedSpell) el.querySelector(`[data-wz-spell="${CSS.escape(focusedSpell)}"]`)?.focus({ preventScroll: true });
 }
-function renderSpellLegend(spells) {
-  const el = $('wzSpellLegend'); if (!el) return;
-  const book = WizardSpellbook.book(WizardSpellbook.LATEST);
-  const ids = spells || DEMO_SPELLS;
-  el.innerHTML = ids.map((id, i) => `<span><b>${i + 1}</b> · ${esc(book[id]?.name || id)}</span>`).join('');
+
+function renderSpellPreview(ids) {
+  const book = WizardSpellbook.book(WizardSpellbook.THREE_SPELL_RULES_VERSION);
+  renderSpellBar(ids.map((id, i) => ({ id, name: book[id]?.name || id, level: book[id]?.level || i + 1 })));
+}
+
+function syncSpellPreview() {
+  if (livePreparing || liveReady) return;
+  const isCurrentLoadout = knownPracticeLoadout && knownPracticeLoadout.playerId === myPlayer('wizard')?.id;
+  renderSpellPreview(isCurrentLoadout ? knownPracticeLoadout.spells : DEMO_SPELLS);
 }
 
 const KEY_DIRS = {
   ArrowUp: [0, 1], ArrowDown: [0, -1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
-  w: [0, 1], s: [0, -1], a: [-1, 0], d: [1, 0],
 };
 const held = new Set();
 const blockedDuringPreparation = new Set();
@@ -304,24 +331,27 @@ document.addEventListener('keydown', (e) => {
   if ($('wzAppearanceModal')?.open) return;
   if (exitPseudoFullOnEscape(e)) return;
   if (!$('wztab-wzplay').classList.contains('active')) return;
+  if (e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-  const isBattleKey = Object.hasOwn(KEY_DIRS, k) || /^[1-3]$/.test(k);
-  if (!isBattleKey) return;
-  const formControl = /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target?.tagName);
-  if (livePreparing) {
+  const arrow = Object.hasOwn(KEY_DIRS, k);
+  const spellSlot = SPELL_KEYS.indexOf(k);
+  if (!arrow && spellSlot < 0) return;
+  const target = e.target;
+  const formControl = target?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target?.tagName)
+    || (target?.tagName === 'BUTTON' && !target.closest?.('.wz-practice-controls'));
+  if (livePreparing || (liveReady && !live.playing())) {
     blockedDuringPreparation.add(k);
-    if (!formControl && k.startsWith('Arrow')) e.preventDefault();
+    if (!formControl && arrow) e.preventDefault();
     return;
   }
-  if (!live) return;
   if (!liveReady || formControl) return;
-  if (k.startsWith('Arrow')) e.preventDefault();
+  if (arrow) e.preventDefault();
   // 新的按下可能发生在窗口失焦、未收到上一轮 keyup 之后。
   if (blockedDuringPreparation.has(k) && e.repeat) return;
   blockedDuringPreparation.delete(k);
-  if (Object.hasOwn(KEY_DIRS, k)) { held.add(k); live.setDir(currentDir()); return; }
-  const spell = liveSpells[+k - 1];
-  if (spell) live.cast(spell.id);
+  if (arrow) { held.add(k); live.setDir(currentDir()); return; }
+  const spell = liveSpells[spellSlot];
+  if (spell) live.cast(spell);
 });
 document.addEventListener('keyup', (e) => {
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
@@ -443,6 +473,7 @@ async function prepareLive(intent) {
     if (!active()) return;
     livePreparing = false;
     liveReady = false;
+    syncSpellPreview();
     battleAudio?.stopMusic?.();
     if ($('wzPlayResume')) $('wzPlayResume').hidden = true;
     status.textContent = message;
@@ -455,9 +486,8 @@ async function prepareLive(intent) {
   livePreparing = true;
   status.textContent = PREPARING_FRAME;
   $('wzPlayCaption').textContent = '';
-  $('wzSpellBar').innerHTML = '';
-  setHpBar('wzHpMe', 'wzHpMeText', 100);
-  setHpBar('wzHpOpp', 'wzHpOppText', 100);
+  setNarrowVitals('wzHpMe', 'wzFocusMe');
+  setNarrowVitals('wzHpOpp', 'wzFocusOpp');
   showPreparation('wzPlay', wizard && !intent.setup ? 'details' : 'plan', { message:
     wizard && !intent.setup ? '正在读取巫师资料…' : undefined });
   const assetOptions = streamedAssetOptions();
@@ -479,6 +509,7 @@ async function prepareLive(intent) {
         if (!active()) return;
         if (!book.ok || !appearance.ok) { fail('读取巫师资料失败，请重试。'); return; }
         spells = book.spells.map(x => x.id);
+        knownPracticeLoadout = { playerId: wizard.id, spells };
         myName = wizard.name;
         myAppearance = { ...appearance, guardian: book.guardian };
       } catch {
@@ -495,8 +526,8 @@ async function prepareLive(intent) {
   let sampledCaptions = false;
   let resourcePending = true;
   const audioHooks = battleAudioHooksFor({ a: myAppearance.guardian, b: 'deer' });
-  liveSpells = spells.map((id) => ({ id }));
-  renderSpellLegend(spells);
+  liveSpells = spells;
+  renderSpellPreview(spells);
   live = WizardRender.createLive(playCanvas, { version, seed, bot, mySpells: spells, myName, botName: def.name, artStyle: BATTLE_VISUALS.artStyle,
     names: { left: myName, right: def.name },
     appearances: { a: myAppearance, b: { kind: 'preset', preset: 2 } } }, {
@@ -532,6 +563,10 @@ async function prepareLive(intent) {
     },
     onFrame(frame) {
       if (!active()) return;
+      if (frame.view && usesNarrowHud(playCanvas)) {
+        setNarrowVitals('wzHpMe', 'wzFocusMe', frame.view.me);
+        setNarrowVitals('wzHpOpp', 'wzFocusOpp', frame.view.opponent);
+      }
       sampledCaptions = true;
       showFrameCaption('wzPlayCaption', frame);
       if (!liveReady) return;
@@ -543,10 +578,9 @@ async function prepareLive(intent) {
           ? '画面停滞，已暂停。点击继续对局。' : '已暂停，点击继续对局。';
       }
     },
-    onTick({ hp, over, view, events }) {
+    onTick({ over, view, events }) {
       if (!active()) return;
-      if (hp) { setHpBar('wzHpMe', 'wzHpMeText', hp.left); setHpBar('wzHpOpp', 'wzHpOppText', hp.right); }
-      if (view) renderSpellBar(view.me.spells);
+      if (liveReady && view) renderSpellBar(view.me.spells, view.me.casting);
       if (liveReady && !resourcePending && !over && view && live.playing()) status.textContent = `对局中… ${view.game.time.toFixed(1)}s`;
       if (!sampledCaptions && Array.isArray(events)) {
         for (const ev of events) {
@@ -558,6 +592,7 @@ async function prepareLive(intent) {
     onEnd({ over }) {
       if (!active()) return;
       liveReady = false;
+      syncSpellPreview();
       hidePreparation('wzPlay');
       const label = over.winner === 'a' ? '你赢了！' : over.winner === 'b' ? '你输了' : '平局';
       $('wzPlayStatus').textContent = `${label}（${over.reason === 'ko' ? '击倒' : over.reason === 'time' ? '时间到' : '判定'}）`;
@@ -607,13 +642,21 @@ async function openReplay(urlId) {
   });
 }
 
+function selectReplaySpeedButton(speed) {
+  for (const button of document.querySelectorAll('[data-wz-speed]')) {
+    const selected = button.dataset.wzSpeed === speed;
+    button.classList.toggle('active', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  }
+}
+
 function beginReplay() {
   closeReplay();
   showWzTab('wzreplay');
   $('wzRpMeName').textContent = '挑战者';
   $('wzRpOppName').textContent = '被挑战者';
-  setHpBar('wzRpHpLeft', 'wzRpHpLeftText', 100);
-  setHpBar('wzRpHpRight', 'wzRpHpRightText', 100);
+  setNarrowVitals('wzRpHpLeft', 'wzRpFocusLeft');
+  setNarrowVitals('wzRpHpRight', 'wzRpFocusRight');
   $('wzRpResult').textContent = PREPARING_FRAME;
   $('wzRpLog').innerHTML = '';
   $('wzRpMarks').innerHTML = '';
@@ -621,7 +664,7 @@ function beginReplay() {
   $('wzRpProgress').value = '0';
   $('wzRpProgress').max = '0';
   $('wzRpTime').textContent = '0.0s';
-  document.querySelectorAll('[data-wz-speed]').forEach((b) => b.classList.toggle('active', b.dataset.wzSpeed === 'smart'));
+  selectReplaySpeedButton('smart');
   return replayGeneration;
 }
 
@@ -693,6 +736,10 @@ function showReplay(payload, names, openingSummary = '', generation = beginRepla
     },
     onFrame(frame) {
       if (generation !== replayGeneration) return;
+      if (frame.view && usesNarrowHud(replayCanvas)) {
+        setNarrowVitals('wzRpHpLeft', 'wzRpFocusLeft', frame.view.me);
+        setNarrowVitals('wzRpHpRight', 'wzRpFocusRight', frame.view.opponent);
+      }
       sampledCaptions = true;
       showFrameCaption('wzRpCaption', frame);
       if (!replayReady) return;
@@ -706,10 +753,9 @@ function showReplay(payload, names, openingSummary = '', generation = beginRepla
         $('wzRpResult').textContent = '';
       }
     },
-    onTick({ tick, hp, clash, events, display, seeking, names: shownNames }) {
+    onTick({ tick, clash, events, display, seeking, names: shownNames }) {
       if (generation !== replayGeneration) return;
       if (shownNames) { $('wzRpMeName').textContent = shownNames.left; $('wzRpOppName').textContent = shownNames.right; }
-      if (hp) { setHpBar('wzRpHpLeft', 'wzRpHpLeftText', hp.left); setHpBar('wzRpHpRight', 'wzRpHpRightText', hp.right); }
       prog.value = String(tick);
       $('wzRpTime').textContent = (tick / 10).toFixed(1) + 's' + (clash ? ` · 角力 ${clash.round}/5` : '');
       const log = $('wzRpLog');
@@ -786,7 +832,7 @@ function bindReplayControls() {
     if (!replayReady) return;
     const v = b.dataset.wzSpeed;
     replayPlayer.setSpeed(v === 'smart' ? 'smart' : Number(v));
-    document.querySelectorAll('[data-wz-speed]').forEach((x) => x.classList.toggle('active', x === b));
+    selectReplaySpeedButton(v);
   }));
   $('wzRpProgress').addEventListener('input', (e) => {
     seekReplay(+e.target.value);
@@ -1020,6 +1066,10 @@ async function showWizardDetail() {
     : { kind: 'preset', preset: 1, error: '外观读取失败' };
   const matches = matchesResult.status === 'fulfilled' ? matchesResult.value : { ok: false, error: '对局记录读取失败' };
   context.matches = matches;
+  if (spells.ok && myPlayer('wizard')?.id === p.id) {
+    knownPracticeLoadout = { playerId: p.id, spells: spells.spells.map(spell => spell.id) };
+    syncSpellPreview();
+  }
   if (!me.ok) { box.innerHTML = `<div class="muted-center">${esc(me.error || '巫师信息读取失败')}</div>`; return; }
     const b = me.wizard || me.player || me;
     const sp = spells.ok ? spells : { spells: [], guardianName: '—' };
@@ -1052,6 +1102,7 @@ function onShow() { renderQuickStart(); updateWatchBtn(); }
 function onAuthChange() {
   renderQuickStart();
   updateWatchBtn();
+  syncSpellPreview();
   if (skipNextWizardAuthListRender) { skipNextWizardAuthListRender = false; return; }
   const tab = document.getElementById('wztab-wzmybot');
   if (tab && tab.classList.contains('active')) renderWizardList();
@@ -1080,6 +1131,11 @@ document.addEventListener('visibilitychange', () => {
 
 bindReplayControls();
 bindBattleAudioControls();
+$('wzSpellBar')?.addEventListener('click', (event) => {
+  const spell = event.target.closest('[data-wz-spell]')?.dataset.wzSpell;
+  if (spell && liveReady && live.playing()) live.cast(spell);
+});
+syncSpellPreview();
 $('wzStartBtn').addEventListener('click', startPlaying);
 $('wzWatchBtn').addEventListener('click', watchMyScript);
 loadOpponents();
