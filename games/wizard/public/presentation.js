@@ -1092,7 +1092,20 @@
       return { tick: index, position: at, display: { ...display }, actors, view, over: clone(snapshot.over), ...effectsAt(at, actors, timeline, assetSelection) };
     }
 
-    const api = { append, events: () => clone(allEvents),
+    function artworkSpells() {
+      const ids = new Set();
+      for (const event of allEvents) {
+        if (event.spell) ids.add(event.spell);
+        for (const status of Object.keys(event.statusDelta ?? {})) {
+          if (STATUS_SPELL[status]) ids.add(STATUS_SPELL[status]);
+        }
+        if (event.type === 'blocked' && event.reason === 'shield') ids.add('shield');
+        if (event.type === 'clashEnd' && event.beam && !event.spell) ids.add('stun');
+      }
+      return ids;
+    }
+
+    const api = { append, events: () => clone(allEvents), artworkSpells,
       eventsBetween: (afterSceneMs, throughSceneMs) => clone(eventsInRange(afterSceneMs, throughSceneMs)),
       endTick: () => steps.length,
       snapshotStorage: () => archive?.stats() || null,

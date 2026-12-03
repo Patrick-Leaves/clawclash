@@ -45,7 +45,12 @@ test('创建巫师打开昵称和外观弹窗，试玩使用各自的三咒和�
       draws.push({ definition, version, seed });
       return ['fireball', 'shield', 'blast'];
     } },
-    WizardRender: { createLive(_canvas, options) { liveConfig = options; return { play() {}, destroy() {}, setDir(dir) { directions.push(dir); }, cast(id) { casts.push(id); } }; } },
+    WizardRender: { createLive(_canvas, options, hooks) {
+      liveConfig = options;
+      const live = { play() {}, destroy() {}, setDir(dir) { directions.push(dir); }, cast(id) { casts.push(id); } };
+      Promise.resolve().then(() => hooks.onReady(live));
+      return live;
+    } },
     Platform: { registerGame() {} },
     apiFetch: async (method, url, body) => {
       calls.push({ method, url, body });

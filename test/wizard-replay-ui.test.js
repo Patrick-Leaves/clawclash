@@ -46,6 +46,7 @@ test('巫师脚本清单先载入按需组件再准备资源，导播早于渲�
     '/games/wizard/visual.js',
     '/games/wizard/resource-codec.js',
     '/games/wizard/frame-residency.js',
+    '/games/wizard/battle-store.js',
     '/games/wizard/bounded-transport.js',
     '/games/wizard/resource-index.js',
     '/games/wizard/stage-index.js',
@@ -96,6 +97,20 @@ test('试玩与回放使用手绘画布并可读出资源状态', () => {
   assert.match(panel, /id="wzPlayStatus"[^>]*aria-live="polite"/);
   assert.match(panel, /id="wzRpResult"[^>]*aria-live="polite"/);
   assert.doesNotMatch(panel, /像素版|简化特效|wzPlayArtStyle|wzRpArtStyle/);
+});
+
+test('试玩与回放都有舞台中央可访问进度和重试入口', () => {
+  const panel = read('games/wizard/public/panel.html');
+  for (const [prefix, canvas] of [['Play', 'Play'], ['Rp', 'Replay']]) {
+    const stage = panel.split(`id="wz${canvas}Canvas"`)[1].split('class="wz-stage-actions"')[0];
+    assert.match(stage, new RegExp(`id="wz${prefix}Prepare"[^>]*class="wz-prepare"[^>]*hidden`));
+    assert.match(stage, new RegExp(`id="wz${prefix}PrepareText"[^>]*role="status"`));
+    assert.match(stage, new RegExp(`<progress id="wz${prefix}PrepareProgress"[^>]*aria-labelledby="wz${prefix}PrepareText"`));
+    assert.match(stage, new RegExp(`id="wz${prefix}Retry"[^>]*hidden`));
+  }
+  const style = extractRule(read('public/style.css'), '.wz-prepare');
+  assert.match(style, /position:\s*absolute/);
+  assert.match(style, /place-items:\s*center/);
 });
 
 test('样式去掉 480 限制、16:9 高清画布、全屏与四种标记形状', () => {
@@ -190,7 +205,7 @@ test('回放用去重事件、时间轴标记与智能/逐帧/全屏控件', () 
   assert.match(bind, /stepFrame/, '逐帧按钮');
   assert.match(bind, /toggleFullscreen/, '两个全屏按钮');
   assert.doesNotMatch(bind, /setSpeed\(\+/, '不能把 smart 用 + 转成 NaN');
-  const start = extractBlock(app, 'async function startPlaying');
+  const start = extractBlock(app, 'async function prepareLive');
   assert.match(start, /names\s*:\s*\{\s*left:\s*myName\s*,\s*right:\s*def\.name\s*\}/, '试玩要把双方名字交给播放器');
   assert.doesNotMatch(bind, /setQuality\(/, '普通页面不提供画质切换');
 });

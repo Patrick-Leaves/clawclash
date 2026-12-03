@@ -54,17 +54,41 @@ function fixture(width = 4, height = 2, rgba) {
       'cast.move.left.up-mid': { loop: true, frames: [{id:'b',durationMs:117}] } } };
   return { png, manifest, pixels };
 }
-async function compile(manifest, png) {
+async function compile(manifest, png, options = {}) {
   assert.ok(require('node:fs').existsSync(implementation), 'frame dictionary compiler interface must exist');
   const { compileFrameDictionary } = require(implementation);
   const written = new Map();
-  const result = await compileFrameDictionary(manifest, { rootUrl:'/new/v1', readPage: async () => png,
+  const result = await compileFrameDictionary(manifest, { ...options, rootUrl:'/new/v1', readPage: async () => png,
     writeFile: async (name, bytes) => {
       assert.ok(!written.has(name), 'deduplicated content is written once');
       written.set(name, Buffer.from(bytes));
     } });
   return { ...result, written };
 }
+
+test('published frames can use smaller PNG encoding while preserving every RGBA byte and frame identity', async () => {
+  const width = 200, height = 120, pixels = Buffer.alloc(width * height * 4);
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const offset = (y * width + x) * 4;
+    pixels[offset] = x;
+    pixels[offset + 1] = y;
+    pixels[offset + 2] = x + y;
+    pixels[offset + 3] = (x + 3 * y) % 256;
+  }
+  const {manifest, png} = fixture(width, height, pixels);
+  manifest.sourceSize = [width, height];
+  manifest.frames = {a: {page: 'p0', rect: [0, 0, width, height], trim: [0, 0, width, height], sockets: {}}};
+  manifest.clips = {idle: {loop: true, frames: [{id: 'a', durationMs: 100}]}};
+  const original = await compile(manifest, png);
+  const optimized = await compile(manifest, png, {optimizePng: true});
+  const [originalBytes] = original.written.values(), [optimizedBytes] = optimized.written.values();
+  assert.ok(optimizedBytes.length < originalBytes.length);
+  assert.deepEqual(rgbaPng(optimizedBytes).rgba, pixels);
+  assert.equal(optimized.manifest.pages[0].id, original.manifest.pages[0].id);
+  assert.equal(optimized.manifest.pages[0].rgbaSha256, original.manifest.pages[0].rgbaSha256);
+  assert.deepEqual(optimized.manifest.frames, original.manifest.frames);
+  assert.deepEqual(optimized.manifest.clips, original.manifest.clips);
+});
 
 test('preserves exact cropped RGBA including hidden RGB and alpha 1, semantic frames and clips; deduplicates across clips', async () => {
   const f = fixture(), before = clone(f.manifest), result = await compile(f.manifest, f.png);

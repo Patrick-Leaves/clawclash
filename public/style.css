@@ -673,6 +673,24 @@ a.home-game-card, a.gsw-item { text-decoration:none; color:var(--ink); }
   background: #0b0e1a; border-radius: 10px;
   border: 1px solid rgba(168, 236, 255, .18);
 }
+.wz-prepare {
+  position: absolute; inset: 0 0 auto; z-index: 2; aspect-ratio: 16 / 9;
+  display: grid; place-items: center; padding: 12px; border-radius: 10px;
+  background: rgba(11, 14, 26, .64); pointer-events: none;
+}
+.wz-prepare[hidden] { display: none; }
+.wz-stage-wrap:fullscreen .wz-prepare,
+.wz-stage-wrap.wz-pseudo-full .wz-prepare { inset: 0; aspect-ratio: auto; }
+.wz-prepare-card {
+  width: min(100%, 320px); display: grid; justify-items: center; gap: 10px;
+  padding: 16px; border: 1px solid rgba(168, 236, 255, .35); border-radius: 10px;
+  background: #151a2e; color: #e6fbff; font-size: 15px; font-weight: 600;
+  text-align: center; overflow-wrap: anywhere;
+}
+.wz-prepare progress { width: 100%; height: 10px; accent-color: #5cc8ff; }
+.wz-prepare-count { color: #c7d3e8; font-size: 13px; font-weight: 400; }
+.wz-prepare button { min-height: 44px; pointer-events: auto; }
+.wz-prepare[data-phase=ready] { background: transparent; }
 .wz-hud { display: flex; gap: 16px; min-width: 0; margin-top: 6px; font-size: 12px; }
 .wz-hud-in-canvas .wz-hud { display: none; }
 .wz-hud-in-canvas .wz-caption { display: none; }

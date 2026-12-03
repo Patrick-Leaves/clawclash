@@ -31,6 +31,7 @@ function appHarness(options = {}) {
         contains(name) { return classes.has(name); },
       },
       focus() {}, addEventListener(type, callback) { this[type] = callback; },
+      removeAttribute(name) { delete this[name]; },
       insertAdjacentHTML(_where, html) { this.children.unshift(html); },
       querySelectorAll() { return []; }, querySelector() { return null; },
       get innerHTML() { return this.html || ''; },
@@ -168,9 +169,11 @@ test('真实页面离开后旧试玩和回放接口结果不能重开隐藏播�
     const pending = new Map();
     h.setApi((_method, url) => new Promise(resolve => pending.set(url, resolve)));
     const start = h.start();
+    assert.equal(h.node('wzPlayPrepareText').textContent, '正在读取巫师资料…');
+    assert.ok(pending.has('/api/games/wizard/players/1/spells'));
+    assert.ok(pending.has('/api/games/wizard/players/1/appearance'));
     h.navigate('wzleaderboard');
     pending.get('/api/games/wizard/players/1/spells')({ ok: true, spells: personalSpells });
-    await new Promise(resolve => setImmediate(resolve));
     pending.get('/api/games/wizard/players/1/appearance')({ ok: true, kind: 'preset', preset: 1 });
     await start;
     assert.equal(h.players.length, 0);
@@ -189,6 +192,8 @@ test('真实播放器三入口首帧采用高清手绘，公开回放控件和�
   try {
     const live = await h.start(); await h.ready(live);
     const liveAssets = h.selections.at(-1);
+    assert.equal(h.node('wzPlayPrepareText').textContent, '这局已准备好');
+    assert.equal(h.battleCaches.size, 1);
     assert.equal(live.quality(), 'high');
     assert.equal(liveAssets.actors.a.manifest.artStyle, 'handpainted');
     assert.equal(liveAssets.actors.b.manifest.artStyle, 'handpainted');
@@ -202,6 +207,9 @@ test('真实播放器三入口首帧采用高清手绘，公开回放控件和�
     await h.openPublicReplay('local');
     const replay = h.players.at(-1).player;
     await h.ready(replay);
+    assert.equal(h.node('wzRpPrepareText').textContent, '这局已准备好');
+    const loaded = h.requests.length;
+    h.fail = () => true;
     assert.equal(training.status(), 'destroyed');
     assert.equal(replay.quality(), 'high');
     assert.equal(h.selections.at(-1).actors.b.manifest.artStyle, 'handpainted');
@@ -218,8 +226,10 @@ test('真实播放器三入口首帧采用高清手绘，公开回放控件和�
     replay.play();
     await h.run(100);
     await h.until(() => replay.status() === 'ended');
+    assert.equal(h.requests.length, loaded, '就绪后跳转及继续播放只读取本地素材');
     assert.match(h.node('wzRpResult').innerHTML, /与记录一致/);
     h.navigate('wzleaderboard');
     assert.ok(h.selections.every(selection => selection.images.size === 0));
+    await h.until(() => h.battleCaches.size === 0);
   } finally { h.close(); }
 });

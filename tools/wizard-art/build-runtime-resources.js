@@ -1,9 +1,15 @@
 'use strict';
-const fs=require('node:fs/promises'),path=require('node:path'),crypto=require('node:crypto');
+const fs=require('node:fs/promises'),{readFileSync}=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {compileFrameDictionary}=require('./frame-dictionary');
 const codec=require('../../games/wizard/public/resource-codec');
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex'),json=v=>Buffer.from(JSON.stringify(v)+'\n');
 const PROJECT=path.resolve(__dirname,'../..'),PUBLIC=path.join(PROJECT,'games/wizard/public');
+const sourceDigest = file => hash(readFileSync(file, 'utf8').replace(/\r\n/g, '\n'));
+const sourceDigests = {
+ codecSha256: sourceDigest(path.join(PUBLIC, 'resource-codec.js')),
+ builderSha256: sourceDigest(__filename),
+ loaderSha256: sourceDigest(path.join(PUBLIC, 'streamed-assets.js')),
+};
 function approvedGroups(){
  const painted=require('../../games/wizard/public/handpainted');const groups=[];
  groups.push({id:'handpainted-wizard-1',manifest:painted.presets?.[1]||painted.manifestForPreset?.(1)});
@@ -61,24 +67,55 @@ function groupMetadataBounds(id, packed, fileBytes) {
  return { retainedBytes, constructionBytes };
 }
 const readSpritePage = page => fs.readFile(path.join(PUBLIC,'sprites',path.basename(page.url.split('?')[0])));
-async function build({outputRoot,groups=approvedGroups(),readPage=readSpritePage,includeStaticImages=true}={}){
+async function readHallTile(tile, hallRoot) {
+ if (hallRoot) return fs.readFile(path.join(hallRoot, 'hall-' + tile + '.webp'));
+ const index = require('../../games/wizard/public/resource-index');
+ const url = index.hallTiles?.[tile];
+ if (!url) throw Error('Generate the four WebP hall tiles and supply hallRoot');
+ return fs.readFile(path.join(PUBLIC, url.slice('/games/wizard/'.length)));
+}
+
+function verifyHallTile(bytes) {
+ if (bytes.length < 25) throw Error('Invalid opaque lossless WebP hall tile');
+ const header = bytes.readUInt32LE(21);
+ const width = 1 + (header & 0x3fff), height = 1 + ((header >>> 14) & 0x3fff);
+ const payloadBytes = bytes.readUInt32LE(16);
+ if (bytes.toString('ascii', 0, 4) !== 'RIFF' || bytes.readUInt32LE(4) !== bytes.length - 8 ||
+     bytes.toString('ascii', 8, 16) !== 'WEBPVP8L' || payloadBytes < 5 ||
+     bytes.length !== 20 + payloadBytes + (payloadBytes % 2) || bytes[20] !== 0x2f ||
+     header >>> 28 !== 0 || width !== 640 || height !== 360) throw Error('Invalid opaque lossless WebP hall tile');
+ return [width, height];
+}
+
+async function build({outputRoot,groups=approvedGroups(),readPage=readSpritePage,includeStaticImages=true,hallRoot}={}){
  if(!outputRoot)throw Error('Explicit outputRoot required');if(!Array.isArray(groups)||!groups.length||groups.some(g=>!g||!/^[a-z0-9_-]+$/.test(g.id))||new Set(groups.map(g=>g.id)).size!==groups.length)throw Error('Invalid/duplicate runtime group');const files=new Map(),compiled=[];
  for(const {id,manifest}of groups){
-  const result=await compileFrameDictionary(manifest,{rootUrl:'',readPage,writeFile:async(name,bytes)=>{if(files.has(name)&&!files.get(name).equals(bytes))throw Error('Collision');files.set(name,bytes);}});compiled.push({id,...result});
+  const result=await compileFrameDictionary(manifest,{rootUrl:'',readPage,optimizePng:true,writeFile:async(name,bytes)=>{if(files.has(name)&&!files.get(name).equals(bytes))throw Error('Collision');files.set(name,bytes);}});compiled.push({id,...result});
  }
- const staticImages = {};
- if (includeStaticImages) for (const url of require('../../games/wizard/public/visual').HANDPAINTED_HALL) {
-  const bytes = await fs.readFile(path.join(PUBLIC, 'sprites', path.posix.basename(url)));
-  const width = bytes.readUInt32BE(16), height = bytes.readUInt32BE(20);
+ const hall = [];
+ if (includeStaticImages) for (let tile = 0; tile < 4; tile++) {
+  const bytes = await readHallTile(tile, hallRoot);
+  const [width, height] = verifyHallTile(bytes);
   const compressedBytes = bytes.length * 3 + 65536;
-  if (compressedBytes > 2097152) throw Error('Hand-painted hall tile exceeds input budget: ' + url);
-  staticImages[url] = { url, size: [width, height], sha256: hash(bytes), fileBytes: bytes.length,
-   compressedBytes, decodedBytes: width * height * 4 };
+  if (compressedBytes > 2097152) throw Error('Hand-painted hall tile exceeds input budget: ' + tile);
+  const sha256 = hash(bytes);
+  const name = 'hall/hall-' + tile + '-' + sha256 + '.webp';
+  files.set(name, bytes);
+  hall.push({ name, size: [width, height], sha256, fileBytes: bytes.length, compressedBytes,
+   decodedBytes: width * height * 4, format: 'webp' });
  }
- const version='runtime-v1-'+hash(json({codecSha256:hash(require('node:fs').readFileSync(path.join(PUBLIC,'resource-codec.js'),'utf8').replace(/\r\n/g,'\n')),builderSha256:hash(require('node:fs').readFileSync(__filename,'utf8').replace(/\r\n/g,'\n')),loaderSha256:hash(require('node:fs').readFileSync(path.join(PUBLIC,'streamed-assets.js'),'utf8').replace(/\r\n/g,'\n')),projection:codec.PROJECTION,inputBound:'3*fileBytes+65536',staticImages,groups:compiled.map(g=>({id:g.id,manifest:g.manifest}))})),prefix='/games/wizard/resources/'+version;
+ const version='runtime-v1-'+hash(json({...sourceDigests,projection:codec.PROJECTION,inputBound:'3*fileBytes+65536',hall,groups:compiled.map(g=>({id:g.id,manifest:g.manifest}))})),prefix='/games/wizard/resources/'+version;
+ const staticImages = {};
  const index={schemaVersion:2,storage:'frame-dictionary-v1',version,runtimeEncoding:codec.ENCODING,runtimeProjection:codec.PROJECTION,groups:{},staticImages};
- if (includeStaticImages) index.handpaintedOnly = true;
- const report={version,groups:[],logicalFrames:0,uniquePNGs:files.size,pngFileBytes:0,offlineRGBABytes:0,runtimeMetadataBytes:0,auditMetadataBytes:0};
+ if (includeStaticImages) {
+  index.handpaintedOnly = true;
+  index.hallTiles = hall.map(({name, ...descriptor}) => {
+   const url = prefix + '/' + name;
+   staticImages[url] = {url, ...descriptor};
+   return url;
+  });
+ }
+ const report={version,groups:[],logicalFrames:0,uniquePNGs:files.size-hall.length,pngFileBytes:0,offlineRGBABytes:0,runtimeMetadataBytes:0,auditMetadataBytes:0};
  for(const group of compiled){
   for(const p of group.manifest.pages){p.url=prefix+'/'+p.url;p.fileBytes=p.compressedBytes;p.inputBound=p.fileBytes*3+65536;}
   const auditName='audit/'+group.id+'.json',auditBytes=json(group.manifest);files.set(auditName,auditBytes);
@@ -96,7 +133,7 @@ async function build({outputRoot,groups=approvedGroups(),readPage=readSpritePage
 
  report.sourceAudit=compiled.map(group=>({id:group.id,manifestSha256:group.manifest.provenance.manifestSha256,pages:group.manifest.provenance.pages}));
  files.set('index.json',json(index));files.set('build-report.json',json(report));
- const whitelist={version,files:{}};for(const [name,bytes]of files)if(name.startsWith('frames/')||name.startsWith('groups/'))whitelist.files[name]={sha256:hash(bytes),fileBytes:bytes.length};files.set('http-whitelist.json',json(whitelist));
+ const whitelist={version,files:{}};for(const [name,bytes]of files)if(name.startsWith('frames/')||name.startsWith('groups/')||name.startsWith('hall/'))whitelist.files[name]={sha256:hash(bytes),fileBytes:bytes.length};files.set('http-whitelist.json',json(whitelist));
  files.set('artifact-inventory.json',json({version,excludes:['artifact-inventory.json'],files:[...files].map(([name,bytes])=>({name,sha256:hash(bytes),fileBytes:bytes.length}))}));
  for(const [name,bytes]of files)await createOrVerify(path.resolve(outputRoot,version,name),bytes,true);
  for(const [name,bytes]of files)await createOrVerify(path.resolve(outputRoot,version,name),bytes);
@@ -166,4 +203,4 @@ async function writeGeneratedIndex(index, publicRoot = PUBLIC) {
  }
 }
 if(require.main===module)build({outputRoot:path.join(PUBLIC,'resources')}).then(async result=>{await writeGeneratedIndex(result.index);console.log(JSON.stringify({version:result.index.version,logicalFrames:result.report.logicalFrames,uniquePNGs:result.report.uniquePNGs,runtimeMetadataBytes:result.report.runtimeMetadataBytes,pngFileBytes:result.report.pngFileBytes,offlineRGBABytes:result.report.offlineRGBABytes}));}).catch(e=>{console.error(e);process.exitCode=1;});
-module.exports={build,approvedGroups,writeGeneratedIndex};
+module.exports={build,approvedGroups,indexScript,writeGeneratedIndex};

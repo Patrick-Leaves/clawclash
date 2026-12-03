@@ -278,12 +278,12 @@ function indexScript(index, stages, { replace = [] } = {}) {
 })(typeof globalThis !== 'undefined' ? globalThis : this, ${JSON.stringify({ resources: index, stages })});\n`);
 }
 
-async function buildBatch({ spells, qa, revision, indexName, artDirectory = 'art' }) {
+async function buildBatch({ spells, qa, revision, indexName, artDirectory = 'art' }, outputPublic = publicRoot) {
   const qaRoot = path.join(project, 'QA', qa);
   const samples = Object.keys(spells).map(spell => buildSpell(spell));
   const pages = new Map(samples.flatMap(sample => sample.sheets.map(sheet => [sheet.page.url, sheet.bytes])));
   const groups = samples.map(({ manifest }) => ({ id: `handpainted-spell-${manifest.spell}`, manifest }));
-  const resources = path.join(publicRoot, 'resources');
+  const resources = path.join(outputPublic, 'resources');
   const { index, report } = await runtime.build({ outputRoot: resources, groups, includeStaticImages: false,
     readPage: page => pages.get(page.url) });
   const { sidecar, pack, stageCount, largestStageBytes } = compileStages(index, path.join(resources, index.version));
@@ -293,16 +293,18 @@ async function buildBatch({ spells, qa, revision, indexName, artDirectory = 'art
   }
   const publish = (file, bytes) => writeNew(file, bytes, { allowExclusiveCopy: true });
   publish(path.join(resources, sidecar.pack), pack);
-  for (const sample of samples) {
-    const name = sample.manifest.spell;
-    publish(path.join(qaRoot, artDirectory, `${name}-contact-sheet.png`), makeContactSheet(sample));
-    publish(path.join(artRoot, name, 'calibration.json'), json(sample.calibration));
-  }
   const result = { revision, version: index.version, ...report, stageCount, largestStageBytes,
     stagePack: sidecar.pack, stagePackBytes: pack.length, indexMetadataBytes: index.metadataBounds.indexBytes,
     stageIndexMetadataBytes: sidecar.metadataBounds.indexBytes };
-  publish(path.join(qaRoot, artDirectory, 'build-report.json'), json(result));
-  publish(path.join(publicRoot, indexName), indexScript(index, sidecar));
+  if (outputPublic === publicRoot) {
+    for (const sample of samples) {
+      const name = sample.manifest.spell;
+      publish(path.join(qaRoot, artDirectory, `${name}-contact-sheet.png`), makeContactSheet(sample));
+      publish(path.join(artRoot, name, 'calibration.json'), json(sample.calibration));
+    }
+    publish(path.join(qaRoot, artDirectory, 'build-report.json'), json(result));
+  }
+  publish(path.join(outputPublic, indexName), indexScript(index, sidecar));
   return result;
 }
 
@@ -331,4 +333,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { buildSpell, indexScript };
+module.exports = { buildSpell, indexScript, buildBatch, spellBatches: [samplesBatch, expansionBatch, completionBatch] };

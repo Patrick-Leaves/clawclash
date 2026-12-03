@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {resourceIndex: artIndex, stageIndex, indexScripts, readResource} = require('./helpers/wizard-art-catalog');
-const {png} = require('./helpers/wizard-png');
+const {png, bitmapSize} = require('./helpers/wizard-png');
 function api(){const p=path.join(__dirname,'../games/wizard/public/streamed-assets.js');assert.ok(fs.existsSync(p),'streamed assets must exist');return require(p);}
 const request={appearances:{a:{kind:'preset',preset:1,guardian:'deer'},b:{kind:'preset',preset:12,guardian:'wolf'}},spells:{a:['fireball','frost','shield','dispel','blast','guardian'],b:['fireball','frost','shield','dispel','blast','guardian']},artStyle:'handpainted'};
 function disk(){const urls=[];return {urls,async loadJson(spec){urls.push(spec.url);return JSON.parse(readResource(spec.url));}};}
@@ -311,7 +311,9 @@ test('runtime decodes each selected person independently and preserves the full 
 test('browser entry with only small index selects new assets without any full manifest globals',async()=>{
  const context=vm.createContext({AbortController,Map,Set,WeakMap,Uint8Array,DataView,TextDecoder,Blob,Response,crypto:globalThis.crypto,setTimeout,clearTimeout,
   fetch:async url=>{const filename=path.join(__dirname,'../games/wizard/public',url.startsWith('/games/wizard/resources/')?'resources/'+url.split('/resources/')[1]:'sprites/'+url.split('/sprites/')[1]);return new Response(fs.readFileSync(filename));},
-  createImageBitmap:async blob=>{const bytes=new Uint8Array(await blob.arrayBuffer()),data=new DataView(bytes.buffer);return {width:data.getUint32(16),height:data.getUint32(20),close(){}};}});
+  async createImageBitmap(blob) {
+   return image({size: bitmapSize(Buffer.from(await blob.slice(0, 25).arrayBuffer()))});
+  }});
  for(const name of ['visual','frame-residency','resource-codec',...indexScripts,'bounded-transport','streamed-assets','assets'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../games/wizard/public',name+'.js'),'utf8'),context,{filename:name+'.js'});
  assert.equal(context.WizardMotion,undefined);assert.equal(context.WizardHandPainted,undefined);assert.equal(context.WizardSpellEffects,undefined);
  const s=await context.WizardAssets.prepare(structuredClone(request));assert.equal(s.images.size,0);assert.ok(s.actors.a.manifest);const f=sample(s),p=await s.prepareFrame(f);assert.equal(p.status,'ready');s.commitFrame(p);assert.ok(s.images.size>=6);assert.ok(s.snapshot().transport.peakActive<=2);s.destroy();await turn();assert.equal(s.snapshot().pool.imageBytes,0);
@@ -449,8 +451,7 @@ function sharedTransportFixture(fetchOverride) {
    return new Response(fs.readFileSync(path.join(publicDir, file)));
   },
   createImageBitmap: async blob => {
-   const header = new DataView(await blob.slice(0, 24).arrayBuffer());
-   return image({ size: [header.getUint32(16), header.getUint32(20)] });
+   return image({size: bitmapSize(Buffer.from(await blob.slice(0, 25).arrayBuffer()))});
   },
  });
  const pool = createPool({ loadImage: transport.loadImage });

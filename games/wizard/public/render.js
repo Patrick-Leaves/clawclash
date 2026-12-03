@@ -2033,6 +2033,7 @@
     const size = watchCanvas(canvas, canvasOptions);
     const streamed = () => typeof selection?.prepareFrame === 'function';
     const continuing = target => target.advancing && !target.seeking && player.playing();
+    const monitorRefresh = target => hooks.battlePreparation === true && continuing(target);
     const status = () => ({ pending: !destroyed && !error && (!committed || !!waiting),
       ready: !!committed, generation, requested, committed, error });
     function notify() { hooks.onResourceState?.({ ...status(), selection }); }
@@ -2048,7 +2049,8 @@
       player.failed(reason);
     }
     function wake() {
-      if (raf !== null || destroyed || error || !requested || (waiting && !waiting.prepared)) return;
+      if (raf !== null || destroyed || error || !requested
+        || (waiting && !waiting.prepared && !monitorRefresh(waiting))) return;
       raf = root.requestAnimationFrame(frame);
     }
     function frame(timestamp) {
@@ -2056,6 +2058,7 @@
       if (destroyed || error) return;
       try {
         if (waiting?.prepared) submit(waiting, waiting.prepared);
+        else if (waiting && monitorRefresh(waiting)) waiting.missedRefreshes++;
         else if (!waiting) player.frame(timestamp, pendingResize);
       } catch (reason) { failed(reason); }
       if (player.playing() || !streamed()) wake();
@@ -2065,12 +2068,16 @@
       const start = now();
       if (prepared && !selection.commitFrame(prepared)) throw new Error('Frame ownership changed before commit');
       const cold = waiting === target || target.replacedWaiting;
+      let clockWaitMs = 0;
       if (cold) {
         waitMs = start - (target.waitStart ?? start);
         waiting = null;
-        // Exclude all time spent waiting, but let the next animation callback
-        // count the interval after this frame starts committing.
-        player.resetClock(continuing(target) && root.performance?.now ? start : null);
+        // An asynchronous local decode can still be painted before the next
+        // refresh. Keep that interval on the clock if no refresh was missed.
+        if (!monitorRefresh(target) || target.replacedWaiting || target.missedRefreshes) {
+          clockWaitMs = waitMs;
+          player.resetClock(continuing(target) && root.performance?.now ? start : null);
+        }
       } else waitMs = 0;
       pendingResize = false;
       const first = !committed;
@@ -2080,7 +2087,8 @@
       if (destroyed) return;
       notifyFrame();
       cpuMs = target.cpuMs + (now() - start);
-      hooks.onFrameMetrics?.({ cpuMs, waitMs, cold, mediaMs: committed.mediaMs });
+      hooks.onFrameMetrics?.({ cpuMs, waitMs, clockWaitMs, cold, missedRefreshes: target.missedRefreshes,
+        mediaMs: committed.mediaMs, advancing: target.advancing, seeking: target.seeking });
       if (destroyed) return;
       if (first) player.ready();
       if (player.playing() || !streamed()) wake();
@@ -2089,7 +2097,7 @@
       target.prepared = prepared;
       // Playback time still advances only in animation callbacks. Completing
       // an already sampled frame never steps the rule or media clock itself.
-      if (waiting === target && raf === null && continuing(target)) submit(target, prepared);
+      if (waiting === target && continuing(target) && (raf === null || monitorRefresh(target))) submit(target, prepared);
       else wake();
     }
     function attempt(target) {
@@ -2127,7 +2135,7 @@
       if (waiting) selection.cancel(waiting.generation);
       requested = position;
       const target = { generation: ++generation, position, seeking, advancing,
-        replacedWaiting: !!waiting, cpuMs: now() - cpuStart };
+        replacedWaiting: !!waiting, missedRefreshes: 0, cpuMs: now() - cpuStart };
       waiting = null;
       try { attempt(target); } catch (reason) { failed(reason); }
     }
@@ -2142,6 +2150,14 @@
       waiting: () => !!waiting,
       budgetTier: () => canvasOptions.budgetTier,
       loaded(assets) { selection = assets; },
+      cancelPending() {
+        if (!waiting) return;
+        const target = waiting;
+        waiting = null;
+        generation++;
+        selection.cancel(target.generation);
+        notify();
+      },
       setQuality(quality) { canvasOptions.budgetTier = quality === 'low' ? 'compact' : player.budgetTier; },
       destroy({ preserveCanvas = false } = {}) {
         if (destroyed) return;
@@ -2168,7 +2184,28 @@
   }
 
   function assetOptions(hooks, controller) {
-    return { ...hooks.assetOptions, signal: controller?.signal };
+    return { ...hooks.assetOptions, signal: controller?.signal, battleReady: hooks.battlePreparation === true };
+  }
+
+  function replayWindowSamples(track, selection, playback, speed) {
+    const position = playback.position();
+    const pace = speed === 'smart' ? 1 : speed;
+    return [0, 32, 80, 144, 224, 320].map(offset => () =>
+      track.sample(offset ? playback.peekMedia(position.mediaMs + offset * pace) : position, selection, playback));
+  }
+
+  async function prepareBattleOpening(hooks, controller, selection, mode, track, playback, speed = 1) {
+    await selection.prepareBattle({
+      mode, track,
+      signal: controller?.signal,
+      onProgress: hooks.onPrepareProgress,
+    });
+    if (controller?.signal.aborted) return;
+    hooks.onPrepareProgress?.({ phase: 'prime' });
+    await selection.primeBattle(track.sample(playback.position(), selection, playback), { mode, track, playback });
+    if (mode === 'replay' && !controller?.signal.aborted && selection.primeWindow) {
+      await selection.primeWindow(replayWindowSamples(track, selection, playback, speed), { signal: controller?.signal });
+    }
   }
 
   // The presentation players are used by the real page when all four browser modules
@@ -2180,6 +2217,9 @@
     const P = root.WizardPresentation;
     const ctx = canvas.getContext('2d');
     const initial = hooks.initialPlayback || {};
+    const battlePreparation = hooks.battlePreparation === true;
+    let openingPrepared = !battlePreparation;
+    let battleReady = !battlePreparation;
     const names = { left: DEFAULT_NAMES.left, right: DEFAULT_NAMES.right, ...hooks.seatNames };
     let selection = null;
     let track = null;
@@ -2187,7 +2227,7 @@
     let quality = initial.quality || hooks.initialQuality || defaultQuality();
     let speed = initial.speed ?? D.DEFAULT_SPEED;
     let appliedSpeed = speed;
-    let playingIntent = !!initial.playing;
+    let playingIntent = battleReady && !!initial.playing;
     let last = null;
     let destroyed = false;
     let ended = false;
@@ -2199,16 +2239,25 @@
     let eventCursor = -1;
     let skippedThrough = -Infinity;
     let prefetchBucket = -1;
+    let nextLookahead = 0;
+    let windowWork = null;
+    let preparedIntegrity;
     const emitted = new Set();
     const readyPromise = new Promise(resolve => { ready = resolve; });
     const controller = typeof root.AbortController === 'function' ? new root.AbortController() : null;
     const frames = createFrameCommitter(canvas, hooks, {
       artStyle: hooks.artStyle, budgetTier: initial.budgetTier || hooks.budgetTier || 'standard',
       sample: position => track.sample(position, selection, playback), paint, frame,
-      playing: () => playingIntent,
+      playing: () => playingIntent && !windowWork,
       resetClock(commitTime = null) { last = commitTime; },
-      ready() { hooks.onReady?.(api); ready(api); },
-      failed(error) { playingIntent = false; hooks.onPlaybackStop?.(); controller?.abort(); ready(api); hooks.onError?.(error); },
+      ready() { battleReady = true; hooks.onReady?.(api); ready(api); },
+      failed(error) {
+        playingIntent = false;
+        hooks.onPlaybackStop?.();
+        controller?.abort();
+        ready(api);
+        hooks.onError?.(error);
+      },
     });
 
     function displayNames(frame = latest) {
@@ -2233,6 +2282,7 @@
       };
     }
     async function buildTrack() {
+      if (battlePreparation) hooks.onPrepareProgress?.({ phase: 'plan' });
       const rng = payload.seatDrawn === false ? payload.rngLog.slice() : payload.rngLog.slice(1);
       const st = E.initMatchState({
         version: payload.version, spells: payload.spells, leftSeat: payload.leftSeat,
@@ -2258,16 +2308,22 @@
         }
       }
       if (destroyed) return null;
+      if (battlePreparation) preparedIntegrity = replayIntegrity();
       return built;
     }
     function warmNextFrame(position) {
-      if (!selection?.prefetch || !playingIntent || speed !== 1) return;
+      if (!selection?.prefetch || !playingIntent || (!battlePreparation && speed !== 1)) return;
       const handpainted = selection.artStyle === 'handpainted';
-      const futureMs = position.mediaMs + (handpainted ? 72 : 300);
-      const bucket = Math.floor(position.mediaMs / (handpainted ? 40 : 100));
+      const offsets = [80, 160, 240];
+      const pace = speed === 'smart' ? 1 : speed;
+      const lead = battlePreparation ? offsets[nextLookahead] * pace : handpainted ? 72 : 300;
+      const futureMs = position.mediaMs + lead;
+      const bucket = Math.floor(position.mediaMs / (battlePreparation ? 20 * pace : handpainted ? 40 : 100));
       if (bucket === prefetchBucket || futureMs >= playback.endMediaMs() || selection.canPrefetch?.() === false) return;
       prefetchBucket = bucket;
-      void selection.prefetch(() => track.sample(playback.peekMedia(futureMs), selection, playback));
+      if (battlePreparation) nextLookahead = (nextLookahead + 1) % offsets.length;
+      void selection.prefetch(() => track.sample(playback.peekMedia(futureMs), selection, playback),
+        battlePreparation ? { adjacentPoses: true, chantStages: true } : undefined);
     }
     function paint(sample, position, fit, { seeking, advancing }) {
       const current = playback.position();
@@ -2296,7 +2352,7 @@
       }
       for (const event of events) emitted.add(event.eventId);
       eventCursor = position.sceneMs;
-      applySpeed();
+      if (!battlePreparation || !selection.primeWindow || current.phase === 'ended') applySpeed();
       return () => {
         hooks.onFrame?.(sample);
         if (destroyed) return;
@@ -2305,7 +2361,7 @@
         if (!seeking && advancesMedia && events.length && (playback.playing() || current.phase === 'ended')) {
           hooks.onPlaybackEvents?.(events);
         }
-        if (advancesMedia) warmNextFrame(position);
+        if (advancesMedia && speed === appliedSpeed) warmNextFrame(position);
         const outcomeMediaMs = outcomeEventId == null ? null : playback.eventMediaMs(outcomeEventId);
         const outcomeReady = outcomeMediaMs == null ? position.sceneMs >= track.endTick() * 100 : position.mediaMs >= outcomeMediaMs;
         if (!outcomeSent && track.outcome() && outcomeReady) {
@@ -2314,12 +2370,17 @@
         }
         if (current.phase === 'ended' && !ended && !destroyed) {
           ended = true;
-          hooks.onEnd?.({ over: track.outcome(), integrityOk: replayIntegrity(), display: sample.display, names: sample.names });
+          hooks.onEnd?.({ over: track.outcome(), integrityOk: preparedIntegrity ?? replayIntegrity(), display: sample.display, names: sample.names });
+        }
+        if (!destroyed && battlePreparation && selection.primeWindow && speed !== appliedSpeed && !windowWork) {
+          prepareReplayWindow(false);
         }
       };
     }
     function redraw(seeking = false, replace = false) {
-      if (playback && (replace || !frames.waiting())) frames.request(playback.position(), { seeking });
+      if (openingPrepared && playback && !windowWork && (replace || !frames.waiting())) {
+        frames.request(playback.position(), { seeking });
+      }
     }
     function applySpeed() {
       if (playback && speed !== appliedSpeed) {
@@ -2328,6 +2389,7 @@
       }
     }
     function frame(timestamp, resized) {
+      if (windowWork) return;
       if (!playingIntent && !resized && frames.streamed()) return;
       const cpuStart = frames.now();
       const advancing = playingIntent;
@@ -2338,6 +2400,32 @@
       if (advancing && position.pauseReason === 'stall') hooks.onPlaybackStop?.();
       if (advancing && !playingIntent) selection?.cancelPrefetch?.();
       frames.request(position, { advancing, cpuStart });
+    }
+    function prepareReplayWindow(seeking) {
+      const previous = windowWork;
+      const work = new AbortController();
+      const request = { work, seeking: seeking || previous?.seeking === true };
+      windowWork = request;
+      previous?.work.abort();
+      selection.cancelPrefetch?.({ force: true });
+      frames.cancelPending();
+      playback.pause();
+      last = null;
+      applySpeed();
+      const samples = replayWindowSamples(track, selection, playback, speed);
+      Promise.resolve().then(() => {
+        if (!work.signal.aborted) return selection.primeWindow(samples, { signal: work.signal });
+      }).then(() => {
+        if (destroyed || windowWork !== request) return;
+        windowWork = null;
+        if (playingIntent && !root.document?.hidden) playback.play();
+        playingIntent = playback.playing();
+        redraw(request.seeking, true);
+      }).catch(error => {
+        if (destroyed || windowWork !== request) return;
+        windowWork = null;
+        frames.failed(error);
+      });
     }
     function replayIntegrity() {
       try { return E.replayFrom(payload).endHash === payload.endHash; } catch { return false; }
@@ -2352,22 +2440,26 @@
       redraw();
     }
     if (root.document?.addEventListener) root.document.addEventListener('visibilitychange', visibilityChanged);
-    const prepareAssets = () => root.WizardAssets.prepare({
-        appearances: payload.appearances, spells: payload.spells, quality, artStyle: hooks.artStyle,
+    const prepareAssets = async built => {
+      const needed = battlePreparation && preparedIntegrity ? built?.artworkSpells?.() : null;
+      const spells = needed ? Object.fromEntries(Object.entries(payload.spells).map(([seat, equipped]) =>
+        [seat, equipped.filter(id => needed.has(id))])) : payload.spells;
+      const assets = await root.WizardAssets.prepare({
+        appearances: payload.appearances, spells, quality, artStyle: hooks.artStyle,
         budgetTier: initial.budgetTier || hooks.budgetTier,
-      motionManifest: root.WizardMotion,
-    }, assetOptions(hooks, controller)).then(assets => {
+        motionManifest: root.WizardMotion,
+      }, { ...assetOptions(hooks, controller), reusePaintedPng: battlePreparation });
       if (destroyed) assets.release();
       else { selection = assets; frames.loaded(assets); }
-    });
+    };
     // Do not overlap prescan allocations with streamed metadata decoding.
     const prescan = root.WizardResourceIndex && !root.WizardMotion
       ? buildTrack().then(async built => {
-        if (!destroyed) await prepareAssets();
+        if (!destroyed) await prepareAssets(built);
         return built;
       })
       : Promise.all([prepareAssets(), buildTrack()]).then(([, built]) => built);
-    prescan.then(built => {
+    prescan.then(async built => {
       if (destroyed) return;
       track = built;
       const events = track.events();
@@ -2379,9 +2471,15 @@
         appliedSpeed = snapshot.speed;
         speed = initial.speed ?? appliedSpeed;
         applySpeed();
-        playingIntent = playback.playing();
+        playingIntent = battleReady && playback.playing();
+        if (!battleReady) playback.pause();
       } else if (Number.isFinite(initial.time)) playback.seekMedia(playback.sceneToMedia(initial.time));
       outcomeEventId = events.findLast(event => event.type === 'outcome')?.eventId ?? null;
+      if (battlePreparation) {
+        await prepareBattleOpening(hooks, controller, selection, 'replay', track, playback, speed);
+        if (destroyed) return;
+        openingPrepared = true;
+      }
       if (playingIntent) playback.play();
       hooks.onAssets?.(selection);
       redraw(!!snapshot || Number.isFinite(initial.time));
@@ -2391,9 +2489,10 @@
     const api = {
       ready: readyPromise,
       play() {
-        if (destroyed || frames.status().error) return;
+        if (destroyed || !battleReady || frames.status().error) return;
         playingIntent = true;
         last = null;
+        if (windowWork) return;
         if (playback) { playback.play(); playingIntent = playback.playing(); frames.wake(); }
       },
       pause() {
@@ -2411,27 +2510,34 @@
         const next = value === 'smart' ? 'smart' : Number(value);
         if (next === speed) return;
         if (!D.SPEEDS.includes(next)) throw new Error('不支持的播放速度');
+        if (battlePreparation && !battleReady) return;
         selection?.cancelPrefetch?.();
+        prefetchBucket = -1;
+        nextLookahead = 0;
         speed = next;
+        if (battlePreparation && selection?.primeWindow && playback.status() !== 'ended') {
+          if (!frames.waiting() || windowWork) prepareReplayWindow(false);
+          return;
+        }
         // Keep the pending target's timeline intact through its commit, including end callbacks.
         if (frames.waiting()) return;
         applySpeed();
         if (playback && frames.streamed()) redraw();
       },
       stepFrame() {
-        if (!playback) return;
+        if (!playback || !battleReady) return;
         playback.stepFrame();
         afterSeek();
       },
       seek(tick) {
-        if (!playback) return;
+        if (!playback || !battleReady) return;
         playback.seekState(Math.max(0, Math.min(track.endTick(), Math.floor(Number(tick) || 0))));
         afterSeek();
       },
-      seekEvent(id) { if (!playback) return; playback.seekEvent(id); afterSeek(); },
-      seekMedia(ms) { if (!playback) return; playback.seekMedia(ms); afterSeek(); },
+      seekEvent(id) { if (!playback || !battleReady) return; playback.seekEvent(id); afterSeek(); },
+      seekMedia(ms) { if (!playback || !battleReady) return; playback.seekMedia(ms); afterSeek(); },
       seekTime(sceneMs) {
-        if (!playback) return;
+        if (!playback || !battleReady) return;
         playback.seekMedia(playback.sceneToMedia(sceneMs));
         afterSeek();
       },
@@ -2451,7 +2557,7 @@
         return snapshot;
       },
       restorePlaybackSnapshot(snapshot) {
-        if (destroyed || !playback || !snapshot) return;
+        if (destroyed || !battleReady || !playback || !snapshot) return;
         playback.restore(snapshot);
         speed = appliedSpeed = snapshot.speed;
         afterSeek();
@@ -2484,6 +2590,8 @@
         closedDuration = api.endMediaMs();
         destroyed = true;
         playingIntent = false;
+        windowWork?.work.abort();
+        windowWork = null;
         hooks.onPlaybackStop?.();
         if (playback) playback.destroy();
         frames.destroy(options);
@@ -2504,8 +2612,13 @@
     function afterSeek() {
       hooks.onPlaybackStop?.();
       prefetchBucket = -1;
+      nextLookahead = 0;
       playingIntent = playback.playing();
       last = null;
+      if (battlePreparation && selection?.primeWindow) {
+        prepareReplayWindow(true);
+        return;
+      }
       redraw(true, true);
       selection?.cancelPrefetch?.();
     }
@@ -2518,6 +2631,9 @@
     const P = root.WizardPresentation;
     const ctx = canvas.getContext('2d');
     const artStyle = opts?.artStyle || hooks.artStyle;
+    const battlePreparation = hooks.battlePreparation === true;
+    let openingPrepared = !battlePreparation;
+    let battleReady = !battlePreparation;
     const { bot, mySpells, myName, botName, appearances, version, seed = (Math.random() * 1e9) | 0 } = opts || {};
     const input = { dir: null, cast: null };
     const st = E.initMatchState({ version, seed, leftSeat: 'a',
@@ -2551,7 +2667,7 @@
       sample: position => track.sample(position, selection, playback), paint, frame,
       playing: () => pendingPlay,
       resetClock(commitTime = null) { last = commitTime; },
-      ready() { hooks.onReady?.(api); ready(api); },
+      ready() { battleReady = true; hooks.onReady?.(api); ready(api); },
       failed(error) { pendingPlay = false; hooks.onPlaybackStop?.(); controller?.abort(); ready(api); hooks.onError?.(error); },
     });
     const decide = (seat, view) => {
@@ -2626,7 +2742,7 @@
       };
     }
     function redraw() {
-      if (selection && !frames.waiting()) frames.request(playback.position());
+      if (openingPrepared && selection && !frames.waiting()) frames.request(playback.position());
     }
     function frame(timestamp, resized) {
       if (!pendingPlay && !resized && frames.streamed()) return;
@@ -2660,13 +2776,19 @@
       redraw();
     }
     if (root.document?.addEventListener) root.document.addEventListener('visibilitychange', visibilityChanged);
+    if (battlePreparation) hooks.onPrepareProgress?.({ phase: 'plan' });
     root.WizardAssets.prepare({ appearances, spells: { a: mySpells, b: bot.spells }, quality, artStyle,
       budgetTier: opts?.budgetTier || hooks.budgetTier, motionManifest: root.WizardMotion }, {
       ...assetOptions(hooks, controller), reusePaintedPng: true,
-    }).then(assets => {
+    }).then(async assets => {
       if (destroyed) { assets.release(); return; }
       selection = assets;
       frames.loaded(assets);
+      if (battlePreparation) {
+        await prepareBattleOpening(hooks, controller, selection, 'live', track, playback);
+        if (destroyed) return;
+        openingPrepared = true;
+      }
       hooks.onAssets?.(selection);
       if (pendingPlay) playback.play();
       redraw();
@@ -2676,7 +2798,7 @@
     const api = {
       ready: readyPromise,
       play() {
-        if (destroyed || frames.status().error) return;
+        if (destroyed || !battleReady || frames.status().error) return;
         pendingPlay = true;
         last = null;
         if (selection) { playback.play(); pendingPlay = playback.playing(); frames.wake(); }
@@ -2685,8 +2807,8 @@
       toggle() { this.playing() ? this.pause() : this.play(); },
       playing: () => pendingPlay,
       status: () => destroyed ? 'destroyed' : frames.status().error ? 'error' : latest ? latest.status : 'loading',
-      setDir(dir) { input.dir = dir; },
-      cast(id) { input.cast = id; },
+      setDir(dir) { if (battleReady) input.dir = dir; },
+      cast(id) { if (battleReady) input.cast = id; },
       setQuality(value) {
         quality = value === 'low' ? 'low' : 'high';
         if (frames.streamed()) { frames.setQuality(quality); redraw(); }

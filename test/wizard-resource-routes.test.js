@@ -15,6 +15,90 @@ test('registered wizard version/group/PNG work via actual HTTP with no-store and
   '/games/wizard/resources/runtime-v1-f73393aae6a11dfc1d6ea2ce0a015778c2483de085fa39685975861ca9aa1907/groups/pixel-wizard-1.json',
  ]) assert.equal((await fetch(s.base+url)).status,404,url);
 });
+
+test('serves only the four registered WebP hall tiles with cache and keeps deployed resources readable', async t => {
+  const index = require('../games/wizard/public/resource-index');
+  const app = await startApp(t);
+  assert.equal(index.hallTiles?.length, 4);
+  for (const url of index.hallTiles) {
+    const spec = index.staticImages[url], response = await fetch(app.base + url);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('content-type'), 'image/webp');
+    assert.equal(response.headers.get('cache-control'), 'private, max-age=300');
+    const bytes = Buffer.from(await response.arrayBuffer());
+    assert.equal(bytes.length, spec.fileBytes);
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), spec.sha256);
+    assert.equal((await fetch(app.base + url.replace(spec.sha256, '0'.repeat(64)))).status, 404);
+  }
+  const legacy = require('../games/wizard/legacy-resource-versions.json').find(item => item.version !== index.version);
+  assert.ok(legacy);
+  const group = Object.values(legacy.groups).flatMap(entry => Object.values(entry.stages))[0];
+  assert.equal((await fetch(app.base + group.url)).status, 200);
+  const oldManifest = group.url.replace(/\/stages\/([^/]+)\/[^/]+$/, '/groups/$1.json');
+  const manifest = require('../games/wizard/public/resource-codec').decode(await (await fetch(app.base + oldManifest)).json());
+  assert.equal((await fetch(app.base + manifest.pages[0].url)).status, 200);
+});
+
+function batchFrames(version) {
+  const bundle = path.join(__dirname, '../games/wizard/public/resources', version);
+  const { files } = require(path.join(bundle, 'http-whitelist.json'));
+  return Object.entries(files).filter(([name]) => /^frames\/f-\d+x\d+-[a-f0-9]{64}\.png$/.test(name))
+    .map(([name, spec]) => ({ id: name.slice(7, -4), bytes: spec.fileBytes, file: path.join(bundle, name) }))
+    .sort((a, b) => a.bytes - b.bytes);
+}
+
+test('batched wizard frame HTTP response concatenates 2 to 16 registered PNG frames in request order', async t => {
+  const current = require('../games/wizard/public/resource-index').version;
+  const legacy = require('../games/wizard/legacy-resource-versions.json')[0].version;
+  const app = await startApp(t);
+  for (const [version, count] of [[current, 16], [legacy, 2]]) {
+    const frames = batchFrames(version).slice(0, count).reverse();
+    assert.equal(frames.length, count);
+    const ids = frames.map(({ id }) => id).join(',');
+    const response = await fetch(`${app.base}/games/wizard/resources/${version}/frames-batch?frames=${ids}`);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('content-type'), 'application/octet-stream');
+    assert.equal(response.headers.get('cache-control'), 'private, max-age=300');
+    assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+    const expected = Buffer.concat(frames.map(({ file }) => fs.readFileSync(file)));
+    assert.ok(expected.length <= 300 * 1024);
+    assert.equal(response.headers.get('content-length'), String(expected.length));
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), expected);
+  }
+});
+
+test('batched wizard frame HTTP rejects noncanonical queries, duplicate frames and batch limits', async t => {
+  const { version, hallTiles } = require('../games/wizard/public/resource-index');
+  const frames = batchFrames(version);
+  const [a, b] = frames.map(({ id }) => id);
+  const largest = frames.slice(-16);
+  assert.ok(largest.reduce((sum, frame) => sum + frame.bytes, 0) > 300 * 1024);
+  const app = await startApp(t);
+  const prefix = `${app.base}/games/wizard/resources/${version}/frames-batch`;
+  const invalid = [
+    prefix,
+    `${prefix}?frames=`,
+    `${prefix}?frames=${a}`,
+    `${prefix}?frames=${a},${a}`,
+    `${prefix}?frames=${a},${b},`,
+    `${prefix}?frames=${a},${b}&frames=${a},${b}`,
+    `${prefix}?frames=${a},${b}&extra=1`,
+    `${prefix}?frames=${a}%2C${b}`,
+    `${prefix}?frames=%66${a.slice(1)},${b}`,
+    `${prefix}?frames=${a},${hallTiles[0].split('/').at(-1)}`,
+    `${prefix}?frames=${a},f-1x1-${'0'.repeat(64)}`,
+    `${prefix}?frames=${frames.slice(0, 17).map(({ id }) => id).join(',')}`,
+    `${prefix}?frames=${largest.map(({ id }) => id).join(',')}`,
+    `${prefix.replace(version, 'unknown')}?frames=${a},${b}`,
+  ];
+  for (const url of invalid) {
+    const response = await fetch(url);
+    assert.equal(response.status, 404, url);
+    assert.equal(response.headers.get('cache-control'), 'no-store', url);
+    await response.text();
+  }
+});
+
 const http=require('node:http');
 function rawGet(base,path){return new Promise((resolve,reject)=>{http.get(base+ '/', {path},res=>{res.resume();res.on('end',()=>resolve(res.statusCode));}).on('error',reject);});}
 test('raw HTTP rejects encoded paths/backslashes/traversal and unregistered otherwise valid files; POST never serves resources',async t=>{

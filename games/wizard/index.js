@@ -44,6 +44,7 @@ module.exports = {
       '/games/wizard/visual.js',
       '/games/wizard/resource-codec.js',
       '/games/wizard/frame-residency.js',
+      '/games/wizard/battle-store.js',
       '/games/wizard/bounded-transport.js',
       '/games/wizard/resource-index.js',
       '/games/wizard/stage-index.js',

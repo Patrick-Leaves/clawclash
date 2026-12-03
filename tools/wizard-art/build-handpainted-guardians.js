@@ -142,27 +142,29 @@ function contactSheet(result) {
   return encodeRgba(width, height, rgba);
 }
 
-async function build() {
+async function build(outputPublic = publicRoot) {
   const beasts = new Map(species.map(id => [id, buildGuardian(id)]));
   const deer = calibratedDeer();
   const groups = [{ id: 'handpainted-guardian-deer', manifest: deer }, ...Array.from(beasts, ([id, entry]) =>
     ({ id: 'handpainted-guardian-' + id, manifest: entry.manifest }))];
   const originals = new Map(Array.from(beasts.values()).flatMap(entry => [...entry.originals]));
-  const outputRoot = path.join(publicRoot, 'resources');
+  const outputRoot = path.join(outputPublic, 'resources');
   const { index, report } = await runtime.build({ outputRoot, groups, includeStaticImages: false, readPage: page =>
     originals.get(page.url) || fs.readFileSync(path.join(publicRoot, 'sprites', path.basename(page.url.split('?')[0]))) });
   const { sidecar, pack, stageCount, largestStageBytes } = compileStages(index, path.join(outputRoot, index.version));
   if (stageCount !== groups.length * Object.keys(sequences).length) throw Error('六兽七阶段构建不完整');
   publish(path.join(outputRoot, sidecar.pack), pack);
-  for (const [id, result] of beasts) {
-    publish(path.join(project, assetPrefix, id, 'calibration.json'), json(result.audit));
-    publish(path.join(qaRoot, `${id}-contact-sheet.png`), contactSheet(result));
+  if (outputPublic === publicRoot) {
+    for (const [id, result] of beasts) {
+      publish(path.join(project, assetPrefix, id, 'calibration.json'), json(result.audit));
+      publish(path.join(qaRoot, `${id}-contact-sheet.png`), contactSheet(result));
+    }
+    publish(path.join(qaRoot, 'deer-calibration.json'), json({ revision: deer.assetRevision, sourceSize: deer.sourceSize,
+      rootAnchor: deer.rootAnchor, sourcePages: deer.pages, hit: deer.clips.hit, exhaust: deer.clips.exhaust }));
+    publish(path.join(qaRoot, 'build-report.json'), json({ ...report, revision, stageCount, largestStageBytes,
+      stagePack: sidecar.pack, stagePackBytes: pack.length, newOriginalPoses: species.length * 18 }));
   }
-  publish(path.join(qaRoot, 'deer-calibration.json'), json({ revision: deer.assetRevision, sourceSize: deer.sourceSize,
-    rootAnchor: deer.rootAnchor, sourcePages: deer.pages, hit: deer.clips.hit, exhaust: deer.clips.exhaust }));
-  publish(path.join(qaRoot, 'build-report.json'), json({ ...report, revision, stageCount, largestStageBytes,
-    stagePack: sidecar.pack, stagePackBytes: pack.length, newOriginalPoses: species.length * 18 }));
-  publish(path.join(publicRoot, 'handpainted-completion-guardians-index.js'),
+  publish(path.join(outputPublic, 'handpainted-completion-guardians-index.js'),
     indexScript(index, sidecar, { replace: ['handpainted-guardian-deer'] }));
   return { version: index.version, stageCount, stagePack: sidecar.pack };
 }
@@ -172,4 +174,4 @@ if (require.main === module) build().then(report => console.log(JSON.stringify(r
   process.exitCode = 1;
 });
 
-module.exports = { buildGuardian, calibratedDeer };
+module.exports = { buildGuardian, calibratedDeer, build };

@@ -17,6 +17,230 @@ function fixture(t, options) {
   return { h, keep(player) { players.push(player); return player; } };
 }
 
+for (const mode of ['live', 'replay']) {
+  test(`prepared ${mode} waits for the sealed battle and drawable opening before reporting readiness`, async t => {
+    const { h, keep } = fixture(t, { staged: true });
+    const stored = Promise.withResolvers(), primed = Promise.withResolvers();
+    const phases = [], calls = [];
+    const assets = h.sandbox.WizardAssets;
+    h.sandbox.WizardAssets = {
+      ...assets,
+      async prepare(request, options) {
+        assert.equal(options.battleReady, true);
+        const selection = await assets.prepare(request, { ...options, battleReady: false });
+        selection.prepareBattle = async input => {
+          assert.equal(input.mode, mode);
+          assert.ok(mode !== 'replay' || input.track.endTick() > 0);
+          input.onProgress({ phase: 'download', completed: 1, total: 2 });
+          calls.push('store');
+          await stored.promise;
+        };
+        selection.primeBattle = async (sample, input) => {
+          assert.equal(input.mode, mode);
+          assert.equal(sample.position.sceneMs, 0);
+          calls.push('prime');
+          await primed.promise;
+        };
+        return selection;
+      },
+    };
+    const player = keep(h[mode]({
+      battlePreparation: true,
+      onPrepareProgress(progress) { phases.push(progress.phase); },
+      onFrame() { calls.push('frame'); },
+      onReady() { calls.push('ready'); },
+    }));
+    await h.until(() => calls.includes('store'));
+    player.play();
+    assert.equal(player.playing(), false);
+    player.pause();
+    if (mode === 'replay') player.setSpeed(2);
+    assert.equal(player._debug().resource.requested, null);
+    assert.equal(player.state().tick, 0);
+    assert.deepEqual(calls, ['store']);
+    stored.resolve();
+    await h.until(() => calls.includes('prime'));
+    assert.deepEqual(calls, ['store', 'prime']);
+    primed.resolve();
+    await h.until(() => calls.includes('ready'));
+    assert.deepEqual(calls, ['store', 'prime', 'frame', 'ready']);
+    assert.deepEqual(phases, ['plan', 'download', 'prime']);
+    player.play();
+    assert.equal(player.playing(), true);
+  });
+}
+
+test('a local image ready before the next refresh carries the animation clock through', async t => {
+  const { h, keep } = fixture(t, { staged: true });
+  const assets = h.sandbox.WizardAssets;
+  h.sandbox.WizardAssets = {
+    ...assets,
+    async prepare(request, options) {
+      const selection = await assets.prepare(request, { ...options, battleReady: false });
+      selection.prepareBattle = selection.primeBattle = async () => {};
+      return selection;
+    },
+  };
+  const metrics = [];
+  const player = keep(h.replay({ battlePreparation: true, initialPlayback: { speed: 1 },
+    onFrameMetrics: result => metrics.push(result) }));
+  await h.until(() => player._debug().resource.ready);
+  const selection = h.selection();
+  selection.prefetch = () => Promise.resolve(false);
+  const acquire = selection.acquireReady;
+  const prepare = selection.prepareFrame;
+  const blocked = Promise.withResolvers();
+  selection.acquireReady = (frame, options) => frame.position.mediaMs === 20 ? null : acquire(frame, options);
+  selection.prepareFrame = async (frame, options) => {
+    if (frame.position.mediaMs === 20) await blocked.promise;
+    return prepare(frame, options);
+  };
+  player.play();
+  h.pump();
+  h.pump(20);
+  assert.equal(player._debug().resource.pending, true);
+  const originalNow = h.sandbox.performance.now;
+  h.sandbox.performance.now = () => originalNow() + 4;
+  blocked.resolve();
+  await h.until(() => player.mediaTime() === 20, { pump: false });
+  assert.equal(metrics.at(-1).clockWaitMs, 0);
+  assert.equal(metrics.at(-1).missedRefreshes, 0);
+  assert.equal(metrics.at(-1).waitMs, 4);
+  h.sandbox.performance.now = originalNow;
+  h.pump(20);
+  assert.equal(player._debug().resource.requested.mediaMs, 40);
+});
+
+test('prepared replay waits for the latest local window after a seek or speed change', async t => {
+  const { h, keep } = fixture(t, { staged: true });
+  const assets = h.sandbox.WizardAssets;
+  h.sandbox.WizardAssets = {
+    ...assets,
+    async prepare(request, options) {
+      const selection = await assets.prepare(request, { ...options, battleReady: false });
+      selection.prepareBattle = selection.primeBattle = async () => {};
+      return selection;
+    },
+  };
+  const player = keep(h.replay({ battlePreparation: true, initialPlayback: { speed: 1 } }));
+  await h.until(() => player._debug().resource.ready);
+  const windows = [];
+  h.selection().primeWindow = (samples, { signal }) => {
+    const job = Promise.withResolvers();
+    windows.push({ ...job, positions: samples.map(sample => sample().position.sceneMs), signal });
+    return job.promise;
+  };
+  player.play();
+  player.seekTime(200);
+  await h.until(() => windows.length === 1);
+  player.seekTime(450);
+  await h.until(() => windows.length === 2);
+  player.setSpeed(2);
+  player.play();
+  await h.until(() => windows.length === 3);
+  assert.equal(windows[0].signal.aborted, true);
+  assert.equal(windows[1].signal.aborted, true);
+  assert.equal(windows[2].positions[0], 450);
+  assert.equal(player.time(), 0);
+  windows[0].resolve();
+  windows[1].resolve();
+  h.pump(20);
+  assert.equal(player.time(), 0);
+  windows[2].resolve();
+  await h.until(() => player.time() === 450);
+  assert.equal(player.speed(), 2);
+  assert.equal(player.playing(), true);
+});
+
+test('paused speed changes leave the committed replay event cursor intact', async t => {
+  const { h, keep } = fixture(t, { staged: true });
+  const ticks = [];
+  const assets = h.sandbox.WizardAssets;
+  h.sandbox.WizardAssets = {
+    ...assets,
+    async prepare(request, options) {
+      const selection = await assets.prepare(request, { ...options, battleReady: false });
+      selection.prepareBattle = selection.primeBattle = selection.primeWindow = async () => {};
+      return selection;
+    },
+  };
+  const player = keep(h.replay({ battlePreparation: true, onTick: info => ticks.push(info) }));
+  await h.until(() => player._debug().resource.ready);
+  const first = ticks.length;
+  player.setSpeed(2);
+  await h.until(() => ticks.length > first);
+  assert.equal(ticks.at(-1).seeking, false);
+  assert.equal(player.playing(), false);
+});
+
+test('prepared replay downloads artwork for recorded actions and excludes unused loadout spells', async t => {
+  const { h, keep } = fixture(t, { staged: true });
+  const assets = h.sandbox.WizardAssets;
+  const equipped = {a: ['fireball', 'shield', 'guardian'], b: ['frost', 'silence', 'blast']};
+  const payload = Engine.playMatch({
+    a: { onTurn: () => ({ cast: { spell: 'fireball', aim: [13, 3] } }) },
+    b: { onTurn: () => ({}) },
+  }, 42, { version: 3, spells: equipped, maxTicks: 20, log: true, timing: false });
+  let selected;
+  h.sandbox.WizardAssets = {
+    ...assets,
+    async prepare(request, options) {
+      selected = JSON.parse(JSON.stringify(request.spells));
+      const selection = await assets.prepare(request, { ...options, battleReady: false });
+      selection.prepareBattle = selection.primeBattle = async () => {};
+      return selection;
+    },
+  };
+  const player = keep(h.replay({ battlePreparation: true }, payload));
+  await h.until(() => player._debug().resource.ready);
+  assert.deepEqual(selected, { a: ['fireball'], b: [] });
+});
+
+test('a change of speed lets the pending replay frame deliver its sound event once', async t => {
+  const { h, keep } = fixture(t, { staged: true });
+  const assets = h.sandbox.WizardAssets;
+  h.sandbox.WizardAssets = {
+    ...assets,
+    async prepare(request, options) {
+      const selection = await assets.prepare(request, { ...options, battleReady: false });
+      selection.prepareBattle = selection.primeBattle = selection.primeWindow = async () => {};
+      return selection;
+    },
+  };
+  const payload = Engine.playMatch({
+    a: { onTurn: (_me, _opponent, game) => game.tick === 0 ? { cast: { spell: 'fireball', aim: [10, 1] } } : {} },
+    b: { onTurn: () => ({}) },
+  }, 11, { version: 2, spells: { a: SPELLS, b: SPELLS }, maxTicks: 12, timing: false, log: true });
+  const sounds = [];
+  const player = keep(h.replay({
+    battlePreparation: true,
+    initialPlayback: { speed: 1 },
+    onPlaybackEvents(events) { sounds.push(...events.map(event => event.type)); },
+  }, payload));
+  await h.until(() => player._debug().resource.ready);
+  const selection = h.selection(), blocked = Promise.withResolvers();
+  const acquire = selection.acquireReady, prepare = selection.prepareFrame;
+  let blocking = true;
+  selection.acquireReady = (frame, options) => blocking && frame.position.mediaMs === 100 ? null : acquire(frame, options);
+  selection.prepareFrame = async (frame, options) => {
+    if (blocking && frame.position.mediaMs === 100) await blocked.promise;
+    return prepare(frame, options);
+  };
+  player.play();
+  h.pump();
+  for (let frame = 1; frame <= 4; frame++) {
+    h.pump(20);
+    await h.until(() => player.mediaTime() === frame * 20, { pump: false });
+  }
+  h.pump(20);
+  assert.equal(player._debug().resource.pending, true);
+  player.setSpeed(2);
+  blocking = false;
+  blocked.resolve();
+  await h.until(() => player.mediaTime() === 100);
+  assert.deepEqual(sounds, ['chant']);
+});
+
 test('only committed 1x replay advancement schedules the next media bucket', async t => {
   const {h, keep} = fixture(t, {staged: true});
   const samples = [];
@@ -73,7 +297,7 @@ test('streamed replay draws the entire first target before notifying ready, and 
   assert.deepEqual(callbacks, ['frame', 'tick', 'ready']);
   assert.deepEqual([h.canvas.width, h.canvas.height], [2560, 1440]);
   const first = h.draws.filter(draw => draw.target === h.canvas && draw.url);
-  assert.equal(first.filter(draw => draw.url.includes('hall-handpainted-')).length, 4);
+  assert.equal(first.filter(draw => h.sandbox.WizardVisual.HANDPAINTED_HALL.includes(draw.url)).length, 4);
   const actors = first.filter(draw => draw.url.includes('/frames/'));
   assert.equal(actors.length, 2);
   assert.ok(actors.every(draw => draw.rect.length === 8 && draw.rect[0] === 0 && draw.rect[1] === 0));

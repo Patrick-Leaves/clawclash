@@ -20,4 +20,11 @@ function png(width = 32, height = 48, colors = 4) {
   return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
 }
 const dataUrl = (...args) => 'data:image/png;base64,' + png(...args).toString('base64');
-module.exports = { png, dataUrl };
+function bitmapSize(bytes) {
+  if (bytes.toString('ascii', 8, 16) === 'WEBPVP8L') {
+    const dimensions = bytes.readUInt32LE(21);
+    return [(dimensions & 0x3fff) + 1, ((dimensions >>> 14) & 0x3fff) + 1];
+  }
+  return [bytes.readUInt32BE(16), bytes.readUInt32BE(20)];
+}
+module.exports = { png, dataUrl, bitmapSize };

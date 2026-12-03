@@ -126,17 +126,21 @@ function compileStages(index, versionRoot) {
   return { sidecar, pack, stageCount, largestStageBytes };
 }
 
-function buildStages({outputRoot, checkOnly = false} = {}) {
-  if (!outputRoot) throw Error('Explicit outputRoot required');
-  const {sidecar, pack, stageCount, largestStageBytes} = compileStages(index, path.join(PUBLIC, 'resources', index.version));
-  const script = Buffer.from("(function(r,v){if(typeof module==='object'&&module.exports)module.exports=v;else r.WizardStageIndex=v;})(typeof globalThis!=='undefined'?globalThis:this," +
+function stageIndexScript(sidecar) {
+  return Buffer.from("(function(r,v){if(typeof module==='object'&&module.exports)module.exports=v;else r.WizardStageIndex=v;})(typeof globalThis!=='undefined'?globalThis:this," +
     JSON.stringify(sidecar) + ");\n");
+}
+
+function buildStages({outputRoot, checkOnly = false, resources = index, versionRoot = path.join(PUBLIC, 'resources', resources.version)} = {}) {
+  if (!outputRoot) throw Error('Explicit outputRoot required');
+  const {sidecar, pack, stageCount, largestStageBytes} = compileStages(resources, versionRoot);
+  const script = stageIndexScript(sidecar);
   const outputs = [[path.resolve(outputRoot, 'resources', sidecar.pack), pack], [path.resolve(outputRoot, 'stage-index.js'), script]];
   for (const [file, bytes] of outputs) {
     if (!matches(file, bytes) && checkOnly) throw Error('Missing stage output: ' + file);
   }
-  if (!checkOnly) for (const [file, bytes] of outputs) writeNew(file, bytes);
-  return {version: index.version, groups: Object.keys(sidecar.groups).length, stageCount, largestStageBytes,
+  if (!checkOnly) for (const [file, bytes] of outputs) writeNew(file, bytes, {allowExclusiveCopy: true});
+  return {version: resources.version, groups: Object.keys(sidecar.groups).length, stageCount, largestStageBytes,
     packBytes: pack.length, packSha256: hash(pack), indexFileBytes: script.length, indexHeapEstimate: sidecar.metadataBounds.indexBytes};
 }
 
@@ -145,4 +149,4 @@ if (require.main === module) {
   if (args.length && !(args.length === 1 && args[0] === '--check')) throw Error('Expected only --check or no arguments');
   console.log(JSON.stringify(buildStages({outputRoot: PUBLIC, checkOnly: args[0] === '--check'})));
 }
-module.exports = {buildStages, compileStages, writeNew};
+module.exports = {buildStages, compileStages, stageIndexScript, writeNew};

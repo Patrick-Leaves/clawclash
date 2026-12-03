@@ -42,6 +42,19 @@ test('speculation leaves eight MiB free, never evicts, and drops its image lease
   assert.equal(state.leaseCount, 0);
 });
 
+test('a battle with pinned opening poses can reserve less speculative space without raising the hard limit', async t => {
+  const p = pool({ prefetchHeadroomBytes: 4 * MiB, loadImage: async s => ({
+    width: s.size[0], height: s.size[1], close() {},
+  }) });
+  t.after(() => p.destroy());
+  const pinned = await p.prepare([spec('opening', 2048, 2048)]);
+  assert.equal(await p.prefetch([spec('next', 1024, 512)]), true);
+  assert.equal(await p.prefetch([spec('too-much', 1536, 512)]), false);
+  assert.equal(p.snapshot().maxBytes, 24 * MiB);
+  assert.equal(p.snapshot().peakImageBytes, 18 * MiB);
+  p.releaseLease(pinned.lease);
+});
+
 test('playback lookahead can reclaim an idle image without displacing any visible or imminent image', async t => {
   const p = pool({ maxBytes: 12 * MiB, loadImage: async s => ({
     width: s.size[0], height: s.size[1], close() {},

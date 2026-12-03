@@ -25,7 +25,8 @@ function pageHarness({ streamed = true, audio } = {}) {
         id, value: 'apprentice', max: '900', dataset: {}, style: {}, hidden: true,
         disabled: false, textContent: '', children: [], buttons: [],
         setAttribute(name, value) { this[name] = value; },
-        classList: { add() {}, remove() {}, toggle() {}, contains() { return id === 'wzAppearanceModal'; } },
+        removeAttribute(name) { delete this[name]; },
+        classList: { add() {}, remove() {}, toggle() {}, contains() { return id === 'wztab-' + activeTab; } },
         focus() {}, addEventListener(type, fn) { this[type] = fn; },
         insertAdjacentHTML(_where, html) { this.children.unshift(html); },
         querySelectorAll() { return this.buttons; }, querySelector() { return null; },
@@ -46,18 +47,23 @@ function pageHarness({ streamed = true, audio } = {}) {
     }
     return nodes.get(id);
   }
+  let activeTab = 'wzplay';
   function makePlayer(hooks, collection) {
     let resolveReady;
     const player = {
       hooks, playingValue: false, end: 10, actions: [],
       ready: new Promise(resolve => { resolveReady = resolve; }),
-      finishReady() { this.readyValue = true; resolveReady(this); },
+      finishWithoutReady() { resolveReady(this); },
+      finishReady() { this.readyValue = true; hooks.onReady?.(this); resolveReady(this); },
       play() { this.playingValue = true; this.actions.push('play'); },
       pause() { this.playingValue = false; },
       toggle() { this.playing() ? this.pause() : this.play(); },
       playing() { return this.playingValue; },
       status() { return this.readyValue ? this.playingValue ? 'playing' : 'paused' : 'loading'; },
-      destroy(options) { this.destroyed = true; this.destroyOptions = options; }, setNames() {}, setDir() {}, cast() {}, quality() { return this.qualityValue || 'high'; },
+      destroy(options) { this.destroyed = true; this.destroyOptions = options; }, setNames() {},
+      setDir(value) { this.actions.push(['dir', value && Array.from(value)]); },
+      cast(id) { this.actions.push(['cast', id]); },
+      quality() { return this.qualityValue || 'high'; },
       setQuality(value) { this.qualityValue = value; }, speed() { return this.speedValue || 'smart'; },
       setSpeed(value) { this.speedValue = value; }, time() { return this.timeValue || 0; },
       seekTime(value) { this.timeValue = value; this.actions.push(['seekTime', value]); this.playingValue = false; },
@@ -80,7 +86,7 @@ function pageHarness({ streamed = true, audio } = {}) {
         return [];
       },
       querySelector() { return null; } },
-    makeTabs() { return { show() {} }; },
+    makeTabs() { return { show(name) { activeTab = name; } }; },
     overviewCardHtml: () => '', accessCardHtml: () => '', bindAccessCard() {}, avatarHtml: () => '',
     Platform: { registerGame() {} }, WizardSpellbook: Spellbook, WizardTrainingBots: Training, WizardDirector: Director,
     WizardRender: {
@@ -121,10 +127,72 @@ function pageHarness({ streamed = true, audio } = {}) {
     openPublicReplay(id) { return context.openReplayForTest(id); },
     setApi(fetch) { context.apiFetch = fetch; },
     showTab(name) { context.testShowTab(name); },
+    key(type, key, repeat = false) {
+      documentEvents.get(type)?.({ key, repeat, target: { tagName: 'CANVAS' }, preventDefault() {} });
+    },
     pageHide(persisted = false) { pageEvents.get('pagehide')?.({ persisted }); },
     setVisibility(hidden) { context.document.hidden = hidden; documentEvents.get('visibilitychange')?.(); },
   };
 }
+
+test('试玩点击立即显示进度，只有明确就绪才开始且加载时按键不会带入', async () => {
+  const h = pageHarness();
+  const starting = h.openLive();
+  assert.equal(h.node('wzPlayPrepare').hidden, false);
+  const player = await starting;
+  assert.equal(player.hooks.battlePreparation, true);
+  assert.equal(player.playing(), false);
+  h.key('keydown', 'ArrowRight');
+  h.key('keydown', '1');
+  player.hooks.onPrepareProgress({ phase: 'download', completed: 2, total: 2 });
+  assert.match(h.node('wzPlayPrepareCount').textContent, /2.*2/);
+  assert.ok(Number(h.node('wzPlayPrepareProgress').value) < 100);
+  player.finishWithoutReady();
+  await Promise.resolve();
+  assert.equal(player.playing(), false);
+  player.finishReady();
+  assert.equal(h.node('wzPlayPrepareText').textContent, '这局已准备好');
+  assert.equal(h.node('wzPlayPrepareProgress').value, 100);
+  assert.equal(player.playing(), true);
+  h.key('keydown', 'ArrowRight', true);
+  h.key('keydown', '1', true);
+  assert.deepEqual(player.actions, ['play']);
+  h.key('keyup', 'ArrowRight');
+  h.key('keyup', '1');
+  h.key('keydown', 'ArrowRight');
+  h.key('keydown', '1');
+  assert.deepEqual(player.actions.slice(-2), [['dir', [1, 0]], ['cast', 'stun']]);
+});
+
+test('回放在接口返回前有中央进度，素材失败重试不重复执行观战脚本', async () => {
+  const h = pageHarness();
+  let posts = 0, result;
+  h.setApi((method, url) => {
+    assert.equal(method, 'POST');
+    assert.ok(url.endsWith('/play'));
+    posts++;
+    return new Promise(resolve => { result = resolve; });
+  });
+  const loading = h.openReplay();
+  assert.equal(h.node('wzRpPrepare').hidden, false);
+  assert.equal(h.node('wzRpPrepareText').textContent, '正在读取对局…');
+  assert.equal(h.node('wzRpPlay').disabled, true);
+  result({ ok: true, replay: {}, training: { name: '乙巫师' } });
+  const first = await loading;
+  assert.equal(first.playing(), false);
+  first.hooks.onError();
+  assert.equal(h.node('wzRpRetry').hidden, false);
+  first.hooks.onPrepareProgress({ phase: 'download', completed: 1, total: 2 });
+  assert.equal(h.node('wzRpRetry').hidden, false, '并行下载的迟到进度不能盖住可重试错误');
+  h.node('wzRpRetry').onclick();
+  const second = h.replays.at(-1);
+  assert.notEqual(first, second);
+  assert.equal(posts, 1);
+  second.finishReady();
+  assert.equal(h.node('wzRpPrepareText').textContent, '这局已准备好');
+  assert.equal(h.node('wzRpPlay').disabled, false);
+  assert.equal(second.playing(), true);
+});
 
 test('正式页面在开始三种对局的点击里开启声音，并共用一个音效开关', async () => {
   let enabled = true;
@@ -159,15 +227,23 @@ test('正式页面在开始三种对局的点击里开启声音，并共用一�
 
   const openLive = h.openLive();
   assert.equal(unlocks, 1, '必须在加载本人咒语前获得浏览器播放权限');
-  assert.equal(typeof (await openLive).hooks.onPlaybackEvents, 'function');
+  const live = await openLive;
+  assert.equal(typeof live.hooks.onPlaybackEvents, 'function');
+  assert.equal(musicStarts, 0);
+  live.finishReady();
   assert.equal(musicStarts, 1);
   const watch = h.openReplay();
   assert.equal(unlocks, 2, '必须在请求训练观战结果前获得浏览器播放权限');
-  assert.equal(typeof (await watch).hooks.onPlaybackStop, 'function');
+  const watched = await watch;
+  assert.equal(typeof watched.hooks.onPlaybackStop, 'function');
+  assert.equal(musicStarts, 1);
+  watched.finishReady();
   assert.equal(musicStarts, 2);
   const openPublic = h.openPublicReplay('public-match');
   assert.equal(unlocks, 3, '必须在请求公开回放前获得浏览器播放权限');
   await openPublic;
+  assert.equal(musicStarts, 2);
+  h.replays.at(-1).finishReady();
   assert.equal(musicStarts, 3);
 
   replaySound.click();
@@ -198,7 +274,7 @@ test('切离试玩或回放以及页面隐藏会停止 BGM，返回后才由主�
     startMusic() { starts++; }, stopMusic() { stops++; },
   };
   const h = pageHarness({ audio });
-  await h.openLive();
+  (await h.openLive()).finishReady();
   assert.equal(starts, 1);
   h.showTab('wzleaderboard');
   assert.ok(stops >= 1);
@@ -273,10 +349,10 @@ test('普通试玩、训练观战和公开回放直接以高清手绘打开', as
 test('手绘资源脚本缺失时普通入口不创建旧版播放器', async () => {
   const h = pageHarness({ streamed: false });
   await h.openLive();
+  assert.match(h.node('wzPlayStatus').textContent, /刷新页面后重试/);
   await h.openReplay();
   assert.equal(h.lives.length, 0);
   assert.equal(h.replays.length, 0);
-  assert.match(h.node('wzPlayStatus').textContent, /刷新页面后重试/);
   assert.match(h.node('wzRpResult').textContent, /刷新页面后重试/);
 });
 
@@ -311,6 +387,7 @@ test('事件按钮保留引擎数字编号的类型', async () => {
 test('字幕由采样画面重建和到期清除，自动暂停同步按钮及提示', async () => {
   const h = pageHarness();
   const p = await h.openReplay();
+  p.finishReady();
   assert.equal(typeof p.hooks.onFrame, 'function');
   p.hooks.onFrame({ captions: [{ text: '炎弹造成伤害', slot: 'left' }], status: 'playing', playing: true });
   assert.match(h.node('wzRpCaption').textContent, /炎弹造成伤害/);
@@ -365,6 +442,7 @@ test('公开回放请求乱序返回时保留最后打开的一场', async () =>
 test('试玩自动暂停后显示可操作的继续入口', async () => {
   const h = pageHarness();
   const p = await h.openLive();
+  p.finishReady();
   assert.equal(typeof p.hooks.onFrame, 'function');
   p.hooks.onFrame({ captions: [], status: 'paused', playing: false, pauseReason: 'hidden' });
   assert.equal(h.node('wzPlayResume').hidden, false);
@@ -404,9 +482,11 @@ test('试玩资源错误显示可重试提示，重新开始后旧报错不干�
   const h = pageHarness();
   const old = await h.openLive();
   old.hooks.onError();
-  assert.match(h.node('wzPlayStatus').textContent, /重新开始对局/);
-  await h.openLive();
+  assert.match(h.node('wzPlayStatus').textContent, /画面准备失败/);
+  assert.equal(h.node('wzPlayRetry').hidden, false);
+  await h.node('wzPlayRetry').onclick();
   assert.equal(old.destroyed, true);
+  assert.deepEqual(h.lives[1].options, old.options);
   old.hooks.onError();
   assert.match(h.node('wzPlayStatus').textContent, /正在准备/);
 });
@@ -417,6 +497,7 @@ test('按需试玩离开即释放，过期回调失效，页面关闭释放共�
   player.hooks.onResourceState({ pending: true });
   assert.match(h.node('wzPlayStatus').textContent, /正在准备/);
   player.hooks.onResourceState({ pending: false, selection: { handpainted: { loaded: [], fallback: ['wizard:1'] } } });
+  player.finishReady();
   player.hooks.onTick({ view: { game: { time: 0.1 }, me: { spells: [] } }, events: [] });
   assert.match(h.node('wzPlayStatus').textContent, /对局中/);
   h.showTab('wzguide');

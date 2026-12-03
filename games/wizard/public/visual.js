@@ -1,7 +1,7 @@
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.WizardVisual = factory();
-}(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(() => require('./resource-index'));
+  else root.WizardVisual = factory(() => root.WizardResourceIndex);
+}(typeof globalThis !== 'undefined' ? globalThis : this, function (publishedIndex) {
   'use strict';
 
   const ARENA = Object.freeze({ left: 48, right: 592, back: 120, front: 276 });
@@ -10,7 +10,7 @@
     'actors', 'impacts', 'foreground', 'hud',
   ]);
   const ROOT = '/games/wizard/sprites/';
-  const HANDPAINTED_HALL = Object.freeze([0, 1, 2, 3].map(index => ROOT + 'hall-handpainted-' + index + '.png'));
+  const HANDPAINTED_HALL_SOURCE = Object.freeze([0, 1, 2, 3].map(index => ROOT + 'hall-handpainted-' + index + '.png'));
   const FORMAL_ROOT = ROOT;
   const FORMAL_SCENE = Object.freeze({
     back: Object.freeze({ url: `${FORMAL_ROOT}hall-formal-back.png`, width: 640, height: 360, frames: 1, fallback: `${ROOT}hall-horizontal-back.png` }),
@@ -295,7 +295,9 @@
     throw new Error(`invalid fireball stage: ${stage}`);
   }
   return Object.freeze({
-    ARENA, HANDPAINTED_HALL, clampLogical, project, asset, frame, layerOrder: () => LAYERS.slice(), fireballFrame,
+    ARENA, HANDPAINTED_HALL_SOURCE,
+    get HANDPAINTED_HALL() { return publishedIndex()?.hallTiles || HANDPAINTED_HALL_SOURCE; },
+    clampLogical, project, asset, frame, layerOrder: () => LAYERS.slice(), fireballFrame,
     formalManifest, formalWizardFrame, formalFireballFrame, sceneAssetGroup,
     projectWorld, projectVector, validateMotionManifest, sampleMotionFrame, motionPixelsPerUnit,
   });

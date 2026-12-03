@@ -49,10 +49,11 @@
   // Resolve an image or {image,dispose}; dimensions are checked here. Rejection must
   // dispose any unreturned image. No DOM loader is implicit; Task3 supplies transport.
   function createPool({ maxBytes = LIMITS.imageBytes, maxConcurrent = 2, maxResponseBytes = LIMITS.responseBytes,
-    timeoutMs = 15000, loadImage, onState } = {}) {
+    prefetchHeadroomBytes = PREFETCH_HEADROOM, timeoutMs = 15000, loadImage, onState } = {}) {
     if (!integer(maxBytes) || maxBytes <= 0 || maxBytes > LIMITS.imageBytes
       || !integer(maxConcurrent) || maxConcurrent < 1 || maxConcurrent > 2
       || !integer(maxResponseBytes) || maxResponseBytes <= 0 || maxResponseBytes > LIMITS.responseBytes
+      || !integer(prefetchHeadroomBytes) || prefetchHeadroomBytes > PREFETCH_HEADROOM
       || !integer(timeoutMs) || timeoutMs <= 0) throw new Error('invalid pool limits');
     if (typeof loadImage !== 'function') throw new Error('bounded loadImage adapter required');
     const entries = new Map(), requests = new Set(), leases = new Map();
@@ -259,11 +260,11 @@
         const abandoned = list.map(s => entries.get(s.url)).find(e => e?.abandoned && e.done);
         if (abandoned) return afterCleanup(abandoned, signal).then(() => prepare(specs, options));
         const extra = list.reduce((sum, s) => sum + (entries.has(s.url) ? 0 : s.decodedBytes), 0);
-        if (spare && !reclaim && imageBytes + extra > maxBytes - PREFETCH_HEADROOM) return Promise.resolve(null);
+        if (spare && !reclaim && imageBytes + extra > maxBytes - prefetchHeadroomBytes) return Promise.resolve(null);
         let required = imageBytes + extra - maxBytes;
         const cold = reclaim || (!spare && required > 0) ? idleEntries(wanted) : [];
         const reclaimable = cold.reduce((sum, e) => sum + e.spec.decodedBytes, 0);
-        if (reclaim && required + PREFETCH_HEADROOM > reclaimable) return Promise.resolve(null);
+        if (reclaim && required + prefetchHeadroomBytes > reclaimable) return Promise.resolve(null);
         if (required > reclaimable) {
           // Only unrelated speculation may be preempted. A shared decode keeps
           // its foreground waiters and its input/decoded reservations.
@@ -313,7 +314,7 @@
         work.wanted = new Set(upcoming.map(spec => spec.url));
         // Foreground room includes idle images that it can reclaim safely.
         const reclaimable = reclaimIdle ? idleEntries(work.wanted).reduce((sum, entry) => sum + entry.spec.decodedBytes, 0) : 0;
-        if (imageBytes + bytes - reclaimable > maxBytes - PREFETCH_HEADROOM) return false;
+        if (imageBytes + bytes - reclaimable > maxBytes - prefetchHeadroomBytes) return false;
         for (const spec of needed) {
           // Admit a single image at a time. A foreground request may join that
           // image or start immediately, but any remaining speculative images yield.

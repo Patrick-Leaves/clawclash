@@ -19,8 +19,9 @@ function readGroup(spec) {
 test('production catalog exposes only the hand-painted battlefield and hand-painted groups', () => {
   assert.equal(index.handpaintedOnly, true);
   assert.ok(Object.keys(index.groups).every(id => id.startsWith('handpainted-')));
-  assert.deepEqual(Object.keys(index.staticImages),
-    [0, 1, 2, 3].map(tile => '/games/wizard/sprites/hall-handpainted-' + tile + '.png'));
+  assert.equal(index.hallTiles.length, 4);
+  assert.deepEqual(Object.keys(index.staticImages), index.hallTiles);
+  for (const url of index.hallTiles) assert.equal(index.staticImages[url].format, 'webp');
   assert.ok(Object.values(index.staticImages).every(image => image.compressedBytes <= 2 * 1024 * 1024));
 });
 

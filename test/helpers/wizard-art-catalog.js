@@ -44,6 +44,8 @@ function readStage(url) {
 }
 
 function readResource(url) {
+  const batch = /^(\/games\/wizard\/resources\/runtime-v1-[a-f0-9]{64})\/frames-batch\?frames=([^&]+)$/.exec(url);
+  if (batch) return Buffer.concat(batch[2].split(',').map(id => readResource(batch[1] + '/frames/' + id + '.png')));
   if (url.includes('/stages/')) return readStage(url);
   const prefix = '/games/wizard/';
   if (!url.startsWith(prefix)) throw Error('Expected a public resource URL: ' + url);

@@ -313,7 +313,7 @@ function preparePreset(id) {
   return { rendered, record, proofs };
 }
 
-async function buildAll() {
+async function buildAll(outputPublic = publicRoot) {
   const ids = Array.from({ length: names.length - 1 }, (_, index) => index + 2);
   const pages = new Map(), groups = [], buildRecords = [];
   const proofs = [];
@@ -328,13 +328,15 @@ async function buildAll() {
     proofs.push(...prepared.proofs);
     buildRecords.push(prepared.record);
   }
-  const resourcesRoot = path.join(publicRoot, 'resources');
+  const resourcesRoot = path.join(outputPublic, 'resources');
   const { index, report } = await build({ outputRoot: resourcesRoot, groups, includeStaticImages: false, readPage: page => pages.get(page.url) });
   const { sidecar, pack } = compileStages(index, path.join(resourcesRoot, index.version));
   publish(path.join(resourcesRoot, sidecar.pack), pack);
-  for (const [file, contents] of proofs) publish(file, contents);
-  publish(path.join(qaRoot, 'presets-build-report.json'), json({ ...report, revision, records: buildRecords }));
-  publish(path.join(publicRoot, 'handpainted-completion-presets-index.js'), indexScript(index, sidecar));
+  if (outputPublic === publicRoot) {
+    for (const [file, contents] of proofs) publish(file, contents);
+    publish(path.join(qaRoot, 'presets-build-report.json'), json({ ...report, revision, records: buildRecords }));
+  }
+  publish(path.join(outputPublic, 'handpainted-completion-presets-index.js'), indexScript(index, sidecar));
   return report;
 }
 
@@ -370,4 +372,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { buildPreset, requiredPoses };
+module.exports = { buildPreset, requiredPoses, buildAll };

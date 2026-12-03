@@ -1,4 +1,4 @@
-(function(r,f){if(typeof module==='object'&&module.exports)module.exports=f(r,require('./visual'),require('./frame-residency'),require('./resource-codec'),require('./bounded-transport'));else r.WizardStreamedAssets=f(r,r.WizardVisual,r.WizardFrameResidency,r.WizardResourceCodec,r.WizardBoundedTransport);})(typeof globalThis!=='undefined'?globalThis:this,function(root,visual,residency,codec,bounded){
+(function(r,f){if(typeof module==='object'&&module.exports)module.exports=f(r,require('./visual'),require('./frame-residency'),require('./resource-codec'),require('./bounded-transport'),require('./battle-store'));else r.WizardStreamedAssets=f(r,r.WizardVisual,r.WizardFrameResidency,r.WizardResourceCodec,r.WizardBoundedTransport,r.WizardBattleStore);})(typeof globalThis!=='undefined'?globalThis:this,function(root,visual,residency,codec,bounded,battleStorage){
  'use strict';
  const SPRITES='/games/wizard/sprites/';let revisions=0;
  const aborted=()=>Object.assign(new Error('Asset preparation aborted'),{name:'AbortError'});
@@ -14,7 +14,8 @@
   if (stageIndex && (stageIndex.version !== index.version || !stageIndex.groups)) throw Error('Incompatible stage index version');
   const stageLimit = options.stageCacheBytes ?? STAGE_CACHE_BYTES;
   if (!boundValue(stageLimit) || stageLimit > STAGE_CACHE_BYTES) throw Error('Invalid stage cache capacity');
-  const reusePaintedPng = options.reusePaintedPng === true &&
+  const battleReady = options.battleReady === true && handpaintedOnly;
+  const reusePaintedPng = (options.reusePaintedPng === true || battleReady) &&
     (handpaintedOnly || request.artStyle === 'handpainted' && request.quality !== 'low');
   const mixedBundle = '/games/wizard/resources/' + index.version + '/';
   // Iteration order is least recently used first. Bytes include unpublished
@@ -22,10 +23,14 @@
   const stageEntries = new Map(), stagePages = new Map();
   let stageBytes = 0, stageReserved = 0, stagePeak = 0, stageEvictions = 0, staging = false;
   const controller=new AbortController(),signal=controller.signal;let destroyed=false;
-  const transport=options.transport||bounded.createTransport(options),loadJson=options.loadJson||transport.loadJson;
+  const battleStore = battleReady ? await battleStorage.open({ signal: options.signal, cacheStorage: options.cacheStorage }) : null;
+  const ownsTransport = battleReady || !options.transport, ownsPool = battleReady || !options.pool;
+  const transport = ownsTransport ? bounded.createTransport({...options, store: battleStore}) : options.transport;
+  const loadJson = battleReady ? transport.loadJson : options.loadJson || transport.loadJson;
   const groups=new Map(),resources=new Map(),records=new Set(),metadata=new Map(),faults=[];
   let active=null,pending=null,serializedBytes=0;
   let speculation = null;
+  let battleStages = null, battlePins = null, battlePinnedBytes = 0, battleClose = null, battleCloseError = null;
   const bounds = index.metadataBounds?.version === 1 ? index.metadataBounds : {};
   const baseIndexBytes = boundValue(bounds.indexBytes);
   const stageIndexBytes = stageIndex ? boundValue(stageIndex.metadataBounds?.indexBytes) : 0;
@@ -37,7 +42,19 @@
   let selectionInputBytes = 0, faultBytes = 0;
   const selection={revision:++revisions,runtimeQuality:!handpaintedOnly&&request.quality==='low'?'low':'high',budgetTier:request.budgetTier==='compact'?'compact':'standard',artStyle:handpaintedOnly||request.artStyle==='handpainted'?'handpainted':'pixel',handpaintedOnly,
    assetMode:{scene:handpaintedOnly?'handpainted':'formal',wizard:['motion','motion'],fireball:'legacy'},actors:{},spells:{},guardians:{},motionManifest:{a:null,b:null},handpainted:{loaded:[],fallback:[]},images:new Map(),frameVariants:new Map(),variantMemoryBytes:0,variantBudgetBytes:2097152,memoryBytes:0,faults};
-  const pool=options.pool||residency.createPool({...options.poolOptions,timeoutMs:options.timeoutMs||15000,loadImage:async(spec,context)=>{try{return await (options.loadImage||transport.loadImage)(spec,context);}catch(error){error.resourceUrl=spec.url;throw error;}}});
+  let pool;
+  try {
+   pool = ownsPool ? residency.createPool({...(battleReady ? {prefetchHeadroomBytes: 4 * 1048576} : {}),
+    ...options.poolOptions,timeoutMs:options.timeoutMs||15000,
+    loadImage: async (spec, context) => {
+     try {return await (battleReady ? transport.loadImage : options.loadImage || transport.loadImage)(spec, context);}
+     catch(error){error.resourceUrl=spec.url;throw error;}
+    }}) : options.pool;
+  } catch (error) {
+   if (ownsTransport) transport.destroy();
+   await battleStore?.close();
+   throw error;
+  }
   const poolImageBytes = () => pool.imageBytes ?? pool.snapshot().imageBytes;
   const externalAbort=()=>destroy();options.signal?.addEventListener('abort',externalAbort,{once:true});
   function check(){if(destroyed||signal.aborted)throw aborted();}
@@ -226,6 +243,7 @@
   }
   observeMetadataPeak();
   function staticSpec(url){const descriptor=index.staticImages[url];if(!descriptor)throw Error('Missing registered static image metadata: '+url);return descriptor;}
+  const hallSpecs = () => (index.hallTiles ?? visual.HANDPAINTED_HALL).map(staticSpec);
   function withInputBound(spec) {
    const compressedBytes = spec.inputBound ?? spec.compressedBytes;
    // The mixed bundle keeps the old path. For other versioned PNGs the
@@ -238,7 +256,7 @@
   function collectFrameImages(frame){
    check();const staticImages=[],compatibilityImages=[];
    if (handpaintedOnly) {
-    staticImages.push(...visual.HANDPAINTED_HALL.map(staticSpec));
+    staticImages.push(...hallSpecs());
     return residency.collectFrameImages(frame,{resources,stageResources:stagePages,staticImages}).map(withInputBound);
    }
    if(selection.assetMode.scene==='formal')for(const item of Object.values(visual.formalManifest().scene))staticImages.push(staticSpec(item.url));
@@ -393,7 +411,8 @@
     ownerCheck();
     const {pinned, missing, peakGrowth} = planStages(wanted);
     if (!missing.length) return true;
-    if (work.speculative && stageBytes + peakGrowth > stageLimit - STAGE_PREFETCH_HEADROOM) return false;
+    if (work.speculative && !battleReady && stageBytes + peakGrowth > stageLimit - STAGE_PREFETCH_HEADROOM) return false;
+    if (work.speculative && pinned + peakGrowth > stageLimit) return false;
     if (pinned + peakGrowth > stageLimit) throw Error('Visible stages exceed stage cache capacity');
     let evicted = false;
     for (const [key, entry] of stageEntries) {
@@ -436,6 +455,180 @@
       staging = false;
     }
   }
+
+  function addDescriptor(target, spec) {
+    const old = target.get(spec.url);
+    if (old && (old.sha256 !== spec.sha256 || old.fileBytes !== spec.fileBytes)) {
+      throw Error('Conflicting battle resource: ' + spec.url);
+    }
+    if (!old) target.set(spec.url, spec.size ? withInputBound(spec) : spec);
+  }
+
+  async function describeBattle({mode, signal: external, onProgress} = {}) {
+    if (!battleStore || !['live', 'replay'].includes(mode)) throw Error('Battle preparation unavailable');
+    const ownerSignal = external ? AbortSignal.any([signal, external]) : signal;
+    function ownerCheck() {
+      check();
+      if (ownerSignal.aborted) throw aborted();
+    }
+    ownerCheck();
+    onProgress?.({phase: 'plan'});
+    const descriptors = new Map();
+    const stages = new Map();
+    const opening = hallSpecs();
+    for (const spec of opening) addDescriptor(descriptors, spec);
+    for (const state of groups.values()) {
+      ownerCheck();
+      if (!state.stages) {
+        addDescriptor(descriptors, index.groups[state.group]);
+        for (const page of state.manifest.pages) addDescriptor(descriptors, page);
+        continue;
+      }
+      // Use the registered stage inventory for both players. It also covers brief
+      // phases during replay seeks and outcomes that appear only after reflection.
+      for (const [stage, spec] of Object.entries(stageIndex.groups[state.group].stages)) {
+        ownerCheck();
+        const item = {key: state.group + '/' + stage, state, stage, spec};
+        const build = boundValue(spec.metadataBounds?.constructionBytes);
+        if (!build || build > stageLimit) throw Error('Stage exceeds preparation capacity: ' + item.key);
+        reserveStage(build);
+        try {
+          const manifest = await readManifest(state.group, spec, stage, ownerCheck, ownerSignal);
+          addDescriptor(descriptors, spec);
+          for (const page of manifest.pages) addDescriptor(descriptors, page);
+          stages.set(item.key, item);
+        } finally {
+          reserveStage(-build);
+        }
+      }
+    }
+    ownerCheck();
+    battleStages = stages;
+    return {descriptors: [...descriptors.values()], firstDrawDescriptors: opening.map(withInputBound)};
+  }
+
+  async function prepareBattle({mode, track, signal: external, onProgress} = {}) {
+    if (!battleStore) throw Error('Battle preparation unavailable');
+    const ownerSignal = external ? AbortSignal.any([signal, external]) : signal;
+    const plan = await describeBattle({mode, track, signal: ownerSignal, onProgress});
+    let completed = 0;
+    const total = plan.descriptors.length;
+    const files = plan.descriptors.filter(spec => {
+      if (!battleStore.has(spec)) return true;
+      completed++;
+      return false;
+    });
+    onProgress?.({phase: 'download', completed, total});
+    await transport.prepareFiles(files, {
+      signal: ownerSignal,
+      onFile() {
+        onProgress?.({phase: 'download', completed: ++completed, total});
+      },
+    });
+    if (ownerSignal.aborted) throw aborted();
+    await battleStore.seal(plan.descriptors);
+    return plan;
+  }
+
+  function clipImages(manifest, clip, limit) {
+    const pages = new Map(manifest.pages.map(page => [page.id, page]));
+    return clip.frames.slice(0, limit).map(ref => pages.get(manifest.frames[ref.id].page));
+  }
+
+  function orderedOpeningStages() {
+    const first = new Map([['cast', 0], ['form', 0], ['flight', 1], ['guard', 1], ['status', 2]]);
+    return [...(battleStages?.values() ?? [])].sort((a, b) => (first.get(a.stage) ?? 3) - (first.get(b.stage) ?? 3));
+  }
+
+  async function primeBattle(sample, {mode, signal: external} = {}) {
+    if (!battleStore?.snapshot().sealed) throw Error('Battle resources not sealed');
+    const sampleFrame = typeof sample === 'function' ? sample : () => sample;
+    const work = begin(sampleFrame(), {signal: external});
+    try {
+      const primed = wantedStages(work.frame);
+      if (mode === 'live') for (const item of orderedOpeningStages()) {
+        if (primed.has(item.key)) continue;
+        const expanded = new Map(primed).set(item.key, item);
+        const {pinned, peakGrowth} = planStages(expanded);
+        if (pinned + peakGrowth <= stageLimit) primed.set(item.key, item);
+      }
+      await fillStages(primed, work);
+      checkWork(work);
+      const frame = sampleFrame();
+      const specs = new Map(collectFrameImages(frame).map(spec => [spec.url, spec]));
+      let bytes = [...specs.values()].reduce((sum, spec) => sum + spec.decodedBytes, 0);
+      const limit = Math.floor(pool.snapshot().maxBytes * 0.56);
+      function add(spec) {
+        if (!spec || specs.has(spec.url) || bytes + spec.decodedBytes > limit) return;
+        specs.set(spec.url, withInputBound(spec));
+        bytes += spec.decodedBytes;
+      }
+      if (mode === 'live') {
+        const manifests = new Set(Object.values(selection.actors).map(actor => actor.manifest));
+        function actorClips(pattern, count) {
+          for (const manifest of manifests) for (const [name, clip] of Object.entries(manifest.clips)) {
+            if (pattern.test(name)) clipImages(manifest, clip, count).forEach(add);
+          }
+        }
+        actorClips(/^(idle|start|stop|move)\./, Infinity);
+        actorClips(/^(hurt\.|interrupt\.|guard\.|defeated\.)/, 2);
+        if (equipped.has('disarm')) actorClips(/^disarm\./, Infinity);
+        for (const status of ['stun', 'hang', 'petrify', 'dance']) {
+          if (equipped.has(status)) actorClips(new RegExp('^' + status + '\\.'), Infinity);
+        }
+        actorClips(/^cast\.(move\.)?prepare\./, 2);
+        for (const {manifest, stage} of stageEntries.values()) clipImages(manifest, manifest.clips[stage], 1).forEach(add);
+        actorClips(/^cast\.(move\.)?(hold|release|recover)\..*\.flat$/, 2);
+        for (const {manifest, stage} of stageEntries.values()) clipImages(manifest, manifest.clips[stage], 2).forEach(add);
+      }
+      if (battlePins) pool.releaseLease(battlePins);
+      battlePins = null;
+      battlePinnedBytes = 0;
+      const result = await pool.prepare([...specs.values()], {signal: work.controller.signal});
+      result.images.clear();
+      if (destroyed || work.controller.signal.aborted) {
+        pool.releaseLease(result.lease);
+        throw aborted();
+      }
+      battlePins = result.lease;
+      battlePinnedBytes = bytes;
+      return {pinnedBytes: bytes};
+    } finally {
+      finishWork(work);
+    }
+  }
+
+  async function primeWindow(samples, {signal: external} = {}) {
+    if (!battleStore?.snapshot().sealed) throw Error('Battle resources not sealed');
+    if (!samples.length) return;
+    const work = begin(samples[0](), {signal: external});
+    try {
+      const requested = new Map();
+      for (const sample of samples) {
+        checkWork(work);
+        await fillStages(wantedStages(sample()), work);
+        for (const spec of collectFrameImages(sample())) addDescriptor(requested, spec);
+      }
+      // The pool keeps these as idle decoded images, below the same hard ceiling.
+      const room = pool.snapshot().maxBytes - battlePinnedBytes;
+      const limit = Math.max(0, room - 2 * 1048576);
+      const specs = [];
+      let bytes = 0;
+      for (const spec of requested.values()) {
+        if (bytes + spec.decodedBytes > limit) break;
+        specs.push(spec);
+        bytes += spec.decodedBytes;
+      }
+      if (specs.length) {
+        const result = await pool.prepare(specs, {signal: work.controller.signal});
+        result.images.clear();
+        pool.releaseLease(result.lease);
+      }
+    } finally {
+      finishWork(work);
+    }
+  }
+
   function ready(work, result) {
     try {
       checkWork(work);
@@ -540,7 +733,15 @@
    }
    if(waitingSignal?.aborted)throw aborted();return {pool:pool.snapshot(),transport:transport.snapshot()};
   }
-  function waitForIdle(options={}){return waitUntil(()=>{const p=pool.snapshot(),t=transport.snapshot();if(p.images.some(image=>image.status==='release-failed'))throw Error('Image disposal not confirmed');return !staging&&p.activeLoads===0&&p.requestCount===0&&t.activeLoads===0&&t.queued===0;},options);}
+  async function waitForIdle(options={}) {
+    await battleClose;
+    if (battleCloseError) throw battleCloseError;
+    return waitUntil(()=>{
+      const p=pool.snapshot(),t=transport.snapshot();
+      if(p.images.some(image=>image.status==='release-failed'))throw Error('Image disposal not confirmed');
+      return !staging&&p.activeLoads===0&&p.requestCount===0&&t.activeLoads===0&&t.queued===0;
+    },options);
+  }
   function cancelPrefetch({force = false} = {}) {
     if (!speculation) return;
     speculation.stopping = true;
@@ -563,22 +764,52 @@
   }
   function nextPoseImages(frame) {
     const next = [];
-    function add(item, manifest, clipName) {
-      const current = item?.motion;
-      const clip = manifest?.clips?.[clipName];
-      if (!current || !clip || current.durationMs - current.elapsedMs > 100) return;
-      const index = current.index + 1;
-      const wrapEnd = clip.loopRange?.[1] ?? clip.frames.length - 1;
-      const pose = clip.frames[clip.loop && index > wrapEnd ? clip.loopRange?.[0] ?? 0 : index];
-      if (!pose) return;
+    function addPose(manifest, pose, currentUrl) {
       const key = manifest.frames[pose.id].page;
       const page = manifest.pages.find(item => item.id === key);
       const spec = page && (resources.get(page.url) || stagePages.get(page.url));
-      if (spec && spec.url !== current.url) next.push(withInputBound(spec));
+      if (spec && spec.url !== currentUrl) next.push(withInputBound(spec));
+    }
+    function add(item, manifest, clipName) {
+      const current = item?.motion;
+      const clip = manifest?.clips?.[clipName];
+      if (!current || !clip) return;
+      let until = current.durationMs - current.elapsedMs;
+      let index = current.index;
+      const wrapEnd = clip.loopRange?.[1] ?? clip.frames.length - 1;
+      const maxPoses = battleReady ? 4 : 1;
+      const leadMs = battleReady ? 280 : 100;
+      for (let count = 0; count < maxPoses && until <= leadMs; count++) {
+        index++;
+        if (clip.loop && index > wrapEnd) index = clip.loopRange?.[0] ?? 0;
+        const pose = clip.frames[index];
+        if (!pose) break;
+        addPose(manifest, pose, current.url);
+        until += pose.durationMs;
+      }
+    }
+    function upcomingCast(actor, manifest) {
+      if (!battleReady || !actor?.action?.castStage) return;
+      const {clip, castStage} = actor.action;
+      const phase = castStage.split('.')[1];
+      const future = phase === 'prepare' ? ['hold', 'release'] : phase === 'hold' ? ['release'] :
+        phase === 'release' ? ['recover'] : [];
+      const spellReleaseIn = actor.casting?.releaseIn;
+      for (const phaseName of future) {
+        if (phaseName === 'release' && spellReleaseIn > 0.35) continue;
+        const target = manifest?.clips[clip.replace('.' + phase + '.', '.' + phaseName + '.')];
+        for (const pose of target?.frames.slice(0, 2) ?? []) addPose(manifest, pose, actor.motion?.url);
+      }
     }
     for (const seat of ['a', 'b']) {
       const actor = frame.actors[seat];
-      add(actor, selection.actors[seat]?.manifest, actor?.action?.clip);
+      const manifest = selection.actors[seat]?.manifest;
+      add(actor, manifest, actor?.action?.clip);
+      upcomingCast(actor, manifest);
+    }
+    function phaseHead(group, stage) {
+      const manifest = group?.stages?.get(stage) || group?.manifest;
+      for (const pose of manifest?.clips[stage]?.frames.slice(0, 2) ?? []) addPose(manifest, pose);
     }
     function spell(item, stage) {
       const group = selection.spells[item.spell];
@@ -589,10 +820,32 @@
       const { guardianId, state } = item;
       const group = selection.guardians[guardianId];
       add(item, group?.stages?.get(state) || group?.manifest, state);
+      if (battleReady) {
+        if (state === 'form') phaseHead(group, 'guard');
+        if (state === 'guard') {
+          phaseHead(group, 'charge');
+          phaseHead(group, 'intercept');
+        }
+        if (state === 'charge') {
+          phaseHead(group, 'hit');
+          phaseHead(group, 'end');
+        }
+      }
     }
-    for (const item of game?.projectiles || []) spell(item, 'flight');
+    for (const item of game?.projectiles || []) {
+      spell(item, 'flight');
+      if (battleReady) {
+        const group = selection.spells[item.spell];
+        phaseHead(group, 'impact');
+        phaseHead(group, 'blocked');
+        phaseHead(group, 'end');
+      }
+    }
     for (const item of game?.zones || []) spell(item, zoneStage(item.spell));
-    for (const item of frame.fx || []) if (item.stage && !item.replacedBySpell) spell(item, item.stage);
+    for (const item of frame.fx || []) if (item.stage && !item.replacedBySpell) {
+      spell(item, item.stage);
+      if (battleReady && item.stage === 'status') phaseHead(selection.spells[item.spell], 'expire');
+    }
     return next;
   }
   function nextChantStage(frame) {
@@ -623,12 +876,17 @@
       && !work.controller.signal.aborted && transportIdle();
     try {
       let frame = sampleFuture();
-      const {missing, peakGrowth} = planStages(wantedStages(frame));
-      if (stageBytes + peakGrowth > stageLimit - STAGE_PREFETCH_HEADROOM) return false;
+      const visible = battleReady && active?.record.frame ? wantedStages(active.record.frame) : new Map();
+      const upcoming = wantedStages(frame);
+      for (const [key, value] of visible) {
+        if (stageEntries.has(key)) upcoming.set(key, value);
+      }
+      const {missing, peakGrowth} = planStages(upcoming);
+      if (!battleReady && stageBytes + peakGrowth > stageLimit - STAGE_PREFETCH_HEADROOM) return false;
       for (const item of missing) {
         if (!canStart()) return false;
         work.stageKey = item.key;
-        if (!await fillStages(new Map([[item.key, item]]), work)) return false;
+        if (!await fillStages(new Map(visible).set(item.key, item), work)) return false;
         work.stageKey = null;
         checkWork(work);
       }
@@ -638,11 +896,13 @@
         const chant = nextChantStage(frame);
         if (chant) {
           const {target, seat, castId, spell} = chant;
-          const wanted = new Map([[target.key, target]]);
-          if (stageBytes + planStages(wanted).peakGrowth <= stageLimit - STAGE_PREFETCH_HEADROOM) {
+          const wanted = new Map(visible).set(target.key, target);
+          if (battleReady || stageBytes + planStages(wanted).peakGrowth <= stageLimit - STAGE_PREFETCH_HEADROOM) {
             work.stageKey = target.key;
             work.chant = {seat, castId, spell};
-            return await fillStages(wanted, work);
+            const filled = await fillStages(wanted, work);
+            if (!battleReady) return filled;
+            if (!canStart()) return filled;
           }
         }
       }
@@ -725,8 +985,12 @@
     controller.abort();
     cancel();
     releaseFrame();
-    if (!options.pool) pool.destroy();
-    if (!options.transport) transport.destroy();
+    if (ownsPool) pool.destroy();
+    if (ownsTransport) transport.destroy();
+    if (battleStore) battleClose = battleStore.close().catch(error => { battleCloseError = error; });
+    battleStages = null;
+    battlePins = null;
+    battlePinnedBytes = 0;
     metadata.clear();
     serializedBytes = 0;
     retainedGroupBytes = 0;
@@ -749,7 +1013,8 @@
     equippedBySeat.a = [];
     equippedBySeat.b = [];
   }
-  Object.assign(selection,{prepareFrame,prefetch,canPrefetch,cancelPrefetch,acquireReady,commitFrame,collectFrameImages,waitForIdle,releaseFrame,cancel,destroy,release:destroy,snapshot:()=>({destroyed,revision:selection.revision,pool:pool.snapshot(),transport:transport.snapshot(),metadata:metadataState(),variantBytes:selection.variantMemoryBytes,faults:faults.slice()})});
+  Object.assign(selection,{prepareFrame,prefetch,canPrefetch,cancelPrefetch,acquireReady,commitFrame,collectFrameImages,waitForIdle,releaseFrame,cancel,destroy,release:destroy,snapshot:()=>({destroyed,revision:selection.revision,pool:pool.snapshot(),transport:transport.snapshot(),metadata:metadataState(),variantBytes:selection.variantMemoryBytes,faults:faults.slice(),...(battleStore ? {battle:{...battleStore.snapshot(),pinnedBytes:battlePinnedBytes}} : {})})});
+  if (battleStore) Object.assign(selection, {describeBattle, prepareBattle, primeBattle, primeWindow});
   try{
    check();if(options.signal?.aborted)throw aborted();
    for(const seat of ['a','b']){

@@ -20,12 +20,53 @@ function pngChunk(type, data) {
   result.writeUInt32BE(crc32(result.subarray(4, data.length + 8)), data.length + 8);
   return result;
 }
-function encodeRgba(width, height, rgba) {
+function encodeScanlines(width, height, scan) {
   const header = Buffer.alloc(13); header.writeUInt32BE(width); header.writeUInt32BE(height, 4);
   header[8] = 8; header[9] = 6;
+  return Buffer.concat([PNG_SIG, pngChunk('IHDR', header), pngChunk('IDAT', zlib.deflateSync(scan)), pngChunk('IEND', Buffer.alloc(0))]);
+}
+function encodeRgba(width, height, rgba) {
   const stride = width * 4, scan = Buffer.alloc((stride + 1) * height);
   for (let y = 0; y < height; y++) rgba.copy(scan, y * (stride + 1) + 1, y * stride, (y + 1) * stride);
-  return Buffer.concat([PNG_SIG, pngChunk('IHDR', header), pngChunk('IDAT', zlib.deflateSync(scan)), pngChunk('IEND', Buffer.alloc(0))]);
+  return encodeScanlines(width, height, scan);
+}
+
+function paeth(left, above, diagonal) {
+  const predictor = left + above - diagonal;
+  const a = Math.abs(predictor - left), b = Math.abs(predictor - above), c = Math.abs(predictor - diagonal);
+  return a <= b && a <= c ? left : b <= c ? above : diagonal;
+}
+
+function encodePublishedFrame(width, height, rgba) {
+  const original = encodeRgba(width, height, rgba);
+  const stride = width * 4, scan = Buffer.alloc((stride + 1) * height);
+  const rows = Array.from({length: 5}, () => Buffer.alloc(stride));
+  const scores = new Float64Array(5);
+  for (let y = 0; y < height; y++) {
+    scores.fill(0);
+    for (let x = 0; x < stride; x++) {
+      const position = y * stride + x, pixel = rgba[position];
+      const left = x >= 4 ? rgba[position - 4] : 0;
+      const above = y ? rgba[position - stride] : 0;
+      const diagonal = y && x >= 4 ? rgba[position - stride - 4] : 0;
+      rows[0][x] = pixel;
+      rows[1][x] = pixel - left;
+      rows[2][x] = pixel - above;
+      rows[3][x] = pixel - ((left + above) >>> 1);
+      rows[4][x] = pixel - paeth(left, above, diagonal);
+      for (let filter = 0; filter < rows.length; filter++) {
+        const value = rows[filter][x];
+        scores[filter] += Math.min(value, 256 - value);
+      }
+    }
+    let best = 0;
+    for (let filter = 1; filter < rows.length; filter++) if (scores[filter] < scores[best]) best = filter;
+    const offset = y * (stride + 1);
+    scan[offset] = best;
+    rows[best].copy(scan, offset + 1);
+  }
+  const optimized = encodeScanlines(width, height, scan);
+  return optimized.length < original.length ? optimized : original;
 }
 
 // All current source atlases are non-interlaced RGBA8. Reject other encodings
@@ -74,10 +115,7 @@ function decodeRgba(bytes) {
       if (filter === 1) prediction = a;
       if (filter === 2) prediction = b;
       if (filter === 3) prediction = Math.floor((a + b) / 2);
-      if (filter === 4) {
-        const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
-        prediction = pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
-      }
+      if (filter === 4) prediction = paeth(a, b, c);
       rgba[offset] = raw[y * (stride + 1) + 1 + x] + prediction;
     }
   }
@@ -91,7 +129,7 @@ function decodeRgba(bytes) {
  * No writes occur until the complete input and every output have been validated.
  * rootUrl is a trusted output URL prefix, never a filesystem input path.
  */
-async function compileFrameDictionary(input, { readPage, writeFile, rootUrl = '' } = {}) {
+async function compileFrameDictionary(input, { readPage, writeFile, rootUrl = '', optimizePng = false } = {}) {
   requireValue(typeof readPage === 'function' && typeof writeFile === 'function', 'readPage/writeFile adapters required');
   requireValue(object(input) && input.schemaVersion === 1, 'Only schemaVersion 1 can be compiled');
   requireValue(typeof rootUrl === 'string' && !/[?#\\]/.test(rootUrl), 'Invalid output rootUrl');
@@ -136,7 +174,7 @@ async function compileFrameDictionary(input, { readPage, writeFile, rootUrl = ''
     const rgbaSha256 = sha256(rgba), contentId = `f-${width}x${height}-${rgbaSha256}`;
     let output = unique.get(contentId);
     if (!output) {
-      const bytes = encodeRgba(width, height, rgba);
+      const bytes = (optimizePng ? encodePublishedFrame : encodeRgba)(width, height, rgba);
       requireValue(bytes.length <= MIB, `Frame compressed 1MiB limit: ${id}`);
       const file = `frames/${contentId}.png`;
       output = { bytes, file, page: { id: contentId, url: `${rootUrl.replace(/\/$/, '')}${rootUrl ? '/' : ''}${file}`,
