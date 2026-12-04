@@ -24,6 +24,7 @@ const PORT = process.env.PORT || 3000;
 const IS_PROD = process.env.NODE_ENV === 'production';
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const AVATAR_DIR = path.join(PUBLIC_DIR, 'avatars');
+const RETIRED_REVERSI_BUNDLE_PATH = path.join(PUBLIC_DIR, 'reversi-bots.js').toLowerCase();
 const MIN_PASSWORD_LEN = 8;
 const MAX_PASSWORD_LEN = 256; // 上限防超长密码拖慢 scrypt
 fs.mkdirSync(AVATAR_DIR, { recursive: true });
@@ -49,16 +50,11 @@ const DARKCHESS_BOTS_JS = [
   'darkchess/engine/rules_core.js', 'darkchess/engine/engine.js',
   'darkchess/engine/training_bots.js', 'darkchess/engine/builtins.js',
 ].map((f) => fs.readFileSync(path.join(__dirname, 'games', f), 'utf8')).join('\n;\n');
-// 黑白棋专属打包（同上：独立路由，规则核心 + 引擎 + 训练棋手 + 内置对手查找）。
 // 巫师对决专属打包（规则核心的整数几何 + 参数表 + 引擎 + 训练对手/通用策略）。
 // 阶段 3 的浏览器本地试玩与动画回放会复用这些全局对象。
 const WIZARD_ENGINE_JS = [
   'wizard/engine/fixed.js', 'wizard/engine/spellbook.js', 'wizard/engine/replay_validate.js',
   'wizard/engine/engine.js', 'wizard/engine/training_bots.js',
-].map((f) => fs.readFileSync(path.join(__dirname, 'games', f), 'utf8')).join('\n;\n');
-const REVERSI_BOTS_JS = [
-  'reversi/engine/rules_core.js', 'reversi/engine/engine.js',
-  'reversi/engine/training_bots.js', 'reversi/engine/builtins.js',
 ].map((f) => fs.readFileSync(path.join(__dirname, 'games', f), 'utf8')).join('\n;\n');
 
 // ---- HTTP 工具 ----
@@ -87,6 +83,11 @@ function serveStatic(req, res) {
   if (p === '/') p = '/index.html';
   const fp = path.join(PUBLIC_DIR, path.normalize(p));
   if (!fp.startsWith(PUBLIC_DIR)) { res.writeHead(403); return res.end('Forbidden'); }
+  // 已退役的黑白棋引擎包即使有旧文件残留，也不从静态目录下发。
+  if (fp.toLowerCase() === RETIRED_REVERSI_BUNDLE_PATH) {
+    res.writeHead(404, { 'Cache-Control': 'no-store' });
+    return res.end('Not Found');
+  }
   fs.readFile(fp, (err, data) => {
     if (err) { res.writeHead(404); return res.end('Not Found'); }
     const ext = path.extname(fp);
@@ -314,10 +315,6 @@ route('GET', '/builtin-bots.js', (req, res) => {
 // 象棋暗战专属打包（同上：no-cache 协商缓存，改动即时生效，杜绝旧脚本与服务器规则漂移）
 route('GET', '/darkchess-bots.js', (req, res) => {
   sendCached(req, res, DARKCHESS_BOTS_JS, 'text/javascript; charset=utf-8', 'no-cache');
-});
-// 黑白棋专属打包（同上）
-route('GET', '/reversi-bots.js', (req, res) => {
-  sendCached(req, res, REVERSI_BOTS_JS, 'text/javascript; charset=utf-8', 'no-cache');
 });
 // 巫师对决专属打包（同上）
 route('GET', '/wizard-engine.js', (req, res) => {

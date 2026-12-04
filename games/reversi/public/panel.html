@@ -13,7 +13,7 @@
     <div class="layout">
       <section class="left">
         <div class="controls" id="rvPlayControls">
-          <div class="ctrl-row"><label>对手</label><select id="rvOppSel"></select></div>
+          <div class="ctrl-row"><label>对手</label><select id="rvOppSel"><option value="">正在加载对手…</option></select></div>
           <div class="ctrl-row"><label>搜索棋手</label>
             <div class="search-box">
               <input id="rvBotSearch" type="text" placeholder="输入棋手昵称，挑战玩家棋手" autocomplete="off" />
@@ -39,7 +39,7 @@
         </div>
         <div class="rv-board-wrap">
           <div id="rvBoard" class="rv-board"></div>
-          <div id="rvStatusLine" class="status-line">选择对手，点击「开始对局」试玩</div>
+          <div id="rvStatusLine" class="status-line" role="status">选择对手，点击「开始对局」试玩</div>
           <div class="rv-coord-hint">坐标：a–h 从左到右 · 1–8 从下到上 · 黑先</div>
         </div>
         <div class="ply-indicator" id="rvPlyIndicator">—</div>

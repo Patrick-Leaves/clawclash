@@ -2,8 +2,7 @@
 // 黑白棋（Reversi / Othello）规则核心——纯函数，无副作用。
 // 棋盘表示：board[x][y]，x 0..7 从左到右（a–h），y 0..7 从下到上（1–8）；
 // 格子取值 null（空）/ 'black' / 'white'。本游戏是完美信息，没有遮罩。
-// UMD：Node 下挂 module.exports；浏览器下挂 window.ReversiRules（经 /reversi-bots.js 加载，
-// 供试玩「训练棋手对战 / 双人同屏」在浏览器本地直接推演，零网络）。
+// 对局判定由服务器载入；保留 UMD 的另一种模块加载形式。
 (function (root, factory) {
   const api = factory();
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

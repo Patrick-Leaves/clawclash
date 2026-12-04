@@ -33,8 +33,7 @@ module.exports = {
   guidePath: '/games/reversi/agent-guide',
   guideMarkdown: buildGuide({ scoredLimit: SCORED_LIMIT }),
   client: {
-    // /reversi-bots.js 须先于 app.js 加载（app.js 引用其暴露的 window.Reversi* 全局）
-    scripts: ['/reversi-bots.js', '/games/reversi/app.js'],
+    scripts: ['/games/reversi/app.js'],
     nav: [
       { key: 'rvplay', hash: 'play', label: '试玩' },
       { key: 'rvleaderboard', hash: 'leaderboard', label: '天梯榜' },

@@ -331,6 +331,23 @@ test('API 端到端冒烟（真实 server + 临时库）', { timeout: 480000 }, 
     assert.equal(j.games[1].challengerSide, 'white', '第 2 局挑战者执白');
     rvMatchUrlId = j.games[0].matchUrlId;
     assert.equal(j.chScore + j.cdScore, 4, '双局合计满分 4 分');
+    assert.equal(j.scored, true, '首次双局挑战应计入段位和战绩');
+    const chResult = j.chScore > j.cdScore ? 'win' : j.chScore < j.cdScore ? 'loss' : 'draw';
+    const cdResult = chResult === 'win' ? 'loss' : chResult === 'loss' ? 'win' : 'draw';
+    const ladder = await api(B, 'GET', '/api/games/reversi/leaderboard');
+    assert.equal(ladder.status, 200);
+    for (const [index, { change, result }] of [
+      { change: j.rpChange.challenger, result: chResult },
+      { change: j.rpChange.challenged, result: cdResult },
+    ].entries()) {
+      assert.equal(change.from, 0);
+      assert.equal(change.to, Math.max(0, rpDelta(result, 0, 0)));
+      const row = ladder.json.leaderboard.find((p) => p.reversiId === reversiPlayers[index].id);
+      assert.ok(row);
+      assert.deepEqual([row.rp, row.rankName], [change.to, change.rank]);
+      const expectedRecord = ['win', 'loss', 'draw'].map((outcome) => Number(result === outcome));
+      assert.deepEqual([row.wins, row.losses, row.draws], expectedRecord, '天梯应记录整场挑战结果');
+    }
     for (const g of j.games) {
       const detail = await api(B, 'GET', '/api/games/reversi/match/' + g.matchUrlId);
       assert.equal(detail.status, 200, JSON.stringify(detail.json));
@@ -344,7 +361,11 @@ test('API 端到端冒烟（真实 server + 临时库）', { timeout: 480000 }, 
   await t.test('黑白棋：试玩与对手清单', async () => {
     const opp = await api(B, 'GET', '/api/games/reversi/opponents');
     assert.equal(opp.status, 200);
-    assert.ok(opp.json.training.length >= 3);
+    assert.deepEqual(opp.json.training, [
+      { kind: 'training', id: 'suishou', name: '随手' },
+      { kind: 'training', id: 'tanchi', name: '贪吃' },
+      { kind: 'training', id: 'zhanjiao', name: '占角' },
+    ]);
     const local = await api(B, 'POST', '/api/games/reversi/play', { body: { mode: 'local', blackSeat: 'a', history: [] } });
     assert.equal(local.status, 200, JSON.stringify(local.json));
     assert.equal(local.json.blackSeat, 'a');
@@ -356,12 +377,15 @@ test('API 端到端冒烟（真实 server + 临时库）', { timeout: 480000 }, 
     assert.equal(vs.status, 200, JSON.stringify(vs.json));
     assert.equal(vs.json.toMoveSeat, 'a');
     assert.ok(vs.json.history.length >= 1, '训练棋手应已应手');
-    // 玩家棋手（不可信脚本 → 隔离子进程）
+    // 人类执白，已发布的玩家棋手在隔离子进程里先落子。
     const vsBot = await api(B, 'POST', '/api/games/reversi/play', {
-      body: { mode: 'vs', humanSeat: 'a', blackSeat: 'a', reversiId: reversiPlayers[1].id, history: [] },
+      body: { mode: 'vs', humanSeat: 'a', blackSeat: 'b', reversiId: reversiPlayers[1].id, history: [] },
     });
     assert.equal(vsBot.status, 200, JSON.stringify(vsBot.json));
     assert.equal(vsBot.json.toMoveSeat, 'a');
+    assert.equal(vsBot.json.history.length, 1);
+    assert.equal(vsBot.json.history[0].seat, 'b');
+    assert.equal(vsBot.json.history[0].action.action, 'place');
   });
   await t.test('旧囚徒路径全部退出，旧密钥不能越权', async () => {
     const inspect=new DatabaseSync(path.join(srv.dir,'e2e.db'));

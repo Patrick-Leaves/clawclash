@@ -1,14 +1,10 @@
 'use strict';
-// 试玩对局核心（无状态重放 + 推进到人类可走）。由子进程 runner 调用，与 Web/DB 进程隔离。
+// 试玩对局核心（无状态重放 + 推进到人类可走）。
+// 双人同屏和内置训练直接执行，玩家棋手由与 Web/DB 进程隔离的 runner 执行。
 // 重放校验完全由本端重算（不信任客户端附带的翻子字段）。不入库、不计分。
 //
 // 与暗棋的关键差异：本游戏是完美信息、无随机开局，历史里只需要真实落子；
 // 自动停一手由引擎在重算时自动补出，客户端不要把响应里的 pass 记录回传（会被拒绝）。
-//
-// 注意：本接口服务「挑战已发布的玩家棋手」这一不可信代码路径（必须服务器沙箱结算）。
-// 「训练棋手对战」与「双人同屏」两种可信代码路径由浏览器本地直接跑 engine.js 的同一套
-// step 原语（见 games/reversi/public/app.js + /reversi-bots.js），不再经过这里；
-// 本接口仍保留对 local/training 的支持，作为通用 API 兜底。
 const core = require('./rules_core');
 const {
   otherSeat, actionsEqual, legalActionsForSeat, buildView,
@@ -21,6 +17,7 @@ const {
 function runPlay(spec, { makeBot, findBuiltin }) {
   const local = spec.mode === 'local';
   let humanSeat = null, botSeat = null, bot = null, oppName = null;
+  let consumeBuiltinReplayRandom;
   if (!local) {
     humanSeat = spec.humanSeat;
     if (humanSeat !== 'a' && humanSeat !== 'b') return { ok: false, status: 400, error: 'humanSeat 须为 a/b' };
@@ -34,6 +31,7 @@ function runPlay(spec, { makeBot, findBuiltin }) {
       bot = findBuiltin(opp.id);
       if (!bot) return { ok: false, status: 400, error: '对手非法' };
       oppName = bot.name;
+      consumeBuiltinReplayRandom = bot.consumeReplayRandom;
     } else {
       return { ok: false, status: 400, error: '缺少对手' };
     }
@@ -55,6 +53,7 @@ function runPlay(spec, { makeBot, findBuiltin }) {
     const ok = h.action && actions.some((a) => actionsEqual(a, h.action));
     if (!ok) return { ok: false, status: 400, error: `第 ${state.turnNumber} 手落点非法` };
     status = stepAction(state, state.turnSeat, actions.find((a) => actionsEqual(a, h.action)));
+    if (h.seat === botSeat) consumeBuiltinReplayRandom?.(state.rngOf[botSeat]);
   }
 
   // 推进到人类可走或终局：机器人连续应手；无合法落点由引擎自动停一手。

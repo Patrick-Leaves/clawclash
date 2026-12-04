@@ -6,7 +6,7 @@
 // Node 端的 playMatch（子进程内 bot-vs-bot 整场对局）与 play_session.js（无状态重放试玩）、
 // 浏览器端本地对局（训练棋手/双人同屏）都基于这组原语实现，避免同一套推进/判定逻辑写两份。
 //
-// UMD：Node 下 require rules_core；浏览器下复用 window.ReversiRules（/reversi-bots.js）。
+// 服务器通过 rules_core 执行规则与落子判定。
 (function (root, factory) {
   if (typeof module !== 'undefined' && module.exports) module.exports = factory(require('./rules_core'));
   else root.ReversiEngine = factory(root.ReversiRules);

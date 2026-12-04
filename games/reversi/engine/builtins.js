@@ -1,6 +1,6 @@
 'use strict';
 // 内置试玩对手（训练棋手）的统一查找接口，供试玩功能使用（可信代码，非用户上传脚本）。
-// UMD：Node 下 require training_bots；浏览器下复用 window.ReversiTraining（/reversi-bots.js）。
+// 服务器的试玩与脚本校验共用训练棋手定义。
 (function (root, factory) {
   if (typeof module !== 'undefined' && module.exports) module.exports = factory(require('./training_bots'));
   else root.ReversiBuiltins = factory(root.ReversiTraining);

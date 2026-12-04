@@ -1,8 +1,6 @@
 'use strict';
 // 三档训练棋手：随手（随机）/ 贪吃（翻子最多）/ 占角（位置权重 + 翻子数）。
 // 仅通过 game 公开 API（legalActions / rules）操作，与真实 Agent 脚本同一套契约。
-// UMD：本文件不依赖其它模块，Node 下挂 module.exports，浏览器下挂 window.ReversiTraining
-// （/reversi-bots.js，供试玩「训练棋手对战」在浏览器本地直接构造并推演，零网络）。
 (function (root, factory) {
   const api = factory();
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -31,6 +29,8 @@
     return {
       name: '随手',
       onTurn(_me, _opp, game) { return randomChoice(game.legalActions, game.random); },
+      // 试玩重放已走过的落点时，恢复连续对局中的随机流位置。
+      consumeReplayRandom(random) { random(); },
     };
   }
 

@@ -97,6 +97,25 @@ test('试玩重放：机器人应手后回到人类回合', () => {
   assert.ok(r.payload.board.flat().some((c) => c === 'black'));
 });
 
+test('试玩重放：随手棋手继续使用本局的下一次随机值', () => {
+  const spec = {
+    mode: 'vs', humanSeat: 'a', blackSeat: 'b', seed: 123,
+    opponent: { kind: 'builtin', id: 'suishou' },
+  };
+  const opening = runPlay(spec, { findBuiltin }).payload;
+  const resumed = runPlay({
+    ...spec,
+    history: [
+      { seat: 'b', action: opening.history[0].action },
+      { seat: 'a', action: opening.legalActions[0] },
+    ],
+  }, { findBuiltin }).payload;
+
+  // 同样的开局和人类落点在连续对局中得到 c6；重用第一次随机值会走到 c7。
+  assert.equal(resumed.history[2].seat, 'b');
+  assert.deepEqual(resumed.history[2].action.at, [2, 5]);
+});
+
 test('试玩重放：历史只接受真实落子，重算后的棋盘与历史一致', () => {
   const first = runPlay(
     { mode: 'local', blackSeat: 'a', history: [] },

@@ -8,6 +8,9 @@
 // DOM 命名空间：document 级查询属性仍须加 rv 前缀——IIFE 只隔离 JS 命名，DOM 是全站共享的。
 (() => {
 const RV_W = 8, RV_H = 8;
+const RV_OPENING_PREVIEW = Array.from({ length: RV_W }, () => Array(RV_H).fill(null));
+RV_OPENING_PREVIEW[3][3] = RV_OPENING_PREVIEW[4][4] = 'white';
+RV_OPENING_PREVIEW[4][3] = RV_OPENING_PREVIEW[3][4] = 'black';
 const RV_REASON_LABEL = {
   boardFull: '棋盘下满 · 子数定胜负', noMoves: '双方无落点 · 子数定胜负',
   aggregate: '双局合计', draw: '平局', illegal: '非法落点判负', runtime: '超时/异常判负', error: '运行异常判负',
@@ -227,20 +230,38 @@ $('rvRefreshLb').addEventListener('click', loadRvLeaderboard);
 // ============================================================
 // 对手清单 + 棋手搜索
 // ============================================================
-async function loadRvOpponents() {
-  const sel = $('rvOppSel'); sel.innerHTML = '';
-  for (const t of window.ReversiTraining.TRAINING_BOTS) {
+let rvOpponentsRequest = null;
+function loadRvOpponents() {
+  if (!rvOpponentsRequest) {
+    rvOpponentsRequest = fetchRvOpponents().finally(() => { rvOpponentsRequest = null; });
+  }
+  return rvOpponentsRequest;
+}
+
+async function fetchRvOpponents() {
+  const sel = $('rvOppSel');
+  const r = await apiFetch('GET', '/api/games/reversi/opponents').catch(() => null);
+  if (!r?.ok) {
+    if (!sel.value && sel.options[0]) sel.options[0].textContent = '对手加载失败，点击开始对局重试';
+    return false;
+  }
+  const selected = sel.selectedOptions[0];
+  sel.replaceChildren();
+  for (const t of r.training) {
     const opt = document.createElement('option');
     opt.value = 'training:' + t.id; opt.textContent = `${t.name}（训练棋手）`;
     sel.appendChild(opt);
   }
-  const r = await apiFetch('GET', '/api/games/reversi/opponents');
-  if (!r.ok) return;
   for (const p of r.players) {
     const opt = document.createElement('option');
     opt.value = 'player:' + p.reversiId; opt.textContent = `${p.name}（${p.ownerNickname} · ${p.rank}）`;
     sel.appendChild(opt);
   }
+  if (selected?.value) {
+    if (![...sel.options].some((option) => option.value === selected.value)) sel.appendChild(selected);
+    sel.value = selected.value;
+  }
+  return true;
 }
 let rvSearchTimer = null;
 $('rvBotSearch').addEventListener('input', () => {
@@ -271,8 +292,7 @@ document.addEventListener('click', (e) => {
 });
 
 // ============================================================
-// 对局回放（逐帧）：用浏览器本地规则核心从 initialBoard 顺着 history 重建棋盘。
-// history 由服务器白名单输出，含真实落子与自动停一手；回放只重放实际发生过的翻子。
+// 对局回放（逐帧）：按服务器确认的落子和翻子记录绘制棋盘。
 // ============================================================
 let rvReplay = { frames: [], cur: 0, playing: false, timer: null, meta: null, names: null, blackSeat: 'a', prevCur: null };
 
@@ -448,21 +468,17 @@ async function loadRvReplayGame(idx) {
 // 试玩：状态、棋盘渲染与交互
 // ============================================================
 let rvState = null;
-let rvIsLocal = false;
-let rvOpponentSpec = null;
+let rvPlaySettings = null;
 let rvLocalNames = null;
-let rvLocalMatchState = null;
-let rvLocalBots = null;
-let rvLocalOpponentName = null;
 let rvBusy = false;
 let rvResultShown = false;
+let rvResultTimer = null;
 
-function rvNewSeed() { return (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0; }
 function rvOtherSeat(seat) { return seat === 'a' ? 'b' : 'a'; }
 function rvSeatColor(seat) { return rvState && seat === rvState.blackSeat ? 'black' : 'white'; }
 function rvSeatName(seat) {
   if (seat == null) return '—';
-  if (rvIsLocal) return seat === 'a' ? (rvLocalNames?.p1 || '玩家1') : (rvLocalNames?.p2 || '玩家2');
+  if (rvState?.mode === 'local') return seat === 'a' ? rvLocalNames.p1 : rvLocalNames.p2;
   return seat === rvState?.humanSeat ? '你' : (rvState?.opponent || '对手');
 }
 function rvSideLabel(seat) { return rvSeatColor(seat) === 'black' ? '黑' : '白'; }
@@ -471,59 +487,6 @@ function rvSideOwnerName(color) {
   const seat = color === 'black' ? rvState.blackSeat : rvOtherSeat(rvState.blackSeat);
   return rvSeatName(seat);
 }
-function rvIsHumanSeat(seat) {
-  return rvIsLocal || (rvState && seat === rvState.humanSeat);
-}
-
-function rvLocalRunUntilHumanOrEnd() {
-  const eng = window.ReversiEngine;
-  const core = window.ReversiRules;
-  const ms = rvLocalMatchState;
-  while (true) {
-    const actions = eng.legalActionsForSeat(ms, ms.turnSeat);
-    if (actions.length === 0) {
-      const over = core.gameOver(ms.board);
-      if (over) {
-        ms.__status = {
-          over: true,
-          winner: over.winner === 'draw' ? 'draw' : eng.seatOfSide(ms, over.winner),
-          reason: over.reason, finalDiscs: over.finalDiscs,
-        };
-      } else {
-        ms.__status = { over: true, winner: 'draw', reason: 'draw', finalDiscs: core.discCounts(ms.board) };
-      }
-      return;
-    }
-    if (rvIsLocal || ms.turnSeat === 'a') return; // 双人：两边都是人；vs：人类固定坐 a
-    const bot = rvLocalBots[ms.turnSeat];
-    const view = eng.buildView(ms, ms.turnSeat);
-    let action;
-    try { action = bot.onTurn(view.me, view.opponent, view.game); }
-    catch { ms.__status = { over: true, winner: 'a', reason: 'error', finalDiscs: core.discCounts(ms.board) }; return; }
-    const ok = action && actions.some((a) => eng.actionsEqual(a, action));
-    if (!ok) { ms.__status = { over: true, winner: 'a', reason: 'illegal', finalDiscs: core.discCounts(ms.board) }; return; }
-    const r = eng.stepAction(ms, ms.turnSeat, action);
-    if (r) { ms.__status = r; return; }
-  }
-}
-function rvSyncStateFromLocal() {
-  const eng = window.ReversiEngine, core = window.ReversiRules;
-  const ms = rvLocalMatchState;
-  const status = ms.__status || { over: false, turns: ms.history.length };
-  rvState = {
-    ok: true, mode: rvIsLocal ? 'local' : 'vs', opponent: rvLocalOpponentName, seed: ms.seed,
-    humanSeat: rvIsLocal ? null : 'a', botSeat: rvIsLocal ? null : 'b', blackSeat: ms.blackSeat,
-    toMoveSeat: status.over ? null : ms.turnSeat,
-    board: core.cloneBoard(ms.board),
-    history: eng.cloneHistory(ms.history),
-    counts: core.discCounts(ms.board),
-    legalActions: status.over ? [] : eng.legalActionsForSeat(ms, ms.turnSeat),
-    status: status.over
-      ? { over: true, winner: status.winner, reason: status.reason, finalDiscs: status.finalDiscs, turns: ms.history.length }
-      : { over: false, turns: ms.history.length },
-  };
-}
-
 function rvBuildBoardCells() {
   const board = $('rvBoard'); board.innerHTML = '';
   for (let y = RV_H - 1; y >= 0; y--) for (let x = 0; x < RV_W; x++) {
@@ -537,7 +500,8 @@ function rvBuildBoardCells() {
 function rvCellAt(x, y) { return document.querySelector(`#rvBoard .rv-cell[data-x="${x}"][data-y="${y}"]`); }
 
 function rvCanAct() {
-  return !!rvState && !rvBusy && !rvState.status.over && rvIsHumanSeat(rvState.toMoveSeat);
+  return !!rvState && !rvBusy && !rvState.status.over &&
+    (rvState.mode === 'local' || rvState.toMoveSeat === rvState.humanSeat);
 }
 function rvRenderBoardOnly(board, step) {
   document.querySelectorAll('#rvBoard .rv-cell').forEach((c) => { c.classList.remove('last', 'rv-hint'); c.innerHTML = ''; });
@@ -572,10 +536,8 @@ function rvLastStep() {
   return [...rvState.history].reverse().find((h) => !h.pass && h.action) || null;
 }
 function rvRenderBoard() {
-  const step = rvState ? rvLastStep() : null;
-  // 未开局时展示标准初始棋盘（白 d4/e5、黑 e4/d5），与右侧 2:2 的子数一致。
-  const board = rvState ? rvState.board : (window.ReversiRules ? window.ReversiRules.initBoard() : null);
-  rvRenderBoardOnly(board, step);
+  const step = rvLastStep();
+  rvRenderBoardOnly(rvState?.board || RV_OPENING_PREVIEW, step);
   rvPaintAffordances(step);
 }
 function rvRenderSideInfo() {
@@ -593,7 +555,7 @@ function rvRenderSideInfo() {
     const label = `<span class="side-label">${RV_SIDE_LABEL[color]}</span>`;
     const seat = color === 'black' ? rvState.blackSeat : rvOtherSeat(rvState.blackSeat);
     const owner = rvSeatName(seat);
-    const isMe = !rvIsLocal && seat === rvState.humanSeat;
+    const isMe = seat === rvState.humanSeat;
     return `${label}<span class="side-owner${isMe ? ' me' : ''}">${esc(owner)}</span>`;
   };
   $('rvBlackName').innerHTML = cardName('black');
@@ -623,8 +585,8 @@ function rvRenderStatus() {
   if (rvState.status.over) {
     const st = rvState.status;
     const reason = RV_REASON_LABEL[st.reason] || st.reason;
-    const iWon = !rvIsLocal && st.winner === rvState.humanSeat;
-    banner.className = 'result-banner ' + (st.winner === 'draw' ? '' : (rvIsLocal || iWon ? 'win' : ''));
+    const win = rvState.mode === 'local' || st.winner === rvState.humanSeat;
+    banner.className = 'result-banner ' + (st.winner !== 'draw' && win ? 'win' : '');
     banner.innerHTML = st.winner === 'draw'
       ? `和棋<small>${esc(reason)} · 黑 ${st.finalDiscs.black} : 白 ${st.finalDiscs.white}</small>`
       : `🏆 ${esc(rvSeatName(st.winner))} 获胜！<small>${esc(reason)} · 黑 ${st.finalDiscs.black} : 白 ${st.finalDiscs.white}</small>`;
@@ -644,7 +606,7 @@ function rvShowResult() {
   const turns = st.turns != null ? st.turns : rvState.history.length;
   const draw = st.winner === 'draw';
   let win;
-  if (rvIsLocal) {
+  if (rvState.mode === 'local') {
     win = !draw;
     $('rvRpEmoji').textContent = draw ? '🤝' : '🏆';
     $('rvRpTitle').textContent = draw ? '和棋' : `${rvSeatName(st.winner)} 获胜！`;
@@ -672,12 +634,16 @@ function rvShowResult() {
   openModal('rvResultOverlay');
 }
 function rvMaybeShowResult() {
-  if (rvState && rvState.status.over && !rvResultShown) {
+  if (!rvState?.status.over || rvResultShown || rvResultTimer !== null) return;
+  const finishedGame = rvState;
+  rvResultTimer = setTimeout(() => {
+    rvResultTimer = null;
+    if (rvBusy || rvState !== finishedGame) return;
     rvResultShown = true;
-    setTimeout(rvShowResult, 420);
-  }
+    rvShowResult();
+  }, 420);
 }
-$('rvRpAgain').addEventListener('click', () => { closeModal('rvResultOverlay'); rvStartPlay(rvIsLocal); });
+$('rvRpAgain').addEventListener('click', () => { closeModal('rvResultOverlay'); rvStartPlay(rvState?.mode === 'local'); });
 $('rvRpClose').addEventListener('click', () => closeModal('rvResultOverlay'));
 
 function rvRenderAll() {
@@ -688,85 +654,61 @@ function rvRenderAll() {
   rvMaybeShowResult();
 }
 
-async function rvStartPlay(local) {
-  rvIsLocal = local;
-  rvResultShown = false;
-  rvBusy = false;
-
-  if (local) {
-    rvOpponentSpec = null; rvLocalOpponentName = null; rvLocalBots = null;
-    rvLocalNames = { p1: $('rvP1Name').value.trim() || '玩家1', p2: $('rvP2Name').value.trim() || '玩家2' };
-    rvLocalMatchState = window.ReversiEngine.initMatchState(rvNewSeed(), { blackSeat: 'a' });
-    rvLocalRunUntilHumanOrEnd();
-    rvSyncStateFromLocal();
-    rvRenderAll();
-    return;
-  }
-
-  const val = $('rvOppSel').value || '';
-  if (!val) { toast('请选择对手'); return; }
-  const [kind, idStr] = val.split(':');
-  const blackSeat = $('rvMySide').value === 'white' ? 'b' : 'a';
-
-  if (kind === 'training') {
-    const trainer = window.ReversiBuiltins.findBuiltin(idStr);
-    if (!trainer) { toast('内置对手加载失败'); return; }
-    rvOpponentSpec = null; rvLocalOpponentName = trainer.name; rvLocalBots = { b: trainer };
-    rvLocalMatchState = window.ReversiEngine.initMatchState(rvNewSeed(), { blackSeat });
-    rvLocalRunUntilHumanOrEnd();
-    rvSyncStateFromLocal();
-    rvRenderAll();
-    return;
-  }
-
-  // 挑战已发布的玩家棋手：脚本不可信，必须走服务器沙箱。
-  rvLocalMatchState = null; rvLocalBots = null;
-  rvOpponentSpec = { reversiId: +idStr };
-  const body = Object.assign({ mode: 'vs', humanSeat: 'a', blackSeat, history: [] }, rvOpponentSpec);
+async function rvRunPlayRequest(message, update) {
   rvBusy = true;
+  const startButtons = [$('rvStartPlayBtn'), $('rvStartLocalBtn')];
+  for (const button of startButtons) button.disabled = true;
+  $('rvStatusLine').textContent = message;
   try {
+    await update();
+  } catch {
+    toast('连接失败，请重试');
+  } finally {
+    rvBusy = false;
+    for (const button of startButtons) button.disabled = false;
+    rvRenderAll();
+  }
+}
+
+async function rvStartPlay(local) {
+  if (rvBusy) return;
+  const names = local ? { p1: $('rvP1Name').value.trim() || '玩家1', p2: $('rvP2Name').value.trim() || '玩家2' } : null;
+  const blackSeat = !local && $('rvMySide').value === 'white' ? 'b' : 'a';
+  await rvRunPlayRequest('正在开局…', async () => {
+    const settings = { mode: local ? 'local' : 'vs', blackSeat };
+    if (!local) {
+      const select = $('rvOppSel');
+      if (!select.value && !(await loadRvOpponents())) { toast('对手清单加载失败，请重试'); return; }
+      if (!select.value) { toast('请选择对手'); return; }
+      const [kind, id] = select.value.split(':');
+      settings.humanSeat = 'a';
+      if (kind === 'training') settings.training = id;
+      else settings.reversiId = Number(id);
+    }
+    const body = { ...settings, history: [] };
     const r = await apiFetch('POST', '/api/games/reversi/play', body);
     if (!r.ok) { toast(r.error || '开局失败'); return; }
+    rvPlaySettings = settings;
+    rvLocalNames = names;
     rvState = r;
-    rvRenderAll();
-  } finally { rvBusy = false; }
+    clearTimeout(rvResultTimer);
+    rvResultTimer = null;
+    rvResultShown = false;
+  });
 }
 $('rvStartPlayBtn').addEventListener('click', () => rvStartPlay(false));
 $('rvStartLocalBtn').addEventListener('click', () => rvStartPlay(true));
 
 async function rvSubmitAction(action) {
   if (!rvCanAct()) return;
-  const seat = rvState.toMoveSeat;
-
-  if (rvLocalMatchState) {
-    rvBusy = true;
-    try {
-      try {
-        const r = window.ReversiEngine.stepAction(rvLocalMatchState, rvLocalMatchState.turnSeat, action);
-        if (r) rvLocalMatchState.__status = r;
-      } catch (e) { toast('本地对局出错：' + (e && e.message || e)); return; }
-      rvLocalRunUntilHumanOrEnd();
-      rvSyncStateFromLocal();
-    } finally { rvBusy = false; }
-    rvRenderAll();
-    return;
-  }
-
-  // 挑战玩家棋手：不可信对手脚本须走服务器沙箱。
-  rvBusy = true;
-  try {
+  await rvRunPlayRequest('正在落子…', async () => {
     // 只回传真实落子；自动停一手由服务器重算补出。
-    const history = rvState.history.filter((h) => !h.pass).map((h) => ({ seat: h.seat, action: { action: 'place', at: h.action.at.slice() } }));
-    history.push({ seat, action });
-    const body = { mode: 'vs', humanSeat: rvState.humanSeat, blackSeat: rvState.blackSeat, seed: rvState.seed, history };
-    Object.assign(body, rvOpponentSpec);
-    let r;
-    try { r = await apiFetch('POST', '/api/games/reversi/play', body); }
-    catch { r = { ok: false, error: '网络错误，请重试' }; }
-    if (!r.ok) { toast(r.error || '落子失败'); rvRenderAll(); return; }
+    const history = rvState.history.filter((h) => !h.pass).map(({ seat, action }) => ({ seat, action }));
+    history.push({ seat: rvState.toMoveSeat, action });
+    const r = await apiFetch('POST', '/api/games/reversi/play', { ...rvPlaySettings, seed: rvState.seed, history });
+    if (!r.ok) { toast(r.error || '落子失败，请重试'); return; }
     rvState = r;
-  } finally { rvBusy = false; }
-  rvRenderAll();
+  });
 }
 
 function rvOnCellClick(x, y) {
