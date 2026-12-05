@@ -167,15 +167,18 @@ function parseSpellRow(row) {
 }
 
 // ---- 对局摘要 ----
+// 旧表要求 seed 非空。新正式局独立取样，回放只使用记录的随机结果。
+const LEGACY_MATCH_SEED_PLACEHOLDER = 0;
+
 function saveMatch({ urlId, challengerPlayerId, challengedPlayerId, chVer, cdVer, chHash, cdHash, r,
-                    winner, rulesVersion, seed, battleId, appearances }) {
+                    winner, rulesVersion, battleId, appearances }) {
   stmtInsertMatch.run(urlId, challengerPlayerId, challengedPlayerId, chVer, cdVer, chHash, cdHash,
     rulesVersion, winner, r.reason, r.ticks, r.leftSeat, r.hp.a, r.hp.b,
     JSON.stringify(r.spells.a), JSON.stringify(r.spells.b), r.endHash,
     r.decisionLog ? JSON.stringify(r.decisionLog) : null,
     r.rngLog ? JSON.stringify(r.rngLog) : null,
     JSON.stringify({ maxTicks: r.maxTicks || 900, seatDrawn: r.seatDrawn !== false, appearances }),
-    seed, db.now(), battleId ?? null);
+    LEGACY_MATCH_SEED_PLACEHOLDER, db.now(), battleId ?? null);
 }
 
 const store = {
@@ -336,7 +339,6 @@ const challenge = {
   bodyIdField: 'challengedWizardId',
   async execute({ challenger, challenged, chCode, cdCode, ownerKey }) {
     const matchUrlId = db.urlId();
-    const seed = crypto.randomInt(0, 1 << 30);
     const chSp = ensureSpells(challenger.id);
     const cdSp = ensureSpells(challenged.id);
     const appearances = { a: appearanceSnapshot(challenger.id), b: appearanceSnapshot(challenged.id) };
@@ -344,7 +346,7 @@ const challenge = {
     let result;
     try {
       result = await execpool.run('wizard', 'challenge', {
-        chCode: chCode.code, cdCode: cdCode.code, seed,
+        chCode: chCode.code, cdCode: cdCode.code,
         chSpells: chSp.spells, cdSpells: cdSp.spells, version: manifest.rulesVersion,
       }, ownerKey);
       if (result && result.loadFailed) return { status: 500, json: { ok: false, error: '巫师代码加载失败' } };
@@ -374,14 +376,14 @@ const challenge = {
             result: battleResult, reason: result.reason,
             chScore: chResult === 'win' ? 1 : 0, cdScore: chResult === 'loss' ? 1 : 0,
             chRpDelta: newChRp - chFresh.rp, cdRpDelta: newCdRp - cdFresh.rp,
-            scored: scored ? 1 : 0, seed,
+            scored: scored ? 1 : 0,
             chVer: chCode.version, cdVer: cdCode.version,
             chHash: chCode.code_hash, cdHash: cdCode.code_hash,
           });
           saveMatch({
             urlId: matchUrlId, challengerPlayerId: chFresh.id, challengedPlayerId: cdFresh.id,
             chVer: chCode.version, cdVer: cdCode.version, chHash: chCode.code_hash, cdHash: cdCode.code_hash,
-            r: result, winner: battleResult, rulesVersion: result.version, seed, battleId, appearances,
+            r: result, winner: battleResult, rulesVersion: result.version, battleId, appearances,
           });
         },
       },

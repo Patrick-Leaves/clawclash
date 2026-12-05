@@ -2,6 +2,7 @@
 // 巫师对决 · 游戏描述（manifest）。
 // 子进程安全：本文件会被 runner 子进程经 games/registry 加载，
 // 绝不 require db/auth 等服务端资源（服务端适配见 ./server.js）。
+const crypto = require('node:crypto');
 const { playMatch } = require('./engine/engine');
 const { makeBot } = require('./engine/sandbox');
 const { runSmokeTests } = require('./engine/smoke');
@@ -100,8 +101,11 @@ module.exports = {
       const { bot: chBot } = makeBot(t.chCode);
       const { bot: cdBot } = makeBot(t.cdCode);
       if (!chBot || !cdBot) return { loadFailed: true };
-      const r = playMatch({ a: chBot, b: cdBot }, t.seed, {
+      // 正式局直接从系统取样。三路随机调用没有共同的对局种子。
+      const randomUnit = () => crypto.randomInt(2 ** 32) / 2 ** 32;
+      const r = playMatch({ a: chBot, b: cdBot }, undefined, {
         spells: { a: t.chSpells, b: t.cdSpells }, version: t.version, log: true,
+        randomSources: { engine: crypto.randomInt, a: randomUnit, b: randomUnit },
       });
       return pick(r);
     },

@@ -207,6 +207,15 @@ test('巫师对决：建号 → 本命三咒 → 提交 → 训练观战 → 挑
   assert.equal(md.json.appearanceSnapshot, true);
   assert.equal(md.json.replay.appearances.a.preset, 3, '历史回放保留创建时预设');
   assert.equal(md.json.replay.appearances.b.preset, 1, '没有外观记录的旧玩家默认外观可降级');
+  assert.equal(Object.hasOwn(md.json.replay, 'seed'), false);
+  const presentation = await api(B, 'GET', '/api/games/wizard/matches/' + ch.json.matchUrlId + '/presentation');
+  assert.equal(presentation.status, 200, JSON.stringify(presentation.json));
+  assert.equal(presentation.json.integrityOk, true);
+  assert.equal(presentation.json.replay.endHash, md.json.replay.endHash);
+  assert.equal(presentation.json.replay.presentation.records.length, ch.json.ticks);
+  for (const key of ['seed', 'decisionLog', 'rngLog']) {
+    assert.equal(Object.hasOwn(presentation.json.replay, key), false);
+  }
   const publicInfo = await api(B, 'GET', `/api/games/wizard/players/${idB}/public`);
   assert.equal(publicInfo.status, 200);
   assert.equal(publicInfo.json.wizard.id, idB);
@@ -219,7 +228,9 @@ test('巫师对决：建号 → 本命三咒 → 提交 → 训练观战 → 挑
 
   // 回放日志被篡改时，接口应给出人话错误，不返回半截回放。
   const inspect = new DatabaseSync(srv.dbFile);
-  const stored = inspect.prepare('SELECT decision_log FROM wizard_matches WHERE match_url_id=?').get(ch.json.matchUrlId);
+  const stored = inspect.prepare('SELECT decision_log, seed FROM wizard_matches WHERE match_url_id=?').get(ch.json.matchUrlId);
+  assert.equal(stored.seed, 0, '旧巫师战报表将种子列用作兼容占位');
+  assert.equal(inspect.prepare("SELECT seed FROM battles WHERE game_id='wizard' AND url_id=?").get(ch.json.matchUrlId).seed, null);
   inspect.prepare('UPDATE wizard_matches SET decision_log=? WHERE match_url_id=?')
     .run(JSON.stringify([[9999, 'a', null, null]]), ch.json.matchUrlId);
   const malformed = await api(B, 'GET', '/api/games/wizard/match/' + ch.json.matchUrlId);
