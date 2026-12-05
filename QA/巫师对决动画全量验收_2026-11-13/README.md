@@ -16,7 +16,7 @@
 
 联系表为[十八咒概览](十八咒概览.jpg)、[十二外观概览](十二外观概览.jpg)和[六兽五阶段概览](六兽五阶段概览.jpg)。
 
-实际战场录像为[完整浏览器战场录像](完整浏览器战场录像.webm)，逐咒常速和慢放时间区间分别见JSON的normal和slow中的videoStartSeconds/videoEndSeconds。录像采用Chrome原生编码，性能统计包含录像采集开销。
+实际战场录像为[完整浏览器战场录像](../巫师媒体归档索引_2026-12-05.md#完整浏览器战场录像)，逐咒常速和慢放时间区间分别见JSON的normal和slow中的videoStartSeconds/videoEndSeconds。录像采用Chrome原生编码，性能统计包含录像采集开销。
 
 详细帧采样、资源预算、CPU耗时、错误与终局校验保存在[浏览器验收.json](浏览器验收.json)。
 

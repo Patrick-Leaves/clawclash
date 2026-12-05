@@ -39,12 +39,12 @@
 
 本轮使用本机 Microsoft Edge 无头浏览器访问临时服务并保存页面截图。截图来自真实页面 Canvas 渲染，不是离线拼图或测试夹具：
 
-- [试玩：炎弹飞行与横向战场](<E:/github/clawclash/.tmp-wizard-preview/qa-session-1794252653503/browser-live-fireball.png>)
-- [试玩：后续移动与光束表现](<E:/github/clawclash/.tmp-wizard-preview/qa-session-1794252653503/browser-live-later.png>)
-- [回放：首帧暂停](<E:/github/clawclash/.tmp-wizard-preview/qa-session-1794252653503/browser-replay-paused.png>)
-- [回放：时间轴中段](<E:/github/clawclash/.tmp-wizard-preview/qa-session-1794252653503/browser-replay-mid.png>)
-- [回放：命中与终局校验](<E:/github/clawclash/.tmp-wizard-preview/qa-session-1794252653503/browser-replay-final.png>)
-- [序列帧修复后：双方移动时各只显示一套完整立绘](<E:/github/clawclash/.tmp-wizard-preview/qa-session-1794252653503/sprite-fix-verified.png>)
+- [试玩：炎弹飞行与横向战场](../巫师媒体归档索引_2026-12-05.md#试玩炎弹飞行与横向战场)
+- [试玩：后续移动与光束表现](../巫师媒体归档索引_2026-12-05.md#试玩后续移动与光束表现)
+- [回放：首帧暂停](../巫师媒体归档索引_2026-12-05.md#回放首帧暂停)
+- [回放：时间轴中段](../巫师媒体归档索引_2026-12-05.md#回放时间轴中段)
+- [回放：命中与终局校验](../巫师媒体归档索引_2026-12-05.md#回放命中与终局校验)
+- [序列帧修复后：双方移动时各只显示一套完整立绘](../巫师媒体归档索引_2026-12-05.md#修复后双方完整立绘)
 
 已实际操作并观察：
 
@@ -68,7 +68,7 @@
 - 离线资产检查器新增“夹带相邻帧碎片”错误，后续生图可直接拦截同类问题。
 - 正式巫师 URL 增加 `?v=pixel-repack-2`，避免浏览器继续使用同名旧 PNG 缓存。
 - 回放和试玩共用原有裁帧/预加载路径，没有改动规则、回放数据或 `endHash`。
-- [完整部件修复后的 GPU 全屏画面](<E:/github/clawclash/.tmp-wizard-preview/complete-gpu-full-80.png>)
+- [完整部件修复后的 GPU 全屏画面](../巫师媒体归档索引_2026-12-05.md#部件修复后全屏画面)
 
 ## GPU 全屏石化矩形修复
 
@@ -82,8 +82,8 @@
 
 浏览器复现与修复截图：
 
-- [修复前：GPU 全屏石化出现深色矩形](<E:/github/clawclash/.tmp-wizard-preview/replay-gpu-fullscreen-240.png>)
-- [修复后：石化仍保留，但矩形消失](<E:/github/clawclash/.tmp-wizard-preview/replay-gpu-fullscreen-240-fixed.png>)
+- [修复前：GPU 全屏石化出现深色矩形](../巫师媒体归档索引_2026-12-05.md#修复前全屏石化画面)
+- [修复后：石化仍保留，但矩形消失](../巫师媒体归档索引_2026-12-05.md#修复后全屏石化画面)
 
 ## 施法帧矮化修复
 
