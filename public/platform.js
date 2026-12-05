@@ -39,8 +39,8 @@ function rankLabel(rp) {
 // ============================================================
 // 通用工具
 // ============================================================
-async function apiFetch(method, url, body) {
-  const opts = { method, headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin' };
+async function apiFetch(method, url, body, { signal, keepalive } = {}) {
+  const opts = { method, headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', signal, keepalive };
   if (body && method !== 'GET') opts.body = JSON.stringify(body);
   const res = await fetch(url, opts);
   let json; try { json = await res.json(); } catch { json = { ok: false, error: 'HTTP ' + res.status }; }

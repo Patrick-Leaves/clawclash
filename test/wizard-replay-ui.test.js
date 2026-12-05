@@ -42,7 +42,6 @@ function extractRule(css, selector) {
 
 test('巫师脚本清单先载入按需组件再准备资源，导播早于渲染', () => {
   assert.deepEqual(require('../games/wizard').client.scripts, [
-    '/wizard-engine.js',
     '/games/wizard/visual.js',
     '/games/wizard/resource-codec.js',
     '/games/wizard/frame-residency.js',
@@ -226,8 +225,6 @@ test('回放用去重事件、时间轴标记与智能/逐帧/全屏控件', () 
   assert.match(bind, /stepFrame/, '逐帧按钮');
   assert.match(bind, /toggleFullscreen/, '两个全屏按钮');
   assert.doesNotMatch(bind, /setSpeed\(\+/, '不能把 smart 用 + 转成 NaN');
-  const start = extractBlock(app, 'async function prepareLive');
-  assert.match(start, /names\s*:\s*\{\s*left:\s*myName\s*,\s*right:\s*def\.name\s*\}/, '试玩要把双方名字交给播放器');
   assert.doesNotMatch(bind, /setQuality\(/, '普通页面不提供画质切换');
 });
 

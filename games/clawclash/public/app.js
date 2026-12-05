@@ -9,8 +9,13 @@
 const SIDE_LABEL = { black: '黑方', red: '红方', draw: '和棋' };
 const REASON_LABEL = { eliminated:'≤1子判负', material:'20手子力裁定', stalemate:'互停子力裁定', draw:'平局', illegal:'非法走法判负', runtime:'思考点超额判负', error:'运行异常判负' };
 
-// 开局布局：直接取共享规则核心（/game-rules.js，与服务器同一事实源）
-function initialBoard() { return GameRules.initBoard(); }
+// 未开局时只显示棋盘预览，开局后使用服务器确认的棋盘与棋谱。
+const OPENING_PREVIEW = [
+  ['red', 'red', 'black', 'black'],
+  ['red', null, null, 'black'],
+  ['red', null, null, 'black'],
+  ['red', 'red', 'black', 'black'],
+];
 
 // ============================================================
 // 二级导航：试玩 / 天梯榜 / 我的棋手 / Agent 指南（含登录守卫）—— 壳的 makeTabs 共享组件
@@ -333,7 +338,12 @@ function nextSideToMove(){
 }
 function updateStatusLine(){
   const banner=$('resultBanner');
-  $('statusLine').className='status-line'; // 清「等待对方」busy 态（下方按需重置）
+  $('statusLine').className='status-line';
+  if(play.busy){
+    $('statusLine').classList.add('busy');
+    $('statusLine').textContent=play.waitMessage;
+    return;
+  }
   if(!play.started){
     banner.className='result-banner hidden';
     $('statusLine').textContent=play.mode==='local'
@@ -356,7 +366,6 @@ function updateStatusLine(){
     return;
   }
   banner.className='result-banner hidden';
-  if(play.busy&&play.mode!=='local'){ $('statusLine').className='status-line busy'; $('statusLine').innerHTML='<span class="spinner"></span>你已落子，等待对方 bot 应手…'; return; }
   if(play.mode==='local'){
     const nm=play.toMove==='black'?play.p1:play.p2;
     $('statusLine').textContent=play.sel?'点击高亮格完成走子，或点其他棋子换选':`轮到 ${SIDE_LABEL[play.toMove]||''} · ${nm}：点击棋子走子`;
@@ -386,7 +395,9 @@ function moveLiHtml(h,i){
 // mode:'ai' 对战内置机器人或玩家棋手；mode:'local' 双人同屏（轮到谁 humanSide 就是谁）
 // opp: { type:'builtin'|'bot', name, botId? }
 // ============================================================
-const play = { started:false, over:false, mode:'ai', opp:null, humanSide:'black', toMove:null, history:[], legal:[], sel:null, undosLeft:3, busy:false, resultShown:false, p1:'玩家 1', p2:'玩家 2' };
+const play = { started:false, over:false, mode:'ai', opp:null, humanSide:'black', toMove:null, history:[], legal:[], sel:null, undosLeft:3, busy:false, pending:null, waitMessage:'', resultShown:false, p1:'玩家 1', p2:'玩家 2' };
+let resultTimer = null;
+let playResetCount = 0;
 
 // ---- 试玩子页签切换（切换即重置当前对局）----
 document.querySelectorAll('[data-playmode]').forEach((btn) => btn.addEventListener('click', () => {
@@ -399,10 +410,14 @@ document.querySelectorAll('[data-playmode]').forEach((btn) => btn.addEventListen
   resetPlayBoard();
 }));
 function resetPlayBoard() {
+  playResetCount++;
+  play.pending?.abort();
+  play.pending = null;
+  clearResult();
   play.started = false; play.over = false; play.busy = false;
-  play.history = []; play.legal = []; play.sel = null; play.resultShown = false;
-  state.match = null; state.frames = buildFrames(initialBoard(), []); state.cur = 0; ccPrevCur = null;
-  renderMoveList(); renderFrame(); updateUndoBtn();
+  play.history = []; play.legal = []; play.sel = null; play.toMove = null; play.undosLeft = 3;
+  state.match = null; state.frames = buildFrames(OPENING_PREVIEW, []); state.cur = 0; ccPrevCur = null;
+  renderMoveList(); renderFrame(); updatePlayButtons();
   $('infoBlackName').innerHTML = `${miniIcon('black')} 黑方`;
   $('infoRedName').innerHTML = `${miniIcon('red')} 红方`;
 }
@@ -441,15 +456,27 @@ function showResultOverlay() {
   openModal('resultOverlay');
 }
 function maybeShowResult() {
-  if (play.over && !play.resultShown) {
+  if (!play.over || play.resultShown || resultTimer !== null) return;
+  const match = state.match;
+  resultTimer = setTimeout(() => {
+    resultTimer = null;
+    if (play.busy || state.match !== match) return;
     play.resultShown = true;
-    setTimeout(showResultOverlay, 420); // 等最后一帧落子动画
-  }
+    showResultOverlay();
+  }, 420);
+}
+function clearResult() {
+  clearTimeout(resultTimer);
+  resultTimer = null;
+  play.resultShown = false;
+  closeModal('resultOverlay');
 }
 $('rpAgain').addEventListener('click', () => { closeModal('resultOverlay'); play.mode === 'local' ? startLocalPlay() : startPlay(); });
 $('rpClose').addEventListener('click', () => closeModal('resultOverlay'));
 
-function updateUndoBtn(){
+function updatePlayButtons(){
+  $('startPlayBtn').disabled=play.busy;
+  $('startLocalBtn').disabled=play.busy;
   $('undoBtn').textContent=`悔棋（剩 ${play.undosLeft} 次）`;
   const hasHumanMove=play.history.some((h)=>h.side===play.humanSide&&!h.pass);
   $('undoBtn').disabled=play.mode!=='ai'||!play.started||play.busy||play.undosLeft<=0||!hasHumanMove;
@@ -464,237 +491,154 @@ function paintPlayHints(){
     for(const m of play.legal)if(m.from[0]===play.sel[0]&&m.from[1]===play.sel[1])cellAt(m.to[0],m.to[1])?.classList.add('cc-hint');
   }
 }
-// ---- 走子结果应用（服务器应手 与 前端本地推演 共用，payload 结构一致）----
-function buildPlayMatch(r){
-  if(play.mode==='local')
-    return {blackName:play.p1,redName:play.p2,winner:r.status.winner,reason:r.status.reason,turns:r.status.turns,history:r.history};
-  return {
-    blackName:play.humanSide==='black'?'你':play.opp.name,
-    redName:play.humanSide==='red'?'你':play.opp.name,
-    winner:r.status.winner,reason:r.status.reason,turns:r.status.turns,history:r.history,
+// ---- 使用服务端棋谱刷新棋盘，逐帧播放新走法 ----
+function buildPlayMatch(r) {
+  const { winner, reason, turns } = r.status;
+  const names = play.mode === 'local' ? { blackName: play.p1, redName: play.p2 } : {
+    blackName: play.humanSide === 'black' ? '你' : play.opp.name,
+    redName: play.humanSide === 'red' ? '你' : play.opp.name,
   };
+  return { ...names, winner, reason, turns, history: r.history };
 }
-async function applyPlayResult(r,{animate=false,prevFrames=0}={}){
-  play.history=r.history;
-  play.legal=r.legalMoves;
-  play.over=r.status.over;
-  if(play.mode==='local'){
-    play.toMove=r.toMove;
-    if(r.toMove)play.humanSide=r.toMove; // 同屏：轮到谁，谁就是「人类执方」
-  }else{
-    play.toMove=play.over?null:play.humanSide;
-  }
-  play.sel=null;
-  state.match=buildPlayMatch(r);
-  state.frames=buildFrames(r.initialBoard,r.history);
+
+async function applyPlayResult(r, frames, { animate, request }) {
+  const prevFrames = state.frames.length;
+  play.history = r.history;
+  play.legal = r.legalMoves;
+  play.over = r.status.over;
+  play.toMove = r.toMove;
+  if (play.mode === 'local' && r.toMove) play.humanSide = r.toMove;
+  play.sel = null;
+  state.match = buildPlayMatch(r);
+  state.frames = frames;
   renderMoveList();
-  // AI 模式：本地推演停在「该机器人应手」(needBot) 且未终局 → 保持忙碌，等服务器权威应手再解锁
-  const keepBusy=play.mode!=='local'&&!!r.needBot&&!r.status.over;
-  // 收尾：动画已 await 播完，此时安全重渲一次以刷新可交互态（清 busy 后才能画出「可点棋子/走法」提示）；
-  // stillFrame 压掉重渲带来的 drop 弹跳。keepBusy（AI 等应手）时保持忙碌、不重渲。
-  const finalizeTail=()=>{ if(!keepBusy){ play.busy=false; updateUndoBtn(); renderFrame(); Platform.boardAnim.stillFrame($('board')); } else updateUndoBtn(); maybeShowResult(); };
-  if(animate&&state.frames.length>prevFrames&&prevFrames>0){
-    // 逐帧串行播放新增着法（机器人应手 / 多步序列）：每帧 renderFrame 返回该步动画 Promise，
-    // 必须等它播完（含吃子退场）再进下一帧，帧间留一点空隙。
-    play.busy=true; updateUndoBtn();
-    for(let i=prevFrames;i<=state.frames.length-1;i++){
-      state.cur=i;
+
+  // 等人类走子与各次应手动画依次结束，再恢复棋盘交互。
+  if (animate && prevFrames > 0 && frames.length > prevFrames) {
+    for (let i = prevFrames; i < frames.length; i++) {
+      if (play.pending !== request) return;
+      state.cur = i;
       await renderFrame();
-      if(i<state.frames.length-1) await Platform.boardAnim.wait(Platform.boardAnim.STEP_GAP_MS);
+      if (play.pending === request && i < frames.length - 1) await Platform.boardAnim.wait(Platform.boardAnim.STEP_GAP_MS);
     }
-    finalizeTail();
-  }else{
-    state.cur=state.frames.length-1;
-    renderFrame(); finalizeTail();
+  } else {
+    state.cur = frames.length - 1;
   }
 }
 
-// ---- 内置对手：浏览器内直接构造（/builtin-bots.js，与服务器同一份可信代码）----
-// 供试玩「本地应手」用；玩家上传脚本(不可信)仍走服务器沙箱，clientBot 为 null 时自动回退。
-function makeClientBuiltin(name){
-  try{ return (window.ClawBuiltins&&ClawBuiltins.findBuiltin(name))||null; }catch{ return null; }
-}
-// 与 engine/engine_quota.js 同款随机源/取子：保证前端内置对手应手与服务器逐手一致。
-function mulberry32(a){
-  return function(){
-    a|=0;a=(a+0x6D2B79F5)|0;
-    let t=Math.imul(a^(a>>>15),1|a);
-    t=(t+Math.imul(t^(t>>>7),61|t))^t;
-    return ((t^(t>>>14))>>>0)/4294967296;
-  };
-}
-function piecesOf(board,side){
-  const p=[];
-  for(let x=0;x<4;x++)for(let y=0;y<4;y++)if(board[x][y]===side)p.push([x,y]);
-  return p;
-}
-// ---- 前端本地推演：复刻 engine/play_session.js，与服务器共享 /game-rules.js 规则核心 ----
-// AI 模式：内置对手(bot!=null)浏览器本地应手，零网络；玩家上传脚本(bot==null)推进到机器人回合即
-// 停下标记 needBot 交服务器沙箱。local（双人同屏）模式整局自洽，全程无需服务器。
-function runLocalPlay(rawHistory, mode, humanSide, bot){
-  let board=GameRules.initBoard();
-  let side='black', turn=1, ncm=0, lastPass=false;
-  const history=[]; let status=null, needBot=false;
-  const finish=(w,rs)=>{status={winner:w,reason:rs};};
-  function applyStep(mv){
-    const r=GameRules.apply(board,side,mv);
-    board=r.board; ncm=r.captured.length>0?0:ncm+1;
-    history.push({turn,side,from:mv.from.slice(),to:mv.to.slice(),captured:r.captured,pass:false});
-    lastPass=false; turn++;
-    const v=GameRules.judge(board,ncm);
-    if(v)finish(v.winner,v.reason); else side=GameRules.other(side);
-  }
-  function applyPass(){
-    history.push({turn,side,from:null,to:null,captured:[],pass:true});
-    ncm++;
-    if(lastPass){const c=GameRules.counts(board);finish(c.black===c.red?'draw':(c.black>c.red?'black':'red'),c.black===c.red?'draw':'stalemate');return;}
-    lastPass=true; turn++;
-    const v=GameRules.judge(board,ncm);
-    if(v)finish(v.winner,v.reason); else side=GameRules.other(side);
-  }
-  for(const h of (rawHistory||[])){
-    if(status)break;
-    if(h.pass)applyPass(); else applyStep({from:h.from,to:h.to});
-  }
-  while(!status){
-    const moves=GameRules.legalMoves(board,side);
-    if(moves.length===0){applyPass();continue;} // 无合法走法自动停一手
-    if(mode==='local'||side===humanSide)break;  // 轮到人类，停下等输入
-    if(!bot){needBot=true;break;}                // 玩家上传脚本(不可信)：轮到机器人交服务器沙箱
-    // 内置对手：浏览器本地算出应手（复刻 engine/play_session.js 机器人分支，含每手计量与同款随机源）
-    const oppSide=GameRules.other(side);
-    const myPieces=piecesOf(board,side),opPieces=piecesOf(board,oppSide);
-    const game={
-      board:GameRules.clone(board),turnNumber:turn,noCaptureMoves:ncm,
-      legalMoves:moves.map((m)=>({from:m.from.slice(),to:m.to.slice()})),
-      history,random:mulberry32((0x5EED^(turn*2654435761))>>>0),
-      rules:GameRulesMetered.makeRules(100),
+async function postPlay(history, { animate = false, settings = play, onAccepted, message } = {}) {
+  if (play.busy) return false;
+  const request = new AbortController();
+  play.pending = request;
+  play.busy = true;
+  play.waitMessage = message || '正在确认走法…';
+  updatePlayButtons();
+  renderFrame();
+  try {
+    const moves = history.map(({ side, from, to, pass }) => ({ side, from, to, pass }));
+    const payload = settings.mode === 'local' ? { mode: 'local', history: moves } : {
+      humanSide: settings.humanSide, history: moves,
+      ...(settings.opp.type === 'bot' ? { botId: settings.opp.botId } : { template: settings.opp.name }),
     };
-    let mv;
-    try{
-      mv=bot.onTurn(
-        {side,pieces:myPieces,capturedCount:6-myPieces.length},
-        {side:oppSide,pieces:opPieces,capturedCount:6-opPieces.length},
-        game,
-      );
-    }catch{finish(humanSide,'error');break;} // 内置对手异常（理论不达）：判人类胜，避免卡死
-    const okMv=mv&&mv.from&&mv.to&&moves.some((m)=>m.from[0]===mv.from[0]&&m.from[1]===mv.from[1]&&m.to[0]===mv.to[0]&&m.to[1]===mv.to[1]);
-    if(!okMv){finish(humanSide,'illegal');break;}
-    applyStep(mv);
+    const signal = AbortSignal.any([request.signal, AbortSignal.timeout(35_000)]);
+    const r = await apiFetch('POST', '/api/play', payload, { signal });
+    if (play.pending !== request) return false;
+    if (!r?.ok) { toast(r?.error || '走子失败，请重试'); return false; }
+    if (!r.status || !Array.isArray(r.legalMoves) || !isReplayBoard(r.board)) throw new Error('试玩数据异常');
+    const frames = buildFrames(r.initialBoard, r.history);
+    frames.at(-1).board = r.board;
+    onAccepted?.();
+    await applyPlayResult(r, frames, { animate, request });
+    return play.pending === request;
+  } catch {
+    if (play.pending === request) toast('连接失败，请重试');
+    return false;
+  } finally {
+    if (play.pending === request) {
+      play.pending = null;
+      play.busy = false;
+      updatePlayButtons();
+      renderFrame();
+      Platform.boardAnim.stillFrame($('board'));
+      maybeShowResult();
+    }
   }
-  const toMove=status?null:(mode==='local'?side:humanSide);
-  const legal=(status||needBot)?[]:GameRules.legalMoves(board,toMove);
-  return {
-    ok:true, mode, humanSide, toMove, needBot,
-    initialBoard:GameRules.initBoard(), history, board, counts:GameRules.counts(board),
-    legalMoves:legal,
-    status: status?{over:true,winner:status.winner,reason:status.reason,turns:history.length}:{over:false,turns:history.length},
-  };
 }
-// 本地推演 + 渲染（双人同屏全程、AI 人类落子即时反馈、悔棋回放都走这里，零网络）
-// async：动画帧串行播放，await 后动画已全部播完（供逐手「上一步动画播完再播下一步」）。
-async function localApply(history,{animate=false,bot=null}={}){
-  const prevFrames=state.frames.length;
-  const r=runLocalPlay(history, play.mode, play.humanSide, bot);
-  await applyPlayResult(r,{animate,prevFrames});
-  return r;
+
+function startMatch(settings) {
+  return postPlay([], {
+    settings,
+    message: '正在开局…',
+    onAccepted() {
+      clearResult();
+      Object.assign(play, settings, { started: true, undosLeft: 3 });
+      ccPrevCur = null;
+    },
+  });
 }
-// 服务器应手（仅 AI 模式：机器人开局 / 人类落子后的机器人应手）
-async function postPlay(history,{animate}={}){
-  play.busy=true;updateUndoBtn();
-  const prevFrames=state.frames.length;
-  const payload={humanSide:play.humanSide,history,...(play.opp.type==='bot'?{botId:play.opp.botId}:{template:play.opp.name})};
-  const r=await apiFetch('POST','/api/play',payload);
-  if(!r.ok){play.busy=false;updateUndoBtn();toast(r.error||'走子失败');return null;}
-  await applyPlayResult(r,{animate,prevFrames});
-  return r;
-}
-async function startPlay(){
-  const sel=$('oppSel');
-  if(!sel.value)return toast('请先选择对手');
-  const opt=sel.options[sel.selectedIndex];
-  play.opp=sel.value.startsWith('bot:')
-    ?{type:'bot',botId:+sel.value.slice(4),name:opt.dataset.name||opt.textContent}
-    :{type:'builtin',name:sel.value,clientBot:makeClientBuiltin(sel.value)};
-  play.mode='ai';play.started=true;play.over=false;play.humanSide=$('sideSel').value;
-  play.history=[];play.legal=[];play.sel=null;play.undosLeft=3;play.busy=false;play.resultShown=false;
-  state.match=null;state.frames=[];state.cur=0;ccPrevCur=null;
-  $('statusLine').textContent='对局开始…';
-  if(play.humanSide==='black'){
-    localApply([],{animate:false});      // 人类执黑先行：本地初始化，零延迟
-  }else if(play.opp.clientBot){
-    localApply([],{animate:false,bot:play.opp.clientBot}); // 内置对手：机器人（黑）先手本地应手，零网络
-  }else{
-    const r=await postPlay([]);           // 玩家棋手：机器人（黑）先手，服务器走第一手
-    if(!r){play.started=false;updateUndoBtn();return;}
+
+async function startPlay() {
+  if (play.busy) return;
+  const resetAtClick = playResetCount;
+  const sel = $('oppSel');
+  if (!sel.value) await loadTemplates();
+  if (resetAtClick !== playResetCount || play.busy) return;
+  if (!sel.value) return toast('对手清单加载失败，请重试');
+  const opt = sel.options[sel.selectedIndex];
+  const opp = sel.value.startsWith('bot:')
+    ? { type: 'bot', botId: Number(sel.value.slice(4)), name: opt.dataset.name || opt.textContent }
+    : { type: 'builtin', name: sel.value };
+  const humanSide = $('sideSel').value;
+  if (await startMatch({ mode: 'ai', opp, humanSide })) {
+    toast(`对局开始：你执${humanSide === 'black' ? '梭子蟹（黑方 · 先手）' : '龙虾（红方 · 后手）'}，对手「${opp.name}」`);
   }
-  toast(`对局开始：你执${play.humanSide==='black'?'梭子蟹（黑方 · 先手）':'龙虾（红方 · 后手）'}，对手「${play.opp.name}」`);
 }
-function startLocalPlay(){
-  play.mode='local';play.started=true;play.over=false;play.opp=null;
-  play.p1=$('p1Name').value.trim()||'玩家 1';
-  play.p2=$('p2Name').value.trim()||'玩家 2';
-  play.history=[];play.legal=[];play.sel=null;play.busy=false;play.resultShown=false;
-  state.match=null;state.frames=[];state.cur=0;ccPrevCur=null;
-  localApply([],{animate:false});        // 双人同屏：全程本地，无需服务器
-  toast(`对局开始：${play.p1} 执梭子蟹（黑方）先行，${play.p2} 执龙虾（红方）`);
+
+async function startLocalPlay() {
+  const p1 = $('p1Name').value.trim() || '玩家 1';
+  const p2 = $('p2Name').value.trim() || '玩家 2';
+  if (await startMatch({ mode: 'local', opp: null, humanSide: 'black', p1, p2 })) {
+    toast(`对局开始：${p1} 执梭子蟹（黑方）先行，${p2} 执龙虾（红方）`);
+  }
 }
-function onCellClick(x,y){
-  if(!play.started||play.over||play.busy)return;
-  // 点击合法目标 → 走子
-  if(play.sel){
-    const mv=play.legal.find((m)=>m.from[0]===play.sel[0]&&m.from[1]===play.sel[1]&&m.to[0]===x&&m.to[1]===y);
-    if(mv){
-      const newHistory=play.history.concat([{side:play.humanSide,from:mv.from,to:mv.to,pass:false}]);
-      doHumanMove(newHistory);
+
+function onCellClick(x,y) {
+  if (!play.started || play.over || play.busy) return;
+  if (play.sel) {
+    const mv = play.legal.find(({ from, to }) => from[0] === play.sel[0] && from[1] === play.sel[1] && to[0] === x && to[1] === y);
+    if (mv) {
+      doHumanMove(play.history.concat({ side: play.humanSide, from: mv.from, to: mv.to, pass: false }));
       return;
     }
   }
-  // 点击己方可动棋子 → 选中/换选
-  if(play.legal.some((m)=>m.from[0]===x&&m.from[1]===y)){
-    play.sel=(play.sel&&play.sel[0]===x&&play.sel[1]===y)?null:[x,y];
+  if (play.legal.some(({ from }) => from[0] === x && from[1] === y)) {
+    play.sel = play.sel && play.sel[0] === x && play.sel[1] === y ? null : [x,y];
     renderFrame();
   }
 }
-// 人类落子：双人同屏全程本地；AI 模式先播人类这步动画（await 至播完），再取机器人应手并播其动画。
-// 关键：人类走子动画必须整段播完，才开始播对手 bot 的下一步动画（不再重叠）。
-async function doHumanMove(newHistory){
-  play.busy=true; updateUndoBtn();
-  if(play.mode==='local'){ await localApply(newHistory,{animate:true}); return; }
-  const bot=play.opp&&play.opp.clientBot;
-  const prevHistory=play.history;
-  const interim=await localApply(newHistory,{animate:true}); // 人类这步先落子并播放动画，等它播完
-  if(interim.status.over) return;     // 人类落子即终局，无需应手
-  if(!interim.needBot) return;        // 机器人被迫停手并已轮回人类，本地已完成
-  if(bot){ await localApply(newHistory,{animate:true,bot}); return; } // 内置对手：接着播机器人应手动画，零网络
-  const r=await postPlay(newHistory,{animate:true}); // 玩家棋手：取服务器沙箱应手并播放
-  if(!r) await localApply(prevHistory,{animate:false});    // 应手失败 → 回滚到落子前，恢复人类可走
+
+function doHumanMove(history) {
+  return postPlay(history, { animate: true });
 }
-function undoMove(){
-  if(play.undosLeft<=0||play.busy)return;
-  let lastHuman=-1;
-  for(let i=play.history.length-1;i>=0;i--){
-    if(play.history[i].side===play.humanSide&&!play.history[i].pass){lastHuman=i;break;}
-  }
-  if(lastHuman<0)return toast('还没有可悔的着法');
-  play.undosLeft--;play.over=false;play.resultShown=false;closeModal('resultOverlay');
-  const truncated=play.history.slice(0,lastHuman).map((h)=>({side:h.side,from:h.from,to:h.to,pass:h.pass}));
-  localApply(truncated,{animate:false}); // 悔棋后轮到人类，纯本地回放即可（无需服务器）
-  toast(`已悔棋（剩 ${play.undosLeft} 次）`);
+
+async function undoMove() {
+  if (play.mode !== 'ai' || play.undosLeft <= 0 || play.busy) return;
+  const last = play.history.findLastIndex(({ side, pass }) => side === play.humanSide && !pass);
+  if (last < 0) return toast('还没有可悔的着法');
+  const ok = await postPlay(play.history.slice(0, last), {
+    message: '正在悔棋…',
+    onAccepted() { play.undosLeft--; clearResult(); },
+  });
+  if (ok) toast('已悔棋（剩 ' + play.undosLeft + ' 次）');
 }
-// 双人同屏悔棋：撤销最后一步实际走子（不限次数，双方协商使用）
-function undoLocal(){
-  if(!play.started||play.busy)return;
-  let last=-1;
-  for(let i=play.history.length-1;i>=0;i--){
-    if(!play.history[i].pass){last=i;break;}
-  }
-  if(last<0)return toast('还没有可悔的着法');
-  play.over=false;play.resultShown=false;closeModal('resultOverlay');
-  const truncated=play.history.slice(0,last).map((h)=>({side:h.side,from:h.from,to:h.to,pass:h.pass}));
-  localApply(truncated,{animate:false});
-  toast('已悔一手');
+
+async function undoLocal() {
+  if (!play.started || play.mode !== 'local' || play.busy) return;
+  const last = play.history.findLastIndex(({ pass }) => !pass);
+  if (last < 0) return toast('还没有可悔的着法');
+  if (await postPlay(play.history.slice(0, last), { message: '正在悔棋…', onAccepted: clearResult })) toast('已悔一手');
 }
+
 $('startPlayBtn').addEventListener('click',startPlay);
 $('undoBtn').addEventListener('click',undoMove);
 $('startLocalBtn').addEventListener('click',startLocalPlay);
@@ -981,14 +925,29 @@ function tutInit(){
   if(!tutSeen())$('tutorialBtn').classList.add('pulse'); // 首次访问脉冲提示，打开一次后不再闪
 }
 
-async function loadTemplates(){
-  const data=await apiFetch('GET','/api/templates');
+let templatesRequest = null;
+function loadTemplates() {
+  if (!templatesRequest) templatesRequest = fetchTemplates().finally(() => { templatesRequest = null; });
+  return templatesRequest;
+}
+
+async function fetchTemplates(){
+  const sel = $('oppSel');
+  const data = await apiFetch('GET', '/api/templates').catch(() => null);
+  if (!Array.isArray(data?.templates) || !data.templates.length) {
+    if (!sel.value && sel.options[0]) sel.options[0].textContent = '对手加载失败，点击开始对局重试';
+    return;
+  }
   const opt=(t)=>`<option value="${esc(t.name)}" title="${esc(t.summary)}">${esc(t.name)} — ${esc(t.summary)}</option>`;
   const tpl=data.templates.filter((t)=>t.kind!=='training');
   const train=data.templates.filter((t)=>t.kind==='training');
-  $('oppSel').innerHTML=
+  const selected = sel.value;
+  const playerGroup = sel.querySelector('optgroup[label="玩家棋手"]');
+  sel.innerHTML=
     `<optgroup label="评估流派">${tpl.map(opt).join('')}</optgroup>`+
     (train.length?`<optgroup label="训练棋手">${train.map(opt).join('')}</optgroup>`:'');
+  if (playerGroup) sel.appendChild(playerGroup);
+  if (selected && [...sel.options].some((entry) => entry.value === selected)) sel.value = selected;
 }
 
 
@@ -1001,10 +960,8 @@ Platform.registerGame({
     buildBoardCells();
     buildReplayCells();
     tutInit();
-    state.frames = buildFrames(initialBoard(), []);
-    state.cur = 0; renderFrame();
+    resetPlayBoard();
     await loadTemplates();
-    updateUndoBtn();
   },
   showTab,                          // 供壳侧栏导航 + hash 路由派发（key: play/leaderboard/mybot/guide）
   onShow() { showTab('play'); },    // 无 hash 时的默认落点 tab

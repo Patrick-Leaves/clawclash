@@ -1,15 +1,17 @@
 # 新增一款游戏 · 标准作业流程（SOP）v1.0
 
-> **2026-10-24 当前状态**：接入示例以钳王争霸、象棋暗战为准；囚徒不再提供参考实现，其历史标识和头像前缀不得复用。**同日第三款游戏「黑白棋」（`games/reversi/`）已按本 SOP 接入、通过本地全量测试，并已于 2026-10-24 21:07 部署生产（`6265de8`），可作为最新的完整参考实现。** 生产在线囚徒数据与头像已清理并重启复核，普通启动不会重新导入；历史备份仍按范围保留。详见[移除说明](囚徒困境移除说明_2026-10-15.md)。
-> **2026-11-03 补记**：第四款「巫师对决」（`games/wizard/`）已按本 SOP 完成阶段 2 本地接入（注册表、`deploy.js` 四款清单、4 个写死清单的测试、共享样式、`/wizard-engine.js` 打包），**未部署**；它是首个需要「烟雾测试上下文」（`smokeContext`，见技术评估 §三）的游戏，可作为 UMD 引擎打包与平台钩子的参照。
+> **2026-12-05 本地更新，待部署**：本地四款游戏统一采用服务端运行引擎和训练对手的方式。浏览器接收操作结果及用于展示的回放数据。新增游戏沿用此方式，见步骤 8 和 9。
+>
+> **历史记录**：2026-10-24 黑白棋（`games/reversi/`）接入并上线（`6265de8`）。囚徒的历史标识和头像前缀不得复用，在线囚徒数据与头像当日已清理，历史备份仍按范围保留。[囚徒移除说明](囚徒困境移除说明_2026-10-15.md)
+> 2026-11-03 巫师对决（`games/wizard/`）完成阶段 2 本地接入，其烟雾测试上下文 `smokeContext` 可作为平台钩子的参照。当时采用的浏览器引擎打包方式已在本次本地改动中退役。
 
 > **2026-10-24 复审修订**：对照代码核实后，更正了「新增游戏不用改平台文件」的旧说法——除登记外，还有几处写死了「两款游戏」或只认现有前缀的位置必须同步修改（清单见步骤 7.2），并补充了部署体检、测试、样式、公开回放脱敏、QA 清单等遗漏项。明细见文末「修订记录」。
 
 > 适用对象：在本平台上接入第 N 款游戏的开发者（人类或 Agent）。
 > 前置阅读：[技术架构说明_v1.0](技术架构说明_v1.0.md)（尤其 §二 分层边界、§五 游戏层契约）。
-> 参考实现：**`games/darkchess/` 与 `games/reversi/` 是两个完整模板**——本 SOP 的每一步都能在其中找到对应代码；暗棋侧重信息遮罩，黑白棋侧重完美信息与双局制。
+> 参考实现：`games/darkchess/` 展示信息遮罩和逐步试玩，`games/reversi/` 展示完美信息与双局制，`games/wizard/` 展示按帧推进的试玩和展示专用回放。
 >
-> 总原则：**新增游戏 = 新建 `games/<id>/` 目录 + 在 `games/registry.js` 登记一行 + 同步几处「写死了游戏清单」的位置**。业务逻辑层面——`db.js`、`platform/`、根 `server.js` 的路由与挂载逻辑——不需要为新游戏改；但部署体检（`deploy.js`）、现有测试、共享样式 `public/style.css` 里有写死两款游戏或只认现有前缀的地方，**必须一并改**，完整清单见步骤 7.2；根 `server.js` 只在需要前端引擎打包时才新增代码（步骤 8）。
+> 总原则：**新增游戏 = 新建 `games/<id>/` 目录 + 在 `games/registry.js` 登记一行 + 同步部署体检、测试和共享样式**。游戏专属 API 通过游戏模块登记，由根 `server.js` 统一挂载。同步位置见步骤 7.2。
 
 ---
 
@@ -26,7 +28,7 @@
 | 思考资源模型 | 只挂钟超时，还是加思考点计量？每手/每回合超时多少？ | 钳王 100 点；两棋类单手至多 3 秒且受本方每局 10 秒余量约束 |
 | 随机性 | seed 决定什么（开局分布/回合数/先手）？ | 必须**每场全新 seed**（平台契约：对局非确定性）；每座位独立 RNG（暗战 `initMatchState` 的 `rngOf`、钳王 `engine_quota.js` 的 `deriveRng(seed)`，防共享随机流操纵） |
 | 战报形态 | 统一 battles 够不够？专属数据放 ext/blob 还是私有表？ | 钳王、暗战私有表；通用 ext/blob 能力仍可使用 |
-| 试玩形态 | 人机试玩怎么交互？内置对手能否浏览器本地跑？ | 见步骤 6/8 |
+| 试玩形态 | 服务端怎样接收操作、推进对局并返回可见结果？ | 见步骤 6 和 8 |
 | 训练对手 | 3 档左右、覆盖「随机/贪婪/一步推演」梯度，烟雾测试与试玩共用 | 保留两款均为 3 名 |
 | 名词与文案 | 选手叫什么（棋手/…）？ | manifest `noun` |
 
@@ -42,13 +44,13 @@ games/<id>/
 ├── server.js      # 服务端适配（仅主进程）
 ├── guide.js       # Agent 指南拼装
 ├── engine/
-│   ├── rules_core.js      # 规则核心（纯函数，UMD）
-│   ├── engine.js          # 对局主循环（+单步原语，若试玩/前端要复用）
+│   ├── rules_core.js      # 规则核心（服务端纯函数）
+│   ├── engine.js          # 对局主循环与服务端单步操作
 │   ├── sandbox.js         # vm 沙箱 makeBot(code)
-│   ├── training_bots.js   # 训练对手（UMD，若要浏览器本地试玩）
+│   ├── training_bots.js   # 服务端训练对手
 │   ├── smoke.js           # 烟雾测试
-│   ├── play_session.js    # 试玩无状态重放（可选，看试玩形态）
-│   └── builtins.js        # 内置对手查找 findBuiltin（UMD）
+│   ├── play_session.js    # 服务端试玩适配（文件名按游戏定）
+│   └── builtins.js        # 服务端内置对手查找 findBuiltin
 └── public/
     ├── panel.html         # 前端面板片段（data-slot 两段：panel + overlays）
     └── app.js             # 前端插件（IIFE + Platform.registerGame）
@@ -62,23 +64,18 @@ games/<id>/
 
 硬约束：**整个 engine/ 不得 require `db`/`auth`/`platform` 下含状态的模块**（会被 runner 子进程加载）。
 
-1. **rules_core.js**：纯函数规则核心。若前端需要本地推演（本地落子/本地对局），写成 UMD：
-   ```js
-   // 文件尾部
-   if (typeof module !== 'undefined') module.exports = api;
-   else window.<GameId>Rules = api;
-   ```
+1. **rules_core.js**：服务端纯函数规则核心，由引擎和规则测试引用。
 2. **engine.js**：对局主循环 `playMatch(...) → { winner, reason, turns, history, ... }`。**参数形状随游戏而异**：暗战是 `playMatch(bots, seed, maxMatchMs = Infinity, options = {})`；钳王（文件名是 `engine_quota.js`）是 `playMatch(bots, seed, budget, maxMatchMs = Infinity, options = {})`，多一个思考点预算 `budget`。新游戏自定即可，但 `manifest.tasks.challenge` 与 `server.js` 的 `execute` 必须按同一约定调用并取用返回值。要点：
    - winner 用**座位**（如 `'a'|'b'|'draw'`）或颜色表达，由 server.js 换算成 challenger 视角——引擎不知道谁是挑战者；
    - 每座位一个**独立随机流**，由 seed 经不同的异或常数派生（暗战见 `initMatchState` 里的 `rngOf.a / rngOf.b`；钳王是 `engine_quota.js` 的 `deriveRng(seed)`），开局布局另用独立的 `state.rng`，绝不让双方共享一个 `random()`——暗战有测试钉住，见 `test/security-assessment.test.js`；
    - 不完美信息游戏：引擎负责 `buildView` 遮罩后再调 bot 的入口函数，规则核心只管真实棋盘；
    - 防「每手都不超时、整场却拖很久」靠两层兜底：①**每方总计时预算**（两款现有游戏都是 `options.perSideBudgetMs`，默认每方每局累计 10 秒，另限单手至多 3 秒，扣完即判负 `runtime`）；②`manifest.limits.challenge` 的**父进程硬超时**（到点 SIGKILL 子进程，请求回 500）。`maxMatchMs` 只是可选的主动中止参数（超限抛 `MATCH_TIMEOUT`，**不判任何一方负**），两款现行 manifest 都没有传它，别把它当判负手段；
    - 玩家脚本 illegal / runtime（超时）/ error 三类失败即时判负，`reason` 里区分。
-   - 若试玩或浏览器本地对局要逐步推进，把主循环拆成**单步原语**（参照 `darkchess/engine/engine.js` 的 initMatchState/stepAction 族），三方（整场对局/试玩重放/浏览器）复用同一套，绝不写两份推进逻辑。
+   - 试玩逐步推进时，把主循环拆成**单步操作**（参照 `darkchess/engine/engine.js` 的 `initMatchState` 和 `stepAction`），供整场对局和服务端试玩复用。浏览器按服务端返回的结果更新画面。
 3. **sandbox.js**：`makeBot(code) → { bot, error }`。照抄现有实现的三件事：vm `timeout` 挂钟超时；不注入宿主内置对象；只暴露安全 API 给脚本。每次任务全新上下文（不复用）。
-4. **training_bots.js**：3 档训练对手。**只经交给脚本的同一套公开 API 操作**（暗战靠这一点保证训练对手也不能窥视暗子）；若要浏览器本地跑，UMD 化且不依赖 Node-only 模块。
+4. **training_bots.js**：3 档训练对手，保留在服务端。**只经交给脚本的同一套公开 API 操作**（暗战靠这一点保证训练对手也不能窥视暗子）。
 5. **smoke.js**：`runSmokeTests(code) → { passed, failures }`。惯例：3 名训练对手 × 双方座位各 1 = 6 场，**固定种子集**（同代码重复提交结果一致）；只拦 illegal/runtime/error，**不拦「输」**；failures 带对手/座位/种子/原因/回合，Agent 按明细修复。
-6. **play_session.js**（可选）：无状态重放试玩。契约：`runPlay(spec, { makeBot, findBuiltin }) → { ok:false, status, error } | { ok:true, payload }`。要点：完整 history 服务端重算校验（不信任客户端附带的判定字段）；随机开局的游戏必须靠 seed 重导（首次响应回传 seed，客户端后续原样带回）；响应只含玩家可见视图。
+6. **play_session.js**（可选）：服务端试玩适配。完整历史重算由服务端校验客户端提交的每步操作。需要保密的随机状态和隐藏信息应保留在服务端，由会话标识关联。两种方式均只返回玩家可见视图，见步骤 8。
 
 建议此阶段顺手写规则单测，把规则文档里的官方示例全部钉住。**单测文件放在 `test/<名字>.test.js`**（`node --test` 会自动收录，如暗战的 `test/rules-examples.test.js`、`test/darkchess-regressions.test.js`）；不要照搬根目录 `test_rules.js` 的做法——它是钳王专用的独立脚本，**不在 `npm test` 范围内**，要靠 `npm run test:rules` 单独跑，同类新文件会被默认的全量测试漏掉。
 
@@ -114,7 +111,7 @@ module.exports = {
   guidePath: '/games/<id>/agent-guide',   // 新游戏直接用规范路径即可（短路径见步骤 4 aliases）
   guideMarkdown: buildGuide({ scoredLimit: SCORED_LIMIT }),
   client: {
-    scripts: ['/games/<id>/app.js'],  // 若有引擎打包，排在 app.js 之前（见步骤 8）
+    scripts: ['/games/<id>/app.js'],  // 只登记 public/ 下的界面脚本和展示依赖
     // 二级导航：壳按此渲染侧栏竖排导航；key 对应 app.js 的 tab 名（showTab 派发），auth:true 项未登录点击弹注册
     nav: [
       { key: '<id>play', label: '试玩' },
@@ -228,7 +225,7 @@ const challenge = {
 ```
 不要绕过 `settleChallenge` 自己写结算——锁、锁内重读、计分窗口全在里面，绕过即重蹈并发覆盖事故。
 
-**(f) extraRoutes**：游戏专属路由。惯例三件套：对手清单（训练对手 + 榜单前 20 已发布者）、试玩 `POST /api/games/<id>/play`（IP 频控 120/min；**信任分流**：玩家脚本→execpool，内置/双人→主进程直推 + `makeBot(){ throw }` 守卫）、选手搜索 `GET /api/games/<id>/players/search`。
+**(f) extraRoutes**：游戏专属路由，包括对手清单（训练对手 + 榜单前 20 已发布者）、服务端试玩、选手搜索 `GET /api/games/<id>/players/search`、按需提供的展示专用回放。试玩按游戏粒度设置限流。凡执行玩家上传脚本，一律走 `execpool` 的隔离子进程。仅平台自带对手或双人操作可在主进程推进规则，并保留 `makeBot(){ throw }` 守卫。试玩与回放的公开数据见步骤 8。
 
 **(g) aliases**：新游戏一般为空对象即可。若想给指南配短路径（如 `/agent-guide-<id>`），登记 `{ guide: ['/agent-guide-<id>'] }` 并把 manifest.guidePath 指向它。
 
@@ -265,6 +262,7 @@ const challenge = {
 - **DOM 命名空间**：IIFE 只隔离 JS；document 级的 data 属性/class/id 必须带游戏前缀（保留游戏占用：钳王 `tab`/`tab-panel`、暗战 `dqtab`；历史 `ptab` 不作为新游戏模板）。
 - **样式与面板显隐（必须动共享的 `public/style.css`）**：游戏页只加载 `/style.css`，现有两款游戏的样式全部写在这个文件里（两份 `panel.html` 里都没有内联 `<style>` 或 `<link>`），所以**新游戏的样式要追加到 `public/style.css`**，同样用游戏前缀做命名空间（暗战是 `dqtab-panel`、`dq-…`、`#dqtab-dqplay …`）。最容易漏的是 `makeTabs({ panelClass, panelPrefix, … })` 的 `panelClass`（如 `xxtab-panel`）——它必须在 `style.css` 里有显隐规则：`.xxtab-panel { display:none; }` 与 `.xxtab-panel.active { display:block; }`（参照文件里 `.tab-panel` / `.dqtab-panel` 两组）。漏了的现象：所有 tab 面板同时显示、叠在一起。
 - **二级导航由壳渲染**：`makeTabs(cfg)` 返回的 `show(key)` 注册为插件 `showTab`，供壳侧栏点击派发；`makeTabs` 本身**不再绑导航按钮**（按钮由壳画，登录守卫在壳的 `dispatchNav`）。`client.nav` 的每个 `key` 必须与 `makeTabs` 的 tab 名一致。
+- **试玩和回放**：前端采集输入、请求服务端并展示返回的结果。回放可在页面上播放、暂停或定位已返回的帧与步骤。引擎、训练对手和玩家上传脚本均留在服务器，见步骤 8。
 - 能复用的都复用壳组件：`makeTabs`（二级 tab 切换）、`renderLeaderboardRows`、`renderVersionList`、`overviewCardHtml`/`accessCardHtml`+`bindAccessCard`、`openCreatePlayer`/`openAvatarEditorShared`、`myPlayer(gid)`、`popup/toast/copyText/apiFetch/esc/avatarHtml/rankLabel`。注册与登录统一由平台壳的共享弹窗处理，游戏插件不渲染邮箱验证横幅。真正要自己写的只有：试玩交互（棋盘渲染/操作）与回放视图。棋类若要试玩终局动效，复用壳样式 `.result-pop`/`.confetti-box`（参照钳王/暗棋，overlay 用带前缀 id）。
 - 登录态缓存失效放 `onAuthChange`；建号/换头像后 `await refreshMe()` 再重画。
 - **加载时机（MPA）**：本游戏只在自己的页面 `/g/<id>` 下发——服务器组装页面时把 `panel.html` 内联进 `#gameHost`、按 `client.scripts` 注入 `<script>`（面板 DOM 先于脚本存在，app.js 顶层可直接按 id 绑定）；`init()` 由壳在 DOMContentLoaded 后、首次路由前调用一次。tab 深链接：`client.nav[].hash` 为该 tab 的 URL 名（如 `/g/<id>#leaderboard`，缺省=key），无需游戏侧写任何路由代码。
@@ -289,15 +287,14 @@ const ids = ['clawclash', 'darkchess', '<id>'];
 
 ### 7.2 登记之外，必须同步的位置
 
-「平台零改动」只对业务逻辑成立（`db.js`、`platform/`、根 `server.js` 的路由与挂载逻辑都不用为新游戏改）。下列位置写死了当前游戏清单或只认现有前缀，**必须随新游戏一起改**——它们不是「你的游戏有 bug」，漏改的后果都很具体：
+`db.js`、`platform/`、根 `server.js` 的路由与挂载逻辑沿用现有机制。按下表同步游戏清单、专属样式和部署检查。
 
 | 位置 | 改什么 | 漏改的后果 |
 |---|---|---|
 | `games/registry.js` | `ids` 追加新 id（顺序即 `/api/games`、`/api/me` 的输出顺序） | 游戏根本不存在 |
 | `deploy.js` 的 `checkHealth` | 部署后体检的期望游戏清单（现为严格等于 `['clawclash','darkchess','reversi','wizard']`，含顺序）加入新 id（详见步骤 10） | 体检判「游戏清单=false」→ 自动回退，新游戏上不了线 |
-| 写死两款游戏的现有测试 | 4 个测试文件，逐个列在步骤 9 | 全量测试变红 |
+| 写死当前游戏清单的测试 | 4 个测试文件，见步骤 9；`test/browser-bundles.test.js` 还要覆盖新游戏私有文件不可下载 | 清单测试失败，或缺少源码暴露的回归检查 |
 | `public/style.css` | 追加本游戏前缀的面板显隐规则与专属样式（步骤 6） | 所有 tab 面板同时显示 / 没有样式 |
-| 根 `server.js` 的打包路由 | **仅**当试玩要在浏览器本地跑内置对手时（步骤 8） | 浏览器拿不到引擎脚本 |
 | `public/platform.js` 的 `gamePosterSvg` | 可选：首页卡片的主题海报；不加就回落到通用渐变占位 | 无（只是不好看） |
 | 文档与 QA 清单 | 步骤 10、12 | 文档与现实不符，上线门槛无从执行 |
 
@@ -307,20 +304,12 @@ const ids = ['clawclash', 'darkchess', '<id>'];
 
 ---
 
-## 8. （仅当需要）前端引擎打包路由
+## 8. 服务端试玩与公开回放
 
-若试玩要在浏览器本地跑内置对手/本地对局（推荐——零网络、不占执行池），引擎相关文件需 UMD 化并打包下发。当前打包路由硬编码在根 `server.js`（`/game-rules.js`、`/builtin-bots.js`、`/darkchess-bots.js`）——**这是根 `server.js` 里唯一需要为新游戏新增代码的地方**（步骤 7.2 表格里的其它位置不在此列）。做法参照暗战：
-
-```js
-// server.js（模仿 DARKCHESS_BOTS_JS 块）
-const <ID>_BOTS_JS = [
-  '<id>/engine/rules_core.js', '<id>/engine/engine.js',
-  '<id>/engine/training_bots.js', '<id>/engine/builtins.js',
-].map((f) => fs.readFileSync(path.join(__dirname, 'games', f), 'utf8')).join('\n;\n');
-route('GET', '/<id>-bots.js', (req, res) => sendCached(req, res, <ID>_BOTS_JS, 'text/javascript; charset=utf-8', 'no-cache'));
-```
-
-规矩：独立路由（别并进共享包，避免其它游戏白下发）；`'\n;\n'` 相接（IIFE 边界）；`no-cache` 协商缓存（规则改动即时生效，防前后端判定漂移）；manifest `client.scripts` 里把它排在 `app.js` **之前**；**玩家上传脚本绝不下发**；打包文件必须能在只有 `window` / `self` 的空环境里冷加载（`test/browser-bundles.test.js` 用 vm 逐个验证，该测试要为新游戏加断言分支，见步骤 9）。
+- **代码边界**：引擎、训练对手和玩家上传脚本全部留在服务器。游戏的 `public/` 与 manifest 的 `client.scripts` 只收录界面、渲染和其他可公开的展示资源。不要新增或复用用于下发私有代码的打包路由，包括 `/game-rules.js`、`/builtin-bots.js`、`/darkchess-bots.js`、`/reversi-bots.js`、`/wizard-engine.js`。
+- **试玩**：在游戏模块内挂接 API。对于公开输入即可安全重算的对局，可沿用钳王或黑白棋的服务端重算方式。需要保留隐藏状态或逐帧推进时，参照象棋暗战的 `play/start`、`play/step`、`play/close`，或巫师对决的 `practice/` 对应接口，复用 `platform/play-sessions.js` 绑定会话归属、校验操作版本并限制会话数量与有效期。关局时释放会话，验收时覆盖中途离开网页、刷新和再次开局。任何玩家上传脚本均由 `execpool` 交给隔离子进程运行。
+- **回放**：服务端先校验记录并按白名单生成公开展示数据。对于需要推演或还原帧的游戏，参照象棋暗战和巫师对决的 `presentation` 接口。浏览器播放允许公开的棋盘、操作、帧或事件。隐藏状态、内部随机种子与日志、代码哈希和脚本源码留在服务器。兼容已有对局记录，无法回放时明确返回状态，避免影响战绩列表。
+- **发布验证**：按步骤 9 检查游戏页和 `/api/games` 的脚本清单，并验证未登录直接访问私有文件路径或退役打包地址得到 `404`。检查静态目录、脚本依赖和请求记录，避免把私有模块通过改名或合并资源重新下发。
 
 ---
 
@@ -329,8 +318,8 @@ route('GET', '/<id>-bots.js', (req, res) => sendCached(req, res, <ID>_BOTS_JS, '
 **自动化**：
 - [ ] 两条测试命令都全绿：`node --test --test-concurrency=1`（等价 `npm test`；本机 npm 包装偶发 `spawn EPERM`，直接写 node 命令最稳）**和** `npm run test:rules`（钳王规则脚本，**不在** `npm test` 里，必须单独跑）；
 - [ ] **现有测试里写死了「当前恰好这几款游戏」（现为四款），必须同步修改**（前三个登记后立刻变红，第四个在你改 `deploy.js` 体检清单时变红；都不是你的游戏有 bug）：
-  - `test/api.e2e.test.js`：`/api/me` 的 `players` 键必须恰好是 `clawclash,darkchess,reversi`（顺序同注册表）——追加新 id；同文件「旧囚徒路径全部退出，旧密钥不能越权」一节里，有个只列了当前游戏的 401 断言循环，建议把新游戏补进去；
-  - `test/browser-bundles.test.js`：游戏清单必须恰好是当前注册表顺序，且**按游戏 id 分支断言各自的全局对象**——要给新游戏加自己的分支，并让它冷加载你的打包脚本；
+  - `test/api.e2e.test.js`：`/api/me` 的 `players` 键必须与注册表顺序一致（当前为 `clawclash,darkchess,reversi,wizard`），追加新 id。同文件「旧囚徒路径全部退出，旧密钥不能越权」一节的 401 断言循环也要补新游戏；
+  - `test/browser-bundles.test.js`：追加新游戏 id 和其服务端引擎、训练脚本的文件名。核对 `/api/games` 和 `/g/<id>` 声明的脚本都是该游戏的公开界面资源，并能加载和通过语法检查。确认私有文件路径返回 `404`。如有旧公开地址，补充退役路径测试，确认携带旧缓存校验头时也返回 `404` 和 `Cache-Control: no-store`；
   - `test/retired-data-preservation.test.js`：`/api/games` 的 id 清单必须恰好是当前注册表顺序；
   - `test/deploy-retirement.test.js`：测的是 `deploy.js` 的 `checkHealth`，用例里写死了当前游戏清单，要和步骤 10 的 `deploy.js` 修改一起改；
   - 用 `git grep -nE "clawclash.{1,4}darkchess" -- test deploy.js` 可以找全这类写死的位置（命中里 `test/helpers/retirement-fixture.js` 是造数据的夹具，不是断言，可忽略）；
@@ -347,7 +336,8 @@ route('GET', '/<id>-bots.js', (req, res) => sendCached(req, res, <ID>_BOTS_JS, '
 - [ ] 两个账号互相 `challenge`：结果/rpChange/scored 正确；打满 `scoredLimit` 场后转练习赛（`scored:false`）；
 - [ ] 天梯榜/公开详情/公开战绩/回放详情；`/games/<id>/agent-guide` 可读；
 - [ ] 公开回放脱敏：未登录访问 `/api/games/<id>/match/<场次>`——响应里不得出现隐藏信息、`seed`、代码哈希、`game_json`；用 key 访问 `/api/games/<id>/agent/matches` 与 `…/agent/opponents/<对手id>/matches`——响应里不得出现隐藏信息（不完美信息游戏必查）；
-- [ ] 试玩：内置对手 / 玩家脚本 / （若有）双人模式；死循环脚本被超时判负且**主进程仍响应其它请求**；
+- [ ] 未登录在真实浏览器里试玩并打开公开回放。检查开发者工具的网络请求，确认未下载引擎、训练脚本或玩家上传脚本。若试玩使用服务端会话，验证进行中刷新或离开、重复开局与会话释放；
+- [ ] 试玩覆盖内置对手、玩家脚本及受支持的双人模式。死循环脚本被超时判负且**主进程仍响应其它请求**；
 - [ ] `/api/me` 的 `players.<id>` 出现新游戏概要。
 
 ---
@@ -365,6 +355,7 @@ route('GET', '/<id>-bots.js', (req, res) => sendCached(req, res, <ID>_BOTS_JS, '
 - [ ] 常规路径不变：推送 Gitee `origin/main`（属对外发布，须先取得主人同意）→ 主人在服务器宝塔终端执行 `CC_GITEE_REPO_URL=git@gitee-clawclash:patrickleaves/clawclash.git bash /root/clawclash-gitee-source/scripts/deploy-from-gitee.sh`（Gitee 已私有，环境变量不能省）。脚本锁定提交、生成 ZIP，由 `deploy.js` 完成一致备份、部署、体检和失败回退；生产目录不直接 `git pull`，低峰期执行。禁止分别复制 DB/WAL/SHM 作为备份（新游戏首次上线时统一表族会自动为其服务，无迁移动作）；
 - [ ] **先改 `deploy.js` 的体检清单，否则上线必被回退**：部署后的新版体检（`checkHealth` 的 `requireNew`）要求 `/api/games` 的 id 清单**严格等于**当前注册表顺序（当前为 `['clawclash','darkchess','reversi','wizard']`）。再新增游戏后清单会变成四项，体检判「游戏清单=false」，**自动回退成【回退成功】，新游戏上不了线**。所以要把新 id 加进期望清单（顺序与 `registry.ids` 一致），并同步 `test/deploy-retirement.test.js`。这属于「动了 `deploy.js` 本身」：部署指南要求**先在本地假目录演练、演练通过才能发布**（命令见 AGENTS.md「部署流程」）；
 - [ ] **选定「新版本证据」**：体检里的指南标记只查**暗战**指南（固定访问 `/games/darkchess/agent-guide`）。本次若没改暗战指南，标记命中就证明不了新代码在跑——改用「`/api/games` 精确清单含新 id」加「外网访问 `/games/<id>/agent-guide` 返回 200 且含新游戏标题」作证据，写进部署记录；部署前先记基线（该路径此时应为 404）。需要覆盖标记时用 `CC_GUIDE_MARKER`；
+- [ ] 部署后从外网访客入口复核步骤 9 的试玩、公开回放和脚本清单，并确认私有文件路径及退役打包地址返回 `404`。把线上结果和本地结果分别记录；
 - [ ] 部署包必须仍含 `deploy-retired-prisoner.json`：`deploy.js` 预检目前无条件校验这份囚徒退出清单（缺失或不匹配就【中止】），别在改动里误删；囚徒退出收尾后若脚本调整，以脚本现状为准；
 - [ ] `deploy.js` 里的「必备文件」检查（预检的 `need`、解压后的存在检查）只列了两款老游戏的 `server.js`，不会拦住新游戏；想把新游戏也列为必备文件可酌情追加，**不是必须**。
 
@@ -383,7 +374,7 @@ route('GET', '/<id>-bots.js', (req, res) => sendCached(req, res, <ID>_BOTS_JS, '
 | 7 | 试玩把玩家脚本放主进程跑 | 不可信代码逃出隔离 | 信任分流 + `makeBot(){ throw }` 守卫（照抄现有实现） |
 | 8 | 试玩响应泄露隐藏信息（暗子/剩余回合数） | 玩家开图作弊 | play_session 只回遮罩视图；对 bot 隐藏的信息对试玩客户端同样隐藏 |
 | 9 | 前端 DOM 选择器不带游戏前缀 | 误伤其它游戏面板（DOM 全站共享） | data 属性/class/id 全部加前缀；新前缀与保留游戏及仍存在的历史资产前缀不同 |
-| 10 | UMD 打包文件直接 `+` 拼接 | 前一 IIFE 的 `)(…)` 与后一 `(function` 连成调用，加载即炸 | 以 `'\n;\n'` 相接（照抄 server.js 现有打包块） |
+| 10 | 把引擎或训练对手放进公开目录、页面脚本清单或浏览器打包依赖 | 游客可下载私有代码 | 按步骤 8 留在服务端，并补步骤 9 的公开清单与私有路径检查 |
 | 11 | `limits` 漏配某 kind | `execpool.run` 直接 reject「未注册的执行任务」 | limits 与 server.js 里用到的 kind 一一核对 |
 | 12 | 烟雾用随机种子 | 同一份代码时过时不过，Agent 无法收敛 | 固定种子集（同代码重复提交结果一致） |
 | 13 | 烟雾顺带拦「输棋」 | Agent 首版弱脚本永远发不出去 | 只拦 illegal/runtime/error |
@@ -403,7 +394,7 @@ route('GET', '/<id>-bots.js', (req, res) => sendCached(req, res, <ID>_BOTS_JS, '
 全部满足才算接入完成：
 
 1. `games/<id>/` 五件套齐备，registry 登记，登记前后的三项自检（步骤 7.1）通过；
-2. 平台侧改动**仅限步骤 7.2 表格所列**（registry、`deploy.js` 体检清单、写死游戏清单的测试、`style.css`；打包路由仅在步骤 8 需要时），`db.js` 与 `platform/` 零改动；
+2. 步骤 7.2 的登记、部署体检清单、相关测试和共享样式已同步，试玩与回放沿用服务端方式，公开脚本与私有路径检查通过（步骤 8 和 9）；
 3. 两条测试命令都全绿（`node --test --test-concurrency=1` 与 `npm run test:rules`），本游戏规则单测放在 `test/*.test.js` 且被收录；
 4. §9 手动清单全过，含「死循环脚本不拖垮主进程」与「计分窗口耗尽转练习赛」两个关键项；
 5. §10 文档与 QA 清单更新完毕（含本游戏自己的 P0 回归清单）；
@@ -414,6 +405,7 @@ route('GET', '/<id>-bots.js', (req, res) => sendCached(req, res, <ID>_BOTS_JS, '
 
 ## 修订记录
 
+- **2026-12-05 本地修订，待部署**：以服务端试玩与公开回放替代原有浏览器引擎打包接入步骤，更新注册表脚本与私有路径回归检查。玩家上传脚本继续在隔离子进程运行。
 - **2026-10-24 第三款游戏接入后的同步更新**：黑白棋（`games/reversi/`）按本 SOP 完成接入，本文随之更新：参考实现补 `reversi`；`avatarPrefix` 已占用列表补 `'r'`；`deploy.js` 期望清单与 4 个测试文件的描述改为三款（`clawclash`、`darkchess`、`reversi`）；把「恰好两款游戏」的措辞改为「当前注册表顺序」。黑白棋本身的双局制、自动停一手、公开回放脱敏和前端 rv 命名空间可作为新增游戏的对照样例。
 - **2026-10-24 复审修订**（对照 `deploy.js`、`platform/`、`games/`、`public/`、`test/` 现状逐条核实后修订；只改本文档，未改任何代码）：
   1. 总原则、步骤 7、交付定义：不再声称「平台文件零改动」，改为列出必须同步的位置（步骤 7.2）；登记前后加三项自检，并把「不拖累其它游戏」限定为前端按页加载；

@@ -9,6 +9,8 @@ const { settleChallenge } = require('../../platform/settle');
 const { rankLabel, wldInc } = require('../../platform/scoring');
 const manifest = require('./index');
 const { runPlay: runPlaySession } = require('./engine/play_session');
+const { newPrivatePractice, advancePrivatePractice } = require('./engine/private_practice');
+const { createPlaySessions } = require('../../platform/play-sessions');
 const { findBuiltin } = require('./engine/builtins');
 const { TRAINING_BOTS } = require('./engine/training_bots');
 const { makeBot } = require('./engine/sandbox');
@@ -143,7 +145,7 @@ function opponentMatches(target, url) {
   };
 }
 
-function matchDetail(urlId) {
+function matchDetail(urlId, withPresentation = false) {
   const row = stmtGetMatch.get(urlId);
   if (!row) return null;
   let gameData, initialLayout;
@@ -153,7 +155,7 @@ function matchDetail(urlId) {
   } catch {
     return { __replayError: { status: 422, body: { ok: false, error: '回放数据损坏：棋谱 JSON 解析失败' } } };
   }
-  const replay = validateDarkReplay(initialLayout, gameData && gameData.history, row.seed);
+  const replay = validateDarkReplay(initialLayout, gameData && gameData.history, row.seed, withPresentation);
   if (!replay.ok) {
     return { __replayError: { status: 422, body: { ok: false, error: `回放数据损坏：${replay.error}` } } };
   }
@@ -171,6 +173,7 @@ function matchDetail(urlId) {
     challengedName: cd?.name,
     challengerAvatar: ch?.avatar,
     challengedAvatar: cd?.avatar,
+    ...(withPresentation ? { presentation: replay.presentation ?? null } : {}),
   };
 }
 
@@ -241,8 +244,99 @@ const challenge = {
   },
 };
 
+const practiceSessions = createPlaySessions({
+  idleMs: 30 * 60 * 1000, maxAgeMs: 90 * 60 * 1000, maxSessions: 96, maxPerOwner: 4,
+});
+
+function playOpponent(body) {
+  if (body.mode === 'local') return { ok: true, opponent: null };
+  if (body.humanSeat !== 'a' && body.humanSeat !== 'b') {
+    return { ok: false, status: 400, error: 'humanSeat 须为 a/b' };
+  }
+  if (body.darkchessId == null) {
+    const def = TRAINING_BOTS.find((t) => t.id === body.training);
+    if (!def) return { ok: false, status: 400, error: '对手非法' };
+    return { ok: true, opponent: { kind: 'builtin', id: def.id, name: def.name } };
+  }
+  const target = store.getById(+body.darkchessId);
+  if (!target) return { ok: false, status: 404, error: '棋手不存在' };
+  const code = store.latestPassed(target.id);
+  if (!code) return { ok: false, status: 422, error: `「${target.name}」尚未发布可用脚本，暂不能对战` };
+  return { ok: true, opponent: { kind: 'bot', code: code.code, name: target.name } };
+}
+
+function practiceAction(action) {
+  const square = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isInteger)
+    && p[0] >= 0 && p[0] < 8 && p[1] >= 0 && p[1] < 4;
+  if (action?.action === 'flip' && square(action.at)) return { action: 'flip', at: action.at };
+  if (action?.action === 'move' && square(action.from) && square(action.to)) {
+    return { action: 'move', from: action.from, to: action.to };
+  }
+  return null;
+}
+
+async function runPractice(owner, snapshot, spec, action) {
+  try {
+    if (spec.opponent?.kind === 'bot') {
+      return await execpool.run('darkchess', 'privatePractice', { snapshot, spec, action }, 'ip:' + owner);
+    }
+    return advancePrivatePractice(snapshot, spec, action, { findBuiltin });
+  } catch (error) {
+    return { ok: false, status: error?.busy ? 503 : 500, error: error?.busy ? '试玩繁忙，请稍后重试' : '试玩执行失败，请重试' };
+  }
+}
+
 // ---- 游戏专属附加路由：对手清单 / 试玩 / 棋手搜索 ----
 function extraRoutes({ route, sendJson, rl, rateLimited, clientIp }) {
+  const privateReply = (res, status, value) => sendJson(res, status, value, { 'Cache-Control': 'no-store' });
+  const playLimit = (req, res) => rateLimited(res, rl.allow('darkchess-play:' + clientIp(req), 120, 60 * 1000));
+
+  route('POST', '/api/games/darkchess/play/start', async (req, res, _m, body) => {
+    if (playLimit(req, res)) return;
+    if (rateLimited(res, rl.allow('darkchess-play-start:' + clientIp(req), 20, 60 * 1000))) return;
+    if (body?.mode !== 'local' && body?.mode !== 'vs') {
+      return privateReply(res, 400, { ok: false, error: '请选择试玩模式' });
+    }
+    const selection = playOpponent(body);
+    if (!selection.ok) return privateReply(res, selection.status, selection);
+    const owner = clientIp(req);
+    const spec = { mode: body.mode, humanSeat: body.humanSeat, opponent: selection.opponent };
+    const opening = await runPractice(owner, newPrivatePractice(), spec, null);
+    if (!opening.ok) return privateReply(res, opening.status, opening);
+    const room = practiceSessions.create(owner, { snapshot: opening.state, spec });
+    if (!room.ok) return privateReply(res, room.status, room);
+    return privateReply(res, 200, { ...opening.value, sessionId: room.sessionId, revision: room.revision });
+  });
+
+  route('POST', '/api/games/darkchess/play/step', async (req, res, _m, body) => {
+    if (playLimit(req, res)) return;
+    const action = practiceAction(body?.action);
+    if (!action || !Number.isSafeInteger(body.revision) || body.revision < 0) {
+      return privateReply(res, 400, { ok: false, error: '落子请求格式错误' });
+    }
+    const owner = clientIp(req);
+    const result = await practiceSessions.step(owner, body.sessionId, body.revision, JSON.stringify(action), async ({ snapshot, spec }) => {
+      const next = await runPractice(owner, snapshot, spec, action);
+      return next.ok ? { ...next, state: { snapshot: next.state, spec } } : next;
+    });
+    if (!result.ok) return privateReply(res, result.status, result);
+    return privateReply(res, 200, { ...result.value, sessionId: body.sessionId, revision: result.revision });
+  });
+
+  route('POST', '/api/games/darkchess/play/close', (req, res, _m, body) => {
+    if (playLimit(req, res)) return;
+    practiceSessions.close(clientIp(req), body?.sessionId);
+    privateReply(res, 200, { ok: true });
+  });
+
+  route('GET', /^\/api\/games\/darkchess\/match\/([a-zA-Z0-9]+)\/presentation$/, (req, res, m) => {
+    if (rateLimited(res, rl.allow('darkchess-replay-presentation:' + clientIp(req), 120, 60 * 1000))) return;
+    const record = matchDetail(m[1], true);
+    if (!record) return sendJson(res, 404, { ok: false, error: '对局不存在' });
+    if (record.__replayError) return sendJson(res, record.__replayError.status, record.__replayError.body);
+    return sendJson(res, 200, record);
+  });
+
   // 对手清单：训练棋手 + 公开榜单前 20
   route('GET', '/api/games/darkchess/opponents', (req, res) => {
     const training = TRAINING_BOTS.map(({ id, name }) => ({ kind: 'training', id, name }));
@@ -256,24 +350,10 @@ function extraRoutes({ route, sendJson, rl, rateLimited, clientIp }) {
   // 人机试玩（无状态：每次重放完整历史）。不入库、不计分。
   // body: { mode, humanSeat, seed, history: [{seat,action,pass?}], training? | darkchessId? }
   route('POST', '/api/games/darkchess/play', async (req, res, _m, body) => {
-    if (rateLimited(res, rl.allow('darkchess-play:' + clientIp(req), 120, 60 * 1000))) return;
-    const local = body.mode === 'local';
-    let opponent = null;
-    if (!local) {
-      if (body.humanSeat !== 'a' && body.humanSeat !== 'b')
-        return sendJson(res, 400, { ok: false, error: 'humanSeat 须为 a/b' });
-      if (body.darkchessId != null) {
-        const target = store.getById(+body.darkchessId);
-        if (!target) return sendJson(res, 404, { ok: false, error: '棋手不存在' });
-        const code = store.latestPassed(target.id);
-        if (!code) return sendJson(res, 422, { ok: false, error: `「${target.name}」尚未发布可用脚本，暂不能对战` });
-        opponent = { kind: 'bot', code: code.code, name: target.name };
-      } else {
-        const def = TRAINING_BOTS.find((t) => t.id === body.training);
-        if (!def) return sendJson(res, 400, { ok: false, error: '对手非法' });
-        opponent = { kind: 'builtin', id: def.id };
-      }
-    }
+    if (playLimit(req, res)) return;
+    const selection = playOpponent(body);
+    if (!selection.ok) return sendJson(res, selection.status, { ok: false, error: selection.error });
+    const { opponent } = selection;
     const spec = { mode: body.mode, humanSeat: body.humanSeat, seed: body.seed, history: body.history, opponent };
     // 信任分流：仅「玩家上传脚本」是不可信代码，须 fork 隔离子进程；内置训练棋手/双人同屏为可信代码，主进程内直接推进。
     const untrusted = !!opponent && opponent.kind === 'bot';

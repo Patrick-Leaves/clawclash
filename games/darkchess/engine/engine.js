@@ -5,9 +5,7 @@
 //
 // 对外暴露一组可复用的「单步」原语（initMatchState/stepPass/stepAction/...），
 // Node 端的 playMatch（子进程内 bot-vs-bot 整场对局）与 play_session.js（无状态重放试玩）
-// 都基于这组原语实现，避免同一套推进/判定逻辑写两份；浏览器端本地对局（训练棋手/双人同屏，
-// 见 games/darkchess/public/app.js）经 /darkchess-bots.js 直接复用同一份编译产物，逐步推进。
-// UMD：Node 下 require rules_core；浏览器下复用 window.DarkchessRules（/darkchess-bots.js）。
+// 和服务器试玩都基于这组原语实现，保持同一套推进和判定逻辑。
 (function (root, factory) {
   if (typeof module !== 'undefined' && module.exports) module.exports = factory(require('./rules_core'));
   else root.DarkchessEngine = factory(root.DarkchessRules);
@@ -57,13 +55,12 @@ function legalActionsForSeat(matchState, seat) {
 }
 
 // 遮罩棋盘：暗棋只显示「这里有暗棋」，不泄露归属/兵种/等级（§6a 信息边界）
-function fogBoard(board) {
-  return board.map((col) => col.map((cell) => {
-    if (!cell) return null;
-    if (cell.hidden) return { hidden: true };
-    return { hidden: false, side: cell.side, kind: cell.kind, power: cell.power, label: core.LABELS[cell.side][cell.kind] };
-  }));
+function fogPiece(cell) {
+  if (!cell) return null;
+  if (cell.hidden) return { hidden: true };
+  return { hidden: false, side: cell.side, kind: cell.kind, power: cell.power, label: core.LABELS[cell.side][cell.kind] };
 }
+function fogBoard(board) { return board.map(col => col.map(fogPiece)); }
 function revealedPiecesOf(board, side) {
   if (!side) return null;
   const list = [];
@@ -241,7 +238,7 @@ function playMatch(bots, seed, maxMatchMs = Infinity, options = {}) {
 
 return {
   playMatch, mulberry32, otherSeat, seatOfColor, actionsEqual,
-  legalActionsForSeat, buildView, fogBoard,
+  legalActionsForSeat, buildView, fogBoard, fogPiece,
   initMatchState, stepPass, stepAction,
 };
 });

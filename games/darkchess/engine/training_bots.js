@@ -2,8 +2,6 @@
 // 三档训练棋手：随手（随机）/ 贪吃（有吃必吃）/ 推演（一步价值估算）。
 // 仅通过 game.rules 公开 API 操作（与真实 Agent 脚本同一套契约），不直接 require rules_core——
 // 保证训练棋手也遵守信息边界（game.board 已按暗棋规则遮罩，无法窥视未翻开棋子的真实身份）。
-// UMD：本文件不依赖其它模块，Node 下挂 module.exports，浏览器下挂 window.DarkchessTraining
-// （/darkchess-bots.js，供试玩「训练棋手对战」在浏览器本地直接构造并推演，零网络）。
 (function (root, factory) {
   const api = factory();
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

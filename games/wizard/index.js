@@ -8,6 +8,7 @@ const { runSmokeTests } = require('./engine/smoke');
 const { buildGuide } = require('./guide');
 const S = require('./engine/spellbook');
 const { TRAINING, spellsForTraining } = require('./engine/training_bots');
+const { buildReplayPresentation } = require('./engine/server-presentation');
 
 const SCORED_LIMIT = 10; // 反刷分：同一哈希对的计分场数上限（一场 = 一次挑战，即一局）
 
@@ -37,10 +38,9 @@ module.exports = {
   guidePath: '/games/wizard/agent-guide',
   guideMarkdown: buildGuide({ scoredLimit: SCORED_LIMIT }),
   client: {
-    // 加载顺序：引擎 → 按需加载 → 资源准备 → 导播层 → 渲染器 → 外观预设 → 页面插件。
+    // 加载顺序：资源准备 → 表现与导播层 → 渲染器 → 外观预设 → 页面插件。
     // director.js 必须早于 render.js：两个播放器创建时都会读全局 WizardDirector。
     scripts: [
-      '/wizard-engine.js',
       '/games/wizard/visual.js',
       '/games/wizard/resource-codec.js',
       '/games/wizard/frame-residency.js',
@@ -77,6 +77,7 @@ module.exports = {
     smoke: 90000,
     challenge: 45000,
     play: 45000,   // 「看我的脚本打训练对手」：30 秒短局 + 余量
+    presentation: 5000,
   },
   tasks: {
     smoke: (t) => runSmokeTests(t.code, t.spells, { version: t.version }),
@@ -91,8 +92,10 @@ module.exports = {
         spells: { a: t.spells, b: trainingSpells }, version: t.version, leftSeat: 'a',
         maxTicks: 300, perSideBudgetMs: 5000, log: true,
       });
-      return pick(r);
+      const result = pick(r);
+      return t.presentation ? { ...result, presentation: buildReplayPresentation(result) } : result;
     },
+    presentation: (t) => buildReplayPresentation(t.replay),
     challenge(t) {
       const { bot: chBot } = makeBot(t.chCode);
       const { bot: cdBot } = makeBot(t.cdCode);

@@ -206,8 +206,7 @@ function dqActionText(h, nameOf) {
 }
 
 // ============================================================
-// 对局回放（动画）：用浏览器本地的规则核心从 initialBoard 顺着 history 逐步重算棋盘，
-// 得到「翻棋渐次揭示」的帧序列——只重放实际发生过的翻棋/吃子，绝不提前剧透还没翻开的棋子。
+// 对局回放按服务器校验过的公开格变化绘制，一步只揭示棋谱中已经翻开或吃掉的棋子。
 // ============================================================
 let dqReplay = { frames: [], cur: 0, playing: false, timer: null, meta: null, prevCur: null };
 // 被吃子的「幽灵子」DOM（吃子淡出动效用）：按棋盘格对象还原其样子（暗子 / 已揭示子）。
@@ -217,60 +216,64 @@ function dqGhostToken(cellObj) {
   else { g.className = 'dq-token dq-' + cellObj.side; g.textContent = cellObj.label || (DQ_LABELS[cellObj.side] && DQ_LABELS[cellObj.side][cellObj.kind]) || '?'; }
   return g;
 }
-function dqCloneBoard(b) { return b.map((col) => col.map((c) => (c ? { ...c } : c))); }
-// 重建一步之后的棋盘 + 该步动画描述。翻子用 history 的 revealed 定身份；走子用规则引擎算结果（正确处理
-// 同归于尽/炮隔子吃），失败兜底为「起点子占据目标格」。被吃子样子取走子前目标格；炮吃暗子的真身取 h.captured。
-function dqReconstructStep(board, h) {
-  const core = window.DarkchessRules;
-  if (h.pass || !h.action) return { board: dqCloneBoard(board), anim: null };
-  if (h.action.action === 'flip') {
-    const [x, y] = h.action.at; const b = dqCloneBoard(board); const rv = h.revealed || {};
-    b[x][y] = { hidden: false, side: rv.side, kind: rv.kind, label: rv.label || (DQ_LABELS[rv.side] && DQ_LABELS[rv.side][rv.kind]) };
-    return { board: b, anim: { type: 'flip', at: [x, y] } };
+function dqApplyFrame(board, frame) {
+  const next = board.map(col => col.slice());
+  for (const [x, y, cell] of frame.changes) {
+    if (!next[x] || !Number.isInteger(y) || y < 0 || y >= DQ_H) throw new Error('回放坐标无效');
+    next[x][y] = cell;
   }
-  const [fx, fy] = h.action.from, [tx, ty] = h.action.to;
-  const mover = board[fx] && board[fx][fy];
-  const target = (board[tx] && board[tx][ty]) ? { ...board[tx][ty] } : null;
-  let capturedReveal = null;
-  if (target && target.hidden) { // 炮吃暗子：真身由本步 captured 元数据（含公示身份）按坐标取
-    const c = (h.captured || []).find((it) => it && it.x === tx && it.y === ty && it.side);
-    if (c) capturedReveal = { side: c.side, kind: c.kind };
-  }
-  let nb;
-  try { nb = core.applyMove(dqCloneBoard(board), mover && mover.side, h.action).board; }
-  catch (e) { nb = dqCloneBoard(board); nb[tx][ty] = nb[fx][fy]; nb[fx][fy] = null; }
-  return { board: nb, anim: { type: 'move', from: [fx, fy], to: [tx, ty], target, capturedReveal } };
+  return next;
 }
-// 播放单步动画（在已渲染到该步终局的棋盘上），返回 Promise（含吃子退场，await 至全部播完）。
-async function dqPlayStepAnim(anim) {
-  Platform.boardAnim.stillFrame($('dqBoard'));
-  if (anim.type === 'flip') { await Platform.boardAnim.flipIn(dqCellAt(anim.at[0], anim.at[1])?.querySelector('.dq-token')); return; }
-  const [fx, fy] = anim.from, [tx, ty] = anim.to;
-  const proms = [Platform.boardAnim.slide(dqCellAt(tx, ty)?.querySelector('.dq-token'), dqCellAt(fx, fy), dqCellAt(tx, ty))];
+
+function dqAnimationFor(board, step) {
+  const action = step?.action;
+  if (!action || step.pass) return null;
+  if (action.action === 'flip') return { type: 'flip', at: action.at };
+  const [tx, ty] = action.to;
+  const [fx, fy] = action.from;
+  return {
+    type: 'move', from: action.from, to: action.to, target: board[tx][ty],
+    capturedReveal: step.captured.find(c => c.x === tx && c.y === ty),
+    moverCapture: step.captured.some(c => c.x === fx && c.y === fy) ? board[fx][fy] : null,
+  };
+}
+
+async function dqPlayStepAnim(anim, board, cellAt) {
+  Platform.boardAnim.stillFrame(board);
+  if (anim.type === 'flip') {
+    await Platform.boardAnim.flipIn(cellAt(...anim.at)?.querySelector('.dq-token'));
+    return;
+  }
+  const from = cellAt(...anim.from), to = cellAt(...anim.to);
+  const mover = to?.querySelector('.dq-token');
+  const animations = [];
+  if (mover) animations.push(Platform.boardAnim.slide(mover, from, to));
   if (anim.target) {
-    const rv = anim.capturedReveal;
-    const revealSwap = (anim.target.hidden && rv && rv.side)
-      ? (el) => { el.className = 'dq-token dq-' + rv.side; el.textContent = (DQ_LABELS[rv.side] && DQ_LABELS[rv.side][rv.kind]) || '?'; }
-      : null;
-    proms.push(Platform.boardAnim.captureOut(dqCellAt(tx, ty), $('dqBoard'), dqGhostToken(anim.target), revealSwap));
+    const revealed = anim.capturedReveal;
+    const revealSwap = anim.target.hidden && revealed ? (el) => {
+      el.className = 'dq-token dq-' + revealed.side;
+      el.textContent = DQ_LABELS[revealed.side][revealed.kind] || '?';
+    } : null;
+    animations.push(Platform.boardAnim.captureOut(to, board, dqGhostToken(anim.target), revealSwap));
   }
-  await Promise.all(proms);
+  if (anim.moverCapture) animations.push(Platform.boardAnim.captureOut(from, board, dqGhostToken(anim.moverCapture)));
+  await Promise.all(animations);
 }
-// 试玩落子动效（串行）：试玩用 live dqState，一次 submit 可能推进多步（人类 + 对手应手）。
-// 以 submit 前快照 prevBoard 为基准逐步重建棋盘，逐帧渲染并播放该步动画，必须等本步播完再进下一步；
-// 末了 dqRenderAll 权威同步侧栏/状态/终局弹层（stillFrame 压掉终态 drop，避免收尾时全盘弹跳）。
-async function dqAnimateNewSteps(prevBoard, prevLen) {
-  const hist = dqState.history.slice(prevLen);
-  if (!prevBoard || Platform.boardAnim.reduced() || !hist.some((h) => !h.pass && h.action)) { dqRenderAll(); return; }
-  let b = dqCloneBoard(prevBoard);
-  const frames = [];
-  for (const h of hist) { const rec = dqReconstructStep(b, h); frames.push({ board: rec.board, anim: rec.anim }); b = rec.board; }
+
+async function dqAnimateNewSteps(board, prevLen) {
+  const history = dqState.history.slice(prevLen);
+  if (!board || Platform.boardAnim.reduced() || dqState.frames.length !== history.length) {
+    dqRenderAll();
+    return;
+  }
   dqAnimating = true;
   try {
-    for (const fr of frames) {
-      if (!fr.anim) continue; // 停一手：棋盘不变，不渲染/不动画
-      dqRenderBoardOnly(fr.board);
-      await dqPlayStepAnim(fr.anim);
+    for (const [index, frame] of dqState.frames.entries()) {
+      const anim = dqAnimationFor(board, history[index]);
+      board = dqApplyFrame(board, frame);
+      if (!anim) continue;
+      dqRenderBoardOnly(board);
+      await dqPlayStepAnim(anim, $('dqBoard'), dqCellAt);
       await Platform.boardAnim.wait(Platform.boardAnim.STEP_GAP_MS);
     }
   } finally { dqAnimating = false; }
@@ -278,120 +281,18 @@ async function dqAnimateNewSteps(prevBoard, prevLen) {
   Platform.boardAnim.stillFrame($('dqBoard'));
 }
 
-function dqBuildReplayFrames(initialBoard, history) {
-  const core = window.DarkchessRules;
-  const isCoord = (v) => Array.isArray(v) && v.length === 2
-    && Number.isInteger(v[0]) && Number.isInteger(v[1])
-    && v[0] >= 0 && v[0] < core.WIDTH && v[1] >= 0 && v[1] < core.HEIGHT;
-  const isPiece = (p) => !!p && typeof p === 'object' && (
-    p.hidden === true
-    || (p.hidden === false && (p.side === 'black' || p.side === 'red')
-      && Object.prototype.hasOwnProperty.call(core.KIND_POWER, p.kind)
-      && p.power === core.KIND_POWER[p.kind]));
-  const isRevealed = (p) => !!p && typeof p === 'object'
-    && (p.side === 'black' || p.side === 'red')
-    && Object.prototype.hasOwnProperty.call(core.KIND_POWER, p.kind)
-    && p.power === core.KIND_POWER[p.kind];
-  const isBoard = (b) => Array.isArray(b) && b.length === core.WIDTH
-    && b.every((col) => Array.isArray(col) && col.length === core.HEIGHT
-      && col.every((cell) => cell === null || isPiece(cell)));
-  if (!isBoard(initialBoard) || !Array.isArray(history)) throw new Error('回放数据格式错误');
-
-  let board = core.cloneBoard(initialBoard);
-  const frames = [{ board: core.cloneBoard(board), step: null }];
-  for (const h of history) {
-    if (!h || typeof h !== 'object') throw new Error('回放棋谱格式错误');
-    if (h.seat !== 'a' && h.seat !== 'b') throw new Error('回放棋谱座位错误');
-    if (typeof h.pass !== 'boolean') throw new Error('回放棋谱停一手标记错误');
-    if (!Array.isArray(h.captured)) throw new Error('回放棋谱吃子记录错误');
-    if (h.pass) {
-      if (h.action != null) throw new Error('回放棋谱停一手不应带动作');
-      if (h.captured.length !== 0) throw new Error('回放棋谱停一手不应带吃子');
-      if (h.revealed != null) throw new Error('回放棋谱停一手不应带翻子');
-      frames.push({ board: core.cloneBoard(board), step: h }); continue;
-    }
-    if (!h.action || typeof h.action !== 'object') throw new Error('回放棋谱动作缺失');
-    if (h.action.action === 'flip') {
-      if (!isCoord(h.action.at)) throw new Error('回放棋谱翻棋坐标错误');
-      if (!isRevealed(h.revealed)) throw new Error('回放棋谱翻子信息缺失');
-      const nb = core.cloneBoard(board);
-      const [x, y] = h.action.at;
-      nb[x][y] = { hidden: false, side: h.revealed.side, kind: h.revealed.kind, power: h.revealed.power };
-      board = nb;
-    } else if (h.action.action === 'move') {
-      if (!isCoord(h.action.from) || !isCoord(h.action.to)) throw new Error('回放棋谱走子坐标错误');
-      if (h.revealed != null) throw new Error('回放棋谱走子不应带翻子');
-      for (const c of h.captured) if (!c || !isCoord([c.x, c.y])) throw new Error('回放棋谱吃子坐标错误');
-      const nb = core.cloneBoard(board);
-      const [fx, fy] = h.action.from;
-      const [tx, ty] = h.action.to;
-      const piece = nb[fx] && nb[fx][fy];
-      if (piece) {
-        nb[fx][fy] = null;
-        for (const c of (h.captured || [])) if (c && Number.isInteger(c.x) && Number.isInteger(c.y)) nb[c.x][c.y] = null;
-        // 同归于尽会记录起点被吃；其余吃子在清掉目标后保留攻击子。
-        if (!(h.captured || []).some((c) => c && c.x === fx && c.y === fy)) nb[tx][ty] = piece;
-      }
-      board = nb;
-    } else {
-      throw new Error('回放棋谱动作类型错误');
-    }
-    frames.push({ board: core.cloneBoard(board), step: h });
+function dqBuildReplayFrames(initialBoard, presentation, history) {
+  if (!initialBoard || !presentation?.initial || !Array.isArray(presentation.frames)
+    || presentation.frames.length !== history.length) {
+    throw new Error('回放数据格式错误');
+  }
+  let board = initialBoard;
+  const frames = [{ ...presentation.initial, board, step: null }];
+  for (const [index, frame] of presentation.frames.entries()) {
+    board = dqApplyFrame(board, frame);
+    frames.push({ ...frame, board, step: history[index] });
   }
   return frames;
-}
-function dqBuildReplayFramesSafe(initialBoard, history) {
-  try { return { ok: true, frames: dqBuildReplayFrames(initialBoard, history) }; }
-  catch (e) { return { ok: false, error: (e && e.message) || '回放数据异常' }; }
-}
-// 阶段标签（仅用于展示）：复刻定序阶段「两次翻棋配对比较颜色」的逻辑，判断此时是否已分出黑红。
-function dqPhaseAtFrame(historySlice) {
-  let pending = [];
-  for (const h of historySlice) {
-    if (!h.action || h.action.action !== 'flip' || !h.revealed) continue;
-    pending.push(h.revealed.side);
-    if (pending.length === 2) {
-      if (pending[0] !== pending[1]) return '行棋中';
-      pending = [];
-    }
-  }
-  return '翻棋定序';
-}
-// 逐帧算出「座位 → 颜色」的揭示进度，复刻引擎定序逻辑（两次翻棋配对，颜色不同即分定）。
-// 与揭示节奏保持一致：定序未完成前返回 {}，卡片仍只显示「黑方/红方」，绝不提前剧透谁执何色。
-// 极端兜底（全翻仍未分色 → 引擎随机分派，无法据翻棋重演）从首个走子动作反推：走子方必已定色，
-// 其所动棋子的颜色即其执方色。frames[k] 是 history[k-1] 之后的棋盘，即 history[k] 走子前的棋盘。
-function dqColorRevealFrames(frames, history) {
-  const otherSeat = (s) => (s === 'a' ? 'b' : 'a');
-  const out = [{}];
-  const colorOf = {};
-  let pending = [];
-  for (let k = 0; k < history.length; k++) {
-    const h = history[k];
-    if (Object.keys(colorOf).length < 2 && h && h.action) {
-      if (h.action.action === 'flip') {
-        if (h.revealed) {
-          pending.push({ seat: h.seat, side: h.revealed.side });
-          if (pending.length === 2) {
-            if (pending[0].side !== pending[1].side) {
-              colorOf[pending[0].seat] = pending[0].side;
-              colorOf[pending[1].seat] = pending[1].side;
-            }
-            pending = [];
-          }
-        }
-      } else if (h.action.from) {
-        const b = frames[k] && frames[k].board;
-        const cell = b && b[h.action.from[0]] && b[h.action.from[0]][h.action.from[1]];
-        if (cell && cell.side) {
-          colorOf[h.seat] = cell.side;
-          colorOf[otherSeat(h.seat)] = cell.side === 'black' ? 'red' : 'black';
-        }
-      }
-    }
-    out.push({ ...colorOf });
-  }
-  return out;
 }
 
 function dqRCellAt(x, y) { return document.querySelector(`#dqRBoard .dq-cell[data-x="${x}"][data-y="${y}"]`); }
@@ -407,12 +308,10 @@ function dqBuildReplayBoardCells() {
 function dqRenderReplayFrame() {
   const f = dqReplay.frames[dqReplay.cur];
   document.querySelectorAll('#dqRBoard .dq-cell').forEach((c) => { c.classList.remove('lastfrom', 'lastto'); c.innerHTML = ''; });
-  let black = 0, red = 0;
   for (let x = 0; x < DQ_W; x++) for (let y = 0; y < DQ_H; y++) {
     const cell = f.board[x][y];
     const el = dqRCellAt(x, y);
     if (!el || !cell) continue;
-    if (cell.side === 'black') black++; else red++;
     const tok = document.createElement('div');
     if (cell.hidden) { tok.className = 'dq-token dq-hidden'; tok.textContent = '暗'; }
     else { tok.className = 'dq-token dq-' + cell.side; tok.textContent = DQ_LABELS[cell.side][cell.kind] || '?'; }
@@ -426,30 +325,17 @@ function dqRenderReplayFrame() {
       dqRCellAt(h.action.to[0], h.action.to[1])?.classList.add('lastto');
     }
   }
-  // —— 走子/翻子/吃子动效：仅「前进一帧且真实动作」时播放。返回该步动画 Promise，播放循环 await 后再进下一手。——
   let dqrAnimP = Promise.resolve();
-  if (dqReplay.prevCur !== null && dqReplay.cur === dqReplay.prevCur + 1 && h && !h.pass && h.action) {
+  if (dqReplay.prevCur !== null && dqReplay.cur === dqReplay.prevCur + 1 && h?.action && !h.pass) {
     const prev = dqReplay.frames[dqReplay.prevCur].board;
-    Platform.boardAnim.stillFrame($('dqRBoard'));
-    if (h.action.action === 'flip') {
-      dqrAnimP = Platform.boardAnim.flipIn(dqRCellAt(h.action.at[0], h.action.at[1])?.querySelector('.dq-token'));
-    } else {
-      const [fx, fy] = h.action.from, [tx, ty] = h.action.to;
-      const proms = [Platform.boardAnim.slide(dqRCellAt(tx, ty)?.querySelector('.dq-token'), dqRCellAt(fx, fy), dqRCellAt(tx, ty))];
-      const capd = prev[tx] && prev[tx][ty];
-      if (capd) {
-        // 回放棋盘带完整身份：暗子被吃(炮)时可直接由 capd.side/kind 翻开亮明。
-        const revealSwap = capd.hidden ? (el) => { el.className = 'dq-token dq-' + capd.side; el.textContent = (DQ_LABELS[capd.side] && DQ_LABELS[capd.side][capd.kind]) || '?'; } : null;
-        proms.push(Platform.boardAnim.captureOut(dqRCellAt(tx, ty), $('dqRBoard'), dqGhostToken(capd), revealSwap));
-      }
-      dqrAnimP = Promise.all(proms);
-    }
+    const anim = dqAnimationFor(prev, h);
+    if (anim) dqrAnimP = dqPlayStepAnim(anim, $('dqRBoard'), dqRCellAt);
   }
   dqReplay.prevCur = dqReplay.cur;
-  $('dqRBlackCount').textContent = black;
-  $('dqRRedCount').textContent = red;
+  $('dqRBlackCount').textContent = f.counts.black;
+  $('dqRRedCount').textContent = f.counts.red;
   // 卡片持方名：随揭示进度逐帧显示，定序完成后把挑战方/被挑战方名挂到对应色卡上。
-  const colorOf = (dqReplay.colorFrames && dqReplay.colorFrames[dqReplay.cur]) || {};
+  const colorOf = f.colorOf;
   const seatOfColor = (color) => (colorOf.a === color ? 'a' : (colorOf.b === color ? 'b' : null));
   const rCardName = (color, label) => {
     const labelHtml = `<span class="side-label">${esc(label)}</span>`;
@@ -461,7 +347,7 @@ function dqRenderReplayFrame() {
   $('dqRBlackName').innerHTML = rCardName('black', '黑方');
   $('dqRRedName').innerHTML = rCardName('red', '红方');
   $('dqRTurnNo').textContent = dqReplay.cur;
-  $('dqRPhase').textContent = dqPhaseAtFrame(dqReplay.frames.slice(1, dqReplay.cur + 1).map((fr) => fr.step));
+  $('dqRPhase').textContent = f.phase === 'determining' ? '翻棋定序' : '行棋中';
   $('dqRPlyIndicator').textContent = dqReplay.frames.length > 1 ? `第 ${dqReplay.cur} / ${dqReplay.frames.length - 1} 手` : '—';
   document.querySelectorAll('#dqRMoveList li').forEach((li, i) => li.classList.toggle('cur', i === dqReplay.cur - 1));
   document.querySelector('#dqRMoveList li.cur')?.scrollIntoView({ block: 'nearest' });
@@ -513,15 +399,13 @@ document.querySelector('[data-close="dqReplayModal"]')?.addEventListener('click'
 $('dqReplayModal').addEventListener('click', (e) => { if (e.target.id === 'dqReplayModal') dqReplayPause(); });
 
 async function openDqMatch(urlId) {
-  const r = await apiFetch('GET', '/api/games/darkchess/match/' + urlId);
+  const r = await apiFetch('GET', '/api/games/darkchess/match/' + urlId + '/presentation').catch(() => ({ ok: false }));
   if (!r.ok) return toast(r.error || '读取失败');
   dqReplayPause();
   dqBuildReplayBoardCells();
   const history = r.gameData.history || [];
-  const built = dqBuildReplayFramesSafe(r.initialBoard, history);
-  if (!built.ok) { closeModal('dqReplayModal'); return toast('回放数据异常，已停止播放'); }
-  dqReplay.frames = built.frames;
-  dqReplay.colorFrames = dqColorRevealFrames(dqReplay.frames, history);
+  try { dqReplay.frames = dqBuildReplayFrames(r.initialBoard, r.presentation, history); }
+  catch { closeModal('dqReplayModal'); return toast('回放数据异常，已停止播放'); }
   dqReplay.names = { a: r.challengerName || '甲方', b: r.challengedName || '乙方' };
   dqReplay.meta = { winner: r.winner, reason: r.reason, turns: r.turns, challengerName: r.challengerName, challengedName: r.challengedName };
   dqReplay.cur = 0; dqReplay.prevCur = null;
@@ -584,21 +468,36 @@ $('dqRefreshLb').addEventListener('click', loadDqLeaderboard);
 // ============================================================
 // 对手清单 + 棋手搜索
 // ============================================================
-async function loadDqOpponents() {
-  const sel = $('dqOppSel'); sel.innerHTML = '';
-  // 训练棋手是浏览器本地可信代码（/darkchess-bots.js），直接从本地清单取，不必等服务器往返。
-  for (const t of window.DarkchessTraining.TRAINING_BOTS) {
+let dqOpponentsRequest = null;
+function loadDqOpponents() {
+  if (!dqOpponentsRequest) {
+    dqOpponentsRequest = fetchDqOpponents().finally(() => { dqOpponentsRequest = null; });
+  }
+  return dqOpponentsRequest;
+}
+
+async function fetchDqOpponents() {
+  const sel = $('dqOppSel');
+  const r = await apiFetch('GET', '/api/games/darkchess/opponents', null, { signal: AbortSignal.timeout(10000) }).catch(() => null);
+  if (!r?.ok) {
+    if (!sel.value && sel.options[0]) sel.options[0].textContent = '对手加载失败，点击开始对局重试';
+    return;
+  }
+  const selected = sel.selectedOptions[0];
+  sel.replaceChildren();
+  for (const t of r.training) {
     const opt = document.createElement('option');
     opt.value = 'training:' + t.id; opt.textContent = `${t.name}（训练棋手）`;
     sel.appendChild(opt);
   }
-  // 已发布的玩家棋手清单仍需服务器（正式数据，且挑战它们必须走服务器沙箱）。
-  const r = await apiFetch('GET', '/api/games/darkchess/opponents');
-  if (!r.ok) return;
   for (const p of r.players) {
     const opt = document.createElement('option');
     opt.value = 'player:' + p.darkchessId; opt.textContent = `${p.name}（${p.ownerNickname} · ${p.rank}）`;
     sel.appendChild(opt);
+  }
+  if (selected?.value) {
+    if (![...sel.options].some(option => option.value === selected.value)) sel.appendChild(selected);
+    sel.value = selected.value;
   }
 }
 let dqSearchTimer = null;
@@ -632,55 +531,13 @@ document.addEventListener('click', (e) => {
 // ============================================================
 // 试玩：状态、棋盘渲染与交互
 // ============================================================
-let dqState = null;          // 统一视图（形状与 /api/games/darkchess/play 响应一致，可能来自服务器或浏览器本地引擎）
+let dqState = null;
 let dqIsLocal = false;
-let dqOpponentSpec = null;   // {darkchessId:id} | null（训练棋手/本地双人已不再需要服务器，故不再有 {training:id}）
-let dqLocalNames = null;     // {a,b} 本地双人显示名
-let dqSelectedFrom = null;   // 当前选中的己方棋子坐标
-
-// ---- 本地对局（训练棋手对战 / 双人同屏）：浏览器内直接跑 /darkchess-bots.js 暴露的可信代码，
-// 与服务器同一份规则源码（window.DarkchessRules / window.DarkchessEngine），零网络。
-// 玩家上传脚本（不可信）不在此列，仍必须经服务器沙箱，见 dqStartPlay/dqSubmitAction 的分支。
-let dqLocalMatchState = null; // engine.js 的原始 matchState（含真实棋盘），只在本地对局时使用
-let dqLocalBots = null;       // {b:trainer} | null（本地双人两边都是人，不需要 bot）
-let dqLocalOpponentName = null;
-
-function dqLocalRunUntilHumanOrEnd() {
-  const eng = window.DarkchessEngine;
-  const ms = dqLocalMatchState;
-  while (true) {
-    const actions = eng.legalActionsForSeat(ms, ms.turnSeat);
-    if (actions.length === 0) {
-      const r = eng.stepPass(ms);
-      if (r) { ms.__status = r; return; }
-      continue;
-    }
-    if (dqIsLocal || ms.turnSeat === 'a') return; // 轮到人类：本地双人任何座位都是人；vs 模式人类固定坐 a
-    const bot = dqLocalBots[ms.turnSeat];
-    const view = eng.buildView(ms, ms.turnSeat);
-    let action;
-    try { action = bot.onTurn(view.me, view.opponent, view.game); }
-    catch (e) { ms.__status = { over: true, winner: 'a', reason: 'error' }; return; }
-    const ok = action && actions.some((a) => eng.actionsEqual(a, action));
-    if (!ok) { ms.__status = { over: true, winner: 'a', reason: 'illegal' }; return; }
-    const r = eng.stepAction(ms, ms.turnSeat, action);
-    if (r) { ms.__status = r; return; }
-  }
-}
-function dqSyncStateFromLocal() {
-  const eng = window.DarkchessEngine, core = window.DarkchessRules;
-  const ms = dqLocalMatchState;
-  const status = ms.__status || { over: false, turns: ms.history.length };
-  dqState = {
-    ok: true, mode: dqIsLocal ? 'local' : 'vs', opponent: dqLocalOpponentName, seed: null,
-    humanSeat: dqIsLocal ? null : 'a', botSeat: dqIsLocal ? null : 'b',
-    toMoveSeat: status.over ? null : ms.turnSeat, phase: ms.phase, colorOf: { ...ms.colorOf },
-    board: eng.fogBoard(ms.board), history: ms.history,
-    counts: core.counts(ms.board), noCaptureCount: ms.noCaptureCount,
-    legalActions: status.over ? [] : eng.legalActionsForSeat(ms, ms.turnSeat),
-    status: status.over ? { over: true, winner: status.winner, reason: status.reason, turns: ms.history.length } : { over: false, turns: ms.history.length },
-  };
-}
+let dqLocalNames = null;
+let dqSelectedFrom = null;
+let dqPendingAction = null;
+let dqExpired = false;
+const DQ_PRACTICE = '/api/games/darkchess/play/';
 
 function dqBuildBoardCells() {
   const board = $('dqBoard'); board.innerHTML = '';
@@ -697,12 +554,12 @@ function dqCellAt(x, y) { return document.querySelector(`#dqBoard .dq-cell[data-
 let dqAnimating = false; // 落子动效播放中：锁输入，保证「上一步动画播完才播下一步」
 let dqBusy = false;      // 提交处理中（含等待服务器/对手 bot 应手）：锁输入，杜绝并发重复提交
 function dqCanAct() {
-  return dqState && !dqAnimating && !dqBusy && !dqState.status.over && (dqIsLocal || dqState.toMoveSeat === dqState.humanSeat);
+  return dqState && !dqAnimating && !dqBusy && !dqExpired && !dqPendingAction && !dqState.status.over && (dqIsLocal || dqState.toMoveSeat === dqState.humanSeat);
 }
-// 试玩状态栏「等待对方 bot」提示（vs 玩家棋手时，等服务器沙箱跑对手应手期间显示）
-function dqSetWaiting() {
+function dqSetWaiting(message) {
   const el = $('dqStatusLine');
-  if (el) { el.className = 'status-line busy'; el.innerHTML = '<span class="spinner"></span>已落子，等待对方 bot 应手…'; }
+  el.className = 'status-line busy';
+  el.textContent = message;
 }
 function dqMySideNow() {
   if (!dqState || !dqState.colorOf) return null;
@@ -816,14 +673,23 @@ function dqRenderStatus() {
     status.textContent = `对局结束 · 共 ${dqState.history.length} 手`;
   } else {
     banner.className = 'result-banner hidden';
-    const turnLabel = `轮到 ${esc(dqSeatName(dqState.toMoveSeat))}`;
+    const turnLabel = `轮到 ${dqSeatName(dqState.toMoveSeat)}`;
     status.textContent = dqState.phase === 'determining' ? `翻棋定序阶段 · ${turnLabel}` : turnLabel;
+  }
+  if (dqExpired) status.textContent = '本局已过期，请重新开始';
+  if (dqPendingAction) {
+    status.textContent = '这一步尚未确认。';
+    const retry = document.createElement('button');
+    retry.type = 'button'; retry.textContent = '重试这一步';
+    retry.addEventListener('click', () => dqSubmitAction(dqPendingAction));
+    status.appendChild(retry);
   }
   $('dqPlyIndicator').textContent = dqState.history.length ? `第 ${dqState.history.length} 手` : '—';
 }
 
 // ---- 试玩终局动效（与钳王 clawclash 同款：全屏弹层 + 撒彩带；复用壳 .result-pop/.confetti-box）----
 let dqResultShown = false;
+let dqResultTimer = null;
 function dqShowResult() {
   if (!dqState || !dqState.status.over) return;
   const st = dqState.status;
@@ -861,10 +727,14 @@ function dqShowResult() {
   openModal('dqResultOverlay');
 }
 function dqMaybeShowResult() {
-  if (dqState && dqState.status.over && !dqResultShown) {
+  if (!dqState?.status.over || dqResultShown || dqResultTimer !== null) return;
+  const endedGame = dqState;
+  dqResultTimer = setTimeout(() => {
+    dqResultTimer = null;
+    if (dqBusy || dqState !== endedGame) return;
     dqResultShown = true;
-    setTimeout(dqShowResult, 420); // 等最后一手落子渲染完，给一个终局节拍
-  }
+    dqShowResult();
+  }, 420);
 }
 $('dqRpAgain').addEventListener('click', () => { closeModal('dqResultOverlay'); dqStartPlay(dqIsLocal); });
 $('dqRpClose').addEventListener('click', () => closeModal('dqResultOverlay'));
@@ -877,108 +747,73 @@ function dqRenderAll() {
   dqMaybeShowResult();
 }
 
-function dqNewSeed() { return (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0; }
+function dqSetBusy(value, message) {
+  dqBusy = value;
+  for (const id of ['dqStartPlayBtn', 'dqStartLocalBtn']) $(id).disabled = value;
+  if (message) dqSetWaiting(message);
+}
 
 async function dqStartPlay(local) {
-  dqSelectedFrom = null;
-  dqIsLocal = local;
-  dqResultShown = false; // 新对局重置终局动效标记
-
-  if (local) {
-    // 双人同屏：两边都是人，纯浏览器本地推演，零网络。
-    dqOpponentSpec = null; dqLocalOpponentName = null; dqLocalBots = null;
-    dqLocalNames = { a: $('dqP1Name').value.trim() || '玩家1', b: $('dqP2Name').value.trim() || '玩家2' };
-    dqLocalMatchState = window.DarkchessEngine.initMatchState(dqNewSeed());
-    dqLocalRunUntilHumanOrEnd();
-    dqSyncStateFromLocal();
-    dqRenderAll();
-    return;
-  }
-
-  const val = $('dqOppSel').value || '';
-  if (!val) { toast('请选择对手'); return; }
-  const [kind, idStr] = val.split(':');
-
-  if (kind === 'training') {
-    // 训练棋手对战：内置可信代码，浏览器本地推演，零网络。
-    const trainer = window.DarkchessBuiltins.findBuiltin(idStr);
-    if (!trainer) { toast('内置对手加载失败'); return; }
-    dqOpponentSpec = null; dqLocalOpponentName = trainer.name; dqLocalBots = { b: trainer };
-    dqLocalMatchState = window.DarkchessEngine.initMatchState(dqNewSeed());
-    dqLocalRunUntilHumanOrEnd();
-    dqSyncStateFromLocal();
-    dqRenderAll();
-    return;
-  }
-
-  // 挑战已发布的玩家棋手：脚本不可信，必须走服务器沙箱。
-  dqLocalMatchState = null; dqLocalBots = null;
-  dqOpponentSpec = { darkchessId: +idStr };
-  const body = Object.assign({ mode: 'vs', humanSeat: 'a', history: [] }, dqOpponentSpec);
-  const r = await apiFetch('POST', '/api/games/darkchess/play', body);
-  if (!r.ok) { toast(r.error || '开局失败'); return; }
-  dqState = r;
-  dqRenderAll();
+  if (dqBusy || dqAnimating) return;
+  dqSetBusy(true, '正在开局…');
+  try {
+    if (!local && !$('dqOppSel').value) await loadDqOpponents();
+    const choice = $('dqOppSel').value;
+    if (!local && !choice) { toast('对手清单加载失败，请重试'); return; }
+    const [kind, id] = choice.split(':');
+    const body = local ? { mode: 'local' } : { mode: 'vs', humanSeat: 'a' };
+    if (!local) {
+      if (kind === 'training') body.training = id;
+      else body.darkchessId = Number(id);
+    }
+    const response = await apiFetch('POST', DQ_PRACTICE + 'start', body, { signal: AbortSignal.timeout(35000) });
+    if (!response.ok) { toast(response.error || '开局失败，请重试'); return; }
+    const oldSession = dqState?.sessionId;
+    dqState = response;
+    dqIsLocal = local;
+    dqLocalNames = local ? { a: $('dqP1Name').value.trim() || '玩家1', b: $('dqP2Name').value.trim() || '玩家2' } : null;
+    dqSelectedFrom = null;
+    dqPendingAction = null;
+    dqExpired = false;
+    clearTimeout(dqResultTimer);
+    dqResultTimer = null;
+    dqResultShown = false;
+    if (oldSession) apiFetch('POST', DQ_PRACTICE + 'close', { sessionId: oldSession }).catch(() => {});
+  } catch { toast('连接失败，请重新开始'); }
+  finally { dqSetBusy(false); dqRenderAll(); }
 }
 $('dqStartPlayBtn').addEventListener('click', () => dqStartPlay(false));
 $('dqStartLocalBtn').addEventListener('click', () => dqStartPlay(true));
+window.addEventListener('pagehide', (event) => {
+  if (event.persisted || !dqState?.sessionId) return;
+  const body = new Blob([JSON.stringify({ sessionId: dqState.sessionId })], { type: 'application/json' });
+  navigator.sendBeacon(DQ_PRACTICE + 'close', body);
+});
 
 async function dqSubmitAction(action) {
-  if (!dqState || dqState.status.over || dqBusy || dqAnimating) return; // 锁：杜绝并发/重入（修「点了没动画」）
-  const prevBoard = dqCloneBoard(dqState.board); // submit 前快照，供落子动效计算滑入/吃子/翻子
-  const prevLen = dqState.history.length;
-  const seat = dqState.toMoveSeat;
-
-  // ---- 本地/训练：全程浏览器推演、零网络，直接串行播放 ----
-  if (dqLocalMatchState) {
-    dqBusy = true;
-    try {
-      try {
-        const r = window.DarkchessEngine.stepAction(dqLocalMatchState, dqLocalMatchState.turnSeat, action);
-        if (r) dqLocalMatchState.__status = r;
-      } catch (e) { toast('本地对局出错：' + (e && e.message || e)); dqBusy = false; return; }
-      dqLocalRunUntilHumanOrEnd();
-      dqSyncStateFromLocal();
-      dqBusy = false;                               // 先清锁再播动画（末帧 dqRenderAll 才画得出可交互提示）
-      await dqAnimateNewSteps(prevBoard, prevLen);
-    } finally { dqBusy = false; }
+  if (!dqState || dqExpired || dqState.status.over || dqBusy || dqAnimating) return;
+  const { board, history, sessionId, revision } = dqState;
+  dqSelectedFrom = null;
+  if (action.action === 'flip') dqMarkFlipPending(action.at);
+  dqPendingAction = action;
+  dqSetBusy(true, '正在确认这一步…');
+  let response;
+  try {
+    response = await apiFetch('POST', DQ_PRACTICE + 'step', { sessionId, revision, action }, { signal: AbortSignal.timeout(35000) });
+  } catch { response = { ok: false, error: '连接中断，请重试这一步' }; }
+  finally { dqSetBusy(false); }
+  if (!response.ok) {
+    if (response.__status === 404) dqExpired = true;
+    if (response.__status === 400 || dqExpired) dqPendingAction = null;
+    toast(response.error || '走子失败，请重试');
+    dqRenderAll();
     return;
   }
-
-  // ---- 挑战玩家棋手（vs）：不可信对手脚本须走服务器沙箱，可能有网络/执行延迟 ----
-  dqBusy = true;
-  try {
-    // A2 即时反馈：人类这步先本地播动画——走子结果确定可即时滑入/吃子；翻子身份未知（待服务器揭示），仅给「翻开中」脉冲。
-    let baseBoard = prevBoard, animFrom = prevLen;
-    if (action.action === 'move') {
-      const rec = dqReconstructStep(prevBoard, { seat, action, captured: [], revealed: null, pass: false });
-      dqRenderBoardOnly(rec.board);
-      if (rec.anim) await dqPlayStepAnim(rec.anim);  // 人类走子/吃子动画立刻播，不等服务器
-      baseBoard = rec.board; animFrom = prevLen + 1; // 服务器返回后只补播对手 bot 的新增步
-    } else {
-      dqMarkFlipPending(action.at);                  // 翻子：即时脉冲反馈（真身待服务器揭示后再翻开）
-    }
-    dqSetWaiting();                                  // A3 「已落子，等待对方 bot 应手…」
-
-    const newHistory = dqState.history.concat([{ seat, action, pass: false }]);
-    const body = { mode: dqState.mode, seed: dqState.seed, history: newHistory };
-    if (dqState.mode === 'vs') Object.assign(body, { humanSeat: dqState.humanSeat }, dqOpponentSpec);
-    let r;
-    try { r = await apiFetch('POST', '/api/games/darkchess/play', body); }
-    catch (e) { r = { ok: false, error: '网络错误，请重试' }; }
-    if (!r.ok) {                                     // A4 兜底：回滚到落子前权威态，解锁恢复可走
-      toast(r.error || '走子失败');
-      dqSelectedFrom = null;
-      dqBusy = false;
-      dqRenderAll();
-      return;
-    }
-    dqState = r;
-    dqBusy = false;                                  // 清锁，交给 dqAnimateNewSteps（dqAnimating 接管动画锁）
-    await dqAnimateNewSteps(baseBoard, animFrom);    // 只补播对手 bot 新增步（人类步已即时播过）
-  } finally { dqBusy = false; }
+  dqPendingAction = null;
+  dqState = response;
+  await dqAnimateNewSteps(board, history.length);
 }
-// 翻子即时反馈：服务器未揭示前，先给被点格一个「翻开中」脉冲（真身回来后 dqAnimateNewSteps 再播翻开动画）。
+
 function dqMarkFlipPending(at) {
   const el = dqCellAt(at[0], at[1]);
   if (el) el.classList.add('dq-flip-pending');

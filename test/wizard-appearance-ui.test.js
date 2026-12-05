@@ -7,7 +7,7 @@ const path = require('path');
 const Presets = require('../games/wizard/public/appearance-presets');
 
 test('创建巫师打开昵称和外观弹窗，试玩使用各自的三咒和本人外观', async () => {
-  const nodes = new Map(), calls = [], documentEvents = new Map(), directions = [], casts = [], draws = [];
+  const nodes = new Map(), calls = [], documentEvents = new Map(), directions = [], casts = [];
   const personalSpells = [
     { id: 'stun', level: 1, name: '昏雷咒' }, { id: 'petrify', level: 2, name: '石缚咒' }, { id: 'shatter', level: 3, name: '碎裂咒' },
   ];
@@ -40,12 +40,7 @@ test('创建巫师打开昵称和外观弹窗，试玩使用各自的三咒和�
     WizardAssets: { prepare() {} }, WizardPresentation: { createTrack() {} }, WizardDirector: { createPlayback() {} },
     WizardBoundedTransport: { createTransport() { return {}; } },
     WizardFrameResidency: { createPool() { return { trim() {} }; } },
-    WizardSpellbook: { LATEST: 2, THREE_SPELL_RULES_VERSION: 3, book() { return { stun: { name: '昏雷咒' }, fireball: { name: '炎弹咒' }, shield: { name: '护壁咒' }, petrify: { name: '石缚咒' }, shatter: { name: '碎裂咒' }, blast: { name: '爆燃咒' } }; } },
-    WizardTrainingBots: { TRAINING: [{ id: 'steady', name: '练习对手' }], spellsForTraining(definition, version, seed) {
-      draws.push({ definition, version, seed });
-      return ['fireball', 'shield', 'blast'];
-    } },
-    WizardRender: { createLive(_canvas, options, hooks) {
+    WizardRender: { SPELL_NAME: Object.fromEntries(personalSpells.map(sp => [sp.id, sp.name])), createLive(_canvas, options, hooks) {
       liveConfig = options;
       const live = { play() {}, playing() { return true; }, destroy() {}, setDir(dir) { directions.push(dir); }, cast(id) { casts.push(id); } };
       Promise.resolve().then(() => hooks.onReady(live));
@@ -57,6 +52,10 @@ test('创建巫师打开昵称和外观弹窗，试玩使用各自的三咒和�
       if (url.includes('/name-check')) return { ok: true, available: true };
       if (url.endsWith('/create')) return { ok: false, error: '测试中的服务器拒绝创建' };
       if (url.endsWith('/opponents')) return { ok: true, training: [] };
+      if (url.endsWith('/practice/start')) return { ok: true, sessionId: 'test-session', revision: 0, maxTicks: 900,
+        training: { id: 'steady', name: '练习对手' }, myName: player?.name || '演示巫师',
+        appearances: { a: { kind: 'preset', preset: player ? 9 : 1, guardian: player ? 'fox' : null }, b: { kind: 'preset', preset: 2 } },
+        spells: { a: player ? personalSpells.map(sp => sp.id) : ['fireball', 'shield', 'blast'], b: ['fireball', 'shield', 'blast'] } };
       if (url.endsWith('/leaderboard')) return { ok: true, leaderboard: [{ wizardId: 7, avatar: 'old-avatar' }] };
       if (url.endsWith('/appearance')) return { ok: true, kind: 'preset', preset: 9 };
       if (url.endsWith('/8/spells')) return { ok: true, spells: [{ id: 'guardian', level: 3, name: '守护兽召唤' }], guardian: 'owl', guardianName: '猫头鹰' };
@@ -100,12 +99,10 @@ test('创建巫师打开昵称和外观弹窗，试玩使用各自的三咒和�
   assert.equal(liveConfig.appearances.a.preset, 9);
   assert.equal(liveConfig.appearances.a.guardian, 'fox');
   assert.deepEqual(Array.from(liveConfig.mySpells), personalSpells.map(spell => spell.id));
-  assert.equal(liveConfig.version, 3);
-  assert.equal(draws.length, 2, '每次开始试玩都会抽取训练对手的阵容');
-  assert.equal(draws.at(-1).definition.id, 'steady');
-  assert.equal(draws.at(-1).version, liveConfig.version);
-  assert.ok(Number.isInteger(liveConfig.seed));
-  assert.equal(draws.at(-1).seed, liveConfig.seed);
+  const practiceStarts = calls.filter(x => x.url.endsWith('/practice/start'));
+  assert.equal(practiceStarts.length, 2, '每次开始试玩均由服务器筹备独立的对局');
+  assert.deepEqual(JSON.parse(JSON.stringify(practiceStarts.at(-1).body)), { training: 'steady' });
+  assert.equal(liveConfig.remote.maxTicks, 900);
   assert.deepEqual(Array.from(liveConfig.bot.spells), ['fireball', 'shield', 'blast']);
   assert.deepEqual([...node('wzSpellBar').innerHTML.matchAll(/<kbd>([QWE])<\/kbd><span>([^<]+)<\/span>/g)].map(([, key, spell]) => [key, spell]), [
     ['Q', '昏雷咒'], ['W', '石缚咒'], ['E', '碎裂咒'],

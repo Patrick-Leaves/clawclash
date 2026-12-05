@@ -13,12 +13,15 @@ const manifest = require('./index');
 const S = require('./engine/spellbook');
 const { TRAINING } = require('./engine/training_bots');
 const E = require('./engine/engine');
+const { beginPractice, readPracticeInput, advancePractice } = require('./engine/server-presentation');
 const { parsePng, encodePng } = require('./pixel_validate');
 const AppearancePresets = require('./public/appearance-presets');
 const { PLAYER_NAME_MAX, nameError } = require('../../platform/names');
+const { createPlaySessions } = require('../../platform/play-sessions');
 
 const GUARDIANS = ['deer', 'wolf', 'fox', 'owl', 'hare', 'otter'];
 const GUARDIAN_NAMES = { deer: '鹿', wolf: '狼', fox: '狐', owl: '猫头鹰', hare: '野兔', otter: '水獭' };
+const practice = createPlaySessions({ idleMs: 5 * 60_000, maxAgeMs: 30 * 60_000, maxSessions: 24, maxPerOwner: 2 });
 
 // ---- 统一数据层：平台通用读写全部来自 gameStore ----
 const coreStore = db.gameStore(manifest.id, {});
@@ -270,7 +273,7 @@ function opponentMatches(target, url) {
 }
 
 // 公开回放：白名单重建，不返回 seed、代码哈希、内部行（阶段 3 再加逐帧回放数据）
-function matchDetail(urlId) {
+function matchDetail(urlId, { deferIntegrity = false } = {}) {
   const row = stmtMatchByUrl.get(urlId);
   if (!row) return null;
   // 回放：用记录的决定与引擎随机结果在主进程重算，校验码不一致就遮断（不把错的回放放出去）
@@ -286,12 +289,11 @@ function matchDetail(urlId) {
         decisionLog: JSON.parse(row.decision_log), rngLog: JSON.parse(row.rng_log),
         maxTicks: meta.maxTicks || 900, seatDrawn: meta.seatDrawn !== false,
       };
-      const rp = E.replayFrom(rec);
-      integrityOk = rp.endHash === row.end_hash;
+      if (!deferIntegrity) integrityOk = E.replayFrom(rec).endHash === row.end_hash;
     } catch (e) {
       return { __replayError: { status: 422, body: { ok: false, error: '回放数据损坏：' + e.message } } };
     }
-    if (!integrityOk) {
+    if (integrityOk === false) {
       return { __replayError: { status: 422, body: { ok: false, error: '回放重算与记录不一致，已遮断（可能为数据损坏）' } } };
     }
     replay = { ...rec, endHash: row.end_hash };
@@ -495,6 +497,74 @@ function extraRoutes({ route, sendJson, rl, rateLimited, clientIp, requireSessio
     sendJson(res, 200, { ok: true, wizardId: p.id, wizardName: p.name, spells: sp.view, guardian: sp.guardian, guardianName: sp.guardianName });
   });
 
+  const privatePracticeResponse = { 'Cache-Control': 'no-store' };
+  route('POST', '/api/games/wizard/practice/start', (req, res, _m, body) => {
+    const owner = clientIp(req);
+    if (rateLimited(res, rl.allow('wizard-practice-start:' + owner, 12, 60_000))) return;
+    const training = typeof body?.training === 'string' ? body.training : '';
+    const account = requireSession(req).account;
+    const player = account ? store.getByAccount(account.id) : null;
+    const loadout = player ? ensureSpells(player.id) : null;
+    const prepared = beginPractice({ training, spells: loadout?.spells, seed: crypto.randomInt(0, 1 << 30), version: manifest.rulesVersion });
+    if (!prepared) return sendJson(res, 400, { ok: false, error: '请选择训练对手' }, privatePracticeResponse);
+    const session = practice.create(owner, prepared.state);
+    if (!session.ok) return sendJson(res, session.status, session, privatePracticeResponse);
+    sendJson(res, 200, { ...session, ...prepared.presentation,
+      myName: player?.name || '演示巫师',
+      appearances: { a: player ? appearanceSnapshot(player.id) : { kind: 'preset', preset: 1 }, b: { kind: 'preset', preset: 2 } },
+    }, privatePracticeResponse);
+  });
+
+  route('POST', '/api/games/wizard/practice/step', async (req, res, _m, body) => {
+    const owner = clientIp(req);
+    if (rateLimited(res, rl.allow('wizard-practice-step:' + owner, 1500, 60_000))) return;
+    const input = readPracticeInput(body);
+    if (!input) return sendJson(res, 400, { ok: false, error: '试玩按键格式无效' }, privatePracticeResponse);
+    const { sessionId, revision } = body;
+    let result;
+    try {
+      result = await practice.step(owner, sessionId, revision, JSON.stringify(input), state => {
+        const now = performance.now();
+        // 容许少量网络抖动后补帧，服务端不按请求速度无限快进。
+        const availableAt = state.availableAt ?? now - 200;
+        const nextAt = Math.max(availableAt, now - 200) + input.count * 100;
+        if (nextAt > now + 150) return { ok: false, status: 429, error: '等待下一步画面' };
+        const value = advancePractice(state, input);
+        state.availableAt = nextAt;
+        return { ok: true, state, value };
+      });
+    } catch {
+      practice.close(owner, sessionId);
+      return sendJson(res, 500, { ok: false, error: '本局运行失败，请重新开始' }, privatePracticeResponse);
+    }
+    if (!result.ok) return sendJson(res, result.status, result, privatePracticeResponse);
+    sendJson(res, 200, { ok: true, revision: result.revision, ...result.value }, privatePracticeResponse);
+  });
+
+  route('POST', '/api/games/wizard/practice/close', (req, res, _m, body) => {
+    practice.close(clientIp(req), body?.sessionId);
+    sendJson(res, 200, { ok: true }, privatePracticeResponse);
+  });
+
+  route('GET', /^\/api\/games\/wizard\/matches\/([a-z0-9]{1,40})\/presentation$/, async (req, res, m) => {
+    const owner = clientIp(req);
+    if (rateLimited(res, rl.allow('wizard-presentation:' + owner, 20, 60_000))) return;
+    const match = matchDetail(m[1], { deferIntegrity: true });
+    if (!match) return sendJson(res, 404, { ok: false, error: '对局不存在' });
+    if (match.__replayError) return sendJson(res, match.__replayError.status, match.__replayError.body);
+    if (!match.replayAvailable) return sendJson(res, 200, match);
+    const { decisionLog, rngLog, ...display } = match.replay;
+    let presentation;
+    try {
+      presentation = await execpool.run('wizard', 'presentation', { replay: match.replay }, 'presentation:' + owner);
+    } catch (error) {
+      if (error.busy || error.timeout) return sendJson(res, 503, { ok: false, error: '回放计算繁忙，请稍后重试' });
+      return sendJson(res, 422, { ok: false, error: '回放数据损坏，无法重建画面' });
+    }
+    if (!presentation.integrityOk) return sendJson(res, 422, { ok: false, error: '回放重算与记录不一致，已遮断' });
+    sendJson(res, 200, { ...match, integrityOk: true, replay: { ...display, presentation } });
+  });
+
   // 观战：用自己已发布的脚本，在服务器执行池里打一名训练对手（30 秒短局），结果当回放看
   route('POST', '/api/games/wizard/play', async (req, res, _m, body) => {
     if (rateLimited(res, rl.allow('wizard-play:' + clientIp(req), 120, 60 * 1000))) return;
@@ -512,11 +582,15 @@ function extraRoutes({ route, sendJson, rl, rateLimited, clientIp, requireSessio
     try {
       r = await execpool.run('wizard', 'play', {
         code: code.code, spells: sp.spells, training, seed, version: manifest.rulesVersion,
+        presentation: body.presentation === true,
       }, 'wizard-play:' + player.id);
     } catch (e) {
       return sendJson(res, e && e.busy ? 503 : 500, { ok: false, error: e && e.busy ? '试玩执行繁忙，请稍后重试' : '试玩执行失败' });
     }
     if (!r || r.loadFailed) return sendJson(res, 500, { ok: false, error: '脚本加载失败' });
+    if (body.presentation === true && !r.presentation?.integrityOk) {
+      return sendJson(res, 422, { ok: false, error: '观战记录未通过校验，请重试或检查脚本' });
+    }
     const t = TRAINING.find((x) => x.id === training);
     const battleResult = r.winner === 'a' ? 'win' : r.winner === 'b' ? 'loss' : 'draw';
     sendJson(res, 200, {
@@ -524,7 +598,7 @@ function extraRoutes({ route, sendJson, rl, rateLimited, clientIp, requireSessio
       ticks: r.ticks, hp: { mine: r.hp.a, theirs: r.hp.b }, endHash: r.endHash,
       replay: {
         version: r.version, leftSeat: r.leftSeat, spells: r.spells,
-        decisionLog: r.decisionLog, rngLog: r.rngLog,
+        ...(body.presentation === true ? { presentation: r.presentation } : { decisionLog: r.decisionLog, rngLog: r.rngLog }),
         maxTicks: r.maxTicks, seatDrawn: r.seatDrawn, endHash: r.endHash,
         appearances: { a: appearanceSnapshot(player.id), b: { kind: 'preset', preset: TRAINING.findIndex((x) => x.id === training) + 2, guardian: GUARDIANS[TRAINING.findIndex((x) => x.id === training)] } },
       },

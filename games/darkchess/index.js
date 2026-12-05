@@ -6,6 +6,7 @@ const { playMatch } = require('./engine/engine');
 const { makeBot } = require('./engine/sandbox');
 const { runSmokeTests } = require('./engine/smoke');
 const { runPlay } = require('./engine/play_session');
+const { advancePrivatePractice } = require('./engine/private_practice');
 const { findBuiltin } = require('./engine/builtins');
 const { buildGuide } = require('./guide');
 
@@ -32,11 +33,10 @@ module.exports = {
   leaderboardTtlMs: 15000,
   guidePath: '/agent-guide-darkchess',
   guideMarkdown: buildGuide({ scoredLimit: SCORED_LIMIT }),
-  // /darkchess-bots.js 须先于 app.js 加载（app.js 引用其暴露的 window.Darkchess* 全局）
   // nav：壳层统一渲染的侧栏二级导航（key 须与 app.js 里 makeTabs 的 tab 名一致；auth=需登录；
   // hash=该 tab 在 URL 里的深链接名，如 /g/darkchess#leaderboard，缺省=key）
   client: {
-    scripts: ['/darkchess-bots.js', '/games/darkchess/app.js'],
+    scripts: ['/games/darkchess/app.js'],
     nav: [
       { key: 'dqplay', hash: 'play', label: '试玩' },
       { key: 'dqleaderboard', hash: 'leaderboard', label: '天梯榜' },
@@ -51,6 +51,7 @@ module.exports = {
     smoke: 150000,    // 烟雾 6 局（每局双方各 10s）+ 编译/进程余量
     challenge: 30000, // 正式挑战：单场制，1 局（双方各 10s）+ 编译/进程余量
     play: 30000,      // 试玩单请求推进若干手
+    privatePractice: 30000,
   },
   tasks: {
     smoke: (t) => runSmokeTests(t.code),
@@ -62,5 +63,6 @@ module.exports = {
       return pick(g);
     },
     play: (t) => runPlay(t.spec, { makeBot, findBuiltin }),
+    privatePractice: (t) => advancePrivatePractice(t.snapshot, t.spec, t.action, { makeBot, findBuiltin }),
   },
 };

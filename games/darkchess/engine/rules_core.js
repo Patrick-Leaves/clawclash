@@ -2,8 +2,6 @@
 // 规则核心（按《暗棋规则_v1.0》）——纯函数，无副作用，操作的是「真实棋盘」（暗棋也带真实身份）。
 // 子进程安全：不 require db/auth。信息遮罩（暗棋对 Agent 隐藏身份）由 engine.js 的 buildView 负责，
 // 本文件只管真实规则结算，不关心谁能看见什么。
-// UMD：Node 下挂到 module.exports；浏览器下挂到 window.DarkchessRules（经 /darkchess-bots.js 加载，
-// 供试玩里「训练棋手对战 / 双人同屏」两种可信代码路径在浏览器本地直接推演，零网络）。
 (function (root, factory) {
   const api = factory();
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

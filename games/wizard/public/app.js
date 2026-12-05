@@ -2,7 +2,7 @@
 // 巫师对决 · 前端插件（MPA）
 // 面板标记在同目录 panel.html，由服务器内联进 /g/wizard 后再加载本文件。
 // IIFE 隔离 JS；document 级选择属性一律加 wz 前缀。
-// 依赖先加载的 /wizard-engine.js（WizardEngine / WizardSpellbook / WizardTrainingBots）与 render.js（WizardRender）。
+// 试玩与回放消费服务器生成的表现记录。render.js 处理动画和画布。
 (() => {
 const DEMO_SPELLS = ['fireball', 'shield', 'blast'];
 const SPELL_KEYS = ['q', 'w', 'e'];
@@ -297,8 +297,7 @@ function renderSpellBar(spells, casting) {
 }
 
 function renderSpellPreview(ids) {
-  const book = WizardSpellbook.book(WizardSpellbook.THREE_SPELL_RULES_VERSION);
-  renderSpellBar(ids.map((id, i) => ({ id, name: book[id]?.name || id, level: book[id]?.level || i + 1 })));
+  renderSpellBar(ids.map((id, i) => ({ id, name: WizardRender.SPELL_NAME[id] || id, level: i + 1 })));
 }
 
 function syncSpellPreview() {
@@ -450,15 +449,37 @@ function renderReplayMarks(list, endTick) {
   }));
 }
 
+function practiceClient(opened) {
+  const { sessionId } = opened;
+  let revision = opened.revision;
+  let closed = false;
+  return {
+    initial: opened.initial,
+    spellbook: opened.spellbook,
+    maxTicks: opened.maxTicks,
+    async step(input) {
+      const result = await apiFetch('POST', '/api/games/wizard/practice/step', { sessionId, revision, ...input },
+        { signal: typeof AbortSignal === 'function' ? AbortSignal.timeout?.(4500) : undefined });
+      if (!result.ok && [409, 429, 503].includes(result.__status)) return null;
+      if (!result.ok || result.revision !== revision + 1 || !Array.isArray(result.records)) {
+        throw Object.assign(new Error(result.error || '对局数据不完整，请重新开始。'), { fatal: true });
+      }
+      revision = result.revision;
+      return result;
+    },
+    close() {
+      if (closed) return;
+      closed = true;
+      void apiFetch('POST', '/api/games/wizard/practice/close', { sessionId }, { keepalive: true }).catch(() => {});
+    },
+  };
+}
+
 async function startPlaying() {
-  const sel = $('wzOppSel');
-  const def = WizardTrainingBots.TRAINING.find((t) => t.id === (sel && sel.value));
-  if (!def) return toast('请选择对手');
+  const training = $('wzOppSel')?.value;
+  if (!training) return toast('请选择对手');
   battleAudio?.unlock();
-  return prepareLive({
-    def, wizard: myPlayer('wizard'),
-    seed: Math.floor(Math.random() * 0x100000000),
-  });
+  return prepareLive({ training });
 }
 
 async function prepareLive(intent) {
@@ -468,9 +489,11 @@ async function prepareLive(intent) {
   const active = () => generation === liveGeneration;
   const status = $('wzPlayStatus');
   const playCanvas = $('wzPlayCanvas');
-  const { def, wizard, seed } = intent;
+  const { training } = intent;
+  let remote;
   const fail = (message, refresh = false) => {
     if (!active()) return;
+    remote?.close();
     livePreparing = false;
     liveReady = false;
     syncSpellPreview();
@@ -488,49 +511,34 @@ async function prepareLive(intent) {
   $('wzPlayCaption').textContent = '';
   setNarrowVitals('wzHpMe', 'wzFocusMe');
   setNarrowVitals('wzHpOpp', 'wzFocusOpp');
-  showPreparation('wzPlay', wizard && !intent.setup ? 'details' : 'plan', { message:
-    wizard && !intent.setup ? '正在读取巫师资料…' : undefined });
+  showPreparation('wzPlay', 'details', { message: '正在连接服务器准备对局…' });
   const assetOptions = streamedAssetOptions();
   if (!assetOptions) {
     fail(MISSING_BATTLE_RESOURCES, true);
     return;
   }
-  if (!intent.setup) {
-    let spells = DEMO_SPELLS;
-    let myName = '演示巫师';
-    let myAppearance = { kind: 'preset', preset: 1 };
-    if (wizard) {
-      const playerUrl = '/api/games/wizard/players/' + wizard.id;
-      try {
-        const [book, appearance] = await Promise.all([
-          apiFetch('GET', playerUrl + '/spells'),
-          apiFetch('GET', playerUrl + '/appearance'),
-        ]);
-        if (!active()) return;
-        if (!book.ok || !appearance.ok) { fail('读取巫师资料失败，请重试。'); return; }
-        spells = book.spells.map(x => x.id);
-        knownPracticeLoadout = { playerId: wizard.id, spells };
-        myName = wizard.name;
-        myAppearance = { ...appearance, guardian: book.guardian };
-      } catch {
-        fail('读取巫师资料失败，请重试。');
-        return;
-      }
-    }
-    const version = WizardSpellbook.THREE_SPELL_RULES_VERSION;
-    const bot = { ...def, spells: WizardTrainingBots.spellsForTraining(def, version, seed) };
-    intent.setup = { version, bot, spells, myName, myAppearance };
+  let opened;
+  try {
+    opened = await apiFetch('POST', '/api/games/wizard/practice/start', { training },
+      { signal: typeof AbortSignal === 'function' ? AbortSignal.timeout?.(8000) : undefined });
+    if (!opened.ok) { fail(opened.error || '开局失败，请重试。'); return; }
+    remote = practiceClient(opened);
+    if (!active()) { remote.close(); return; }
+  } catch {
+    fail('连接服务器失败，请重试。');
+    return;
   }
-  const { version, bot, spells, myName, myAppearance } = intent.setup;
+  const { training: def, spells: { a: spells, b: opponentSpells }, myName, appearances } = opened;
+  const wizard = myPlayer('wizard');
+  if (wizard) knownPracticeLoadout = { playerId: wizard.id, spells };
   showPreparation('wzPlay', 'plan');
   let sampledCaptions = false;
   let resourcePending = true;
-  const audioHooks = battleAudioHooksFor({ a: myAppearance.guardian, b: 'deer' });
+  const audioHooks = battleAudioHooksFor({ a: appearances.a.guardian, b: 'deer' });
   liveSpells = spells;
   renderSpellPreview(spells);
-  live = WizardRender.createLive(playCanvas, { version, seed, bot, mySpells: spells, myName, botName: def.name, artStyle: BATTLE_VISUALS.artStyle,
-    names: { left: myName, right: def.name },
-    appearances: { a: myAppearance, b: { kind: 'preset', preset: 2 } } }, {
+  live = WizardRender.createLive(playCanvas, { remote, bot: { spells: opponentSpells }, mySpells: spells, myName, botName: def.name,
+    artStyle: BATTLE_VISUALS.artStyle, appearances }, {
     ...BATTLE_VISUALS, ...audioHooks, assetOptions, battlePreparation: true,
     onPrepareProgress(progress) {
       if (active() && livePreparing) showPreparation('wzPlay', progress.phase, progress);
@@ -574,8 +582,8 @@ async function prepareLive(intent) {
       if ($('wzPlayResume')) $('wzPlayResume').hidden = !paused;
       if (paused) {
         held.clear();
-        $('wzPlayStatus').textContent = frame.pauseReason === 'stall'
-          ? '画面停滞，已暂停。点击继续对局。' : '已暂停，点击继续对局。';
+        const notices = { stall: '画面停滞，已暂停。点击继续对局。', network: '连接暂时中断，点击继续对局。' };
+        $('wzPlayStatus').textContent = notices[frame.pauseReason] || '已暂停，点击继续对局。';
       }
     },
     onTick({ over, view, events }) {
@@ -591,6 +599,7 @@ async function prepareLive(intent) {
     },
     onEnd({ over }) {
       if (!active()) return;
+      remote.close();
       liveReady = false;
       syncSpellPreview();
       hidePreparation('wzPlay');
@@ -599,8 +608,8 @@ async function prepareLive(intent) {
       $('wzPlayCaption').textContent = '';
       held.clear();
     },
-    onError() {
-      fail('画面准备失败，请重试。');
+    onError(error) {
+      fail(error?.fatal ? error.message : '画面准备失败，请重试。');
     },
   });
 }
@@ -617,7 +626,7 @@ async function watchMyScript() {
     watchPending = true;
     updateWatchBtn();
     try {
-      const result = await apiFetch('POST', '/api/games/wizard/play', { training });
+      const result = await apiFetch('POST', '/api/games/wizard/play', { training, presentation: true });
       if (!result.ok) return { error: result.error || '观战执行失败，请重试。' };
       const outcome = result.result === 'win' ? '你的脚本获胜' : result.result === 'loss' ? '对手获胜' : '平局';
       const reason = result.reason === 'ko' ? '击倒' : result.reason === 'time' ? '时间到' : '判定';
@@ -635,7 +644,7 @@ async function watchMyScript() {
 // ============================================================
 async function openReplay(urlId) {
   return requestReplay(async () => {
-    const match = await apiFetch('GET', '/api/games/wizard/match/' + urlId);
+    const match = await apiFetch('GET', '/api/games/wizard/matches/' + encodeURIComponent(urlId) + '/presentation');
     if (!match.ok) return { error: match.error || '回放加载失败，请重试。' };
     if (!match.replayAvailable) return { error: '这场对局没有可用的回放数据。', unavailable: true };
     return { payload: match.replay, names: { left: match.challengerName || '挑战者', right: match.challengedName || '被挑战者' } };

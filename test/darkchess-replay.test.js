@@ -5,16 +5,19 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const core = require('../games/darkchess/engine/rules_core');
-const { publicDarkBoard, publicDarkHistory } = require('../platform/public_replay');
+const { publicDarkHistory } = require('../platform/public_replay');
+const { fogBoard, initMatchState, legalActionsForSeat, stepAction } = require('../games/darkchess/engine/engine');
+const { presentationFrame } = require('../games/darkchess/engine/presentation');
+const { validateDarkReplay } = require('../games/darkchess/engine/replay_validate');
 
 const source = fs.readFileSync(path.join(__dirname, '../games/darkchess/public/app.js'), 'utf8');
-const start = source.indexOf('function dqBuildReplayFrames(');
-const end = source.indexOf('function dqPhaseAtFrame(', start);
+const start = source.indexOf('function dqApplyFrame(');
+const end = source.indexOf('function dqRCellAt(', start);
 assert.ok(start >= 0 && end > start, 'production replay function must exist');
-const context = vm.createContext({ window: { DarkchessRules: core } });
+const context = vm.createContext({ DQ_H: core.HEIGHT });
 vm.runInContext(source.slice(start, end), context, { filename: 'darkchess-replay.js' });
 const buildFrames = context.dqBuildReplayFrames;
-const buildSafe = context.dqBuildReplayFramesSafe;
+const frame = (board, action) => presentationFrame({ board, phase: 'playing', colorOf: { a: 'black', b: 'red' } }, action);
 const plain = (value) => JSON.parse(JSON.stringify(value));
 function emptyBoard() { return Array.from({ length: core.WIDTH }, () => Array(core.HEIGHT).fill(null)); }
 function piece(side, kind, hidden = false) { return { side, kind, power: core.KIND_POWER[kind], hidden }; }
@@ -36,13 +39,14 @@ for (const [name, kind, targetKind, hidden, targetSide, from, to, screen] of [
     if (screen) board[screen[0]][screen[1]] = piece('black', 'soldier');
     const move = { from, to };
     const result = core.applyMove(board, 'black', move);
-    const initialBoard = publicDarkBoard(board);
+    const initialBoard = fogBoard(board);
     const initialSnapshot = plain(initialBoard);
     const history = publicDarkHistory([{ turn: 1, seat: 'a', action: { action: 'move', ...move },
       captured: result.captured, revealed: null, pass: false }]);
     const historySnapshot = plain(history);
-    const frames = buildFrames(initialBoard, history);
-    assert.deepEqual(plain(frames[1].board), publicDarkBoard(result.board));
+    const presentation = { initial: frame(board, null), frames: [frame(result.board, history[0].action)] };
+    const frames = buildFrames(initialBoard, presentation, history);
+    assert.deepEqual(plain(frames[1].board), fogBoard(result.board));
     assert.deepEqual(plain(frames[0].board), initialSnapshot);
     assert.deepEqual(initialBoard, initialSnapshot);
     assert.deepEqual(history, historySnapshot);
@@ -61,39 +65,41 @@ test('darkchess replay preserves flip, empty-square move and pass frames', () =>
     { turn: 2, seat: 'b', action: null, captured: [], pass: true },
     { turn: 3, seat: 'a', action: { action: 'move', from: [7, 3], to: [6, 3] }, captured: [] },
   ]);
-  const frames = buildFrames(publicDarkBoard(board), history);
+  const presentation = { initial: frame(board, null), frames: [
+    frame(flipped.board, history[0].action), frame(flipped.board, null), frame(moved.board, history[2].action),
+  ] };
+  const frames = buildFrames(fogBoard(board), presentation, history);
   assert.equal(frames.length, 4);
-  assert.deepEqual(plain(frames[0].board), publicDarkBoard(board));
-  assert.deepEqual(plain(frames[1].board), publicDarkBoard(flipped.board));
-  assert.deepEqual(plain(frames[2].board), publicDarkBoard(flipped.board));
-  assert.deepEqual(plain(frames[3].board), publicDarkBoard(moved.board));
+  assert.deepEqual(plain(frames[0].board), fogBoard(board));
+  assert.deepEqual(plain(frames[1].board), fogBoard(flipped.board));
+  assert.deepEqual(plain(frames[2].board), fogBoard(flipped.board));
+  assert.deepEqual(plain(frames[3].board), fogBoard(moved.board));
 });
 
-test('darkchess replay rejects malformed history with a clear error', () => {
+test('malformed presentation rejects inconsistent steps and outside-board coordinates', () => {
   const board = emptyBoard();
-  board[0][0] = piece('black', 'soldier', true);
-  const publicBoard = publicDarkBoard(board);
-  assert.throws(() => buildFrames(null, []), /回放|棋谱/);
-  assert.throws(
-    () => buildFrames(publicBoard, [{ turn: 1, seat: 'a', action: { action: 'flip', at: [9, 9] }, captured: [], revealed: { side: 'black', kind: 'soldier', power: 2 }, pass: false }]),
-    /回放|棋谱/,
-  );
-  assert.throws(
-    () => buildFrames(publicBoard, [{ turn: 1, seat: 'a', action: { action: 'flip', at: [0, 0] }, captured: [], revealed: null, pass: false }]),
-    /回放|棋谱/,
-  );
-  assert.throws(
-    () => buildFrames(publicBoard, [{ turn: 1, seat: '<img src=x onerror=alert(1)>', action: null, captured: [], revealed: null, pass: true }]),
-    /回放|棋谱/,
-  );
+  const initial = frame(board, null);
+  assert.throws(() => buildFrames(null, { initial, frames: [] }, []), /回放/);
+  assert.throws(() => buildFrames(board, { initial, frames: [] }, [{}]), /回放/);
+  assert.throws(() => buildFrames(board, { initial, frames: [{ changes: [[9, 9, null]] }] }, [{}]), /回放/);
 });
 
-test('darkchess safe replay wrapper reports errors instead of throwing', () => {
-  assert.equal(typeof buildSafe, 'function');
-  const bad = buildSafe(null, []);
-  assert.equal(bad.ok, false);
-  assert.match(bad.error, /回放|棋谱/);
-  const good = buildSafe(emptyBoard(), []);
-  assert.equal(good.ok, true);
-  assert.equal(good.frames.length, 1);
+test('formal replay adds masked frames only after validating existing history', () => {
+  const seed = 12345;
+  const state = initMatchState(seed);
+  for (let i = 0; i < 3; i++) stepAction(state, state.turnSeat, legalActionsForSeat(state, state.turnSeat)[0]);
+  const checked = validateDarkReplay(state.initialBoard, state.history, seed, true);
+  assert.equal(checked.ok, true);
+  assert.equal(checked.presentation.frames.length, 3);
+  assert.deepEqual(checked.presentation.initial.counts, { black: 16, red: 16 });
+  const frames = buildFrames(fogBoard(state.initialBoard), checked.presentation, state.history);
+  assert.deepEqual(plain(frames.at(-1).board), fogBoard(state.board));
+  for (const snapshot of frames) for (const cell of snapshot.board.flat()) {
+    if (cell?.hidden) assert.deepEqual(cell, { hidden: true });
+  }
+  const wrong = structuredClone(state.history);
+  wrong[0].revealed = null;
+  const invalid = validateDarkReplay(state.initialBoard, wrong, seed, true);
+  assert.equal(invalid.ok, false);
+  assert.equal(invalid.presentation, undefined);
 });

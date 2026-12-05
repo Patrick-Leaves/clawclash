@@ -1,6 +1,6 @@
 'use strict';
 // 巫师对决 · 45 度等距画布渲染器 + 回放/试玩驱动器。
-// 只依赖浏览器原生 canvas 与 /wizard-engine.js 暴露的 WizardEngine 全局，不引入第三方库。
+// 用原生 canvas 绘制服务器生成的对局表现数据，不在浏览器推演规则。
 // 逻辑分辨率 640×360；世界坐标单位：格（0–18 × 0–6），绘制时投影到 32×16 的菱形地砖上；
 // 整帧唯一的整体变换是 ctx.setTransform(k,0,0,k,0,0)（k 为整数像素倍数）。
 (function (root) {
@@ -2487,6 +2487,25 @@
     }
     async function buildTrack() {
       if (battlePreparation) hooks.onPrepareProgress?.({ phase: 'plan' });
+      const trackOptions = {
+        createSnapshotHistory: root.WizardSnapshotHistory?.create,
+        names: SPELL_NAME, colors: SPELL_COLOR, statusText: STATUS_TEXT, appearances: payload.appearances,
+      };
+      if (payload.presentation) {
+        const { initial: opening, records, spellbook, integrityOk } = payload.presentation;
+        if (!integrityOk || !Array.isArray(records) || records.length < 1 || records.length > 900) {
+          throw new Error('回放缺少经过校验的画面数据');
+        }
+        const built = P.createTrack(opening, { ...trackOptions, spellbook });
+        for (let index = 0; index < records.length; index++) {
+          if (destroyed) return null;
+          built.append(records[index]);
+          if ((index + 1) % 30 === 0 && typeof root.setTimeout === 'function') await nextPaintBatch();
+        }
+        preparedIntegrity = true;
+        return built;
+      }
+      // 供载入了私有引擎的离线测试夹具使用。
       const rng = payload.seatDrawn === false ? payload.rngLog.slice() : payload.rngLog.slice(1);
       const st = E.initMatchState({
         version: payload.version, spells: payload.spells, leftSeat: payload.leftSeat,
@@ -2494,12 +2513,7 @@
         maxTicks: payload.maxTicks || 900, capturePresentation: true,
       });
       const built = P.createTrack(E.takePresentationStep(st), {
-        createSnapshotHistory: root.WizardSnapshotHistory?.create,
-        spellbook: E.publicBook(st.book),
-        names: SPELL_NAME,
-        colors: SPELL_COLOR,
-        statusText: STATUS_TEXT,
-        appearances: payload.appearances,
+        ...trackOptions, spellbook: E.publicBook(st.book),
       });
       let batch = 0;
       while (!st.over) {
@@ -2634,6 +2648,7 @@
       });
     }
     function replayIntegrity() {
+      if (payload.presentation) return payload.presentation.integrityOk === true;
       try { return E.replayFrom(payload).endHash === payload.endHash; } catch { return false; }
     }
     function visibilityChanged() {
@@ -2840,13 +2855,16 @@
     const battlePreparation = hooks.battlePreparation === true;
     let openingPrepared = !battlePreparation;
     let battleReady = !battlePreparation;
-    const { bot, mySpells, myName, botName, appearances, version, seed = (Math.random() * 1e9) | 0 } = opts || {};
+    const { bot, mySpells, myName, botName, appearances, version, remote, seed = (Math.random() * 1e9) | 0 } = opts || {};
     const input = { dir: null, cast: null };
-    const st = E.initMatchState({ version, seed, leftSeat: 'a',
+    const st = remote ? { tick: 0, maxTicks: remote.maxTicks, over: null } : E.initMatchState({ version, seed, leftSeat: 'a',
       spells: { a: mySpells, b: bot.spells }, log: false, capturePresentation: true });
-    const botBot = bot.make();
+    const botBot = remote ? null : bot.make();
     const names = { a: myName || LIVE_NAMES.left, b: botName || LIVE_NAMES.right, left: LIVE_NAMES.left, right: LIVE_NAMES.right };
-    const track = P.createTrack(E.takePresentationStep(st), {
+    const track = remote ? P.createTrack(remote.initial, {
+      spellbook: remote.spellbook, names: SPELL_NAME, colors: SPELL_COLOR, statusText: STATUS_TEXT, appearances,
+      createSnapshotHistory: root.WizardSnapshotHistory?.create,
+    }) : P.createTrack(E.takePresentationStep(st), {
       spellbook: E.publicBook(st.book), names: SPELL_NAME, colors: SPELL_COLOR, statusText: STATUS_TEXT, appearances,
     });
     const playback = D.createPlayback({ events: [], endTick: 0, live: true, speed: 1 });
@@ -2865,6 +2883,10 @@
     let outcomeSent = false;
     let outcomeMediaMs = null;
     let ended = false;
+    let remoteRequest = null;
+    let pendingInput = null;
+    let retryAt = 0;
+    let retries = 0;
     const emitted = new Set();
     const readyPromise = new Promise(resolve => { ready = resolve; });
     const controller = typeof root.AbortController === 'function' ? new root.AbortController() : null;
@@ -2882,15 +2904,42 @@
       if (input.cast) { out.cast = { spell: input.cast, aim: view.opponent.pos.slice() }; input.cast = null; }
       return out;
     };
-    function appendStep() {
-      if (st.over) return [];
-      E.step(st, decide);
-      const record = E.takePresentationStep(st);
+    function appendStep(record) {
+      if (remote) {
+        st.tick = record.completedSteps;
+        st.over = record.finalSnapshot.over;
+      } else {
+        if (st.over) return [];
+        E.step(st, decide);
+        record = E.takePresentationStep(st);
+      }
       track.append(record);
       playback.extend({ events: record.events, endTick: track.endTick(), over: st.over });
       const outcomeEvent = record.events.findLast(event => event.type === 'outcome');
       if (outcomeEvent) outcomeMediaMs = playback.eventMediaMs(outcomeEvent.eventId);
       return record.events;
+    }
+    function requestPracticeSteps(count, now) {
+      if (remoteRequest || now < retryAt || count < 1) return;
+      if (!pendingInput) {
+        pendingInput = { count: Math.min(3, count), dir: input.dir?.slice() || null, cast: input.cast };
+        input.cast = null;
+      }
+      remoteRequest = remote.step(pendingInput).then(result => {
+        if (destroyed) return;
+        if (!result) { retryAt = frames.now() + 100; return; }
+        pendingInput = null;
+        retries = 0;
+        for (const record of result.records) appendStep(record);
+      }).catch(error => {
+        if (destroyed) return;
+        if (error.fatal) { frames.failed(error); return; }
+        retryAt = frames.now() + 150;
+        if (++retries >= 3) { pauseFor('network'); redraw(); }
+      }).finally(() => {
+        remoteRequest = null;
+        if (!destroyed && pendingPlay) frames.wake();
+      });
     }
     function displayNames() { return { left: names.a, right: names.b }; }
     function tickInfo(frame, events) {
@@ -2961,7 +3010,11 @@
         elapsedMs += dt;
         // Schedule only complete rule ticks and animate with real frame time,
         // leaving reflection and impact holds to the media clock.
-        while (!st.over && (st.tick + 1) * 100 <= elapsedMs + 1e-6) appendStep();
+        if (remote) {
+          if (!st.over) requestPracticeSteps(Math.floor((elapsedMs + 1e-6) / 100) - st.tick, timestamp);
+        } else {
+          while (!st.over && (st.tick + 1) * 100 <= elapsedMs + 1e-6) appendStep();
+        }
         playback.advance(dt);
         pendingPlay = playback.playing();
       }
@@ -2975,6 +3028,7 @@
       playback.pause(reason);
       input.dir = null; input.cast = null;
       last = null;
+      if (remote) elapsedMs = st.tick * 100;
     }
     function visibilityChanged() {
       if (!root.document.hidden || destroyed) return;
@@ -3007,6 +3061,7 @@
         if (destroyed || !battleReady || frames.status().error) return;
         pendingPlay = true;
         last = null;
+        retries = 0;
         if (selection) { playback.play(); pendingPlay = playback.playing(); frames.wake(); }
       },
       pause() { pauseFor(); redraw(); },
@@ -3024,6 +3079,7 @@
       destroy(options) {
         if (destroyed) return;
         destroyed = true; pendingPlay = false;
+        remote?.close();
         hooks.onPlaybackStop?.();
         playback.destroy(); frames.destroy(options); if (controller) controller.abort();
         if (root.document?.removeEventListener) root.document.removeEventListener('visibilitychange', visibilityChanged);

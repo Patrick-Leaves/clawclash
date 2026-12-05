@@ -7,10 +7,7 @@
 // 回传，客户端后续请求原样带回。试玩响应里的棋盘永远是「遮罩后」的视图，绝不下发暗棋真实身份
 // （哪怕是本地双人模式——现实里两个人共享一块暗棋棋盘，翻开前谁也不知道底下是什么）。
 //
-// 注意：本接口只服务「挑战已发布的玩家棋手」这一不可信代码路径（必须服务器沙箱结算）。
-// 「训练棋手对战」与「双人同屏」两种可信代码路径已改为浏览器本地直接跑 engine.js 的同一套
-// step 原语（见 games/darkchess/public/app.js + /darkchess-bots.js），不再经过这里；
-// 本接口仍保留对 local/training 的支持，作为通用 API 兜底（例如非浏览器客户端调用）。
+// 此处为既有无状态接口。网页试玩使用 private_practice.js，开局身份始终保留在其独立服务端会话。
 const core = require('./rules_core');
 const {
   otherSeat, actionsEqual,

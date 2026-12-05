@@ -1,43 +1,54 @@
 'use strict';
-const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm');
-const {startApp}=require('./helpers/app');
-test('全部已登记游戏的实际浏览器包可冷加载，且不再携带囚徒运行时',async t=>{
- const {base}=await startApp(t);const {games}=await(await fetch(base+'/api/games')).json();
- assert.deepEqual(games.map(g=>g.id),['clawclash','darkchess','reversi','wizard']);
- for(const game of games){const sandbox={};sandbox.window=sandbox;sandbox.self=sandbox;const context=vm.createContext(sandbox);
-  for(const src of game.scripts){if(src.startsWith('/games/'))break;const res=await fetch(base+src);assert.equal(res.status,200);vm.runInContext(await res.text(),context,{filename:src});}
-  if(game.id==='clawclash'){assert.equal(typeof sandbox.ClawTraining.getTrainingBot,'function');assert.equal(typeof sandbox.ClawBuiltins.findBuiltin,'function');}
-  else if(game.id==='darkchess'){assert.equal(typeof sandbox.DarkchessTraining.getTrainingBot,'function');}
-  else if(game.id==='reversi'){assert.equal(sandbox.ReversiTraining,undefined);assert.equal(sandbox.ReversiRules,undefined);}
-  else {assert.equal(typeof sandbox.WizardTrainingBots.makeDuelist,'function');assert.equal(typeof sandbox.WizardSpellbook.book,'function');assert.equal(typeof sandbox.WizardEngine.initMatchState,'function');assert.equal(typeof sandbox.WizardReplayValidate.validateReplayRecord,'function');}
-  assert.equal(sandbox.PdRules,undefined);assert.equal(sandbox.PdTraining,undefined);
- }
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const vm = require('node:vm');
+const { startApp } = require('./helpers/app');
+
+const gameIds = ['clawclash', 'darkchess', 'reversi', 'wizard'];
+const retired = ['/game-rules.js', '/builtin-bots.js', '/darkchess-bots.js', '/reversi-bots.js', '/wizard-engine.js'];
+const serverModules = {
+  clawclash: ['rules_core.js', 'engine_quota.js', 'training_bots.js', 'builtins.js'],
+  darkchess: ['rules_core.js', 'engine.js', 'training_bots.js', 'builtins.js'],
+  reversi: ['rules_core.js', 'engine.js', 'training_bots.js', 'builtins.js'],
+  wizard: ['fixed.js', 'engine.js', 'spellbook.js', 'training_bots.js', 'replay_validate.js'],
+};
+
+test('四款游戏的公开页面和游戏清单只加载本游戏界面脚本', async (t) => {
+  const { base } = await startApp(t);
+  const response = await fetch(base + '/api/games');
+  assert.equal(response.status, 200);
+  const { games } = await response.json();
+  assert.deepEqual(games.map((game) => game.id), gameIds);
+  for (const { id, scripts } of games) {
+    assert.ok(scripts.includes('/games/' + id + '/app.js'));
+    assert.ok(scripts.every((script) => script.startsWith('/games/' + id + '/')));
+    const page = await fetch(base + '/g/' + id);
+    assert.equal(page.status, 200);
+    const html = await page.text();
+    for (const path of retired) assert.ok(!html.includes(path), id + ' should no longer request ' + path);
+    for (const src of scripts) {
+      assert.ok(html.includes('<script src="' + src + '"></script>'));
+      const file = await fetch(base + src);
+      assert.equal(file.status, 200, src);
+      assert.match(file.headers.get('content-type'), /^text\/javascript/);
+      new vm.Script(await file.text(), { filename: src });
+    }
+  }
 });
 
-test('黑白棋页面和游戏清单只提供界面脚本', async (t) => {
+test('未登录不能直接下载任何一款的规则引擎和训练棋手', async (t) => {
   const { base } = await startApp(t);
-  const [listing, page, app] = await Promise.all([
-    fetch(base + '/api/games'),
-    fetch(base + '/g/reversi'),
-    fetch(base + '/games/reversi/app.js'),
-  ]);
-  assert.equal(listing.status, 200);
-  assert.equal(page.status, 200);
-  assert.equal(app.status, 200);
-  const { games } = await listing.json();
-  assert.deepEqual(games.find((game) => game.id === 'reversi').scripts, ['/games/reversi/app.js']);
-  const html = await page.text();
-  assert.match(html, /<script src="\/games\/reversi\/app\.js"><\/script>/);
-  assert.doesNotMatch(html, /reversi-bots\.js/);
-  assert.match(app.headers.get('content-type'), /^text\/javascript/);
-  new vm.Script(await app.text(), { filename: '/games/reversi/app.js' });
-});
-
-test('未登录无法下载已退役的黑白棋引擎和训练棋手包', async (t) => {
-  const { base } = await startApp(t);
-  const response = await fetch(base + '/reversi-bots.js');
-  assert.equal(response.status, 404);
-  assert.equal(response.headers.get('cache-control'), 'no-store');
-  assert.equal(response.headers.get('etag'), null);
-  assert.equal(await response.text(), 'Not Found');
+  for (const path of retired) {
+    const response = await fetch(base + path + '?old-cache=1', { headers: { 'If-None-Match': '"old-bundle"' } });
+    assert.equal(response.status, 404, path);
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+    assert.equal(response.headers.get('etag'), null);
+  }
+  for (const [gameId, files] of Object.entries(serverModules)) {
+    for (const name of files) {
+      const path = '/games/' + gameId + '/engine/' + name;
+      assert.equal((await fetch(base + path)).status, 404, path);
+    }
+  }
 });

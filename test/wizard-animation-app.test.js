@@ -7,6 +7,7 @@ const vm = require('node:vm');
 const { replayRecord } = require('./helpers/wizard-animation-player');
 const { streamedPlayerHarness } = require('./helpers/wizard-streamed-player');
 const Training = require('../games/wizard/engine/training_bots');
+const { buildReplayPresentation, beginPractice, advancePractice } = require('../games/wizard/engine/server-presentation');
 const { makeShowcaseScenario } = require('./helpers/wizard-full-scenarios');
 
 const personalSpells = ['fireball', 'shield', 'blast'].map(id => ({ id }));
@@ -59,16 +60,31 @@ function appHarness(options = {}) {
   let plugin;
   Object.assign(sandbox, { $: node, esc: value => String(value), toast() {}, location: {},
     myPlayer: () => options.signedIn ? { id: 1, name: '甲巫师', currentVersion: 1 } : null,
-    Platform: { registerGame(value) { plugin = value; } }, WizardTrainingBots: Training,
+    Platform: { registerGame(value) { plugin = value; } },
     overviewCardHtml: () => '', accessCardHtml: () => '', bindAccessCard() {}, avatarHtml: () => '', syncTabHash() {} });
   const record = options.record || replayRecord({ maxTicks: 900 });
   record.appearances = { a: { kind: 'preset', preset: 3 }, b: { kind: 'preset', preset: 4 } };
-  sandbox.apiFetch = async (_method, url) => {
+  const remoteReplay = { ...record, presentation: buildReplayPresentation(record) };
+  delete sandbox.WizardEngine;
+  delete sandbox.WizardSpellbook;
+  delete sandbox.WizardTrainingBots;
+  let practice, revision;
+  function startPayload() {
+    const bout = beginPractice({ training: 'apprentice', spells: personalSpells.map(x => x.id), version: 3, seed: 15 });
+    practice = bout.state;
+    revision = 0;
+    return { ok: true, sessionId: 'test-session', revision, ...bout.presentation,
+      myName: '甲巫师', appearances: { a: { kind: 'preset', preset: 1 }, b: { kind: 'preset', preset: 2 } } };
+  }
+  sandbox.apiFetch = async (_method, url, body) => {
     if (url.endsWith('/opponents')) return { ok: true, training: Training.TRAINING };
     if (url.endsWith('/spells')) return { ok: true, spells: personalSpells };
     if (url.endsWith('/appearance')) return { ok: true, kind: 'preset', preset: 1 };
-    if (url.endsWith('/play')) return { ok: true, replay: record, training: { name: '乙巫师' } };
-    if (url.includes('/match/')) return { ok: true, replayAvailable: true, replay: record };
+    if (url.endsWith('/practice/start')) return startPayload();
+    if (url.endsWith('/practice/step')) return { ok: true, revision: ++revision, ...advancePractice(practice, body) };
+    if (url.endsWith('/practice/close')) return { ok: true };
+    if (url.endsWith('/play')) return { ok: true, replay: remoteReplay, training: { name: '乙巫师' } };
+    if (url.endsWith('/presentation')) return { ok: true, replayAvailable: true, replay: remoteReplay };
     return { ok: false };
   };
   const platform = fs.readFileSync(path.join(__dirname, '../public/platform.js'), 'utf8');
@@ -93,7 +109,7 @@ function appHarness(options = {}) {
   const source = fs.readFileSync(path.join(__dirname, '../games/wizard/public/app.js'), 'utf8');
   vm.runInContext(source.replace('bindReplayControls();', 'globalThis.openPublicReplay = openReplay;\nbindReplayControls();'), sandbox);
   plugin.showTab('wzplay');
-  return { ...h, node, players, record, selections,
+  return { ...h, node, players, record: remoteReplay, selections, startPayload,
     navigate(tab) { plugin.showTab(tab); },
     hidden(value) { sandbox.document.hidden = value; handlers.get('visibilitychange')?.(); },
     async ready(player) { await h.until(() => player.status() !== 'loading'); await player.ready; },
@@ -169,20 +185,19 @@ test('真实页面离开后旧试玩和回放接口结果不能重开隐藏播�
     const pending = new Map();
     h.setApi((_method, url) => new Promise(resolve => pending.set(url, resolve)));
     const start = h.start();
-    assert.equal(h.node('wzPlayPrepareText').textContent, '正在读取巫师资料…');
-    assert.ok(pending.has('/api/games/wizard/players/1/spells'));
-    assert.ok(pending.has('/api/games/wizard/players/1/appearance'));
+    assert.equal(h.node('wzPlayPrepareText').textContent, '正在连接服务器准备对局…');
+    assert.ok(pending.has('/api/games/wizard/practice/start'));
     h.navigate('wzleaderboard');
-    pending.get('/api/games/wizard/players/1/spells')({ ok: true, spells: personalSpells });
-    pending.get('/api/games/wizard/players/1/appearance')({ ok: true, kind: 'preset', preset: 1 });
+    pending.get('/api/games/wizard/practice/start')(h.startPayload());
     await start;
     assert.equal(h.players.length, 0);
+    assert.ok(pending.has('/api/games/wizard/practice/close'), '迟到的开局在浏览器离场后归还服务端会话');
     h.navigate('wzplay');
     const watch = h.watch(); h.navigate('wzleaderboard');
     pending.get('/api/games/wizard/play')({ ok: true, replay: h.record, training: { name: '乙巫师' } });
     await watch; assert.equal(h.players.length, 0);
     const replay = h.openPublicReplay('old'); h.navigate('wzleaderboard');
-    pending.get('/api/games/wizard/match/old')({ ok: true, replayAvailable: true, replay: h.record });
+    pending.get('/api/games/wizard/matches/old/presentation')({ ok: true, replayAvailable: true, replay: h.record });
     await replay; assert.equal(h.players.length, 0);
   } finally { h.close(); }
 });

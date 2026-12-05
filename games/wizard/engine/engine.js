@@ -86,6 +86,12 @@
   function presentationPhase(st, phase) {
     const capture = PRESENTATION.get(st);
     if (!capture) return;
+    if (capture.displayOnly) {
+      if (phase === 'movement') capture.current.phases.push({ phase,
+        actors: Object.fromEntries(['a', 'b'].map(seat => [seat, { pos: [st.w[seat].x, st.w[seat].y] }])),
+      });
+      return;
+    }
     capture.current.phases.push({ phase, ...presentationSnapshot(st) });
   }
 
@@ -186,7 +192,7 @@
       st.w[seat] = newWizard(seat, side, pos.slice(), spells.slice());
     }
     if (o.capturePresentation) {
-      const capture = { queue: [], current: null, phase: null, nextEvent: 0, nextCast: 0, nextZone: 0,
+      const capture = { queue: [], current: null, phase: null, displayOnly: o.capturePresentation === 'display', nextEvent: 0, nextCast: 0, nextZone: 0,
         cast: {}, entities: new WeakMap(), guardianCast: {}, shieldCast: {}, clashBeam: null };
       PRESENTATION.set(st, capture);
       capture.queue.push({ kind: 'initial', schemaVersion: 1, version, leftSeat, completedSteps: 0, finalSnapshot: presentationSnapshot(st) });
@@ -973,7 +979,7 @@
   }
 
   // 用记录（playMatch 的返回值）+ 决定日志重放，返回与正式对局同构的结果
-  function replayFrom(rec) {
+  function replayFrom(rec, onPresentation) {
     if (ReplayValidate && typeof ReplayValidate.validateReplayRecord === 'function') ReplayValidate.validateReplayRecord(rec);
     if (!rec || !S.isRulesVersion(rec.version)) throw new Error('回放使用了未知的规则版本');
     if (!Array.isArray(rec.decisionLog)) throw new Error('回放缺少 decisionLog');
@@ -997,8 +1003,13 @@
     const st = initMatchState({
       version: rec.version, spells: rec.spells, leftSeat: rec.leftSeat,
       maxTicks: rec.maxTicks || MAX_TICKS, rngLog: rng, replay: map,
+      capturePresentation: onPresentation ? 'display' : false,
     });
-    while (!st.over) step(st, null);
+    if (onPresentation) onPresentation(takePresentationStep(st));
+    while (!st.over) {
+      step(st, null);
+      if (onPresentation) onPresentation(takePresentationStep(st));
+    }
     return resultOf(st);
   }
 

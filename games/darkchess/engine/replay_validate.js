@@ -2,6 +2,7 @@
 // 存储回放校验：用暗棋引擎从存储的开局布局 + seed 重放整条棋谱。
 // 只信任引擎重算出的动作/吃子/翻子，不信任存储记录里的派生字段。
 const core = require('./rules_core');
+const { presentationFrame } = require('./presentation');
 const {
   otherSeat, actionsEqual, legalActionsForSeat,
   initMatchState, stepPass, stepAction,
@@ -84,7 +85,7 @@ function actionShapeOk(action) {
   return false;
 }
 
-function validateDarkReplay(initialLayout, history, seed) {
+function validateDarkReplay(initialLayout, history, seed, withPresentation = false) {
   if (!Array.isArray(history)) return { ok: false, error: '棋谱格式错误' };
   if (history.length > MAX_HISTORY) return { ok: false, error: '棋谱过长' };
   if (initialLayout == null) {
@@ -93,6 +94,10 @@ function validateDarkReplay(initialLayout, history, seed) {
       : { ok: false, error: '缺少开局棋盘' };
   }
   if (!isLayout(initialLayout)) return { ok: false, error: '开局棋盘格式错误' };
+  const presentation = withPresentation ? {
+    initial: presentationFrame({ board: initialLayout, colorOf: {}, phase: 'determining' }, null),
+    frames: [],
+  } : null;
 
   let state = null;
   if (Number.isInteger(seed)) {
@@ -102,7 +107,7 @@ function validateDarkReplay(initialLayout, history, seed) {
     }
     state = candidate;
   } else {
-    if (history.length === 0) return { ok: true, empty: true };
+    if (history.length === 0) return { ok: true, empty: true, ...(presentation ? { presentation } : {}) };
     const first = history[0];
     if (!first || (first.seat !== 'a' && first.seat !== 'b')) {
       return { ok: false, error: '首手座位非法' };
@@ -146,9 +151,10 @@ function validateDarkReplay(initialLayout, history, seed) {
         return { ok: false, error: `第 ${i + 1} 手翻子记录不符` };
       }
     }
+    if (presentation) presentation.frames.push(presentationFrame(state, h.action));
   }
 
-  return { ok: true, empty: history.length === 0 };
+  return { ok: true, empty: history.length === 0, ...(presentation ? { presentation } : {}) };
 }
 
 module.exports = { validateDarkReplay };

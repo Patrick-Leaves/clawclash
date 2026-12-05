@@ -6,8 +6,13 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 const Director = require('../games/wizard/public/director');
-const Spellbook = require('../games/wizard/engine/spellbook');
-const Training = require('../games/wizard/engine/training_bots');
+
+function practicePayload(guardian) {
+  return { ok: true, sessionId: 'test-session', revision: 0, maxTicks: 900, myName: '甲巫师',
+    training: { id: 'apprentice', name: '见习巫师' },
+    appearances: { a: { kind: 'preset', preset: 1, guardian }, b: { kind: 'preset', preset: 2 } },
+    spells: { a: ['stun', 'shield', 'blast'], b: ['fireball', 'shield', 'blast'] } };
+}
 
 // Execute the whole page plugin. The player boundary is controlled here while
 // wizard-animation-player.test.js exercises its real browser implementation.
@@ -93,14 +98,15 @@ function pageHarness({ streamed = true, audio } = {}) {
       querySelector() { return null; } },
     makeTabs() { return { show(name) { activeTab = name; } }; },
     overviewCardHtml: () => '', accessCardHtml: () => '', bindAccessCard() {}, avatarHtml: () => '',
-    Platform: { registerGame() {} }, WizardSpellbook: Spellbook, WizardTrainingBots: Training, WizardDirector: Director,
+    Platform: { registerGame() {} }, WizardDirector: Director,
     WizardRender: {
-      SPELL_NAME: { stun: '昏雷咒' },
+      SPELL_NAME: { fireball: '炎弹咒', stun: '昏雷咒', shield: '护壁咒', blast: '爆燃咒' },
       createReplay(_canvas, _payload, hooks) { return makePlayer(hooks, replays); },
       createLive(_canvas, options, hooks) { const player = makePlayer(hooks, lives); player.options = options; return player; },
     },
     apiFetch: async (_method, url) => {
       if (url.endsWith('/opponents')) return { ok: true, training: [] };
+      if (url.endsWith('/practice/start')) return practicePayload();
       if (url.endsWith('/play')) return { ok: true, replay: {}, training: { name: '乙巫师' }, result: 'win', reason: 'ko' };
       if (url.endsWith('/spells')) return { ok: true, spells: ['stun', 'shield', 'blast'].map(id => ({ id })) };
       if (url.endsWith('/appearance')) return { ok: true, kind: 'preset', preset: 1 };
@@ -203,6 +209,8 @@ test('试玩同一排咒语卡显示准备前咒语、施法和冷却状态并�
   assert.deepEqual(cards(), [['Q', '炎弹咒', undefined], ['W', '护壁咒', undefined], ['E', '爆燃咒', undefined]]);
   const player = await h.openLive();
   assert.deepEqual(cards(), [['Q', '昏雷咒', undefined], ['W', '护壁咒', undefined], ['E', '爆燃咒', undefined]]);
+  assert.equal(player.options.myName, '甲巫师');
+  assert.equal(player.options.botName, '见习巫师');
   const clickSpell = id => bar.click({ target: { closest: () => ({ dataset: { wzSpell: id } }) } });
   clickSpell('stun');
   assert.deepEqual(player.actions, []);
@@ -295,10 +303,11 @@ test('正式页面在开始三种对局的点击里开启声音，并共用一�
 
   h.setApi(async (_method, url) => {
     if (url.endsWith('/opponents')) return { ok: true, training: [] };
+    if (url.endsWith('/practice/start')) return practicePayload();
     if (url.endsWith('/play')) return { ok: true, replay: {}, training: { name: '乙巫师' }, result: 'win', reason: 'ko' };
     if (url.endsWith('/spells')) return { ok: true, spells: ['stun', 'shield', 'blast'].map(id => ({ id })) };
     if (url.endsWith('/appearance')) return { ok: true, kind: 'preset', preset: 1 };
-    if (url.includes('/match/')) return { ok: true, replayAvailable: true, replay: { appearances: {} },
+    if (url.endsWith('/presentation')) return { ok: true, replayAvailable: true, replay: { appearances: {} },
       challengerName: '甲巫师', challengedName: '乙巫师' };
     return { ok: false };
   });
@@ -370,10 +379,11 @@ test('正式试玩和回放把双方守护兽身份交给音效层', async () =>
   const h = pageHarness({ audio });
   h.setApi(async (_method, url) => {
     if (url.endsWith('/opponents')) return { ok: true, training: [] };
+    if (url.endsWith('/practice/start')) return practicePayload('fox');
     if (url.endsWith('/play')) return { ok: true, replay: {}, training: { name: '乙巫师' }, result: 'win', reason: 'ko' };
     if (url.endsWith('/spells')) return { ok: true, spells: ['stun', 'shield', 'blast'].map(id => ({ id })), guardian: 'fox' };
     if (url.endsWith('/appearance')) return { ok: true, kind: 'preset', preset: 1, guardian: 'fox' };
-    if (url.includes('/match/')) return { ok: true, replayAvailable: true, replay: {
+    if (url.endsWith('/presentation')) return { ok: true, replayAvailable: true, replay: {
       appearances: { a: { kind: 'preset', preset: 1, guardian: 'owl' },
         b: { kind: 'preset', preset: 2, guardian: 'hare' } },
     }, challengerName: '甲巫师', challengedName: '乙巫师' };
@@ -542,9 +552,9 @@ test('公开回放请求乱序返回时保留最后打开的一场', async () =>
   h.setApi((_method, url) => new Promise(resolve => pending.set(url, resolve)));
   const first = h.openPublicReplay('first');
   const second = h.openPublicReplay('second');
-  pending.get('/api/games/wizard/match/second')({ ok: true, replayAvailable: true, replay: {}, challengerName: '新甲', challengedName: '新乙' });
+  pending.get('/api/games/wizard/matches/second/presentation')({ ok: true, replayAvailable: true, replay: {}, challengerName: '新甲', challengedName: '新乙' });
   await second;
-  pending.get('/api/games/wizard/match/first')({ ok: true, replayAvailable: true, replay: {}, challengerName: '旧甲', challengedName: '旧乙' });
+  pending.get('/api/games/wizard/matches/first/presentation')({ ok: true, replayAvailable: true, replay: {}, challengerName: '旧甲', challengedName: '旧乙' });
   await first;
   assert.equal(h.node('wzRpMeName').textContent, '新甲');
   assert.equal(h.replays.length, 1);
@@ -597,7 +607,10 @@ test('试玩资源错误显示可重试提示，重新开始后旧报错不干�
   assert.equal(h.node('wzPlayRetry').hidden, false);
   await h.node('wzPlayRetry').onclick();
   assert.equal(old.destroyed, true);
-  assert.deepEqual(h.lives[1].options, old.options);
+  const { remote: oldSession, ...oldOptions } = old.options;
+  const { remote: newSession, ...newOptions } = h.lives[1].options;
+  assert.notEqual(newSession, oldSession);
+  assert.deepEqual(newOptions, oldOptions);
   old.hooks.onError();
   assert.match(h.node('wzPlayStatus').textContent, /正在准备/);
 });

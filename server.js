@@ -24,7 +24,9 @@ const PORT = process.env.PORT || 3000;
 const IS_PROD = process.env.NODE_ENV === 'production';
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const AVATAR_DIR = path.join(PUBLIC_DIR, 'avatars');
-const RETIRED_REVERSI_BUNDLE_PATH = path.join(PUBLIC_DIR, 'reversi-bots.js').toLowerCase();
+const RETIRED_ENGINE_BUNDLE_PATHS = new Set([
+  'game-rules.js', 'builtin-bots.js', 'darkchess-bots.js', 'reversi-bots.js', 'wizard-engine.js',
+].map((name) => path.join(PUBLIC_DIR, name).toLowerCase()));
 const MIN_PASSWORD_LEN = 8;
 const MAX_PASSWORD_LEN = 256; // 上限防超长密码拖慢 scrypt
 fs.mkdirSync(AVATAR_DIR, { recursive: true });
@@ -32,30 +34,6 @@ const registration = createRegistrationService({ db, auth, rateLimit: rl, mail }
 if (registration.config.mode === 'unavailable') {
   console.warn(`[注册邮件不可用] ${registration.config.error}`);
 }
-
-// ---- 前端共享资产（P4 前端插件化时随 UI 拆到各游戏目录）----
-// 前端「本地落子」加载的共享规则核心源码（与服务器重放走同一套规则，见 /game-rules.js 路由）
-const RULES_CORE_JS = fs.readFileSync(path.join(__dirname, 'games', 'clawclash', 'engine', 'rules_core.js'), 'utf8');
-// 内置试玩对手（流派/训练棋手）打包给浏览器：试玩本地应手，可信自有代码零网络。
-// 依赖链引用 window.GameRules，故须在 /game-rules.js 之后加载；各文件为 UMD IIFE，
-// 以 '\n;\n' 相接隔断边界（防前一 IIFE 的 )(...) 与后一 (function 连成函数调用）。
-const BUILTIN_BOTS_JS = [
-  'clawclash/engine/rules_metered.js', 'clawclash/engine/templates_factory.js',
-  'clawclash/engine/training_bots.js', 'clawclash/engine/builtins.js',
-].map((f) => fs.readFileSync(path.join(__dirname, 'games', f), 'utf8')).join('\n;\n');
-// 象棋暗战专属打包（独立路由，不并入上面的共享包，避免钳王白白多下发一份用不到的代码）：
-// 规则核心 + 对局引擎 + 训练棋手 + 内置对手查找，供试玩「训练棋手对战 / 双人同屏」在浏览器本地
-// 直接推演（零网络，与服务器同一套规则源码，杜绝前后端判定漂移）；玩家上传脚本仍必须服务器沙箱。
-const DARKCHESS_BOTS_JS = [
-  'darkchess/engine/rules_core.js', 'darkchess/engine/engine.js',
-  'darkchess/engine/training_bots.js', 'darkchess/engine/builtins.js',
-].map((f) => fs.readFileSync(path.join(__dirname, 'games', f), 'utf8')).join('\n;\n');
-// 巫师对决专属打包（规则核心的整数几何 + 参数表 + 引擎 + 训练对手/通用策略）。
-// 阶段 3 的浏览器本地试玩与动画回放会复用这些全局对象。
-const WIZARD_ENGINE_JS = [
-  'wizard/engine/fixed.js', 'wizard/engine/spellbook.js', 'wizard/engine/replay_validate.js',
-  'wizard/engine/engine.js', 'wizard/engine/training_bots.js',
-].map((f) => fs.readFileSync(path.join(__dirname, 'games', f), 'utf8')).join('\n;\n');
 
 // ---- HTTP 工具 ----
 function sendJson(res, code, obj, extraHeaders) {
@@ -83,8 +61,8 @@ function serveStatic(req, res) {
   if (p === '/') p = '/index.html';
   const fp = path.join(PUBLIC_DIR, path.normalize(p));
   if (!fp.startsWith(PUBLIC_DIR)) { res.writeHead(403); return res.end('Forbidden'); }
-  // 已退役的黑白棋引擎包即使有旧文件残留，也不从静态目录下发。
-  if (fp.toLowerCase() === RETIRED_REVERSI_BUNDLE_PATH) {
+  // 已退役的引擎包即使有旧文件残留，也不从静态目录下发。
+  if (RETIRED_ENGINE_BUNDLE_PATHS.has(fp.toLowerCase())) {
     res.writeHead(404, { 'Cache-Control': 'no-store' });
     return res.end('Not Found');
   }
@@ -301,26 +279,6 @@ route('GET', '/api/me', (req, res) => {
 // ============================================================
 // § 前端共享资产
 // ============================================================
-// 共享规则核心（前端「本地落子」用）。源文件在 games/clawclash/engine/rules_core.js，启动时读入。
-// 与服务器重放/裁定同一套规则——前后端规则必须一致，故走 no-cache 协商缓存：
-// 一旦部署改了规则即时生效，杜绝「旧 game-rules.js 与新服务器规则不一致」导致的本地落子分歧。
-route('GET', '/game-rules.js', (req, res) => {
-  sendCached(req, res, RULES_CORE_JS, 'text/javascript; charset=utf-8', 'no-cache');
-});
-// 内置对手打包脚本（前端试玩本地应手用）。同 /game-rules.js：no-cache 协商缓存，改动即时生效，
-// 杜绝旧脚本与服务器规则漂移。玩家上传脚本(不可信)绝不下发，仍由服务器沙箱执行。
-route('GET', '/builtin-bots.js', (req, res) => {
-  sendCached(req, res, BUILTIN_BOTS_JS, 'text/javascript; charset=utf-8', 'no-cache');
-});
-// 象棋暗战专属打包（同上：no-cache 协商缓存，改动即时生效，杜绝旧脚本与服务器规则漂移）
-route('GET', '/darkchess-bots.js', (req, res) => {
-  sendCached(req, res, DARKCHESS_BOTS_JS, 'text/javascript; charset=utf-8', 'no-cache');
-});
-// 巫师对决专属打包（同上）
-route('GET', '/wizard-engine.js', (req, res) => {
-  sendCached(req, res, WIZARD_ENGINE_JS, 'text/javascript; charset=utf-8', 'no-cache');
-});
-
 // 游戏清单（公开 API）。前端页面已改经 window.__PAGE__ 注入同源数据（见下方页面组装段），
 // 本端点保留给外部消费方（Agent/脚本/测试），响应结构不变。
 route('GET', '/api/games', (req, res) => {
