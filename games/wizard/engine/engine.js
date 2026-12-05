@@ -141,6 +141,15 @@
     };
   }
 
+  function seededRandomSources(seed) {
+    const engineRng = mulberry32((seed ^ 0x2F6B1C3D) >>> 0);
+    return {
+      engine: (n) => Math.floor(engineRng() * n),
+      a: mulberry32((seed ^ 0x5E3DA2B5) >>> 0),
+      b: mulberry32((seed ^ 0x9C7E11D3) >>> 0),
+    };
+  }
+
   // 引擎自己的随机（座位、乱舞方向、魔焰蔓延）：记录成整数日志，回放时按日志重现、无需种子
   function engineChoice(st, n) {
     if (st.rngReplay) {
@@ -148,7 +157,7 @@
       if (!Number.isInteger(v) || v < 0 || v >= n) throw new Error('引擎随机结果日志不匹配');
       return v;
     }
-    const v = Math.floor(st.engineRng() * n);
+    const v = st.pickRandomInt(n);
     st.rngLog.push(v);
     return v;
   }
@@ -165,17 +174,19 @@
   }
 
   // options: { seed, spells:{a,b}, leftSeat?, pos?:{a,b}（毫格，测试用）, maxTicks?, version?, rngLog?（回放）, log?,
-  //            book?（试验参数表，仅离线平衡模拟用） }
+  //            book?（试验参数表，仅离线平衡模拟用）,
+  //            randomSources?（仅受信执行任务提供：engine(n) 返回整数，a/b 返回 [0,1)） }
   function initMatchState(o) {
     const version = o.version || S.LATEST;
     const book = o.book || S.book(version);
     const seed = Number.isInteger(o.seed) ? o.seed : 0;
+    const randomSources = o.randomSources || seededRandomSources(seed);
     const st = {
       version, book, seed, tick: 0, maxTicks: o.maxTicks || MAX_TICKS, over: null, clash: null,
       projectiles: [], zones: [], events: [], seq: 0, nextId: 1,
-      engineRng: mulberry32((seed ^ 0x2F6B1C3D) >>> 0),
+      pickRandomInt: randomSources.engine,
       rngLog: [], rngReplay: Array.isArray(o.rngLog) ? o.rngLog.slice() : null,
-      rngOf: { a: mulberry32((seed ^ 0x5E3DA2B5) >>> 0), b: mulberry32((seed ^ 0x9C7E11D3) >>> 0) },
+      rngOf: { a: randomSources.a, b: randomSources.b },
       stats: { clashes: 0, chants: [0, 0, 0, 0], interrupts: [0, 0, 0, 0], invalidCasts: 0,
         spell: Object.fromEntries(Object.keys(book).map((id) => [id, { cast: 0, release: 0, hit: 0, blocked: 0, intr: 0 }])) },
       log: o.log ? [] : null, replay: o.replay || null, w: {},
@@ -952,9 +963,10 @@
   }
 
   // bots: { a: { onTurn(me, opponent, game, timeoutMs) }, b: ... }
-  // options: { spells:{a,b}, leftSeat?, maxTicks?, version?, perSideBudgetMs?, now?, timing?, log? }
+  // options: { spells:{a,b}, leftSeat?, maxTicks?, version?, perSideBudgetMs?, now?, timing?, log?, randomSources? }
   function playMatch(bots, seed, options = {}) {
-    const st = initMatchState({ seed, spells: options.spells, leftSeat: options.leftSeat, maxTicks: options.maxTicks, version: options.version, log: options.log, book: options.book });
+    const st = initMatchState({ seed, spells: options.spells, leftSeat: options.leftSeat, maxTicks: options.maxTicks,
+      version: options.version, log: options.log, book: options.book, randomSources: options.randomSources });
     const budget = options.perSideBudgetMs ?? DEFAULT_SIDE_BUDGET_MS;
     const timing = options.timing !== false;
     const now = options.now || (() => Date.now());

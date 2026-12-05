@@ -45,3 +45,29 @@ test('tasks.challenge 跑一局并按座位返回胜者与摘要', () => {
   assert.deepEqual(Object.keys(out.hp).sort(), ['a', 'b']);
   assert.ok(out.endHash);
 });
+
+test('正式挑战由系统取样抽签及双方随机数，回放按原格式重算', (t) => {
+  const crypto = require('node:crypto');
+  const { replayFrom } = require('../games/wizard/engine/engine');
+  const sampleLimits = [];
+  t.mock.method(crypto, 'randomInt', (limit) => {
+    sampleLimits.push(limit);
+    return limit - 1;
+  });
+  const code = `module.exports = function (me, opponent, game) {
+    return { move: game.random() > 0.5 ? [1, 0] : [-1, 0] };
+  };`;
+  const spells = ['fireball', 'shield', 'blast'];
+  const out = m.tasks.challenge({ chCode: code, cdCode: code, version: 3, chSpells: spells, cdSpells: spells });
+  assert.equal(sampleLimits[0], 2, '开局座位从系统随机源取样');
+  assert.equal(out.leftSeat, 'b');
+  assert.deepEqual(out.rngLog, [1]);
+  assert.ok(sampleLimits.slice(1).every((limit) => limit === 2 ** 32));
+  assert.equal(sampleLimits.length, out.decisionLog.length + 1);
+  for (const seat of ['a', 'b']) {
+    const worldDirection = seat === out.leftSeat ? 1000 : -1000;
+    assert.deepEqual(out.decisionLog.find((entry) => entry[1] === seat)[2], [worldDirection, 0]);
+  }
+  assert.equal(replayFrom(out).endHash, out.endHash);
+  assert.equal(Object.hasOwn(out, 'seed'), false);
+});
