@@ -47,11 +47,25 @@ const MIME = {
   '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
 };
 const IMAGE_EXT = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg', '.ico']);
+const PERMISSIONS_POLICY = 'camera=(), microphone=(), geolocation=(), fullscreen=(self)';
+function documentPolicy(scripts) {
+  return [
+    "default-src 'none'",
+    'script-src ' + (scripts.length ? scripts.map((hash) => "'" + hash + "'").join(' ') : "'none'"),
+    "script-src-attr 'none'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data:",
+    "connect-src 'self'", "object-src 'none'", "base-uri 'none'",
+    "frame-ancestors 'self'", "form-action 'self'",
+  ].join('; ');
+}
 // 协商缓存：内容哈希 ETag。命中 If-None-Match 回 304（不传体），未命中回 200 带 ETag。
 function etagOf(data) { return '"' + crypto.createHash('sha1').update(data).digest('base64') + '"'; }
-function sendCached(req, res, data, contentType, cacheControl) {
+function sendCached(req, res, data, contentType, cacheControl, extraHeaders) {
   const etag = etagOf(data);
-  const headers = { 'Content-Type': contentType, 'Cache-Control': cacheControl, ETag: etag };
+  const headers = {
+    'Content-Type': contentType, 'Cache-Control': cacheControl, ETag: etag,
+    ...(contentType === MIME['.html'] ? { 'Content-Security-Policy': documentPolicy([]) } : {}),
+    ...extraHeaders,
+  };
   if (req.headers['if-none-match'] === etag) { res.writeHead(304, headers); return res.end(); }
   res.writeHead(200, headers);
   res.end(data);
@@ -309,10 +323,31 @@ route('GET', /^\/games\/([a-z0-9_-]+)\/((?:sprites\/)?[a-z0-9_-]+\.(?:js|html|pn
 // public/fragments/shared_modals.html。游戏页把 games/<gid>/public/panel.html 原文内联进
 // #gameHost、按 manifest client.scripts 注入 <script> 清单（浏览器按序执行，天然有依赖顺序）。
 // 页面元数据（本页 gid + 游戏清单）经 window.__PAGE__ 注入，前端免一次 /api/games 请求。
-// 与其他前端资产同策略：每次读盘 + no-cache 协商缓存（内容哈希 ETag），部署改动即时生效。
+// 组装页用稳定的内容摘要和 no-cache 协商缓存，脚本 URL 随内容变化，避免部署后命中旧脚本。
 // 新增游戏零改动：/g/<新id> 自动可用（注册表驱动）。
 // ============================================================
 const fsp = fs.promises;
+const PAGE_SCRIPT = '/platform.js';
+const scriptFiles = new Map([[PAGE_SCRIPT, path.join(PUBLIC_DIR, 'platform.js')]]);
+for (const id of registry.ids) {
+  for (const url of registry.manifests[id].client.scripts) {
+    const prefix = '/games/' + id + '/';
+    const filename = url.slice(prefix.length);
+    if (!url.startsWith(prefix) || !/^[a-z0-9_-]+\.js$/.test(filename)) throw new Error('无效的页面脚本地址：' + url);
+    scriptFiles.set(url, path.join(__dirname, 'games', id, 'public', filename));
+  }
+}
+const scriptIntegrity = (data) => 'sha384-' + crypto.createHash('sha384').update(data).digest('base64');
+// 生产部署重启进程，以启动时的发布文件为校验基准；本机开发按磁盘内容更新摘要。
+const releaseScriptIntegrity = IS_PROD ? new Map([...scriptFiles].map(([url, file]) =>
+  [url, scriptIntegrity(fs.readFileSync(file))])) : null;
+
+async function pageScriptTag(url) {
+  const integrity = releaseScriptIntegrity?.get(url) ?? scriptIntegrity(await fsp.readFile(scriptFiles.get(url)));
+  const version = encodeURIComponent(integrity.slice('sha384-'.length));
+  return { tag: '<script src="' + url + '?v=' + version + '" integrity="' + integrity + '"></script>', integrity };
+}
+
 function pageMetaScript(gid) {
   const games = registry.ids.map((id) => {
     const m = registry.manifests[id];
@@ -320,29 +355,38 @@ function pageMetaScript(gid) {
   });
   // JSON 里的 < 一律转义：防 </script> 提前闭合注入的脚本块
   const json = JSON.stringify({ gid, games }).replace(/</g, '\\u003c');
-  return `<script>window.__PAGE__=${json}</script>`;
+  return 'window.__PAGE__=' + json;
 }
-async function composePage(req, res, templateFile, fills) {
-  let html = await fsp.readFile(path.join(PUBLIC_DIR, templateFile), 'utf8');
-  const modals = await fsp.readFile(path.join(PUBLIC_DIR, 'fragments', 'shared_modals.html'), 'utf8');
-  const all = { '<!--@MODALS-->': modals, ...fills };
+async function composePage(req, res, templateFile, gid, fills = {}) {
+  const [template, modals, scripts] = await Promise.all([
+    fsp.readFile(path.join(PUBLIC_DIR, templateFile), 'utf8'),
+    fsp.readFile(path.join(PUBLIC_DIR, 'fragments', 'shared_modals.html'), 'utf8'),
+    Promise.all([PAGE_SCRIPT, ...(gid ? registry.manifests[gid].client.scripts : [])].map(pageScriptTag)),
+  ]);
+  const meta = pageMetaScript(gid);
+  const all = {
+    '<!--@MODALS-->': modals,
+    '<!--@PAGEMETA-->': '<script>' + meta + '</script>',
+    '<!--@SCRIPTS-->': scripts.map((entry) => entry.tag).join('\n  '),
+    ...fills,
+  };
   // 替换值经函数返回：防面板 HTML 中的 $ 序列被 String.replace 当作特殊替换模式
+  let html = template;
   for (const [mark, val] of Object.entries(all)) html = html.replace(mark, () => val);
-  sendCached(req, res, html, 'text/html; charset=utf-8', 'no-cache');
+  sendCached(req, res, html, MIME['.html'], 'no-cache', {
+    'Content-Security-Policy': documentPolicy([scriptIntegrity(meta), ...scripts.map((entry) => entry.integrity)]),
+  });
 }
-const serveHome = (req, res) => composePage(req, res, 'index.html', { '<!--@PAGEMETA-->': pageMetaScript(null) });
+const serveHome = (req, res) => composePage(req, res, 'index.html', null);
 route('GET', '/', serveHome);
 route('GET', '/index.html', serveHome); // 直接访问模板路径也给组装后的成品
 route('GET', /^\/g\/([a-z0-9_-]+)\/?$/, async (req, res, m) => {
   const gid = m[1], man = registry.manifests[gid];
   if (!man) { res.writeHead(404); return res.end('Not Found'); }
   const panel = await fsp.readFile(path.join(__dirname, 'games', gid, 'public', 'panel.html'), 'utf8');
-  const scripts = ((man.client && man.client.scripts) || []).map((s) => `<script src="${s}"></script>`).join('\n  ');
-  await composePage(req, res, 'game.html', {
+  await composePage(req, res, 'game.html', gid, {
     '<!--@TITLE-->': man.name,
     '<!--@PANEL-->': panel,
-    '<!--@PAGEMETA-->': pageMetaScript(gid),
-    '<!--@SCRIPTS-->': scripts,
   });
 });
 
@@ -371,6 +415,7 @@ for (const gid of registry.ids) {
 // 启动
 // ============================================================
 const server = http.createServer(async (req, res) => {
+  res.setHeader('Permissions-Policy', PERMISSIONS_POLICY);
   if (req.method === 'OPTIONS') { res.writeHead(204, { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Authorization,Content-Type', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS' }); return res.end(); }
   try { await dispatch(req, res); }
   catch (e) {

@@ -11,7 +11,7 @@ test('正式巫师页面加载按需脚本并用实际清单准备资源', async
   const page = await fetch(base + '/g/wizard');
   assert.equal(page.status, 200);
   const html = await page.text();
-  const srcs = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)]
+  const srcs = [...html.matchAll(/<script src="([^"?]+)\?v=[^"]+" integrity="[^"]+"><\/script>/g)]
     .map(match => match[1])
     .filter(src => src === '/wizard-engine.js' || src.startsWith('/games/wizard/'));
   assert.deepEqual(srcs, require('../games/wizard').client.scripts);
